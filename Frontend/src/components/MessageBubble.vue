@@ -4,6 +4,7 @@ import DecisionCard from './DecisionCard.vue';
 import PortfolioSuggestion from './PortfolioSuggestion.vue';
 import ToolChain from './ToolChain.vue';
 import MarkdownRender from './MarkdownRender.vue';
+import CitationBox from './CitationBox.vue';
 import { agentCssClass, agentFullName } from '../utils/agents';
 
 interface Props {
@@ -108,7 +109,10 @@ function formatVote(vote: string): string {
               </div>
             </div>
             <div class="reason-box">
-              <p class="reason-text">{{ decision.reason }}</p>
+              <div class="reason-text">
+                <MarkdownRender :content="decision.reason || ''" :citations="decision.citations" />
+              </div>
+              <CitationBox v-if="decision.citations" :citations="decision.citations" />
             </div>
           </div>
         </div>
@@ -157,7 +161,7 @@ function formatVote(vote: string): string {
 
       <!-- Markdown 内容渲染（双Agent文本） -->
       <div v-else-if="isDualAgentMarkdown(message.content)" class="markdown-container dual-agent-markdown">
-        <MarkdownRender :content="message.content" />
+        <MarkdownRender :content="message.content" :citations="message.citations" />
       </div>
 
       <!-- Portfolio Suggestion -->
@@ -166,9 +170,10 @@ function formatVote(vote: string): string {
         :suggestion="message.data.portfolio_suggestion" 
       />
 
-      <!-- Plain Text -->
+      <!-- Plain Text（带财报引用时用 MarkdownRender，[E#] 可点击） -->
       <div v-else-if="message.content && !message.isClarification" class="ai-bubble">
-        <p class="text">{{ message.content }}</p>
+        <MarkdownRender v-if="message.citations" :content="message.content" :citations="message.citations" />
+        <p v-else class="text">{{ message.content }}</p>
       </div>
     </div>
   </div>

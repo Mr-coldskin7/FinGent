@@ -2,9 +2,12 @@
 import { computed } from 'vue';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
+import { linkifyCitations, openEvidence, type CitationReport } from '../utils/citations';
 
 interface Props {
   content: string;
+  /** 财报引用校验结果；提供时 [E#] 变成可点击的证据链接 */
+  citations?: CitationReport | null;
 }
 
 const props = defineProps<Props>();
@@ -18,12 +21,21 @@ marked.setOptions({
 // 模型输出与联网搜索内容都可能含有恶意 HTML/脚本。渲染前必须清洗，否则可通过 XSS 读取
 // localStorage 中的 API 访问令牌（见 docs/AUTH.md）。
 const renderedHtml = computed(() => {
-  return DOMPurify.sanitize(marked.parse(props.content) as string);
+  const source = linkifyCitations(props.content, props.citations);
+  return DOMPurify.sanitize(marked.parse(source) as string);
 });
+
+// 证据链接是 #evidence-E# 锚点：拦截点击，打开弹窗而不是跳转页面
+function onClick(e: MouseEvent) {
+  const target = (e.target as HTMLElement | null)?.closest?.('a[href^="#evidence-"]') as HTMLAnchorElement | null;
+  if (!target || !props.citations) return;
+  e.preventDefault();
+  openEvidence(target.getAttribute('href')!.replace('#evidence-', ''), props.citations);
+}
 </script>
 
 <template>
-  <div class="markdown-body" v-html="renderedHtml"></div>
+  <div class="markdown-body" v-html="renderedHtml" @click="onClick"></div>
 </template>
 
 <style scoped>
@@ -73,6 +85,30 @@ const renderedHtml = computed(() => {
 .markdown-body :deep(em) {
   color: #fbbf24;
   font-style: italic;
+}
+
+/* 财报证据链接：有效引用可点，无效引用标红 */
+.markdown-body :deep(a[href^="#evidence-"]) {
+  color: #fbbf24;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8em;
+  text-decoration: none;
+  padding: 0 0.15em;
+  border-radius: 4px;
+  background: rgba(251, 191, 36, 0.1);
+  cursor: pointer;
+}
+
+.markdown-body :deep(a[href^="#evidence-"]:hover) {
+  background: rgba(251, 191, 36, 0.22);
+  text-decoration: underline;
+}
+
+.markdown-body :deep(.cite-invalid) {
+  color: #f87171;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8em;
+  text-decoration: line-through;
 }
 
 .markdown-body :deep(hr) {

@@ -203,7 +203,11 @@ def get_cik_code_by_symbol0rName(symbol: str = "AAPL"):
     df["ticker"] = df["ticker"].str.strip()
     df["name"] = df["name"].str.strip()
     row = df[df["ticker"].eq(symbol) | df["name"].eq(symbol)]
-    return str(row["cik"].values[0]) if not row.empty else None
+    # CSV 中 cik 列含空值，pandas 会读成 float64（1045810.0），必须转回整数字符串，
+    # 否则拼出的 SEC URL 为 CIK01045810.0.json → 404 XML → JSONDecodeError
+    if row.empty or pd.isna(row["cik"].values[0]):
+        return None
+    return str(int(row["cik"].values[0]))
 
 
 async def get_10Q_financial_report(symbol: str = "AAPL", num: int = 1):

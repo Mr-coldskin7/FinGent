@@ -1,0 +1,5078 @@
+{
+  "created_at": "2026-10-20T14:22:42",
+  "golden": {
+    "path": "Eval/rag/golden_v2.json",
+    "version": "v2",
+    "generator": "deepseek-v4-flash@settings",
+    "n_in_scope": 126,
+    "n_out_of_scope": 10,
+    "reviewed_in_scope": 0,
+    "review_rounds": 1
+  },
+  "k": 5,
+  "indexes": {
+    "c512": {
+      "embed_model": "bge-m3",
+      "embed_dim": 1024,
+      "chunk_size": 512,
+      "chunk_overlap": 64,
+      "n_nodes": 1109,
+      "corpus_sha256": "73f26d850a85e2db",
+      "built_at": "2026-10-20T13:08:04"
+    },
+    "c1024": {
+      "embed_model": "bge-m3",
+      "embed_dim": 1024,
+      "chunk_size": 1024,
+      "chunk_overlap": 64,
+      "n_nodes": 507,
+      "corpus_sha256": "73f26d850a85e2db",
+      "built_at": "2026-10-20T13:09:47"
+    }
+  },
+  "configs": {
+    "vector_c512": {
+      "config": {
+        "chunk_size": 512,
+        "mode": "vector",
+        "use_ticker": true
+      },
+      "n": 126,
+      "hit@1": {
+        "k": 58,
+        "n": 126,
+        "rate": 0.46,
+        "ci95": [
+          0.376,
+          0.547
+        ]
+      },
+      "hit@3": {
+        "k": 94,
+        "n": 126,
+        "rate": 0.746,
+        "ci95": [
+          0.664,
+          0.814
+        ]
+      },
+      "hit@5": {
+        "k": 108,
+        "n": 126,
+        "rate": 0.857,
+        "ci95": [
+          0.785,
+          0.908
+        ]
+      },
+      "mrr": 0.61,
+      "strict_hit@1": {
+        "k": 38,
+        "n": 126,
+        "rate": 0.302,
+        "ci95": [
+          0.228,
+          0.387
+        ]
+      },
+      "strict_hit@5": {
+        "k": 101,
+        "n": 126,
+        "rate": 0.802,
+        "ci95": [
+          0.723,
+          0.862
+        ]
+      },
+      "strict_mrr": 0.495,
+      "hit@5_by_lang": {
+        "zh": {
+          "k": 71,
+          "n": 84,
+          "rate": 0.845,
+          "ci95": [
+            0.753,
+            0.907
+          ]
+        },
+        "en": {
+          "k": 37,
+          "n": 42,
+          "rate": 0.881,
+          "ci95": [
+            0.75,
+            0.948
+          ]
+        }
+      },
+      "hit@5_by_section": {
+        "1": {
+          "k": 41,
+          "n": 42,
+          "rate": 0.976,
+          "ci95": [
+            0.877,
+            0.996
+          ]
+        },
+        "1A": {
+          "k": 36,
+          "n": 42,
+          "rate": 0.857,
+          "ci95": [
+            0.722,
+            0.933
+          ]
+        },
+        "7": {
+          "k": 31,
+          "n": 42,
+          "rate": 0.738,
+          "ci95": [
+            0.589,
+            0.847
+          ]
+        }
+      },
+      "latency_ms": {
+        "p50": 133.1,
+        "p95": 151.0
+      },
+      "rows": [
+        {
+          "id": "q001",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.673852376923266
+        },
+        {
+          "id": "q002",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6710477428123894
+        },
+        {
+          "id": "q003",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7340714092699308
+        },
+        {
+          "id": "q004",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6969918344323885
+        },
+        {
+          "id": "q005",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.728425419700729
+        },
+        {
+          "id": "q006",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6802052703734356
+        },
+        {
+          "id": "q007",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7017373630807568
+        },
+        {
+          "id": "q008",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7084198187659249
+        },
+        {
+          "id": "q009",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7494727410373888
+        },
+        {
+          "id": "q010",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.7474631871763616
+        },
+        {
+          "id": "q011",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 4,
+          "top_score": 0.7491514391543139
+        },
+        {
+          "id": "q012",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7623932761001049
+        },
+        {
+          "id": "q013",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7860033835244338
+        },
+        {
+          "id": "q014",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7558523295839303
+        },
+        {
+          "id": "q015",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.71600466522663
+        },
+        {
+          "id": "q016",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7102226297950428
+        },
+        {
+          "id": "q017",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7253794229068291
+        },
+        {
+          "id": "q018",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.716391852114367
+        },
+        {
+          "id": "q019",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6656497810770138
+        },
+        {
+          "id": "q020",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7250193565649282
+        },
+        {
+          "id": "q021",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.6693404226226615
+        },
+        {
+          "id": "q022",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.6957363865949391
+        },
+        {
+          "id": "q023",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7488018438476131
+        },
+        {
+          "id": "q024",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 5,
+          "hit_rank": 1,
+          "top_score": 0.7066124444150146
+        },
+        {
+          "id": "q025",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7279352270333916
+        },
+        {
+          "id": "q026",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7212776357842504
+        },
+        {
+          "id": "q027",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7374614460918146
+        },
+        {
+          "id": "q028",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 5,
+          "top_score": 0.6721321520327768
+        },
+        {
+          "id": "q029",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6867167359153932
+        },
+        {
+          "id": "q030",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7155994745158443
+        },
+        {
+          "id": "q031",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.69598047517458
+        },
+        {
+          "id": "q032",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.6924666237860577
+        },
+        {
+          "id": "q033",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.752831497755721
+        },
+        {
+          "id": "q034",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7237578566491838
+        },
+        {
+          "id": "q035",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7637767446328224
+        },
+        {
+          "id": "q036",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7157657980933909
+        },
+        {
+          "id": "q037",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": 2,
+          "top_score": 0.7258850709389874
+        },
+        {
+          "id": "q038",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7292255230184296
+        },
+        {
+          "id": "q039",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.6850256488261847
+        },
+        {
+          "id": "q040",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7541930748049316
+        },
+        {
+          "id": "q041",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 2,
+          "top_score": 0.7322780241801092
+        },
+        {
+          "id": "q042",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6846532923221808
+        },
+        {
+          "id": "q043",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6898957311855766
+        },
+        {
+          "id": "q044",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.720676306566529
+        },
+        {
+          "id": "q045",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.717149755742535
+        },
+        {
+          "id": "q046",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.6761548085751673
+        },
+        {
+          "id": "q047",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7237663551470789
+        },
+        {
+          "id": "q048",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 1,
+          "top_score": 0.6426602805048759
+        },
+        {
+          "id": "q049",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7445774184503857
+        },
+        {
+          "id": "q050",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 2,
+          "top_score": 0.707235845940638
+        },
+        {
+          "id": "q051",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7423963110327291
+        },
+        {
+          "id": "q052",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7205429845461517
+        },
+        {
+          "id": "q053",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7561962470294025
+        },
+        {
+          "id": "q054",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7309762708844876
+        },
+        {
+          "id": "q055",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.693906732381818
+        },
+        {
+          "id": "q056",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7546753542650841
+        },
+        {
+          "id": "q057",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7213079024333404
+        },
+        {
+          "id": "q058",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7137317504185148
+        },
+        {
+          "id": "q059",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7727226972266541
+        },
+        {
+          "id": "q060",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7754228019113664
+        },
+        {
+          "id": "q061",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7056617370869022
+        },
+        {
+          "id": "q062",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7018742337370752
+        },
+        {
+          "id": "q063",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 4,
+          "top_score": 0.7166826573409595
+        },
+        {
+          "id": "q064",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7105595075724125
+        },
+        {
+          "id": "q065",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 1,
+          "top_score": 0.7393905619444324
+        },
+        {
+          "id": "q066",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7206824922074311
+        },
+        {
+          "id": "q067",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.7183782425310364
+        },
+        {
+          "id": "q068",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6842891731734371
+        },
+        {
+          "id": "q069",
+          "lang": "en",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7332600887710804
+        },
+        {
+          "id": "q070",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 4,
+          "hit_rank": 1,
+          "top_score": 0.730609855436387
+        },
+        {
+          "id": "q071",
+          "lang": "en",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7501571165146579
+        },
+        {
+          "id": "q072",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7140121129111524
+        },
+        {
+          "id": "q073",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.5992809850378714
+        },
+        {
+          "id": "q074",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6953944748026926
+        },
+        {
+          "id": "q075",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7810158470147159
+        },
+        {
+          "id": "q076",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.6649032234006235
+        },
+        {
+          "id": "q077",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.7199036481302727
+        },
+        {
+          "id": "q078",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7283115009888255
+        },
+        {
+          "id": "q079",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6955017109622987
+        },
+        {
+          "id": "q080",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7347495603065457
+        },
+        {
+          "id": "q081",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.7099604279511024
+        },
+        {
+          "id": "q082",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7135280046307677
+        },
+        {
+          "id": "q083",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7416033717339734
+        },
+        {
+          "id": "q084",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.6607029444004495
+        },
+        {
+          "id": "q085",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7358365982825786
+        },
+        {
+          "id": "q086",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.759898727811726
+        },
+        {
+          "id": "q087",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7340895236765822
+        },
+        {
+          "id": "q088",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7174181619334692
+        },
+        {
+          "id": "q089",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7155180971191494
+        },
+        {
+          "id": "q090",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.767105226492227
+        },
+        {
+          "id": "q091",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.666502126466151
+        },
+        {
+          "id": "q092",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.6704862520881766
+        },
+        {
+          "id": "q093",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.6969909204660723
+        },
+        {
+          "id": "q094",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7224734887143994
+        },
+        {
+          "id": "q095",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7260050578104044
+        },
+        {
+          "id": "q096",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 3,
+          "top_score": 0.7366329871301218
+        },
+        {
+          "id": "q097",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7319462062891704
+        },
+        {
+          "id": "q098",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7315013421193945
+        },
+        {
+          "id": "q099",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 1,
+          "top_score": 0.7474389511301914
+        },
+        {
+          "id": "q100",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 1,
+          "top_score": 0.6504770252894079
+        },
+        {
+          "id": "q101",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7070508117135149
+        },
+        {
+          "id": "q102",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.6714796154128502
+        },
+        {
+          "id": "q103",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6791883110842422
+        },
+        {
+          "id": "q104",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6917429284494082
+        },
+        {
+          "id": "q105",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6682405224628782
+        },
+        {
+          "id": "q106",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": 3,
+          "top_score": 0.6296128077124382
+        },
+        {
+          "id": "q107",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7308536763651728
+        },
+        {
+          "id": "q108",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7085934697045855
+        },
+        {
+          "id": "q109",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7034137311016714
+        },
+        {
+          "id": "q110",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7103979929360271
+        },
+        {
+          "id": "q111",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.7383583444050623
+        },
+        {
+          "id": "q112",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6491550233022254
+        },
+        {
+          "id": "q113",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7485025563949546
+        },
+        {
+          "id": "q114",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.692662621549124
+        },
+        {
+          "id": "q115",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7103520522448395
+        },
+        {
+          "id": "q116",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 4,
+          "hit_rank": 3,
+          "top_score": 0.7294771431605349
+        },
+        {
+          "id": "q117",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 2,
+          "top_score": 0.7450773524604574
+        },
+        {
+          "id": "q118",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6674614593417514
+        },
+        {
+          "id": "q119",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 4,
+          "hit_rank": 1,
+          "top_score": 0.7007368269529078
+        },
+        {
+          "id": "q120",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6799330759618682
+        },
+        {
+          "id": "q121",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": 4,
+          "hit_rank": 3,
+          "top_score": 0.7463946524476527
+        },
+        {
+          "id": "q122",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7079327929152267
+        },
+        {
+          "id": "q123",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7214490202506573
+        },
+        {
+          "id": "q124",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7185832019661037
+        },
+        {
+          "id": "q125",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.7396136835706307
+        },
+        {
+          "id": "q126",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7277989570748084
+        }
+      ]
+    },
+    "vector_c1024": {
+      "config": {
+        "chunk_size": 1024,
+        "mode": "vector",
+        "use_ticker": true
+      },
+      "n": 126,
+      "hit@1": {
+        "k": 55,
+        "n": 126,
+        "rate": 0.437,
+        "ci95": [
+          0.353,
+          0.524
+        ]
+      },
+      "hit@3": {
+        "k": 83,
+        "n": 126,
+        "rate": 0.659,
+        "ci95": [
+          0.572,
+          0.736
+        ]
+      },
+      "hit@5": {
+        "k": 100,
+        "n": 126,
+        "rate": 0.794,
+        "ci95": [
+          0.715,
+          0.855
+        ]
+      },
+      "mrr": 0.562,
+      "strict_hit@1": {
+        "k": 37,
+        "n": 126,
+        "rate": 0.294,
+        "ci95": [
+          0.221,
+          0.378
+        ]
+      },
+      "strict_hit@5": {
+        "k": 88,
+        "n": 126,
+        "rate": 0.698,
+        "ci95": [
+          0.613,
+          0.772
+        ]
+      },
+      "strict_mrr": 0.441,
+      "hit@5_by_lang": {
+        "zh": {
+          "k": 65,
+          "n": 84,
+          "rate": 0.774,
+          "ci95": [
+            0.674,
+            0.85
+          ]
+        },
+        "en": {
+          "k": 35,
+          "n": 42,
+          "rate": 0.833,
+          "ci95": [
+            0.694,
+            0.917
+          ]
+        }
+      },
+      "hit@5_by_section": {
+        "1": {
+          "k": 38,
+          "n": 42,
+          "rate": 0.905,
+          "ci95": [
+            0.779,
+            0.962
+          ]
+        },
+        "1A": {
+          "k": 37,
+          "n": 42,
+          "rate": 0.881,
+          "ci95": [
+            0.75,
+            0.948
+          ]
+        },
+        "7": {
+          "k": 25,
+          "n": 42,
+          "rate": 0.595,
+          "ci95": [
+            0.445,
+            0.73
+          ]
+        }
+      },
+      "latency_ms": {
+        "p50": 124.8,
+        "p95": 143.7
+      },
+      "rows": [
+        {
+          "id": "q001",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.6390265863041372
+        },
+        {
+          "id": "q002",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6533894072582727
+        },
+        {
+          "id": "q003",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6624172915002781
+        },
+        {
+          "id": "q004",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 1,
+          "top_score": 0.6756378514540371
+        },
+        {
+          "id": "q005",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6382784243382839
+        },
+        {
+          "id": "q006",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.6504815227933911
+        },
+        {
+          "id": "q007",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.6964148617233907
+        },
+        {
+          "id": "q008",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.724381618020946
+        },
+        {
+          "id": "q009",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 1,
+          "top_score": 0.7652732836278446
+        },
+        {
+          "id": "q010",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7370008857939113
+        },
+        {
+          "id": "q011",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 1,
+          "top_score": 0.6866912769899097
+        },
+        {
+          "id": "q012",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7583889668798819
+        },
+        {
+          "id": "q013",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7138657694409303
+        },
+        {
+          "id": "q014",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.7568710625287749
+        },
+        {
+          "id": "q015",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7068262224691251
+        },
+        {
+          "id": "q016",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.6956757199172693
+        },
+        {
+          "id": "q017",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7126868828637098
+        },
+        {
+          "id": "q018",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7054586551117139
+        },
+        {
+          "id": "q019",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.6607656812549755
+        },
+        {
+          "id": "q020",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6608988543565133
+        },
+        {
+          "id": "q021",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.6553114013716566
+        },
+        {
+          "id": "q022",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6613255355531127
+        },
+        {
+          "id": "q023",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.737483995929991
+        },
+        {
+          "id": "q024",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6671142768491848
+        },
+        {
+          "id": "q025",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7156349200802832
+        },
+        {
+          "id": "q026",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7061706448794797
+        },
+        {
+          "id": "q027",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.6817807433708312
+        },
+        {
+          "id": "q028",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6710998216593228
+        },
+        {
+          "id": "q029",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6802637364594252
+        },
+        {
+          "id": "q030",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7187786659263569
+        },
+        {
+          "id": "q031",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6738240613824497
+        },
+        {
+          "id": "q032",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6831777387909049
+        },
+        {
+          "id": "q033",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.7237763636583466
+        },
+        {
+          "id": "q034",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7341184463973749
+        },
+        {
+          "id": "q035",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7209761564461002
+        },
+        {
+          "id": "q036",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": 5,
+          "top_score": 0.6871173265761582
+        },
+        {
+          "id": "q037",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7169998203571103
+        },
+        {
+          "id": "q038",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": 5,
+          "top_score": 0.7173213565318793
+        },
+        {
+          "id": "q039",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 1,
+          "top_score": 0.6772414964802054
+        },
+        {
+          "id": "q040",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7468736367453268
+        },
+        {
+          "id": "q041",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7388835214509855
+        },
+        {
+          "id": "q042",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6441300566887272
+        },
+        {
+          "id": "q043",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 1,
+          "top_score": 0.6830599850620503
+        },
+        {
+          "id": "q044",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.692285082262124
+        },
+        {
+          "id": "q045",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 3,
+          "top_score": 0.6917764501390191
+        },
+        {
+          "id": "q046",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.6852224811236567
+        },
+        {
+          "id": "q047",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6645744044056189
+        },
+        {
+          "id": "q048",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.6134561409607736
+        },
+        {
+          "id": "q049",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7203077124694619
+        },
+        {
+          "id": "q050",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6842383139076446
+        },
+        {
+          "id": "q051",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7266979770143142
+        },
+        {
+          "id": "q052",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6947192298308866
+        },
+        {
+          "id": "q053",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.723483370016358
+        },
+        {
+          "id": "q054",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6941500963058295
+        },
+        {
+          "id": "q055",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6903359072631304
+        },
+        {
+          "id": "q056",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6976524052697689
+        },
+        {
+          "id": "q057",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": 1,
+          "top_score": 0.706552303350532
+        },
+        {
+          "id": "q058",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6921065997778035
+        },
+        {
+          "id": "q059",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7162822488759611
+        },
+        {
+          "id": "q060",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6684306592384681
+        },
+        {
+          "id": "q061",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7070744124743763
+        },
+        {
+          "id": "q062",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6814720510778075
+        },
+        {
+          "id": "q063",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6987133363970797
+        },
+        {
+          "id": "q064",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 5,
+          "top_score": 0.6818304039587768
+        },
+        {
+          "id": "q065",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 1,
+          "top_score": 0.7023223036616577
+        },
+        {
+          "id": "q066",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.668124188462328
+        },
+        {
+          "id": "q067",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7171439851291324
+        },
+        {
+          "id": "q068",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 5,
+          "hit_rank": 1,
+          "top_score": 0.6529135164360761
+        },
+        {
+          "id": "q069",
+          "lang": "en",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7179719653674234
+        },
+        {
+          "id": "q070",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.699619236076976
+        },
+        {
+          "id": "q071",
+          "lang": "en",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.719264878996376
+        },
+        {
+          "id": "q072",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6998717785131395
+        },
+        {
+          "id": "q073",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.5957143256470175
+        },
+        {
+          "id": "q074",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6742307143702362
+        },
+        {
+          "id": "q075",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 2,
+          "top_score": 0.7295404531166935
+        },
+        {
+          "id": "q076",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 5,
+          "hit_rank": 2,
+          "top_score": 0.6649032234006235
+        },
+        {
+          "id": "q077",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7180169009607051
+        },
+        {
+          "id": "q078",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.707470938728342
+        },
+        {
+          "id": "q079",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6857812700867159
+        },
+        {
+          "id": "q080",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.7179792832580529
+        },
+        {
+          "id": "q081",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.7025886362397702
+        },
+        {
+          "id": "q082",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7009035395551761
+        },
+        {
+          "id": "q083",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7120746348286638
+        },
+        {
+          "id": "q084",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6675653031452484
+        },
+        {
+          "id": "q085",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7219797705139261
+        },
+        {
+          "id": "q086",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7268625910401154
+        },
+        {
+          "id": "q087",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7221291547163348
+        },
+        {
+          "id": "q088",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.7185495804989297
+        },
+        {
+          "id": "q089",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6890725692325861
+        },
+        {
+          "id": "q090",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7465618592877996
+        },
+        {
+          "id": "q091",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6445107987936598
+        },
+        {
+          "id": "q092",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6696733959560179
+        },
+        {
+          "id": "q093",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6802446796935246
+        },
+        {
+          "id": "q094",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 5,
+          "hit_rank": 3,
+          "top_score": 0.6730904412450031
+        },
+        {
+          "id": "q095",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7097725656009193
+        },
+        {
+          "id": "q096",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 2,
+          "top_score": 0.7308790300482585
+        },
+        {
+          "id": "q097",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7143084236671351
+        },
+        {
+          "id": "q098",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6878864893184253
+        },
+        {
+          "id": "q099",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.742106616811467
+        },
+        {
+          "id": "q100",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 5,
+          "top_score": 0.6117824789772994
+        },
+        {
+          "id": "q101",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6857645521091548
+        },
+        {
+          "id": "q102",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 5,
+          "hit_rank": 1,
+          "top_score": 0.6849045556431478
+        },
+        {
+          "id": "q103",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6696654927049676
+        },
+        {
+          "id": "q104",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.6656764834385945
+        },
+        {
+          "id": "q105",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6604051339253626
+        },
+        {
+          "id": "q106",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": 4,
+          "top_score": 0.6170035674671993
+        },
+        {
+          "id": "q107",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7045989488622478
+        },
+        {
+          "id": "q108",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.6916810433493927
+        },
+        {
+          "id": "q109",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6996755757965641
+        },
+        {
+          "id": "q110",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7012233744793341
+        },
+        {
+          "id": "q111",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.726587056854363
+        },
+        {
+          "id": "q112",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.631030025829361
+        },
+        {
+          "id": "q113",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.725441728633777
+        },
+        {
+          "id": "q114",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": 1,
+          "top_score": 0.6680458207946768
+        },
+        {
+          "id": "q115",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6927235209426484
+        },
+        {
+          "id": "q116",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7157828208192984
+        },
+        {
+          "id": "q117",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 2,
+          "top_score": 0.7348428484845879
+        },
+        {
+          "id": "q118",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6448270386927506
+        },
+        {
+          "id": "q119",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6968662583832043
+        },
+        {
+          "id": "q120",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6547177691452395
+        },
+        {
+          "id": "q121",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7329020516468109
+        },
+        {
+          "id": "q122",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6964140730421888
+        },
+        {
+          "id": "q123",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7052001876023263
+        },
+        {
+          "id": "q124",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6822946330417239
+        },
+        {
+          "id": "q125",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7343741185386191
+        },
+        {
+          "id": "q126",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7201741152315486
+        }
+      ]
+    },
+    "hybrid_c512": {
+      "config": {
+        "chunk_size": 512,
+        "mode": "hybrid",
+        "use_ticker": true
+      },
+      "n": 126,
+      "hit@1": {
+        "k": 46,
+        "n": 126,
+        "rate": 0.365,
+        "ci95": [
+          0.286,
+          0.452
+        ]
+      },
+      "hit@3": {
+        "k": 81,
+        "n": 126,
+        "rate": 0.643,
+        "ci95": [
+          0.556,
+          0.721
+        ]
+      },
+      "hit@5": {
+        "k": 98,
+        "n": 126,
+        "rate": 0.778,
+        "ci95": [
+          0.698,
+          0.842
+        ]
+      },
+      "mrr": 0.514,
+      "strict_hit@1": {
+        "k": 30,
+        "n": 126,
+        "rate": 0.238,
+        "ci95": [
+          0.172,
+          0.32
+        ]
+      },
+      "strict_hit@5": {
+        "k": 89,
+        "n": 126,
+        "rate": 0.706,
+        "ci95": [
+          0.622,
+          0.779
+        ]
+      },
+      "strict_mrr": 0.407,
+      "hit@5_by_lang": {
+        "zh": {
+          "k": 60,
+          "n": 84,
+          "rate": 0.714,
+          "ci95": [
+            0.61,
+            0.8
+          ]
+        },
+        "en": {
+          "k": 38,
+          "n": 42,
+          "rate": 0.905,
+          "ci95": [
+            0.779,
+            0.962
+          ]
+        }
+      },
+      "hit@5_by_section": {
+        "1": {
+          "k": 36,
+          "n": 42,
+          "rate": 0.857,
+          "ci95": [
+            0.722,
+            0.933
+          ]
+        },
+        "1A": {
+          "k": 33,
+          "n": 42,
+          "rate": 0.786,
+          "ci95": [
+            0.641,
+            0.883
+          ]
+        },
+        "7": {
+          "k": 29,
+          "n": 42,
+          "rate": 0.69,
+          "ci95": [
+            0.54,
+            0.809
+          ]
+        }
+      },
+      "latency_ms": {
+        "p50": 135.6,
+        "p95": 187.4
+      },
+      "rows": [
+        {
+          "id": "q001",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.673852376923266
+        },
+        {
+          "id": "q002",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.6710477428123894
+        },
+        {
+          "id": "q003",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7340714092699308
+        },
+        {
+          "id": "q004",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.6969918344323885
+        },
+        {
+          "id": "q005",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.728425419700729
+        },
+        {
+          "id": "q006",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6802052703734356
+        },
+        {
+          "id": "q007",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.7017373630807568
+        },
+        {
+          "id": "q008",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.7084198187659249
+        },
+        {
+          "id": "q009",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7494727410373888
+        },
+        {
+          "id": "q010",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7474631871763616
+        },
+        {
+          "id": "q011",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 2,
+          "top_score": 0.7491514391543139
+        },
+        {
+          "id": "q012",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7623932761001049
+        },
+        {
+          "id": "q013",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7860033835244338
+        },
+        {
+          "id": "q014",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7558523295839303
+        },
+        {
+          "id": "q015",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.71600466522663
+        },
+        {
+          "id": "q016",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7102226297950428
+        },
+        {
+          "id": "q017",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.7253794229068291
+        },
+        {
+          "id": "q018",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.716391852114367
+        },
+        {
+          "id": "q019",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.6656497810770138
+        },
+        {
+          "id": "q020",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7250193565649282
+        },
+        {
+          "id": "q021",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6693404226226615
+        },
+        {
+          "id": "q022",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6957363865949391
+        },
+        {
+          "id": "q023",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7488018438476131
+        },
+        {
+          "id": "q024",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": 2,
+          "top_score": 0.7066124444150146
+        },
+        {
+          "id": "q025",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 1,
+          "top_score": 0.7279352270333916
+        },
+        {
+          "id": "q026",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7212776357842504
+        },
+        {
+          "id": "q027",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7374614460918146
+        },
+        {
+          "id": "q028",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6721321520327768
+        },
+        {
+          "id": "q029",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6867167359153932
+        },
+        {
+          "id": "q030",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7155994745158443
+        },
+        {
+          "id": "q031",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.69598047517458
+        },
+        {
+          "id": "q032",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6924666237860577
+        },
+        {
+          "id": "q033",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.752831497755721
+        },
+        {
+          "id": "q034",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7237578566491838
+        },
+        {
+          "id": "q035",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7637767446328224
+        },
+        {
+          "id": "q036",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 1,
+          "top_score": 0.7157657980933909
+        },
+        {
+          "id": "q037",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 5,
+          "hit_rank": 4,
+          "top_score": 0.7258850709389874
+        },
+        {
+          "id": "q038",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7292255230184296
+        },
+        {
+          "id": "q039",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 2,
+          "top_score": 0.6850256488261847
+        },
+        {
+          "id": "q040",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7541930748049316
+        },
+        {
+          "id": "q041",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 2,
+          "top_score": 0.7322780241801092
+        },
+        {
+          "id": "q042",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6846532923221808
+        },
+        {
+          "id": "q043",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6898957311855766
+        },
+        {
+          "id": "q044",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.720676306566529
+        },
+        {
+          "id": "q045",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.717149755742535
+        },
+        {
+          "id": "q046",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 5,
+          "top_score": 0.6761548085751673
+        },
+        {
+          "id": "q047",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7237663551470789
+        },
+        {
+          "id": "q048",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 2,
+          "top_score": 0.6426602805048759
+        },
+        {
+          "id": "q049",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7445774184503857
+        },
+        {
+          "id": "q050",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": 5,
+          "top_score": 0.707235845940638
+        },
+        {
+          "id": "q051",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7423963110327291
+        },
+        {
+          "id": "q052",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7205429845461517
+        },
+        {
+          "id": "q053",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7561962470294025
+        },
+        {
+          "id": "q054",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7309762708844876
+        },
+        {
+          "id": "q055",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.693906732381818
+        },
+        {
+          "id": "q056",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7546753542650841
+        },
+        {
+          "id": "q057",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": 3,
+          "top_score": 0.7213079024333404
+        },
+        {
+          "id": "q058",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7137317504185148
+        },
+        {
+          "id": "q059",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7727226972266541
+        },
+        {
+          "id": "q060",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7754228019113664
+        },
+        {
+          "id": "q061",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7056617370869022
+        },
+        {
+          "id": "q062",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7018742337370752
+        },
+        {
+          "id": "q063",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7166826573409595
+        },
+        {
+          "id": "q064",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.7105595075724125
+        },
+        {
+          "id": "q065",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7393905619444324
+        },
+        {
+          "id": "q066",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7206824922074311
+        },
+        {
+          "id": "q067",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7183782425310364
+        },
+        {
+          "id": "q068",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.6842891731734371
+        },
+        {
+          "id": "q069",
+          "lang": "en",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7332600887710804
+        },
+        {
+          "id": "q070",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": 1,
+          "top_score": 0.730609855436387
+        },
+        {
+          "id": "q071",
+          "lang": "en",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7501571165146579
+        },
+        {
+          "id": "q072",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7140121129111524
+        },
+        {
+          "id": "q073",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.5992809850378714
+        },
+        {
+          "id": "q074",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.6953944748026926
+        },
+        {
+          "id": "q075",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7810158470147159
+        },
+        {
+          "id": "q076",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6649032234006235
+        },
+        {
+          "id": "q077",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7199036481302727
+        },
+        {
+          "id": "q078",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7283115009888255
+        },
+        {
+          "id": "q079",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6955017109622987
+        },
+        {
+          "id": "q080",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7347495603065457
+        },
+        {
+          "id": "q081",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7099604279511024
+        },
+        {
+          "id": "q082",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7135280046307677
+        },
+        {
+          "id": "q083",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7416033717339734
+        },
+        {
+          "id": "q084",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6607029444004495
+        },
+        {
+          "id": "q085",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7358365982825786
+        },
+        {
+          "id": "q086",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.759898727811726
+        },
+        {
+          "id": "q087",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7340895236765822
+        },
+        {
+          "id": "q088",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7174181619334692
+        },
+        {
+          "id": "q089",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7155180971191494
+        },
+        {
+          "id": "q090",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.767105226492227
+        },
+        {
+          "id": "q091",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.666502126466151
+        },
+        {
+          "id": "q092",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.6704862520881766
+        },
+        {
+          "id": "q093",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6969909204660723
+        },
+        {
+          "id": "q094",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 2,
+          "top_score": 0.7224734887143994
+        },
+        {
+          "id": "q095",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7260050578104044
+        },
+        {
+          "id": "q096",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7366329871301218
+        },
+        {
+          "id": "q097",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7319462062891704
+        },
+        {
+          "id": "q098",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7315013421193945
+        },
+        {
+          "id": "q099",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 1,
+          "top_score": 0.7474389511301914
+        },
+        {
+          "id": "q100",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 5,
+          "hit_rank": 1,
+          "top_score": 0.6504770252894079
+        },
+        {
+          "id": "q101",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7070508117135149
+        },
+        {
+          "id": "q102",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 5,
+          "hit_rank": 3,
+          "top_score": 0.6714796154128502
+        },
+        {
+          "id": "q103",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6791883110842422
+        },
+        {
+          "id": "q104",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.6917429284494082
+        },
+        {
+          "id": "q105",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6682405224628782
+        },
+        {
+          "id": "q106",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": 5,
+          "top_score": 0.6296128077124382
+        },
+        {
+          "id": "q107",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7308536763651728
+        },
+        {
+          "id": "q108",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7085934697045855
+        },
+        {
+          "id": "q109",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.7034137311016714
+        },
+        {
+          "id": "q110",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7103979929360271
+        },
+        {
+          "id": "q111",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7383583444050623
+        },
+        {
+          "id": "q112",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.6491550233022254
+        },
+        {
+          "id": "q113",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7485025563949546
+        },
+        {
+          "id": "q114",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 5,
+          "hit_rank": 3,
+          "top_score": 0.692662621549124
+        },
+        {
+          "id": "q115",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7103520522448395
+        },
+        {
+          "id": "q116",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7294771431605349
+        },
+        {
+          "id": "q117",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 5,
+          "hit_rank": 2,
+          "top_score": 0.7450773524604574
+        },
+        {
+          "id": "q118",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6674614593417514
+        },
+        {
+          "id": "q119",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7007368269529078
+        },
+        {
+          "id": "q120",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6799330759618682
+        },
+        {
+          "id": "q121",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7463946524476527
+        },
+        {
+          "id": "q122",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7079327929152267
+        },
+        {
+          "id": "q123",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7214490202506573
+        },
+        {
+          "id": "q124",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": 5,
+          "hit_rank": 1,
+          "top_score": 0.7185832019661037
+        },
+        {
+          "id": "q125",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7396136835706307
+        },
+        {
+          "id": "q126",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": 5,
+          "top_score": 0.7277989570748084
+        }
+      ]
+    },
+    "vector_c512_noticker": {
+      "config": {
+        "chunk_size": 512,
+        "mode": "vector",
+        "use_ticker": false
+      },
+      "n": 126,
+      "hit@1": {
+        "k": 58,
+        "n": 126,
+        "rate": 0.46,
+        "ci95": [
+          0.376,
+          0.547
+        ]
+      },
+      "hit@3": {
+        "k": 94,
+        "n": 126,
+        "rate": 0.746,
+        "ci95": [
+          0.664,
+          0.814
+        ]
+      },
+      "hit@5": {
+        "k": 108,
+        "n": 126,
+        "rate": 0.857,
+        "ci95": [
+          0.785,
+          0.908
+        ]
+      },
+      "mrr": 0.61,
+      "strict_hit@1": {
+        "k": 38,
+        "n": 126,
+        "rate": 0.302,
+        "ci95": [
+          0.228,
+          0.387
+        ]
+      },
+      "strict_hit@5": {
+        "k": 101,
+        "n": 126,
+        "rate": 0.802,
+        "ci95": [
+          0.723,
+          0.862
+        ]
+      },
+      "strict_mrr": 0.493,
+      "hit@5_by_lang": {
+        "zh": {
+          "k": 71,
+          "n": 84,
+          "rate": 0.845,
+          "ci95": [
+            0.753,
+            0.907
+          ]
+        },
+        "en": {
+          "k": 37,
+          "n": 42,
+          "rate": 0.881,
+          "ci95": [
+            0.75,
+            0.948
+          ]
+        }
+      },
+      "hit@5_by_section": {
+        "1": {
+          "k": 41,
+          "n": 42,
+          "rate": 0.976,
+          "ci95": [
+            0.877,
+            0.996
+          ]
+        },
+        "1A": {
+          "k": 36,
+          "n": 42,
+          "rate": 0.857,
+          "ci95": [
+            0.722,
+            0.933
+          ]
+        },
+        "7": {
+          "k": 31,
+          "n": 42,
+          "rate": 0.738,
+          "ci95": [
+            0.589,
+            0.847
+          ]
+        }
+      },
+      "latency_ms": {
+        "p50": 132.8,
+        "p95": 142.1
+      },
+      "rows": [
+        {
+          "id": "q001",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.673852376923266
+        },
+        {
+          "id": "q002",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6710477428123894
+        },
+        {
+          "id": "q003",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7340714092699308
+        },
+        {
+          "id": "q004",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6969918344323885
+        },
+        {
+          "id": "q005",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.728425419700729
+        },
+        {
+          "id": "q006",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6802052703734356
+        },
+        {
+          "id": "q007",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7017373630807568
+        },
+        {
+          "id": "q008",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7084198187659249
+        },
+        {
+          "id": "q009",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7494727410373888
+        },
+        {
+          "id": "q010",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.7474631871763616
+        },
+        {
+          "id": "q011",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 4,
+          "top_score": 0.7491514391543139
+        },
+        {
+          "id": "q012",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7623932761001049
+        },
+        {
+          "id": "q013",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7860033835244338
+        },
+        {
+          "id": "q014",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7558523295839303
+        },
+        {
+          "id": "q015",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.71600466522663
+        },
+        {
+          "id": "q016",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7102226297950428
+        },
+        {
+          "id": "q017",
+          "lang": "en",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7253794229068291
+        },
+        {
+          "id": "q018",
+          "lang": "zh",
+          "ticker": "AAPL",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.716391852114367
+        },
+        {
+          "id": "q019",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6656497810770138
+        },
+        {
+          "id": "q020",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7250193565649282
+        },
+        {
+          "id": "q021",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.6693404226226615
+        },
+        {
+          "id": "q022",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.6957363865949391
+        },
+        {
+          "id": "q023",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7488018438476131
+        },
+        {
+          "id": "q024",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1",
+          "strict_rank": 5,
+          "hit_rank": 1,
+          "top_score": 0.7066124444150146
+        },
+        {
+          "id": "q025",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7279352270333916
+        },
+        {
+          "id": "q026",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7212776357842504
+        },
+        {
+          "id": "q027",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7374614460918146
+        },
+        {
+          "id": "q028",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 5,
+          "top_score": 0.6721321520327768
+        },
+        {
+          "id": "q029",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6867167359153932
+        },
+        {
+          "id": "q030",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7155994745158443
+        },
+        {
+          "id": "q031",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.69598047517458
+        },
+        {
+          "id": "q032",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.6924666237860577
+        },
+        {
+          "id": "q033",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.752831497755721
+        },
+        {
+          "id": "q034",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7237578566491838
+        },
+        {
+          "id": "q035",
+          "lang": "en",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7637767446328224
+        },
+        {
+          "id": "q036",
+          "lang": "zh",
+          "ticker": "AMZN",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7157657980933909
+        },
+        {
+          "id": "q037",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": 2,
+          "top_score": 0.7258850709389874
+        },
+        {
+          "id": "q038",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7292255230184296
+        },
+        {
+          "id": "q039",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.6850256488261847
+        },
+        {
+          "id": "q040",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7541930748049316
+        },
+        {
+          "id": "q041",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 2,
+          "top_score": 0.7322780241801092
+        },
+        {
+          "id": "q042",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6846532923221808
+        },
+        {
+          "id": "q043",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6898957311855766
+        },
+        {
+          "id": "q044",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.720676306566529
+        },
+        {
+          "id": "q045",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.717149755742535
+        },
+        {
+          "id": "q046",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.6761548085751673
+        },
+        {
+          "id": "q047",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7237663551470789
+        },
+        {
+          "id": "q048",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 1,
+          "top_score": 0.6426602805048759
+        },
+        {
+          "id": "q049",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7445774184503857
+        },
+        {
+          "id": "q050",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 2,
+          "top_score": 0.707235845940638
+        },
+        {
+          "id": "q051",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7423963110327291
+        },
+        {
+          "id": "q052",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7205429845461517
+        },
+        {
+          "id": "q053",
+          "lang": "en",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7561962470294025
+        },
+        {
+          "id": "q054",
+          "lang": "zh",
+          "ticker": "GOOGL",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7309762708844876
+        },
+        {
+          "id": "q055",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.693906732381818
+        },
+        {
+          "id": "q056",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7546753542650841
+        },
+        {
+          "id": "q057",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7213079024333404
+        },
+        {
+          "id": "q058",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7137317504185148
+        },
+        {
+          "id": "q059",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7727226972266541
+        },
+        {
+          "id": "q060",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7754228019113664
+        },
+        {
+          "id": "q061",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7056617370869022
+        },
+        {
+          "id": "q062",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7018742337370752
+        },
+        {
+          "id": "q063",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 4,
+          "top_score": 0.7166826573409595
+        },
+        {
+          "id": "q064",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7105595075724125
+        },
+        {
+          "id": "q065",
+          "lang": "en",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": 1,
+          "top_score": 0.7393905619444324
+        },
+        {
+          "id": "q066",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7206824922074311
+        },
+        {
+          "id": "q067",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.7183782425310364
+        },
+        {
+          "id": "q068",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6842891731734371
+        },
+        {
+          "id": "q069",
+          "lang": "en",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7332600887710804
+        },
+        {
+          "id": "q070",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 4,
+          "hit_rank": 1,
+          "top_score": 0.730609855436387
+        },
+        {
+          "id": "q071",
+          "lang": "en",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7501571165146579
+        },
+        {
+          "id": "q072",
+          "lang": "zh",
+          "ticker": "META",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7140121129111524
+        },
+        {
+          "id": "q073",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.5992809850378714
+        },
+        {
+          "id": "q074",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6953944748026926
+        },
+        {
+          "id": "q075",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7810158470147159
+        },
+        {
+          "id": "q076",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.6649032234006235
+        },
+        {
+          "id": "q077",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.7199036481302727
+        },
+        {
+          "id": "q078",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7283115009888255
+        },
+        {
+          "id": "q079",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6955017109622987
+        },
+        {
+          "id": "q080",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7347495603065457
+        },
+        {
+          "id": "q081",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.7099604279511024
+        },
+        {
+          "id": "q082",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7135280046307677
+        },
+        {
+          "id": "q083",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7416033717339734
+        },
+        {
+          "id": "q084",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "1A",
+          "strict_rank": 5,
+          "hit_rank": 5,
+          "top_score": 0.6607029444004495
+        },
+        {
+          "id": "q085",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7358365982825786
+        },
+        {
+          "id": "q086",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.759898727811726
+        },
+        {
+          "id": "q087",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7340895236765822
+        },
+        {
+          "id": "q088",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7174181619334692
+        },
+        {
+          "id": "q089",
+          "lang": "en",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7155180971191494
+        },
+        {
+          "id": "q090",
+          "lang": "zh",
+          "ticker": "MSFT",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.767105226492227
+        },
+        {
+          "id": "q091",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.666502126466151
+        },
+        {
+          "id": "q092",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.6704862520881766
+        },
+        {
+          "id": "q093",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.6969909204660723
+        },
+        {
+          "id": "q094",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7224734887143994
+        },
+        {
+          "id": "q095",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7260050578104044
+        },
+        {
+          "id": "q096",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 3,
+          "top_score": 0.7366329871301218
+        },
+        {
+          "id": "q097",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7319462062891704
+        },
+        {
+          "id": "q098",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7315013421193945
+        },
+        {
+          "id": "q099",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 1,
+          "top_score": 0.7474389511301914
+        },
+        {
+          "id": "q100",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 1,
+          "top_score": 0.6504770252894079
+        },
+        {
+          "id": "q101",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.7070508117135149
+        },
+        {
+          "id": "q102",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "1A",
+          "strict_rank": 4,
+          "hit_rank": 1,
+          "top_score": 0.6714796154128502
+        },
+        {
+          "id": "q103",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.6791883110842422
+        },
+        {
+          "id": "q104",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6917429284494082
+        },
+        {
+          "id": "q105",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.6682405224628782
+        },
+        {
+          "id": "q106",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": 3,
+          "top_score": 0.6296128077124382
+        },
+        {
+          "id": "q107",
+          "lang": "en",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7308536763651728
+        },
+        {
+          "id": "q108",
+          "lang": "zh",
+          "ticker": "NVDA",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7085934697045855
+        },
+        {
+          "id": "q109",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7034137311016714
+        },
+        {
+          "id": "q110",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7103979929360271
+        },
+        {
+          "id": "q111",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.7383583444050623
+        },
+        {
+          "id": "q112",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6491550233022254
+        },
+        {
+          "id": "q113",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.7485025563949546
+        },
+        {
+          "id": "q114",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1",
+          "strict_rank": 2,
+          "hit_rank": 1,
+          "top_score": 0.692662621549124
+        },
+        {
+          "id": "q115",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7103520522448395
+        },
+        {
+          "id": "q116",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 4,
+          "hit_rank": 3,
+          "top_score": 0.7294771431605349
+        },
+        {
+          "id": "q117",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 3,
+          "hit_rank": 2,
+          "top_score": 0.7450773524604574
+        },
+        {
+          "id": "q118",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6674614593417514
+        },
+        {
+          "id": "q119",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 4,
+          "hit_rank": 1,
+          "top_score": 0.7007368269529078
+        },
+        {
+          "id": "q120",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "1A",
+          "strict_rank": 1,
+          "hit_rank": 1,
+          "top_score": 0.6799330759618682
+        },
+        {
+          "id": "q121",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": 4,
+          "hit_rank": 3,
+          "top_score": 0.7463946524476527
+        },
+        {
+          "id": "q122",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7079327929152267
+        },
+        {
+          "id": "q123",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": 3,
+          "hit_rank": 3,
+          "top_score": 0.7214490202506573
+        },
+        {
+          "id": "q124",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": 2,
+          "hit_rank": 2,
+          "top_score": 0.7185832019661037
+        },
+        {
+          "id": "q125",
+          "lang": "en",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": 4,
+          "hit_rank": 4,
+          "top_score": 0.7396136835706307
+        },
+        {
+          "id": "q126",
+          "lang": "zh",
+          "ticker": "TSLA",
+          "section": "7",
+          "strict_rank": null,
+          "hit_rank": null,
+          "top_score": 0.7277989570748084
+        }
+      ]
+    }
+  },
+  "refusal": {
+    "deterministic_unknown_ticker": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0,
+      "ci95": [
+        0.566,
+        1.0
+      ]
+    },
+    "top_score_answerable": {
+      "min": 0.599,
+      "median": 0.718,
+      "max": 0.786
+    },
+    "top_score_unanswerable": {
+      "min": 0.489,
+      "median": 0.657,
+      "max": 0.702
+    },
+    "auroc": 0.895,
+    "at_default_threshold": {
+      "threshold": 0.6,
+      "answerable_kept": {
+        "k": 125,
+        "n": 126,
+        "rate": 0.992,
+        "ci95": [
+          0.956,
+          0.999
+        ]
+      },
+      "unanswerable_refused": {
+        "k": 1,
+        "n": 5,
+        "rate": 0.2,
+        "ci95": [
+          0.036,
+          0.624
+        ]
+      },
+      "balanced_acc": 0.596
+    },
+    "best_threshold_in_sample": {
+      "threshold": 0.703,
+      "answerable_kept": {
+        "k": 87,
+        "n": 126,
+        "rate": 0.69,
+        "ci95": [
+          0.605,
+          0.765
+        ]
+      },
+      "unanswerable_refused": {
+        "k": 5,
+        "n": 5,
+        "rate": 1.0,
+        "ci95": [
+          0.566,
+          1.0
+        ]
+      },
+      "balanced_acc": 0.845
+    },
+    "note": "best_threshold 在同一批题上选出，属于样本内最优，偏乐观；unanswerable 只有 5 题。"
+  }
+}

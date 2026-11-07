@@ -15,7 +15,7 @@
     - [2. 配置环境变量](#2-配置环境变量)
     - [3. 启动服务](#3-启动服务)
     - [4. 命令行模式](#4-命令行模式)
-    - [5. 构建 RAG 知识库（可选）](#5-构建-rag-知识库可选)
+    - [5. 构建财报 RAG（可选）](#5-构建财报-rag可选)
   - [配置说明](#配置说明)
   - [目录结构](#目录结构)
   - [API 概览](#api-概览)
@@ -45,7 +45,7 @@ FinGent 希望解决普通投资者常见的三个问题：
 | **可解释推理链** | 每个 Agent 的思维链、工具调用、原始数据全部可视化 |
 | **内置回测引擎** | 基于 Backtrader，支持同步回测与 SSE 流式回测 |
 | **记忆与自进化** | Redis 对话记忆 + SQLite 长期记忆；用户反馈动态调整 Agent 权重 |
-| **RAG 金融知识库** | 本地 ChromaDB + Qwen Embedding，支持金融术语与指标检索 |
+| **财报 RAG** | SEC 10-K 原文（业务 / 风险因素 / MD&A）→ LlamaIndex 切分 → 本地 Ollama bge-m3 嵌入 → Chroma；元数据与时间点过滤、混合检索、带 [E#] 编号的证据输出，配确定性检索评测 |
 | **A 股 / 美股双市场** | 自动识别市场类型，akshare / yfinance / FMP / Tiingo 多源适配 |
 | **国产模型优先** | 默认通义千问（OpenAI 兼容接口），`.env` 可切换任意兼容模型或中转（如 opencode zen），支持多模型切换 |
 
@@ -80,7 +80,7 @@ FinGent 采用六层架构，层间通过明确的数据契约交互：
 └─────────────────────────────────────────────────────────┘
     │
     ▼
-持久化层: Redis (L1 对话记忆) + SQLite (L3 长期记忆) + ChromaDB (RAG 向量库)
+持久化层: Redis (L1 对话记忆) + SQLite (L3 长期记忆) + ChromaDB (财报 RAG 向量库)
 ```
 
 一条典型请求的生命周期：
@@ -120,7 +120,7 @@ FinGent 采用六层架构，层间通过明确的数据契约交互：
 # 后端依赖（Python 3.12，由 uv 自动管理）
 uv sync
 
-# 可选依赖组：RAG 向量库（torch/chromadb）、回测（backtrader）、开发测试
+# 可选依赖组：财报 RAG（llama-index/chromadb，嵌入走本地 Ollama）、回测（backtrader）、开发测试
 uv sync --group rag
 uv sync --group backtest
 uv sync --group dev
@@ -165,11 +165,18 @@ uv run python main.py                          # 交互式模式
 uv run python main.py "分析AAPL值得买吗"      # 单次查询
 ```
 
-### 5. 构建 RAG 知识库（可选，需先 uv sync --group rag）
+### 5. 构建财报 RAG（可选）
 
 ```bash
-uv run python RAG/build_db.py
+uv sync --group rag
+ollama pull bge-m3                                  # 本地嵌入模型（约 1.2GB）
+uv run python -m RAG.sec_corpus                     # 抓取 NVDA/MSFT/AAPL 近 2 份 10-K 并切章节
+uv run python -m RAG.build_index                    # 建索引（chunk 512），约 35s
+uv run python -m RAG.build_index --chunk-size 1024  # 评测对比用（可选）
+uv run python -m Eval.rag_eval run                  # 检索评测，报告写入 Eval/rag/reports/
 ```
+
+方案、选型数据与评测结果见 [docs/RAG_TODO.md](docs/RAG_TODO.md)。
 
 ---
 
@@ -234,9 +241,10 @@ FinGent/
 │   ├── risk_tools.py          # 风险计算工具
 │   └── sentiment_tools.py     # 舆情分析工具
 │
-├── RAG/                       # RAG 金融知识库
-│   ├── build_db.py
-│   └── db_operations.py
+├── RAG/                       # 财报 RAG（LlamaIndex）
+│   ├── sec_corpus.py          # SEC 10-K 抓取与章节抽取
+│   ├── build_index.py         # 切分 / 嵌入 / Chroma 建库 + manifest
+│   └── retriever.py           # 过滤 + 向量/混合检索 → Evidence
 │
 ├── Trade/                     # 回测引擎层
 │   ├── runner.py
@@ -303,7 +311,7 @@ FinGent/
 
 | Agent | 角色 | 核心能力 | 代表工具 |
 |-------|------|---------|---------|
-| **TECHNICAL_NERD** | 技术面分析师 | 量价分析、散庄博弈、筹码分布 | `get_stock_price`、`search_financial_knowledge` |
+| **TECHNICAL_NERD** | 技术面分析师 | 量价分析、散庄博弈、筹码分布 | `get_stock_price`、`bocha_search` |
 | **Morefit** | 基本面分析师 | Mini-Business 拆解、安全边际估值 | `get_stock_financial_statements`、`get_stock_company_info` |
 | **RiskManager** | 风控分析师 | VaR、波动率、最大回撤、凯利仓位 | `calculate_var`、`calculate_max_drawdown`、`kelly_position_sizing` |
 | **SentimentAnalyzer** | 舆情分析师 | 新闻情绪、市场温度、逆向信号 | `search_news_sentiment`、`analyze_market_sentiment` |
@@ -356,8 +364,9 @@ npm run build
 
 ## 数据集与模型
 
-- 金融知识数据集：[deepseek-fin](https://www.modelscope.cn/datasets/jwangkun/deepseek-fin)
-- Embedding 模型：[Qwen/Qwen3-Embedding-0.6B](https://www.modelscope.cn/models/Qwen/Qwen3-Embedding-0.6B/summary)
+- 财报语料：SEC EDGAR 10-K 原文（[data.sec.gov](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)），本地缓存不入库
+- Embedding 模型：[BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3)（经 Ollama 本地运行）
+- 旧版 RAG（deepseek-fin 通用问答 + Qwen3-Embedding）已于 2026-10-18 移除，原因见 docs/RAG_TODO.md
 
 ---
 

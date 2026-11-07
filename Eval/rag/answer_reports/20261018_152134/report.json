@@ -1,0 +1,2616 @@
+{
+  "created_at": "2026-10-18T15:21:34",
+  "k": 4,
+  "embed_model": "bge-m3",
+  "golden": {
+    "path": "/Users/lishanyi/Documents/projects/FinGent/Eval/rag/golden_v1.json",
+    "version": "v1",
+    "generator": "qwen2.5:7b@http://localhost:11434/v1"
+  },
+  "reviewed": 0,
+  "judge_runs": 2,
+  "versions": {
+    "ragas": "0.3.1",
+    "llama_index": "0.14.25"
+  },
+  "cache_key": "c4e496319f3a",
+  "summary": {
+    "judge_model": "deepseek-v4-pro",
+    "gen_model": "deepseek-v4-flash",
+    "n_questions": 45,
+    "citation_valid_rate": {
+      "mean": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "n": 45,
+      "nan_rate": 0.0
+    },
+    "citation_no_citation_rate": 0.0,
+    "citation_invalid_total": 0,
+    "retrieval_hit@4": 0.778,
+    "retrieval_empty": 0,
+    "arms": {
+      "rag": {
+        "answer_relevancy": {
+          "mean": 0.635,
+          "ci95": [
+            0.518,
+            0.736
+          ],
+          "n": 45,
+          "nan_rate": 0.0
+        },
+        "context_recall": {
+          "mean": 0.844,
+          "ci95": [
+            0.733,
+            0.933
+          ],
+          "n": 45,
+          "nan_rate": 0.0
+        },
+        "factual_correctness_recall": {
+          "mean": 0.307,
+          "ci95": [
+            0.191,
+            0.429
+          ],
+          "n": 45,
+          "nan_rate": 0.0
+        },
+        "faithfulness": {
+          "mean": 0.867,
+          "ci95": [
+            0.791,
+            0.936
+          ],
+          "n": 45,
+          "nan_rate": 0.0
+        }
+      },
+      "norag": {
+        "answer_relevancy": {
+          "mean": 0.669,
+          "ci95": [
+            0.558,
+            0.777
+          ],
+          "n": 45,
+          "nan_rate": 0.0
+        },
+        "factual_correctness_f1": {
+          "mean": 0.036,
+          "ci95": [
+            0.013,
+            0.064
+          ],
+          "n": 44,
+          "nan_rate": 0.022
+        }
+      }
+    },
+    "judge_variance": {
+      "rag": {
+        "answer_relevancy": {
+          "mean_abs_diff": 0.013,
+          "max_abs_diff": 0.125,
+          "n": 30
+        },
+        "context_recall": {
+          "mean_abs_diff": 0.031,
+          "max_abs_diff": 1.0,
+          "n": 32
+        },
+        "factual_correctness_recall": {
+          "mean_abs_diff": 0.115,
+          "max_abs_diff": 1.0,
+          "n": 25
+        },
+        "faithfulness": {
+          "mean_abs_diff": 0.147,
+          "max_abs_diff": 1.0,
+          "n": 30
+        }
+      },
+      "norag": {
+        "answer_relevancy": {
+          "mean_abs_diff": null,
+          "max_abs_diff": null,
+          "n": 0
+        },
+        "factual_correctness_f1": {
+          "mean_abs_diff": null,
+          "max_abs_diff": null,
+          "n": 0
+        }
+      }
+    },
+    "answer_relevancy_non_refusal": {
+      "rag": {
+        "mean": 0.816,
+        "ci95": [
+          0.751,
+          0.863
+        ],
+        "n": 35,
+        "nan_rate": 0.0
+      },
+      "excluded_rag": 10,
+      "norag": {
+        "mean": 0.685,
+        "ci95": [
+          0.57,
+          0.79
+        ],
+        "n": 44,
+        "nan_rate": 0.0
+      },
+      "excluded_norag": 1,
+      "faithfulness_rag": {
+        "mean": 0.891,
+        "ci95": [
+          0.808,
+          0.956
+        ],
+        "n": 35,
+        "nan_rate": 0.0
+      },
+      "excluded_faithfulness_rag": 10
+    }
+  },
+  "per_question": [
+    {
+      "id": "q001",
+      "lang": "zh",
+      "question": "苹果公司在产品和服务的竞争中，哪些因素对其成功至关重要？",
+      "reference": "Principal competitive factors important to the Company include price, product and service features (including security features), relative price and performance, product and service quality and reliability, design innovation, a strong third-party software and accessories ecosystem, marketing and distribution capability, service and support, and corporate reputation.",
+      "retrieval_hit_rank": 2,
+      "citations": {
+        "retrieved": [
+          "E58",
+          "E47",
+          "E13",
+          "E3"
+        ],
+        "cited": [
+          "E47",
+          "E58"
+        ],
+        "valid": [
+          "E47",
+          "E58"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "苹果能否成功竞争，在很大程度上取决于能否持续、及时地向市场推出创新的产品、服务和新技术 [E47][E58]。对其重要的主要竞争因素包括价格、产品和服务特性（含安全特性）、相对价格与性能、产品和服务质量与可靠性，以及设计与技术创新 [E47]。公司还需成功管理产品的频繁推出与过渡，并持续增强现有产品和服务、刺激客户对新品和升级产品的需求 [E58]。此外，新产品和服务推出的成功还取决于公司能否招募并留住高技能人员，以及新产品、服务和技术的及时成功开发与市场接受度 [E58]。",
+      "norag_answer": "苹果在产品和服务的竞争中，成功关键因素主要包括：软硬件深度整合与自研芯片带来的性能和体验优势；iPhone、Mac、iPad、Watch及服务构成的无缝生态，提高了用户黏性和转换成本；强调设计、易用性和品牌溢价的高端定位；强大的供应链管理、零售渠道和营销能力；以及App Store、iCloud、订阅服务等带来的服务收入。隐私与安全叙事、持续创新能力也很重要。以上是基于公开信息的概括，并非苹果内部披露的唯一成功因素。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.8842190023443024,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.9473145612334379,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.8842190023443024,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.5
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q002",
+      "lang": "zh",
+      "question": "苹果公司在2025年的净销售额中，通过直接和间接渠道分别占多少比例？",
+      "reference": "During 2025, the Company’s net sales through its direct and indirect distribution channels accounted for 40% and 60%, respectively, of total net sales.",
+      "retrieval_hit_rank": 2,
+      "citations": {
+        "retrieved": [
+          "E82",
+          "E47",
+          "E3",
+          "E84"
+        ],
+        "cited": [
+          "E47",
+          "E3"
+        ],
+        "valid": [
+          "E47",
+          "E3"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "根据年报披露，2025年苹果公司通过直接渠道实现的净销售额占总净销售额的40%，通过间接渠道实现的净销售额占60% [E47]。作为对比，2024年这两个比例分别为38%和62% [E3]，说明2025年直接渠道的占比比上一年略有上升。",
+      "norag_answer": "苹果在2025财年（截至2025年9月27日）的10-K中说明，销售主要通过直接渠道（零售店、在线商店、直销团队）和间接渠道（运营商、批发商、零售商、经销商）进行，但我未见其披露直接/间接渠道各自占净销售额的精确百分比。因此无法可靠给出“分别占多少比例”。如需精确数字，应查阅该年度10-K的MD&A及附注，确认是否有新增的渠道拆分披露。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.9455035756887368,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.0,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": null,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q003",
+      "lang": "en",
+      "question": "Where can investors find Apple Inc.'s filings with the U.S. Securities and Exchange Commission?",
+      "reference": "The Company’s Annual Reports on Form 10-K, Quarterly Reports on Form 10-Q, Current Reports on Form 8-K, and amendments to reports filed pursuant to Sections 13(a) and 15(d) of the Securities Exchange Act of 1934, as amended (“Exchange Act”), are filed with the U.S. Securities and Exchange Commission (“SEC”).",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E51",
+          "E7",
+          "E46",
+          "E2"
+        ],
+        "cited": [
+          "E51",
+          "E7"
+        ],
+        "valid": [
+          "E51",
+          "E7"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "Investors can find Apple's SEC filings free of charge at investor.apple.com/investor-relations/sec-filings/default.aspx when those reports are available on the SEC's website [E51]. The filings covered include Annual Reports on Form 10-K, Quarterly Reports on Form 10-Q, Current Reports on Form 8-K, and amendments to reports filed pursuant to Sections 13(a) and 15(d) of the Exchange Act [E51]. The Company also periodically provides investor information on its corporate website, www.apple.com, and its investor relations website, investor.apple.com, such as press releases and other information about financial performance, corporate governance, and details related to the annual meeting of shareholders [E51]. The same free-of-charge SEC filings access point is also described in the prior year's Form 10-K [E7].",
+      "norag_answer": "Investors can find Apple Inc.’s SEC filings on Apple’s Investor Relations website under its “SEC Filings” section, and directly through the SEC’s EDGAR database at sec.gov/edgar. On EDGAR, Apple can be searched by company name or by its CIK number, 0000320193. These sources include periodic reports such as Form 10-K and Form 10-Q, current reports on Form 8-K, proxy statements, and other required filings. Apple’s IR site may also provide links or copies of those filings for convenience.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.8888888888888888,
+            "answer_relevancy": 0.847302129558455,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 1.0
+          },
+          "norag": {
+            "answer_relevancy": 0.8905323251211555,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.8333333333333334,
+            "answer_relevancy": 0.830685083293064,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 1.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q004",
+      "lang": "zh",
+      "question": "苹果公司在2024年的净销售额中，通过直接和间接渠道分别占多少比例？",
+      "reference": "During 2024, the Company’s net sales through its direct and indirect distribution channels accounted for 38% and 62%, respectively, of total net sales.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E3",
+          "E37",
+          "E39",
+          "E38"
+        ],
+        "cited": [
+          "E3"
+        ],
+        "valid": [
+          "E3"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "2024年，苹果公司通过直接渠道实现的净销售额占总净销售额的38%，通过间接渠道实现的净销售额占62% [E3]。年报同时说明，公司还采用第三方蜂窝网络运营商、批发商、零售商和经销商等多种间接分销渠道 [E3]。",
+      "norag_answer": "根据苹果2024财年10-K的渠道披露口径，直接渠道（Apple零售店、在线商店及直销团队）约占净销售额的 **38%**，间接渠道（运营商、批发商、零售商和经销商）约占 **62%**。按2024财年净销售额约3,910亿美元估算，分别约为1,510亿美元和2,400亿美元。上述为约数，精确金额和比例应以10-K中“Net sales by distribution channel”表为准。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.9691753238487769,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.9592786312175922,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.9649257962236906,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q005",
+      "lang": "en",
+      "question": "As of September 27, 2025, how many full-time equivalent employees did Apple Inc. have?",
+      "reference": "As of September 27, 2025, the Company had approximately 166,000 full-time equivalent employees.",
+      "retrieval_hit_rank": 2,
+      "citations": {
+        "retrieved": [
+          "E6",
+          "E50",
+          "E5",
+          "E87"
+        ],
+        "cited": [
+          "E50"
+        ],
+        "valid": [
+          "E50"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "Apple Inc. had approximately 166,000 full-time equivalent employees as of September 27, 2025 [E50]. This figure is reported in the Human Capital discussion within Item 1 Business [E50]. The same passage states that the Company strives to attract, develop, and retain the best talent [E50]. It also describes the Company’s efforts to create a culture of collaboration [E50].",
+      "norag_answer": "Apple Inc.’s FY2025 Form 10-K reports that, as of September 27, 2025, it had approximately **166,000 full-time equivalent employees**. Apple discloses this as an approximate figure rather than an exact headcount.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.9531558426947383,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.9144088083050842,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.25,
+            "answer_relevancy": 0.9531558426947383,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q006",
+      "lang": "zh",
+      "question": "苹果公司面临哪些与组件供应相关的风险？",
+      "reference": "The Company may not be able to extend or renew agreements for the supply of components on similar terms, or at all, and may not be successful in obtaining sufficient quantities from its suppliers in a timely manner, or in identifying and obtaining sufficient quantities from an alternative source.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E60",
+          "E14",
+          "E15",
+          "E59"
+        ],
+        "cited": [
+          "E15",
+          "E60",
+          "E59"
+        ],
+        "valid": [
+          "E15",
+          "E60",
+          "E59"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "苹果面临与组件供应相关的多重风险：公司目前从单一或有限来源获取某些组件，因此承受显著的供应和定价风险 [E15]。许多组件（包括可从多个来源获得的组件）有时会遭遇行业性短缺和显著的商品价格波动 [E15]。例如，全球半导体行业过去曾出现高需求和供应短缺，损害公司以商业合理条款获得足够组件和产品的能力 [E15]。此外，新产品常使用仅单一来源可获得的定制组件，新技术初期可能存在产能限制，且公司可能无法以类似条款延长或续签供应协议 [E60]。公司还依赖美国、亚洲和欧洲的单一来源伙伴供应和制造许多组件，并主要依赖亚洲伙伴进行几乎全部硬件产品的最终组装 [E59]。供应商还可能失败、被整合或决定集中于通用组件而非定制组件，从而进一步限制公司获取足够组件的能力 [E60]。",
+      "norag_answer": "苹果公司面临与组件供应相关的风险主要包括：对单一或少数供应商、以及定制化组件的依赖，可能导致供应中断时难以快速替代。其全球供应链地理集中度较高，易受自然灾害、疫情、劳动力短缺、物流中断和地缘政治紧张影响。组件可能出现短缺、延迟、价格上涨或质量/性能问题，进而影响产品发布、成本和销量。供应商产能受限、优先服务其他客户、财务困难或被收购，也会带来交付风险。此外，关税、贸易限制和出口管制可能加剧组件供应不确定性；具体最新风险应以苹果公司定期披露为准。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.9605841265548295,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.4
+          },
+          "norag": {
+            "answer_relevancy": 0.9657294505051911,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.9605841265548295,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q007",
+      "lang": "zh",
+      "question": "苹果公司认为其安全措施不能提供绝对的安全性，可能会导致哪些后果？",
+      "reference": "But these measures cannot provide absolute security, and losses or unauthorized access to or releases of confidential information occur and could materially adversely affect the Company’s business, reputation, results of operations and financial condition.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E22",
+          "E66",
+          "E23",
+          "E16"
+        ],
+        "cited": [
+          "E22",
+          "E66",
+          "E23"
+        ],
+        "valid": [
+          "E22",
+          "E66",
+          "E23"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "苹果表示，其虽投入资源并采用加密等措施保护系统和数据，但这些措施无法提供绝对安全，机密信息（包括个人信息）仍可能发生丢失、未经授权访问或泄露 [E22][E66]。这类事件可能对公司的业务、声誉、经营业绩和财务状况产生重大不利影响 [E22]；FY2025 披露还提到可能对股价产生重大不利影响 [E66]。此外，其安全措施可能不足以应对所有情况，并易受黑客攻击、勒索软件攻击、员工错误、渎职、系统错误、密码管理不善等影响 [E23]。攻击的频率和复杂度预计将继续加速，且在地缘政治紧张或冲突期间，针对公司及其客户的攻击可能升级 [E23]。",
+      "norag_answer": "苹果公司在风险披露中通常承认，安全措施无法保证绝对安全，产品和服务仍可能被攻破或出现漏洞。可能的后果包括：用户数据或公司数据泄露、未授权访问、服务中断，以及恶意软件或网络攻击造成业务损失。这类事件还会损害品牌信誉和用户信任，导致客户流失、销量或服务收入下降。公司可能面临诉讼、监管调查、罚款和补救成本，并需投入更多资源修复漏洞和加强安全。若漏洞涉及第三方组件或供应链，影响还可能扩散到其生态系统合作伙伴。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.9411764705882353,
+            "answer_relevancy": 0.7689011130527318,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.8230832675055592,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.9565217391304348,
+            "answer_relevancy": 0.8087120067500481,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.67
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q008",
+      "lang": "en",
+      "question": "What could materially adversely affect Apple Inc.'s ability to recruit and retain highly skilled employees according to the document?",
+      "reference": "If the Company is unable to nurture its culture, it could materially adversely affect the Company’s ability to recruit and retain the highly skilled employees who are critical to its success,",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E64",
+          "E20",
+          "E22",
+          "E65"
+        ],
+        "cited": [
+          "E65",
+          "E64"
+        ],
+        "valid": [
+          "E65",
+          "E64"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "According to the FY2025 10-K, if the Company is unable to nurture its culture, that could materially adversely affect its ability to recruit and retain the highly skilled employees who are critical to its success [E65]. The filing also states that the Company's success depends largely on the talents and efforts of its team members and on the continued service and availability of highly skilled employees, including key personnel [E64]. It notes that experienced personnel in the technology industry are in high demand and competition for their talents is intense, especially in Silicon Valley, where most of the Company's key personnel are located [E64].",
+      "norag_answer": "I don’t have the referenced document available, so I can’t quote its exact wording. Based on Apple’s known 10-K risk-factor disclosures, its ability to recruit and retain highly skilled employees could be materially adversely affected by intense competition for tech talent and the loss of key employees; stock-price volatility that reduces the retention value of equity awards; and broader labor-market conditions, compensation pressures, immigration/work-authorization constraints, and employee expectations around culture and workplace flexibility. Apple frames talent recruitment and retention as critical to its success and future performance.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.0,
+            "answer_relevancy": 0.5958918919174886,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 1.0
+          },
+          "norag": {
+            "answer_relevancy": 0.7856454838260288,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.578109545392565,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 1.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q009",
+      "lang": "zh",
+      "question": "苹果公司可能因哪些因素导致其业务受到重大不利影响？",
+      "reference": "Regulatory changes and other actions that materially adversely affect the Company’s business may be announced with little or no advance notice and the Company may not be able to effectively mitigate all adverse impacts from such measures.",
+      "retrieval_hit_rank": null,
+      "citations": {
+        "retrieved": [
+          "E9",
+          "E53",
+          "E29",
+          "E66"
+        ],
+        "cited": [
+          "E9",
+          "E53",
+          "E29",
+          "E66"
+        ],
+        "valid": [
+          "E9",
+          "E53",
+          "E29",
+          "E66"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "苹果公司披露，不利的经济状况可能引发财务不稳定、无法获得信贷以支持业务运营、资不抵债，并导致应收账款信用与可回收性风险上升、衍生品交易对手及其他金融机构违约、发行新债受限、流动性下降以及金融工具公允价值下跌 [E9][E53]。政治事件、贸易及其他国际争端、地缘政治紧张、冲突、恐怖主义、自然灾害、公共卫生事件、工业事故及其他业务中断，也可能对公司及其客户、员工、供应商、代工厂商、物流商、分销商、运营商等渠道伙伴造成重大不利影响 [E9][E53]。\n\n此外，公司因涉嫌在“高性能智能手机”和“智能手机”市场垄断而面临违反美国反垄断法的指控，并在欧洲及其他司法辖区就 App Store 条款受到调查；若调查或诉讼结果不利，公司可能面临重大罚款并被要求进一步改变商业做法 [E29]。公司还须使用和存储包括个人及敏感健康、财务信息在内的机密信息，一旦发生信息丢失或未经授权的访问、泄露，可能带来重大的声誉、财务、法律和运营后果 [E66]。",
+      "norag_answer": "苹果的业务可能因以下因素受到重大不利影响：对iPhone等少数产品线的高度依赖、全球消费电子需求疲软和宏观经济下行；供应链高度集中于中国及亚洲地区，易受地缘政治、贸易摩擦、关税、自然灾害或制造中断冲击；科技行业竞争激烈、产品创新周期和消费者偏好变化带来的风险；以及各国在反垄断、应用商店、隐私、数据安全和税收方面的监管与法律诉讼。此外，汇率波动、关键零部件供应、网络安全事件、知识产权纠纷和人才流失也可能造成不利影响。以上为基于苹果公开披露风险因素的一般性概括，具体影响程度需结合最新财报和监管文件判断。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.8542761623818174,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.9381931821804584,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.8185954514570595,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q010",
+      "lang": "en",
+      "question": "What are some potential outcomes that could affect Apple Inc.'s financial condition according to the document?",
+      "reference": "Potential outcomes include financial instability; inability to obtain credit to finance business operations; and insolvency.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E52",
+          "E53",
+          "E29",
+          "E81"
+        ],
+        "cited": [
+          "E53",
+          "E81"
+        ],
+        "valid": [
+          "E53",
+          "E81"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "According to the risk factors, potential outcomes include financial instability, the inability to obtain credit to finance business operations, and insolvency [E53]. Adverse economic conditions can also lead to increased credit and collectibility risk on trade receivables, the failure of derivative counterparties and other financial institutions, limitations on the Company’s ability to issue new debt, reduced liquidity, and declines in the fair values of its financial instruments [E53]. These impacts can materially adversely affect the Company’s business, results of operations, financial condition and stock price [E53]. In addition, tariffs and other measures applied to the Company’s products or components can materially adversely impact its business, results of operations and financial condition, including its supply chain, the availability of rare earths and other raw materials and components, pricing and gross margin [E81].",
+      "norag_answer": "I don’t have the referenced document, so I can’t confirm its specific listed outcomes. In general, Apple’s financial condition could be affected by weaker consumer demand or macroeconomic conditions, supply-chain disruptions, intense competition, foreign-exchange movements, and tariff or trade-policy changes. Regulatory, antitrust, tax, and litigation outcomes could also raise costs or alter business practices. Product-cycle execution—especially iPhone and services growth—and shifts in component pricing or availability are further potential factors.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.10526315789473684,
+            "answer_relevancy": 0.6328417511616609,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.0,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.9444444444444444,
+            "answer_relevancy": null,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q011",
+      "lang": "zh",
+      "question": "苹果公司何时开始采用ASU 2025-06？",
+      "reference": "ASU 2025-06 will be effective for the Company in its first quarter of 2029,",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E88",
+          "E89",
+          "E43",
+          "E80"
+        ],
+        "cited": [
+          "E88"
+        ],
+        "valid": [
+          "E88"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "苹果公司将在**2029财年第一季度**开始采用 ASU 2025-06（Internal-Use Software）[E88]。该准则允许提前采用 [E88]。公司目前仍在评估其采用的时间和方式，因此最终实际采用时点尚未确定 [E88]。",
+      "norag_answer": "我无法可靠确认苹果已公开披露的 ASU 2025-06 具体采用日期；该准则较新，不在我可稳定引用的苹果财报信息中。通常苹果会在准则生效的财年年初采用，除非选择提前采用；若 ASU 2025-06 指内部使用软件相关准则，其法定生效日为2027年12月15日之后开始的财年，苹果对应约2029财年。建议以苹果最新10-Q/10-K中“Recently Adopted Accounting Pronouncements”披露为准。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.75,
+            "answer_relevancy": 0.0,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.0,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.75,
+            "answer_relevancy": 0.0,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q012",
+      "lang": "zh",
+      "question": "苹果公司在2025年第二季度发布了哪些新产品？",
+      "reference": "•iPhone 16e\n•iPad Air\n•iPad\n•MacBook Air\n•Mac Studio",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E80",
+          "E36",
+          "E45",
+          "E1"
+        ],
+        "cited": [
+          "E80",
+          "E45"
+        ],
+        "valid": [
+          "E80",
+          "E45"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "根据 FY2025 年报，公司披露的 2025 财年第二季度重要产品发布包括：iPhone 16e、iPad Air、iPad、MacBook Air 和 Mac Studio [E80]。需要说明的是，这里的“第二季度”指公司财年第二季度，财年为截至 9 月最后一个周六的 52 或 53 周期间 [E80][E45]。除上述产品外，该段落未列出 2025 财年第二季度发布的其他产品 [E80]。",
+      "norag_answer": "如果你指**自然年2025年第二季度（4–6月）**，苹果没有发布全新iPhone、iPad或Mac等主要硬件；6月WWDC 2025主要发布了软件平台，包括iOS 26、iPadOS 26、macOS Tahoe 26、watchOS 26、visionOS 26等，以及Apple Intelligence相关更新。若你指**苹果财年第二季度（截至2025年3月29日）**，则新品包括iPhone 16e、M3 iPad Air、A16 iPad、M4 MacBook Air和Mac Studio（M4 Max/M3 Ultra）。两类口径差异较大，建议以苹果官网发布记录为准；我的信息可能不完整。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.8084747076969753,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.9556012535969204,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.8,
+            "answer_relevancy": 0.8023284885475969,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q013",
+      "lang": "en",
+      "question": "When did new U.S. tariffs begin to be announced according to Apple Inc.'s 10-K filing?",
+      "reference": "Beginning in the second quarter of 2025, new U.S. Tariffs were announced, including additional tariffs on imports from China, India, Japan, South Korea, Taiwan, Vietnam and the EU, among others.",
+      "retrieval_hit_rank": 2,
+      "citations": {
+        "retrieved": [
+          "E80",
+          "E81",
+          "E54",
+          "E36"
+        ],
+        "cited": [
+          "E81"
+        ],
+        "valid": [
+          "E81"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "According to Apple’s FY2025 10-K, new U.S. tariffs began to be announced in the second quarter of 2025 [E81]. These included additional tariffs on imports from China, India, Japan, South Korea, Taiwan, Vietnam and the EU, among others [E81]. The filing also states that various modifications to the U.S. Tariffs have been announced and further changes could be made in the future [E81].",
+      "norag_answer": "According to Apple Inc.’s fiscal 2025 Form 10-K, new U.S. tariffs began to be announced **starting in February 2025**. The filing describes subsequent tariff actions and related uncertainty as evolving. I’m fairly confident about the “February 2025” timing, but the exact wording may vary by filing section.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.7619927749650479,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.9233677218361267,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.7688579701484507,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q014",
+      "lang": "zh",
+      "question": "苹果公司在普通业务过程中可能会遇到哪些情况？",
+      "reference": "The Company is subject to various legal proceedings and claims that arise in the ordinary course of business, the outcomes of which are inherently uncertain.",
+      "retrieval_hit_rank": null,
+      "citations": {
+        "retrieved": [
+          "E29",
+          "E22",
+          "E11",
+          "E74"
+        ],
+        "cited": [
+          "E29",
+          "E22",
+          "E11",
+          "E74"
+        ],
+        "valid": [
+          "E29",
+          "E22",
+          "E11",
+          "E74"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "根据年报风险因素部分的披露，苹果在经营中可能遇到的情形主要包括以下几类：\n\n1. 公司可能面临反垄断诉讼，被指在“performance smartphones”和“smartphones”市场从事垄断或企图垄断行为；公司还因 App Store 条款在欧洲及其他司法辖区受到调查，如果这些调查或诉讼结果不利于公司，公司可能面临重大罚款，并可能需要进一步改变其业务实践 [E29]。\n2. 公司的系统升级、冗余及其他连续性措施可能无效或不充分，公司或其供应商的业务连续性与灾难恢复规划可能不足以应对所有情形，这类故障或中断会妨碍对在线服务的访问、干扰客户交易或阻碍产品制造与运输 [E22]。\n3. 公司业务需要大量使用和存储保密信息（包括客户与员工的个人信息），尽管采取加密等措施，这些措施无法提供绝对安全，保密信息丢失或未经授权访问、泄露的情况会发生 [E22]。\n4. 公司供应商虽被要求维持安全的工作环境与运营，但仍可能发生工业事故，造成严重伤害或人员伤亡，导致业务中断和声誉受损；包括 COVID-19 在内的重大公共卫生问题也已对公司造成不利影响，未来还可能产生重大不利影响 [E11]。\n5. 公司业务受美国及国际各类法律法规约束，诉讼、调查结果或法律法规变化可能对业务、经营业绩、财务状况和股价造成重大不利影响 [E74]。",
+      "norag_answer": "苹果在日常业务中通常会遇到：全球供应链中断、零部件短缺及对代工厂和单一供应商的依赖；产品需求波动、发布节奏、渠道库存和季节性变化；激烈竞争、定价压力及消费者偏好变化；汇率波动、关税与贸易政策、各国监管和税务变化；以及知识产权纠纷、网络安全事件、产品质量与合规风险等。上述是苹果作为全球消费电子公司常见的一般性业务情形，具体风险应以公司最新财报“风险因素”披露为准。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.9230769230769231,
+            "answer_relevancy": 0.7606230779359717,
+            "context_recall": 0.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.8674548616702515,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.9411764705882353,
+            "answer_relevancy": 0.6359936334889128,
+            "context_recall": 0.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q015",
+      "lang": "en",
+      "question": "What factors might cause the final outcome of uncertain tax positions to differ from Apple Inc.'s reserves?",
+      "reference": "no assurance can be given that the final outcome of these uncertainties will not be different from that reflected in the Company’s reserves.",
+      "retrieval_hit_rank": 2,
+      "citations": {
+        "retrieved": [
+          "E90",
+          "E44",
+          "E79",
+          "E34"
+        ],
+        "cited": [
+          "E44",
+          "E79",
+          "E34"
+        ],
+        "valid": [
+          "E44",
+          "E79",
+          "E34"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "Apple states that reserves are adjusted for changing facts and circumstances, such as the closing of a tax examination [E44]. The evaluation of uncertain tax positions involves significant judgment in interpreting and applying GAAP and complex domestic and international tax laws, including the TCJA and the allocation of international taxation rights between countries [E44]. The application of tax laws may itself be uncertain, require significant judgment and be subject to differing interpretations [E79]. Apple is also subject to examination of its tax returns and other tax matters by the U.S. Internal Revenue Service and other tax authorities, and the outcome of such examinations is inherently uncertain [E79]. In addition, effective tax rates are affected by changes in the mix of earnings across countries with differing statutory tax rates, changes in the valuation of deferred tax assets and liabilities, new taxes, and changes in tax laws or their interpretation [E34].",
+      "norag_answer": "Apple’s reserves for uncertain tax positions reflect management’s estimates of probable liabilities based on current tax law, prior audit experience, and expected resolutions. The final outcome could differ because tax authorities may challenge transfer pricing, foreign tax credits, deductions, or revenue allocation differently than Apple expects. Audits, appeals, litigation, tax-law changes, new regulations or judicial interpretations, and expiration of statutes of limitations can also change the amount ultimately owed. Settlements or competent-authority resolutions between jurisdictions may produce outcomes above or below the reserve. In addition, interest and penalties can vary, so the final liability may be materially higher or lower than the recorded reserve.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.7777777777777778,
+            "answer_relevancy": 0.800228767262305,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.9180262804113496,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.5,
+            "answer_relevancy": 0.8291955960225516,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q016",
+      "lang": "zh",
+      "question": "微软任命的首席财务官何时加入公司？",
+      "reference": "Since joining Microsoft in 2002, Ms. Hood has also held finance-related positions in the Server and Tools Business and the corporate finance organization.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E109",
+          "E108",
+          "E110",
+          "E180"
+        ],
+        "cited": [
+          "E109"
+        ],
+        "valid": [
+          "E109"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "微软的首席财务官是 Amy E. Hood，她于2013年7月被任命为执行副总裁兼首席财务官 [E109]。她自2002年加入微软，此前曾在Server and Tools业务及公司财务部门担任财务相关职务 [E109]。因此，她加入公司的时间是2002年 [E109]。",
+      "norag_answer": "若指微软现任首席财务官艾米·胡德（Amy Hood），她于 **2002年加入微软**，并于 **2013年被任命为首席财务官**。如果你指的是微软历史上其他被任命为CFO的人，需要提供具体姓名或任期，因为不同CFO加入公司的时间不同。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.8612222752124367,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 1.0
+          },
+          "norag": {
+            "answer_relevancy": 0.803612272558636,
+            "factual_correctness_f1": 0.25
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.8595721618175659,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 1.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q017",
+      "lang": "zh",
+      "question": "微软任命的执行副总裁、策略与转型办公室负责人是谁？",
+      "reference": "Ms. Hogan was appointed Executive Vice President, Office of Strategy and Transformation in March 2025.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E109",
+          "E180",
+          "E108",
+          "E179"
+        ],
+        "cited": [
+          "E109",
+          "E108"
+        ],
+        "valid": [
+          "E109",
+          "E108"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "根据 FY2025 年报披露，被任命为执行副总裁、策略与转型办公室（Office of Strategy and Transformation）负责人的是 Kathleen T. Hogan [E109]。她于 2025 年 3 月获任该职位，此前自 2023 年 6 月起担任执行副总裁兼首席人力资源官 [E109]。在出任首席人力资源官之前，她自 2014 年 11 月起担任执行副总裁、人力资源负责人，并曾任微软服务业务及客户服务与支持业务的企业副总裁，2003 年加入微软 [E109]。\n\n同时，FY2025 年报“执行高管信息”部分列示，截至 2025 年 7 月 30 日，Kathleen T. Hogan 的职位为执行副总裁、策略与转型办公室 [E108]。",
+      "norag_answer": "微软任命的是 **Carolina Dybeck Happe（卡罗琳娜·迪贝克·哈佩）**。她担任微软 **执行副总裁兼首席运营官**，并负责领导 **策略与转型办公室（Office of Strategy and Transformation）**。她此前曾在 GE 担任首席财务官。若你指的是其他时期或特定新闻，请提供时间点以免混淆。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.7256737075958822,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 1.0
+          },
+          "norag": {
+            "answer_relevancy": 0.8569658808133261,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.6917284063253882,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q018",
+      "lang": "en",
+      "question": "What does Microsoft's Intelligent Cloud segment primarily comprise?",
+      "reference": "•Server products and cloud services, including Azure and other cloud services, comprising cloud and AI consumption-based services, GitHub cloud services, Health and Life Sciences cloud services (formerly Nuance Healthcare cloud services), virtual desktop offerings, and other cloud services; and Server products, comprising SQL Server, Windows Server, Visual Studio, System Center, related Client Access Licenses (“CALs”), and other on-premises offerings.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E96",
+          "E170",
+          "E94",
+          "E168"
+        ],
+        "cited": [
+          "E96",
+          "E170"
+        ],
+        "valid": [
+          "E96",
+          "E170"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "Microsoft’s Intelligent Cloud segment consists of its public, private, and hybrid server products and cloud services that power modern business and developers [E96][E170]. The segment primarily comprises server products and cloud services, including Azure and other cloud services, which include cloud and AI consumption-based services [E96][E170]. It also includes GitHub cloud services and Nuance Healthcare [E96]; the FY2026 excerpt similarly lists GitHub cloud services and Health and Life services [E170].",
+      "norag_answer": "Microsoft’s Intelligent Cloud segment primarily comprises **Azure and other cloud services**, along with **server products and cloud services** such as SQL Server, Windows Server, Visual Studio, System Center, and related Client Access Licenses. It also includes **Enterprise Services**, mainly consulting and product support. In recent filings, Microsoft has also included acquisitions such as **Nuance** within this segment. The exact mix can change as Microsoft reorganizes reporting, so the latest 10-K/10-Q should be checked for current segment composition.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.7777777777777778,
+            "answer_relevancy": 0.9254447538453281,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.25
+          },
+          "norag": {
+            "answer_relevancy": 0.927491506884976,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.8571428571428571,
+            "answer_relevancy": 0.9254447538453281,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.33
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q019",
+      "lang": "zh",
+      "question": "微软在哪一年开始在其投资者关系网站上提供年度报告？",
+      "reference": "Our annual report on Form 10-K, quarterly reports on Form 10-Q, current reports on Form 8-K, and any amendments to those reports, as soon as reasonably practicable after we electronically file that material with or furnish it to the Securities and Exchange Commission (“SEC”) at www.sec.gov.",
+      "retrieval_hit_rank": 3,
+      "citations": {
+        "retrieved": [
+          "E111",
+          "E182",
+          "E110",
+          "E181"
+        ],
+        "cited": [
+          "E110",
+          "E181"
+        ],
+        "valid": [
+          "E110",
+          "E181"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "资料不足，无法从年报确定。上述段落只说明微软在投资者关系网站 www.microsoft.com/investor 上免费提供 10-K 年报、10-Q 季报、8-K 当前报告及其修订版本 [E110][E181]，并未提及这一做法始于哪一年。年报原文中也没有任何关于该网站开始提供年度报告年份的表述 [E110][E181]。因此，无法依据提供的 10-K 段落确定具体起始年份。",
+      "norag_answer": "据我了解，微软是在1990年代中期开始通过其投资者关系网站提供年度报告的，通常被追溯到**1996年前后**。不过，关于“首次”在IR网站上线年度报告的确切年份，公开资料并不十分明确，不同来源可能有差异；若要精确确认，建议查阅微软IR网站的历年存档或公司档案。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.0,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.67
+          },
+          "norag": {
+            "answer_relevancy": 0.0,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.7142857142857143,
+            "answer_relevancy": 0.0,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.44
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q020",
+      "lang": "en",
+      "question": "What types of organizations does Microsoft Corp sell its commercial and consumer products and services directly to through digital marketplaces and online stores?",
+      "reference": "We also sell commercial and consumer products and services directly to customers, such as cloud services, search, and gaming, through our digital marketplaces and online stores.",
+      "retrieval_hit_rank": 2,
+      "citations": {
+        "retrieved": [
+          "E178",
+          "E104",
+          "E105",
+          "E165"
+        ],
+        "cited": [
+          "E178",
+          "E104"
+        ],
+        "valid": [
+          "E178",
+          "E104"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "The provided excerpts do not specify which types of organizations Microsoft sells to directly through digital marketplaces and online stores. The FY2026 filing states only that \"certain products and services are available through online purchasing channels and digital marketplaces,\" without identifying the customer types using those channels [E178]. The same excerpt describes direct sales as serving customers \"ranging from large multinational enterprises and public sector organizations to small and medium-sized businesses,\" but does not link those segments to the online/digital marketplace channels [E178]. The FY2025 filing lists customer categories broadly—individual consumers, small and medium organizations, large global enterprises, public-sector institutions, service providers, application developers, and OEMs—again without attributing them to digital marketplaces or online stores [E104]. Accordingly, 资料不足，无法从年报确定 which specific organization types purchase directly through digital marketplaces and online stores.",
+      "norag_answer": "Microsoft describes its customers broadly as individual consumers, small and medium-sized organizations, enterprises, governmental institutions, educational institutions, Internet service providers, application developers, and original equipment manufacturers (OEMs). It sells commercial and consumer products and services both through its own sales force/partners and directly through digital marketplaces and online stores. So the direct online/digital marketplace customers can include organizations of all sizes—SMBs, enterprises, government and educational institutions—as well as developers, ISPs, OEMs, and individual consumers. Microsoft’s disclosures do not provide a separate exhaustive list limited only to digital marketplace sales, so this is based on its general customer-category description.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.875,
+            "answer_relevancy": 0.0,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.8450497935478437,
+            "factual_correctness_f1": 0.22
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.0,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q021",
+      "lang": "zh",
+      "question": "微软面临哪些竞争对手？",
+      "reference": "•We are investing in AI across the entire company and infusing AI capabilities into our offerings. AI technology and services are a highly competitive and rapidly evolving market, and new competitors continue to enter the market.",
+      "retrieval_hit_rank": null,
+      "citations": {
+        "retrieved": [
+          "E101",
+          "E175",
+          "E96",
+          "E170"
+        ],
+        "cited": [
+          "E101",
+          "E175",
+          "E96",
+          "E170"
+        ],
+        "valid": [
+          "E101",
+          "E175",
+          "E96",
+          "E170"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "微软的 Windows 业务面临各类软件产品以及替代平台和设备的竞争，设备业务则面临电脑、平板和硬件制造商的竞争 [E101][E175]。Xbox 和云游戏服务面临在线游戏生态及游戏流媒体服务的竞争，并与其他主机平台以及视频流媒体等娱乐服务提供商竞争 [E101]。搜索广告业务与搜索引擎以及各类网站、社交平台和门户竞争 [E175]。安全业务方面，Microsoft Defender for Endpoint 与端点安全解决方案提供商竞争，Enterprise Mobility + Security 则与身份厂商、安全解决方案厂商及其他安全单点方案厂商竞争 [E96][E170]。LinkedIn 面临在线职业网络、招聘与人才管理及人力资源服务公司、招聘板、学习与发展产品服务提供商以及广告营销变现渠道等竞争 [E96][E170]。Dynamics 与云端和本地业务解决方案提供商竞争 [E96][E170]。",
+      "norag_answer": "微软的竞争对手按业务线分散：云与AI基础设施（Azure）主要面对亚马逊AWS、谷歌云、Oracle Cloud，以及开源模型和私有化部署方案；生产力与协作（Microsoft 365）面对Google Workspace、Slack/Salesforce、Atlassian等。操作系统Windows面对macOS、ChromeOS和Linux；游戏Xbox面对索尼PlayStation和任天堂；搜索广告Bing面对谷歌。企业应用Dynamics则面对Salesforce、SAP、Oracle等。以上基于公开业务分类，具体竞争强弱会随产品和季度变化。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.827429092617573,
+            "context_recall": 0.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.8746679195947596,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.9666666666666667,
+            "answer_relevancy": 0.8042309079973803,
+            "context_recall": 0.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q022",
+      "lang": "zh",
+      "question": "微软面临哪些可能对其业务产生不利影响的法律诉讼或索赔情况？",
+      "reference": "We have claims and lawsuits against us that may result in adverse outcomes.",
+      "retrieval_hit_rank": null,
+      "citations": {
+        "retrieved": [
+          "E129",
+          "E205",
+          "E131",
+          "E136"
+        ],
+        "cited": [
+          "E129",
+          "E136",
+          "E131",
+          "E205"
+        ],
+        "valid": [
+          "E129",
+          "E136",
+          "E131",
+          "E205"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "微软面临的法律诉讼与索赔风险主要涉及以下几类情况。产品方面，若未能预防、发现或处理设计、制造或相关软件中的缺陷，可能导致召回、安全警报或产品责任索赔，从而对业务和经营业绩产生不利影响 [E129]。知识产权方面，不利结果可能包括金钱赔偿或禁令救济，这类救济可能限制或阻止进口、营销和销售含有侵权技术的产品或服务；公司已为了结与技术及知识产权使用相关的索赔、以及为取得知识产权支付了大额款项，并可能继续这样做 [E136]。监管调查方面，公司不时收到美国及其他地区主管部门的询问，这些询问可能基于员工或他人关于公司业务活动及反贿赂法合规情况的报告；公司会直接接收并调查此类报告，同时配合美国及外国执法机构的调查 [E131]。此外，公司许可协议中通常含有免除或限制责任的条款，但公司不保证这些条款能够经受法律挑战（FY2026 年报的表述为这些条款\"可能无法经受法律挑战\"）[E129][E205]。",
+      "norag_answer": "微软在公开披露中通常将反垄断与竞争法、知识产权/专利、隐私与数据保护、消费者保护、税务及商业合同纠纷列为可能带来不利影响的法律风险。具体可能包括：欧盟等地对其Teams与Office捆绑、云计算许可条款的反垄断调查或投诉；美国监管机构对其云、AI及收购交易的竞争审查；专利实施主体和竞争对手提起的专利侵权索赔；LinkedIn、广告/搜索等业务涉及的隐私和集体诉讼；以及与美国国税局等税务机关的转让定价争议。另有产品责任、网络安全事件、制裁与出口管制、劳工与消费者索赔等一般性风险。上述为概括性列举，具体案件、金额和进展会变化，应以微软最新10-K/10-Q和官方公告为准。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.9444444444444444,
+            "answer_relevancy": 0.9101391062341574,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.8320634931189342,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.9615384615384616,
+            "answer_relevancy": 0.9075141637488139,
+            "context_recall": 0.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q023",
+      "lang": "en",
+      "question": "What risks might Microsoft Corp face if its source code leaks?",
+      "reference": "If our source code leaks, we might lose future trade secret protection for that code.",
+      "retrieval_hit_rank": null,
+      "citations": {
+        "retrieved": [
+          "E198",
+          "E123",
+          "E191",
+          "E197"
+        ],
+        "cited": [
+          "E191",
+          "E198",
+          "E197"
+        ],
+        "valid": [
+          "E191",
+          "E198",
+          "E197"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "The excerpted 10-K passages do not specifically address the risk of source code leaks, so the precise consequences of such an event cannot be determined from these paragraphs. Related risks that are discussed include threat actors gaining unauthorized access to \"our systems and data, as well as customer, partner, and supplier systems and data,\" and exploiting vulnerabilities in Microsoft or third-party hardware, software, or other infrastructure [E191]. The filing also states that improper disclosure or misuse of data could harm reputation, create legal exposure to customers or users, or create liability under personal-data protection laws, increasing costs or reducing revenue [E198]. In addition, \"actual or perceived vulnerabilities may lead to claims against us,\" though license agreements typically contain provisions limiting liability exposure [E197]. Beyond these general security and disclosure risks, 资料不足，无法从年报确定 (the specific impact of a source code leak is not determinable from the provided text).",
+      "norag_answer": "If Microsoft’s source code leaked, the main risks would include faster discovery of exploitable vulnerabilities, more targeted malware and supply-chain attacks, and loss of intellectual property or competitive advantage. Attackers could also use leaked code to reverse-engineer authentication, licensing, telemetry, or update mechanisms, though modern products often depend on secrets and configurations not present in source. A leak could raise regulatory, customer-trust, and contractual concerns, especially for government and enterprise customers, and force costly incident response and patching. That said, source-code exposure is not automatically catastrophic: Microsoft’s codebase is enormous, much of it is compiled or protected by other controls, and security depends heavily on secrets management, code review, and defense-in-depth. The exact impact would depend on what leaked, how current it is, and whether credentials or signing keys were exposed.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.0,
+            "context_recall": 0.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.8928660681940243,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.0,
+            "context_recall": 0.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q024",
+      "lang": "zh",
+      "question": "微软的哪些因素可能导致其基础设施成本或可用性受到影响？",
+      "reference": "The cost or availability of critical resources necessary to support our infrastructure, including power, networking supplies, servers, graphics processing units, and other components, could be adversely affected by a variety of factors, including supply chain and energy issues, evolving environmental or other regulations, and geopolitical disruptions.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E204",
+          "E202",
+          "E128",
+          "E203"
+        ],
+        "cited": [
+          "E204",
+          "E202",
+          "E203"
+        ],
+        "valid": [
+          "E204",
+          "E202",
+          "E203"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "微软基础设施所需关键资源的成本或可用性可能受到多重因素影响：包括电力、网络供应、服务器、图形处理单元及其他组件，可能因供应链与能源问题、不断演变的环境或其他法规、以及地缘政治扰动而受到不利影响 [E204]。电力方面，许多地区发电、输电和配电基础设施正面临需求上升与容量约束，电力可用性受限、并网延迟、停电、短缺、能源成本上升或公用事业及监管机构的要求，都可能限制其开发或扩展数据中心容量 [E202]。此外，土地可用性、分区限制、环境审查、许可要求和其他监管审批，以及政府政策、环保与能效法规等变化，也可能延迟项目或增加合规义务 [E202]。在组件供应上，某些关键设备与数据中心组件供应商有限且供应短缺，半导体、网络设备、电力系统、冷却设备等曾出现并可能持续出现供应约束，而竞争对手使用相同供应商和材料也会影响价格与可用性 [E203]。微软还依赖第三方托管设施、租赁数据中心和云基础设施提供商，若其未能满足要求或出现服务中断、运营故障、容量约束等，也会影响服务提供能力 [E204]。",
+      "norag_answer": "微软基础设施成本或可用性通常受几类因素影响：AI与云需求快速增长会推高GPU/CPU、存储和网络设备采购及数据中心资本开支，供应链、土地、电力和建设周期限制也可能延迟容量上线。数据中心租赁、长期能源合同和区域布局会带来固定成本，能源价格、监管许可和各地合规要求也会影响成本与可用性。运维故障、网络攻击、自然灾害及对第三方供应商和网络的依赖，可能造成服务中断或容量紧张；需求波动和容量利用率同样会影响单位成本。具体影响程度需结合微软最新财报和运营披露判断。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.9118869177008984,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.9493169637667922,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.9377219217541545,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q025",
+      "lang": "en",
+      "question": "What could result in reputational harm, operational delays, monetary fines, loss of revenue, increased costs, loss of export privileges, or criminal sanctions for Microsoft Corp?",
+      "reference": "Non-compliance with sanctions as well as general ecosystem disruptions could result in reputational harm, operational delays, monetary fines, loss of revenue, increased costs, loss of export privileges, or criminal sanctions, which could adversely affect our business, financial condition, and results of operations.",
+      "retrieval_hit_rank": null,
+      "citations": {
+        "retrieved": [
+          "E136",
+          "E122",
+          "E207",
+          "E131"
+        ],
+        "cited": [
+          "E131",
+          "E207",
+          "E122",
+          "E136"
+        ],
+        "valid": [
+          "E131",
+          "E207",
+          "E122",
+          "E136"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "The retrieved passages do not contain a single statement listing all of those consequences together, so the full set (including operational delays, monetary fines, loss of export privileges, and criminal sanctions) cannot be confirmed from the provided text. What the filings do say is that Microsoft periodically receives inquiries from U.S. and other authorities, potentially based on reports from employees and others about its business activities and compliance with Anti-Corruption Laws, and that it investigates such reports and cooperates with law enforcement investigations [E131][E207]. The filings also state that increasing trade laws, policies, sanctions, and other regulatory requirements affect its operations in and outside the U.S., that economic sanctions prohibit most business with restricted entities or countries, and that U.S. export and import controls restrict what Microsoft may offer, invest in, or integrate into its supply chain [E131][E207]. Separately, the FY2025 filing states that \"any of the foregoing events could result in reputational harm, loss of revenue, increased costs, or otherwise adversely affect our business, financial condition, and results of operations\" [E122]. It also notes that adverse legal outcomes could include monetary damages or injunctive relief limiting the importing, marketing, and selling of products or services with infringing technologies [E136].",
+      "norag_answer": "可能给微软带来声誉损害、运营延误、罚款、收入损失、成本上升、出口特权丧失或刑事处罚的，主要是其未能遵守或应对复杂且不断变化的合规与运营风险：包括出口管制与制裁、反腐败与反贿赂、数据隐私与网络安全、反垄断与竞争法、AI及行业监管等。监管调查、诉讼、和解或执法行动也可能直接导致罚款、禁令、业务限制或刑事责任。重大网络安全事件、服务中断、供应链或第三方合作方失败、员工或合作伙伴不当行为，以及地缘政治紧张，也可能造成运营延误、客户流失、成本增加和声誉受损。若涉及违反出口管制或制裁，最严重的情形可能包括失去出口特权或刑事制裁。以上为基于公开风险因素的概括，具体后果取决于事实、司法辖区和监管裁量。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.8421052631578947,
+            "answer_relevancy": 0.0,
+            "context_recall": 0.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.8542613746702831,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.0,
+            "context_recall": 0.0,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q026",
+      "lang": "zh",
+      "question": "微软截至2026年6月30日的现金、现金等价物和短期投资总额是多少？",
+      "reference": "Cash, cash equivalents, and short-term investments totaled $76.8 billion and $94.6 billion as of June 30, 2026 and 2025, respectively.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E232",
+          "E222",
+          "E159",
+          "E224"
+        ],
+        "cited": [
+          "E232"
+        ],
+        "valid": [
+          "E232"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "截至2026年6月30日，微软的现金、现金等价物和短期投资总额为768亿美元 [E232]。相比之下，截至2025年6月30日，该金额为946亿美元 [E232]。此外，截至2026年6月30日和2025年6月30日，权益及其他投资分别为363亿美元和154亿美元 [E232]。公司的短期投资主要用于提供流动性和资本保全，且主要由高流动性投资级固定收益证券构成 [E232]。",
+      "norag_answer": "截至2026年6月30日的微软现金、现金等价物和短期投资总额目前无法确定，因为该日期尚未到达，微软2026财年也尚未结束，相关数据未公布。微软财年截至6月30日，该指标通常会在10-K年报或季度财报中披露。建议届时查阅微软2026财年10-K或投资者关系页面获取准确数字。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.9284700720832654,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.0,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.9449172797014812,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q027",
+      "lang": "zh",
+      "question": "微软在2025财年第一季度更新了哪些关键指标？",
+      "reference": "In the first quarter of fiscal year 2025, we made updates to our metrics in connection with the segment changes described above. These changes align our metrics with how we manage and monitor certain businesses. The key change was bringing the commercial components of Microsoft 365 together and creating a new Microsoft 365 Commercial cloud revenue growth metric.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E144",
+          "E218",
+          "E147",
+          "E149"
+        ],
+        "cited": [
+          "E144",
+          "E147",
+          "E149"
+        ],
+        "valid": [
+          "E144",
+          "E147",
+          "E149"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "资料不足，无法从年报确定。检索到的原文没有提及“2025财年第一季度更新了哪些关键指标”这一具体事项。\n\n相关段落只提到：2024年8月公司宣布了分部构成变更，自2025财年起，首席经营决策者定期获得并审阅的信息反映这些分部变更，前期分部信息已重述以与2025财年的内部管理方式一致 [E144]；此外，原文给出了Windows OEM and Devices、Xbox content and services、Search and news advertising (ex TAC) 等指标的定义，以及FY2025全年业绩摘要 [E147]，还披露了Microsoft 365 Consumer订阅用户数增至89.0 million、LinkedIn收入增长9%、Dynamics 365收入增长19%等年度数据 [E149]。\n\n上述内容均未说明第一季度具体更新了哪些关键指标，因此无法据此回答该问题。",
+      "norag_answer": "微软2025财年第一季度（截至2024年9月30日）更新的关键指标包括：营收656亿美元，同比增长16%；营业利润306亿美元，增长14%；净利润247亿美元，增长11%；摊薄每股收益3.30美元，增长10%。微软云收入389亿美元，同比增长22%。分部方面，生产力与业务流程收入283亿美元、增长12%，智能云收入241亿美元、增长20%，更多个人计算收入132亿美元、增长17%。Azure及其他云服务收入增长33%，其中AI服务贡献约12个百分点。以上为我掌握的主要数据，若你指其他口径的“第一季度”需再确认。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.7142857142857143,
+            "answer_relevancy": 0.0,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.8900709284111864,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.6875,
+            "answer_relevancy": 0.0,
+            "context_recall": 1.0,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q028",
+      "lang": "en",
+      "question": "What was removed as a metric in the first quarter of fiscal year 2026?",
+      "reference": "Microsoft 365 Consumer subscribers was removed as a metric.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E220",
+          "E144",
+          "E228",
+          "E229"
+        ],
+        "cited": [
+          "E220",
+          "E144"
+        ],
+        "valid": [
+          "E220",
+          "E144"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "The retrieved passages do not contain any statement about a metric being removed in the first quarter of fiscal year 2026; they only describe metrics disclosure in general terms and segment information [E220][E144]. Therefore, the information is insufficient to determine this from the annual report. 资料不足，无法从年报确定。",
+      "norag_answer": "I believe this refers to **CrowdStrike’s Q1 FY2026** disclosure, where **“module adoption”** was removed as a reported metric. The change was tied to the shift toward **Falcon Flex** and more flexible packaging, which made module-count adoption less comparable/meaningful. If you meant a different company’s Q1 FY2026, the answer could differ—so that context would be needed.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.0,
+            "answer_relevancy": 0.0,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.67
+          },
+          "norag": {
+            "answer_relevancy": 0.0,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.2,
+            "answer_relevancy": 0.0,
+            "context_recall": 1.0,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q029",
+      "lang": "zh",
+      "question": "微软在2026财年云业务收入是多少？",
+      "reference": "Microsoft Cloud revenue increased 27% to $214.4 billion.",
+      "retrieval_hit_rank": null,
+      "citations": {
+        "retrieved": [
+          "E222",
+          "E225",
+          "E147",
+          "E149"
+        ],
+        "cited": [
+          "E222",
+          "E225"
+        ],
+        "valid": [
+          "E222",
+          "E225"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "资料不足，无法从年报确定微软2026财年云业务收入的具体金额。可确认的是，2026财年总营收为331,839百万美元，较上年增长18% [E222]；原文仅提到收入增长受Microsoft Clo…（原文截断）驱动，并未给出云业务收入的绝对数额 [E222]。检索到的其他段落也未披露2026财年云业务收入总额 [E225]。因此，无法依据所提供的10-K段落确定该数值。",
+      "norag_answer": "微软财年截至每年6月30日，2026财年要到2026年6月30日才结束，因此目前不存在完整的“2026财年云业务收入”官方数据。我的知识截止较早，也无法确认2026财年已公布季度中的云业务收入。建议以微软投资者关系网站发布的财报为准；若你指的是“智能云”或“Azure”等具体口径，也需区分。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.0,
+            "context_recall": 0.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.0,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.875,
+            "answer_relevancy": 0.0,
+            "context_recall": 0.0,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q030",
+      "lang": "en",
+      "question": "How does Microsoft Corp's international operations impact its reported financials?",
+      "reference": "Our international operations provide a significant portion of our total revenue and expenses.",
+      "retrieval_hit_rank": null,
+      "citations": {
+        "retrieved": [
+          "E153",
+          "E139",
+          "E207",
+          "E131"
+        ],
+        "cited": [
+          "E153",
+          "E139",
+          "E131"
+        ],
+        "valid": [
+          "E153",
+          "E139",
+          "E131"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "Microsoft's international operations affect its reported financials both through the geographic mix of earnings and through its effective tax rate. In fiscal year 2025, U.S. income before income taxes was $69.2 billion and foreign income before income taxes was $54.4 billion, versus $62.9 billion and $44.9 billion respectively in fiscal year 2024 [E153]. Its effective tax rate was lower than the U.S. federal statutory rate, primarily due to earnings taxed at lower rates in foreign jurisdictions resulting from producing and distributing products and services through its foreign regional operations center in Ireland [E153]. At the same time, the global nature of the business creates operational, economic, and geopolitical risks, and a significant part of revenue comes from international sales, with tariffs, trade restrictions, inflation, and geopolitical tension potentially adversely affecting results of operations [E139]. In addition, U.S. export controls restrict Microsoft from offering many of its products and services to, or making investments in, certain entities in specified countries, and import controls and supply chain regulations may add regulatory scrutiny [E131].",
+      "norag_answer": "Microsoft’s international operations affect its reported financials mainly through revenue mix, cost structure, foreign-exchange translation, hedging, and tax/regulatory differences. Roughly half of Microsoft’s revenue comes from outside the U.S., so changes in foreign demand and pricing can materially move reported revenue and operating income. Because foreign-currency revenue and expenses are translated into U.S. dollars, a stronger dollar generally reduces reported revenue and earnings, while a weaker dollar increases them; Microsoft uses hedging to reduce but not eliminate this volatility. International operations also affect income taxes, transfer pricing, margins, and regulatory/compliance costs, and translation adjustments are reflected in accumulated other comprehensive income within equity. Overall, international results are embedded in Microsoft’s consolidated statements rather than reported as a separate operating segment, so investors typically analyze geographic revenue disclosures and FX effects alongside segment results.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.9220748094520842,
+            "context_recall": 0.0,
+            "factual_correctness_recall": 0.5
+          },
+          "norag": {
+            "answer_relevancy": 0.9229065182630292,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": null,
+            "answer_relevancy": 0.9220748094520842,
+            "context_recall": 0.0,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q031",
+      "lang": "zh",
+      "question": "英伟达在2024年5月发布了哪些与环境影响相关的指标？",
+      "reference": "In May 2024, we published metrics related to our environmental impact for fiscal year 2024.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E260",
+          "E305",
+          "E299",
+          "E333"
+        ],
+        "cited": [
+          "E260"
+        ],
+        "valid": [
+          "E260"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "年报原文仅说明，英伟达在2024年5月发布了与2024财年环境影响相关的指标，但未具体列出这些指标的名称或内容[E260]。因此，资料不足，无法从年报确定2024年5月具体发布了哪些环境影响指标。原文还提到，2025财年的相关指标预计在2026财年上半年发布[E260]。",
+      "norag_answer": "据我了解，英伟达在2024年5月左右随FY2024可持续发展报告披露的环境影响指标主要包括：范围1、范围2（位置基准与市场基准）及范围3温室气体排放；总能耗与可再生能源电力占比；取水量、排水量和耗水量；废弃物产生量及回收/处置情况；以及面向2030年净零排放和2025年100%可再生电力目标的进展。若你指的是具体某份“2024年5月”文件，我对确切发布日期和具体数值不完全确定，建议以英伟达该报告原文为准。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.0,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 1.0
+          },
+          "norag": {
+            "answer_relevancy": 0.9367771287206536,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": 0.8,
+            "answer_relevancy": 0.0,
+            "context_recall": 1.0,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q032",
+      "lang": "zh",
+      "question": "英伟达的自动驾驶平台DRIVE Hyperion包括哪些组成部分？",
+      "reference": "This platform consists of development infrastructure, high-performance, energy efficient DRIVE AGX computing hardware\nrunning an in-vehicle operating system (DRIVE OS), a reference sensor set that supports full self-driving capability as well as an open, modular DRIVE software platform for autonomous driving, mapping, and parking services, and intelligent in-vehicle experiences.",
+      "retrieval_hit_rank": 2,
+      "citations": {
+        "retrieved": [
+          "E249",
+          "E341",
+          "E343",
+          "E252"
+        ],
+        "cited": [
+          "E249",
+          "E341"
+        ],
+        "valid": [
+          "E249",
+          "E341"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "英伟达的 DRIVE Hyperion 平台包括高性能、高能效的 DRIVE AGX 计算硬件，并运行车载操作系统 DRIVE OS [E249][E341]。它还包括一套支持全自动驾驶能力的参考传感器组，以及开放、模块化的 DRIVE 软件平台，用于自动驾驶、地图与泊车服务以及智能车载体验 [E249][E341]。FY2026 年报还明确将开发基础设施（development infrastructure）列为该平台的组成部分 [E341]。",
+      "norag_answer": "NVIDIA DRIVE Hyperion 是一套面向自动驾驶的参考计算与传感器架构，通常包括：基于 DRIVE AGX 的车载计算平台（如 Orin、Thor 等代际）、多模态传感器套件（摄像头、毫米波雷达、激光雷达、超声波、GNSS/IMU 等）、车载网络与线束、电源和冷却系统，以及相应的参考设计。软件侧通常配套 DRIVE OS、DriveWorks 及 DRIVE AV/IX 等开发栈和工具链。不同代际（如 Hyperion 8、Hyperion 9）和厂商配置的具体传感器数量与计算规格会有所不同。若需精确到某一代际的组成清单，应以 NVIDIA 官方规格为准。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.8333333333333334,
+            "answer_relevancy": 0.9163291506244623,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 1.0
+          },
+          "norag": {
+            "answer_relevancy": 0.8573130938779316,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": null,
+            "answer_relevancy": 0.9163291506244623,
+            "context_recall": 1.0,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q033",
+      "lang": "en",
+      "question": "What significant event marked the 'Big Bang' moment of AI according to NVIDIA?",
+      "reference": "In 2012, the AlexNet neural network, trained on NVIDIA GPUs, won the ImageNet computer image recognition competition, marking the “Big Bang” moment of AI.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E243",
+          "E335",
+          "E334",
+          "E339"
+        ],
+        "cited": [
+          "E243",
+          "E335"
+        ],
+        "valid": [
+          "E243",
+          "E335"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "According to NVIDIA, the \"Big Bang\" moment of AI was in 2012, when the AlexNet neural network, trained on NVIDIA GPUs, won the ImageNet computer image recognition competition [E243][E335]. This event is described as marking that pivotal moment in the emergence of modern AI [E243][E335]. The company notes that its 2006 introduction of the CUDA programming model opened the parallel processing capabilities of its GPUs to a broad range of compute-intensive applications, paving the way for modern AI [E243][E335].",
+      "norag_answer": "According to NVIDIA, the “Big Bang” moment of modern AI was **AlexNet’s victory in the 2012 ImageNet competition**. AlexNet, developed by Alex Krizhevsky, Ilya Sutskever, and Geoffrey Hinton, dramatically outperformed traditional computer-vision methods. It was trained on **NVIDIA GPUs** (two GTX 580s), demonstrating that deep neural networks plus GPU computing could deliver breakthrough results. NVIDIA has repeatedly cited this event as the spark that launched the modern deep-learning and AI boom.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.9101569226456198,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 1.0
+          },
+          "norag": {
+            "answer_relevancy": 0.8918636572969509,
+            "factual_correctness_f1": 0.25
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": null,
+            "answer_relevancy": null,
+            "context_recall": null,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q034",
+      "lang": "zh",
+      "question": "英伟达提到美国政府可能对其产品或运营施加的新限制可能会对哪些方面产生重大影响？",
+      "reference": "may impose new restrictions on our products or operations and/or add license requirements that could have a material impact on our business, operating results, and financial condition.",
+      "retrieval_hit_rank": null,
+      "citations": {
+        "retrieved": [
+          "E388",
+          "E297",
+          "E395",
+          "E396"
+        ],
+        "cited": [
+          "E388",
+          "E395",
+          "E396"
+        ],
+        "valid": [
+          "E388",
+          "E395",
+          "E396"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "美国可能施加的新出口管制和其他限制，可能影响公司的制造、测试和仓储地点与选择，也可能附加其他条件，限制公司在海外满足需求的能力，从而对业务、收入和财务业绩造成重大不利影响 [E388]。这些管制过去已经、将来也可能继续压低中国以外市场（如欧洲、拉美和东南亚）对公司产品和服务的需求 [E395]。此外，等到新产品上市时，它可能受到新的单边出口管制，导致库存过剩和采购义务积压；公司最近在 H20 上就经历过这种情况 [E395]。日益复杂的管制还给合作伙伴、供应商和客户带来繁重合规义务；即便关于产品转移的指控毫无根据，也可能损害公司业务、客户与伙伴关系以及声誉 [E395]。在中国市场，政府限制游戏时长和游戏获取渠道可能不利影响 Gaming 收入，加强对数字平台公司的监管也可能不利影响 Data Center 收入 [E396]。",
+      "norag_answer": "英伟达在风险披露中通常指出，美国政府对产品、技术或运营施加的新出口管制或许可要求，可能重大影响其向中国及其他受限制地区的产品销售，尤其是高性能GPU和AI加速器。还可能影响产品设计、供应链安排、合同履行和客户关系，促使客户转向替代供应商，从而削弱市场份额和竞争地位。此类限制也会增加合规、法律和运营成本，并可能波及研发合作、服务支持和全球销售组织。总体而言，英伟达通常警告这些限制可能对收入、利润率和财务业绩产生重大不利影响；具体影响取决于限制范围、实施时间和豁免情况。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.7874496096400811,
+            "context_recall": 0.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.8335475013493333,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": null,
+            "answer_relevancy": null,
+            "context_recall": null,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q035",
+      "lang": "en",
+      "question": "What was the financial impact of the USG's export licensing requirements on Nvidia Corp for its H20 products?",
+      "reference": "As a result of these requirements, we incurred a $4.5 billion charge in the first quarter of fiscal year 2026 associated with H20 for excess inventory and purchase obligations, as the demand for H20 products diminished.",
+      "retrieval_hit_rank": 2,
+      "citations": {
+        "retrieved": [
+          "E391",
+          "E390",
+          "E349",
+          "E393"
+        ],
+        "cited": [
+          "E349",
+          "E391"
+        ],
+        "valid": [
+          "E349",
+          "E391"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "Nvidia incurred a **$4.5 billion charge in the first quarter of fiscal year 2026** associated with H20 for excess inventory and purchase obligations, after the USG informed it in April 2025 that a license is required for export to China (including Hong Kong and Macau) and D:5 countries of H20 integrated circuits and other circuits achieving H20's memory bandwidth or interconnect bandwidth [E349]. The company attributed that charge to diminished demand for H20 products resulting from these requirements [E349].\n\nOn the revenue side, Nvidia generated approximately **$60 million in H20 revenue** under licenses the USG granted in August 2025 permitting shipment of certain H20 products to certain China-based customers [E391]. USG officials expressed an expectation that the USG will receive 15% or more of the revenue generated from licensed sales of its products, but the USG did not publish a regulation codifying such a requirement [E391].",
+      "norag_answer": "In April 2025, the U.S. government notified Nvidia that exports of its H20 products to China (including Hong Kong and Macau) required a license, effectively indefinitely. Nvidia initially estimated a Q1 FY2026 charge of up to $5.5 billion tied to H20 inventory, purchase obligations, and related reserves; it ultimately recorded a $4.5 billion charge and said $2.5 billion of H20 revenue could not be shipped due to the licensing requirement. That charge sharply depressed Q1 gross margin—GAAP 60.5% and non-GAAP 61.0%, versus about 71.3% non-GAAP excluding the charge. Nvidia also warned the requirement would materially affect its China data-center revenue and that future license outcomes were uncertain. So the impact was both a large one-time inventory/obligation charge and lost near-term H20 revenue and margin.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.8102353383620242,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.7850233828642607,
+            "factual_correctness_f1": 0.13
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": null,
+            "answer_relevancy": null,
+            "context_recall": null,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q036",
+      "lang": "zh",
+      "question": "英伟达的产品供应与需求不匹配可能导致什么后果？",
+      "reference": "Significant mismatches between supply and demand have varied across our market platforms, resulted in both product shortages and excess inventory, significantly harmed our financial results and could reoccur.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E271",
+          "E361",
+          "E360",
+          "E276"
+        ],
+        "cited": [
+          "E361",
+          "E271",
+          "E360"
+        ],
+        "valid": [
+          "E361",
+          "E271",
+          "E360"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "供需严重不匹配已在各市场平台表现不一，造成产品短缺和库存过剩，并已严重损害财务业绩，且可能再次发生[E361]。如果低估需求且晶圆代工伙伴和合同制造商无法增产或提供足够供应，公司可能无法及时或完全满足客户需求，进而损害声誉和客户关系并失去收入和市场份额[E361]。如果高估需求，或客户取消、推迟订单、选择向竞争对手购买，公司可能无法利用在手库存或相应减少采购承诺，并已不得不降低平均售价、因供应商涨价而提高部分产品价格、减记库存、支付取消费用和记录减值，未来也可能如此[E361]。长制造提前期及供应、组件可用性不确定，再加上未能准确估计客户需求，已导致并可能导致供需错配[E271][E360]。公司曾经历并可能继续经历超过12个月的延长交货期；为锁定未来供应和产能，公司支付溢价、提供保证金并签订长期供应协议和产能承诺，推高了产品成本，且可能持续[E271]。",
+      "norag_answer": "英伟达产品供应与需求不匹配可能有双向后果。若供不应求，英伟达可能无法把需求充分转化为收入，客户等待期延长后可能转向AMD、自研ASIC或其他云替代方案，同时稀缺GPU的价格和分配博弈会加剧，拖慢AI基础设施部署节奏。若供过于求，则可能出现库存积压、降价和存货减值压力，毛利率与渠道价格体系承压。供应错配还会放大订单波动和预测误差，使资本开支周期与库存周期错位。具体影响取决于错配持续时间、产品代际切换和替代品成熟度，不能一概而论。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.759621561847092,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 1.0
+          },
+          "norag": {
+            "answer_relevancy": 0.0,
+            "factual_correctness_f1": 0.24
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": null,
+            "answer_relevancy": null,
+            "context_recall": null,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q037",
+      "lang": "zh",
+      "question": "英伟达在中国的数据处理和本地化要求方面可能面临哪些风险？",
+      "reference": "Compliance with these requirements, including CAC assessments and any deemed failures of such assessments, could cause us to incur liability, prevent us from using data collected in China or impact our ability to transfer data outside of China.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E311",
+          "E305",
+          "E393",
+          "E402"
+        ],
+        "cited": [
+          "E311",
+          "E402"
+        ],
+        "valid": [
+          "E311",
+          "E402"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "英伟达在中国面临的首要风险是：中国法律对数据处理和数据本地化作出了多项要求，依中国法律被宽泛定义为“重要”的数据（包括个人数据）在未事先经中国网信办（CAC）评估批准前不得转移出境 [E311][E402]。一旦未能通过或被视为未通过 CAC 评估，公司可能承担法律责任、无法使用在中国收集的数据，或数据出境能力受到影响 [E311][E402]。此外，若无法将个人数据传入美国，可能严重不利地影响其业务运营，限制其与受欧洲、中国及其他数据隐私与安全法律约束的各方合作，或迫使公司以高额成本在欧洲和/或其他地区扩充个人数据处理能力 [E311]。年报还指出，其他司法辖区也在制定或考虑类似的跨境个人数据传输与本地数据驻留法律，这将增加经营成本与复杂性并可能带来监管罚款 [E402]。",
+      "norag_answer": "英伟达在中国可能面临数据本地化合规成本上升的风险，包括按《网络安全法》《数据安全法》《个人信息保护法》要求将在华业务数据本地存储、分类分级并接受出境安全评估，审批延迟可能影响跨境研发、运维和客户支持。其云服务、自动驾驶和AI训练等场景若涉及重要数据或个人信息出境，可能触发数据出境安全评估或网络安全审查，业务连续性存在不确定性。面向政府、国企和关键信息基础设施客户的GPU及数据中心产品，还可能因“安全可控”采购要求、供应链审查和国产化替代而承压。美国出口管制与中国数据/网络安全规则叠加，可能使产品降规、技术支持和数据流动安排产生合规冲突；具体风险取决于其在华业务模式和合作伙伴架构，部分监管口径仍不够明确。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.8461538461538461,
+            "answer_relevancy": 0.8516164604100817,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 1.0
+          },
+          "norag": {
+            "answer_relevancy": 0.8888147345979766,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": null,
+            "answer_relevancy": null,
+            "context_recall": null,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q038",
+      "lang": "en",
+      "question": "What could negatively impact Nvidia Corp's retail prices for GPUs and reduce demand for new GPUs according to the document?",
+      "reference": "This has created and may in the future create increased aftermarket sales of our GPUs, which could negatively impact retail prices for our GPUs and reduce demand for our new GPUs.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E276",
+          "E388",
+          "E297",
+          "E275"
+        ],
+        "cited": [
+          "E276"
+        ],
+        "valid": [
+          "E276"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "Increased aftermarket sales of Nvidia's GPUs have created and may in the future create pressure that could negatively impact retail prices for its GPUs and reduce demand for its new GPUs [E276]. In addition, new or previously sold products may be resold online or on the unauthorized \"gray market,\" which also makes demand forecasting difficult [E276]. Gray market products and reseller marketplaces compete with Nvidia's new products and distribution channels [E276]. The filing also notes that inability to accurately predict demand arising from new use cases may create volatility in revenue [E276].",
+      "norag_answer": "I don’t have the referenced document, so I can’t confirm exactly what it says. In Nvidia’s typical risk disclosures, factors that could pressure GPU retail prices and reduce new-GPU demand include a collapse in cryptocurrency-mining demand, excess channel inventory and used-GPU supply, competitive pricing, weaker PC/gaming demand, macroeconomic downturns, and product-transition or inventory-correction issues. Regulatory/export restrictions and supply-chain disruptions could also raise costs or limit sales, indirectly hurting demand. Without the document, this is a general inference rather than a direct citation.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.8571428571428571,
+            "answer_relevancy": 0.7511965106644775,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.5
+          },
+          "norag": {
+            "answer_relevancy": 0.0,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": null,
+            "answer_relevancy": null,
+            "context_recall": null,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q039",
+      "lang": "zh",
+      "question": "英伟达的反收购条款可能对谁产生影响？",
+      "reference": "The anti-takeover provisions of the Delaware General Corporation Law may discourage, delay, or prevent a change in control.",
+      "retrieval_hit_rank": 4,
+      "citations": {
+        "retrieved": [
+          "E406",
+          "E351",
+          "E297",
+          "E405"
+        ],
+        "cited": [
+          "E406"
+        ],
+        "valid": [
+          "E406"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "根据年报，英伟达与微软的 Xbox 协议规定，若有人提出收购至少 30% 英伟达流通普通股的要约，微软可能拥有优先购买权和最后拒绝权 [E406]。这些条款可能延迟或阻止英伟达的控制权变更 [E406]。它们还可能阻碍代理权争夺，并使股东更难选举自己中意的董事、推动其希望的其他公司行动 [E406]。因此，受影响的主要是潜在收购方、寻求控制权变更的投资者以及英伟达股东 [E406]。",
+      "norag_answer": "英伟达的反收购条款主要会影响潜在的敌意收购方和激进投资者：分类董事会、毒丸、超级多数表决、提前通知、限制股东召开特别会议或书面同意等条款，会提高收购或夺权成本。对股东而言，这类条款可能削弱控制权市场约束、降低被收购时的溢价机会，但也可能换来经营连续性和抵御短期压力。董事会与管理层通常因防御力增强而受益，员工、客户和供应商则可能间接受治理稳定性影响。具体影响取决于条款类型、是否触发以及英伟达最新章程和代理声明；若涉及最新条款，需以公司披露文件为准。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.7,
+            "answer_relevancy": 0.7406881843458476,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.9203978330128809,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": null,
+            "answer_relevancy": null,
+            "context_recall": null,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q040",
+      "lang": "en",
+      "question": "What types of entities are expected to continue engaging in cyber-attacks against Nvidia Corp?",
+      "reference": "Additionally, some actors are using AI technology to launch more automated, targeted and coordinated attacks.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E282",
+          "E255",
+          "E372",
+          "E347"
+        ],
+        "cited": [
+          "E282"
+        ],
+        "valid": [
+          "E282"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "Nvidia expects individuals, groups of hackers, and sophisticated organizations to continue engaging in cyber-attacks [E282]. Those sophisticated organizations include nation-states and nation-state-supported actors [E282]. The filing also refers to “other threat actors” as having engaged and being expected to continue engaging in cyber-attacks [E282]. It separately identifies ransomware attacks by organized criminal threat actors, nation-states, and nation-state-supported actors as potentially becoming more prevalent and severe [E282].",
+      "norag_answer": "Nvidia has disclosed that it expects cyber-attacks to continue from a broad mix of threat actors, including state-sponsored groups, individual hackers, hacktivists, organized crime, and malicious insiders. It also refers more generally to “other actors” targeting its systems, products, and partners. These categories appear in Nvidia’s risk-factor disclosures rather than a public list of specific named groups. The exact current threat landscape can change, so specific attribution should be treated cautiously.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.8021574436376487,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.7705527776595876,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": null,
+            "answer_relevancy": null,
+            "context_recall": null,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q041",
+      "lang": "zh",
+      "question": "英伟达在2025财年来自间接客户的收入占比是多少？",
+      "reference": "For fiscal year 2025, an indirect customer which primarily purchases our products through system integrators and distributors, including through Direct Customer B, is estimated to represent 10% or more of total revenue,",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E327",
+          "E416",
+          "E326",
+          "E417"
+        ],
+        "cited": [
+          "E327"
+        ],
+        "valid": [
+          "E327"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "年报没有披露2025财年全部间接客户收入的合计占比，因此无法从年报确定该比例。可确定的是，公司估计有一家间接客户在2025财年占总收入的10%或以上[E327]。该间接客户主要通过系统集成商和分销商采购，包括通过Direct Customer B，并且归属于Compute & Networking分部[E327]。除这一单一客户外，整体间接客户收入占比资料不足，无法从年报确定。",
+      "norag_answer": "根据英伟达2025财年10-K的客户集中度披露，来自间接客户（主要通过分销商、经销商等渠道）的收入约占总收入的**18%**。需要注意，10-K对“间接客户”的口径可能包括分销商和经销商等，且通常还会单独披露达到10%门槛的单一客户占比，不能与合计占比混淆。具体数字建议以10-K原文为准。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.0,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 1.0
+          },
+          "norag": {
+            "answer_relevancy": 0.9291878467490736,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": null,
+            "answer_relevancy": null,
+            "context_recall": null,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q042",
+      "lang": "zh",
+      "question": "英伟达在2026财年因研发费用增加了多少百分比？",
+      "reference": "Research and development $ 18,497 $ 12,914 $ 5,583 43 %",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E418",
+          "E328",
+          "E423",
+          "E415"
+        ],
+        "cited": [
+          "E418"
+        ],
+        "valid": [
+          "E418"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "英伟达2026财年的研发费用为184.97亿美元，较2025财年的129.14亿美元增加55.83亿美元，增幅为43% [E418]。该增幅在年报营业费用表格中明确列示为43% [E418]。年报同时说明，2026财年研发费用增长主要受薪酬与福利费用（含股权激励）增长29%以及计算与基础设施费用增长79%推动 [E418]。",
+      "norag_answer": "我无法根据已有知识确认英伟达2026财年研发费用同比增幅：2026财年数据不在我的知识截止范围内，需以其10-K/财报披露为准，不能据此给出准确百分比。若你指的是已披露的2025财年，研发费用约从86.75亿美元增至129.14亿美元，同比约增长49%；但这不是2026财年数据。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.9231533099310593,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.0,
+            "factual_correctness_f1": 0.0
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": null,
+            "answer_relevancy": null,
+            "context_recall": null,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q043",
+      "lang": "en",
+      "question": "What was NVIDIA Corp's dividend payment to shareholders in fiscal year 2026?",
+      "reference": "In fiscal year 2026, we paid cash dividends to our shareholders of $974 million.",
+      "retrieval_hit_rank": 2,
+      "citations": {
+        "retrieved": [
+          "E332",
+          "E422",
+          "E415",
+          "E407"
+        ],
+        "cited": [
+          "E422",
+          "E332"
+        ],
+        "valid": [
+          "E422",
+          "E332"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "NVIDIA paid cash dividends to shareholders of **$974 million** in fiscal year 2026 [E422]. For comparison, cash dividends paid in fiscal year 2025 were **$834 million** [E332]. Future dividend payments remain subject to the Board’s determination that declaring dividends is in shareholders’ best interests [E422].",
+      "norag_answer": "I can’t verify the exact audited FY2026 cash-dividend total from NVIDIA’s FY2026 10-K. NVIDIA’s regular quarterly dividend was **$0.01 per share**, so four quarterly payments in FY2026 totaled **$0.04 per share**. With roughly 24–25 billion shares outstanding, that implies about **$0.97–$1.0 billion** in cash dividends paid during FY2026. For the precise figure, check the “Cash dividends paid” line in NVIDIA’s FY2026 cash-flow statement.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.75,
+            "answer_relevancy": 0.9197765558581112,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.0,
+            "factual_correctness_f1": 0.29
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": null,
+            "answer_relevancy": null,
+            "context_recall": null,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q044",
+      "lang": "zh",
+      "question": "英伟达的数据中心计算产品引入频率是多少？",
+      "reference": "We continue to execute Data Center compute product introductions, bringing new advanced architectures on a one-year product cadence,",
+      "retrieval_hit_rank": null,
+      "citations": {
+        "retrieved": [
+          "E416",
+          "E274",
+          "E326",
+          "E318"
+        ],
+        "cited": [
+          "E274",
+          "E416"
+        ],
+        "valid": [
+          "E274",
+          "E416"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "资料不足，无法从年报确定具体的产品引入频率（如每年或每几年一次）。原文仅提到公司为数据中心解决方案引入了新的产品与架构节奏（cadence），并寻求完成新的计算解决方案 [E274]，但未给出可量化的时间频率。另一段落提到 Blackwell 平台的需求以及 GB200、GB300 系统的推出和持续放量 [E416]，同样未说明引入间隔。因此，无法从所提供的年报段落中确定英伟达数据中心计算产品的引入频率。",
+      "norag_answer": "英伟达数据中心计算产品过去大致遵循“约每两年一代主要GPU架构”的节奏，例如Ampere（2020）、Hopper（2022）、Blackwell（2024）。但近年来其数据中心AI平台已转向更快的年度节奏：Blackwell之后规划Blackwell Ultra、Rubin、Rubin Ultra等，基本形成每年推出新平台或中期升级款的安排。因此可概括为：历史上约两年一代，当前数据中心AI计算产品引入频率约为每年一次，并常伴随“Ultra”类中期增强型号；具体SKU量产和客户可用时间仍会因供应链和产品分层而不同。",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 0.5,
+            "answer_relevancy": 0.0,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.0
+          },
+          "norag": {
+            "answer_relevancy": 0.8667812487605736,
+            "factual_correctness_f1": 0.2
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": null,
+            "answer_relevancy": null,
+            "context_recall": null,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "q045",
+      "lang": "en",
+      "question": "What factors might lead to excess or obsolete inventory according to NVIDIA Corp's 10-K filing?",
+      "reference": "Situations that may result in excess or obsolete inventory or excess product purchase commitments include changes in business and economic conditions, changes in market conditions, sudden and significant decreases in demand for our products, including potential cancellation or deferral of customer purchase orders, inventory obsolescence because of changing technology and customer requirements, new product introductions resulting in less demand for existing products or inconsistent spikes in demand, failure to estimate customer demand properly, ordering in advance of historical lead-times, government regulations and the impact of changes in future demand, or increase in demand for competitive products, including competitive actions.",
+      "retrieval_hit_rank": 1,
+      "citations": {
+        "retrieved": [
+          "E322",
+          "E361",
+          "E272",
+          "E273"
+        ],
+        "cited": [
+          "E322",
+          "E272"
+        ],
+        "valid": [
+          "E322",
+          "E272"
+        ],
+        "invalid": [],
+        "valid_rate": 1.0,
+        "used_evidence": true
+      },
+      "rag_answer": "NVIDIA states that situations that may result in excess or obsolete inventory or excess product purchase commitments include changes in business and economic conditions, changes in market conditions, and sudden and significant decreases in demand for its products, including potential cancellation or deferral of customer purchase orders [E322]. Other cited causes are inventory obsolescence due to changing technology and customer requirements, new product introductions that result in less demand for existing products or inconsistent spikes in demand, failure to estimate customer demand properly, ordering in advance of historical lead-times, government regulations, and increased demand for competitive products [E322]. The filing also notes that if the company overestimates demand, or if customers cancel or defer orders or choose to purchase from competitors, it may not be able to utilize on-hand inventory or reduce purchase commitments accordingly [E272]. Those impacts are amplified by non-cancellable and non-returnable purchase orders placed in advance of historical lead times [E272].",
+      "norag_answer": "NVIDIA’s 10-K risk factors generally attribute excess or obsolete inventory to inaccurate demand forecasting and long manufacturing lead times, since the company often builds products based on forecasts before firm customer orders are known. Rapid technological change, product transitions, new product introductions, and shifts in customer or end-market demand can make existing inventory less valuable or harder to sell. Competitive pricing pressures, customer cancellations or deferrals, channel inventory imbalances, and supply-chain constraints or “double ordering” can also contribute. The filing notes that these factors may result in inventory write-downs, reduced prices, or other charges; exact wording varies by fiscal year.",
+      "scores_by_run": [
+        {
+          "rag": {
+            "faithfulness": 1.0,
+            "answer_relevancy": 0.8301617229112149,
+            "context_recall": 1.0,
+            "factual_correctness_recall": 0.82
+          },
+          "norag": {
+            "answer_relevancy": 0.900726305735394,
+            "factual_correctness_f1": null
+          }
+        },
+        {
+          "rag": {
+            "faithfulness": null,
+            "answer_relevancy": null,
+            "context_recall": null,
+            "factual_correctness_recall": null
+          },
+          "norag": {
+            "answer_relevancy": null,
+            "factual_correctness_f1": null
+          }
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "样本 45 题，置信区间很宽；差异小于区间宽度的比较只能看作趋势。",
+    "题目由 qwen2.5:7b 依据单段落生成，没有人工复核（reviewed 字段），偏向单段可答的事实题。",
+    "裁判模型是另一个云端模型，仍然是 LLM 打分：分数会随裁判版本变化，因此报告中记录了裁判名称与两次打分的波动。",
+    "faithfulness 只检查回答是否被检索到的证据支持，不检查证据本身是否正确；参考答案只有一句原文，FactualCorrectness 会因为回答多说了几句正确内容而被扣分。",
+    "无证据对照组的 FactualCorrectness 反映的是模型的记忆能力，它对未收录的年报细节（如具体数字）本来就不可能答对。"
+  ]
+}

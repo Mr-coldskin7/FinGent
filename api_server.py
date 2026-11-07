@@ -332,6 +332,14 @@ def _build_chat_response(result: dict, thread_id: str) -> dict:
         response["selected_agents"] = result["selected_agents"]
     if result.get("route_info"):
         response["route_info"] = result["route_info"]
+    # 单 agent 模式下 decisions 不存在，引用结果从 agent_results 取（多 agent 模式已写入 decisions[i].citations）
+    citations = {
+        name: r["citations"]
+        for name, r in (result.get("agent_results") or {}).items()
+        if isinstance(r, dict) and r.get("citations")
+    }
+    if citations:
+        response["citations"] = citations
     if result.get("user_id"):
         response["user_id"] = result["user_id"]
     return response
@@ -1685,6 +1693,55 @@ async def get_eval_report_md(run_id: str):
     if not report_md.is_file():
         return {"success": True, "run_id": run_id, "available": False, "markdown": ""}
     return {"success": True, "run_id": run_id, "available": True, "markdown": report_md.read_text(encoding="utf-8")}
+
+
+# ── 财报 RAG 评测报告（只读）─────────────────────────────────────────
+# 数据来源：Eval/rag/reports/<ts>/report.json（检索层）与 Eval/rag/answer_reports/<ts>/report.json（回答层）。
+# 与上面的可靠性评测一样：report_id 必须匹配 ^\d{8}_\d{6}$，解析后的目录必须在对应根目录下。
+
+_RAG_EVAL_ROOT = Path(__file__).resolve().parent / "Eval" / "rag"
+_RAG_REPORT_DIRS = {"retrieval": _RAG_EVAL_ROOT / "reports", "answer": _RAG_EVAL_ROOT / "answer_reports"}
+
+
+def _rag_report_dir(kind: str, report_id: str) -> Path:
+    if kind not in _RAG_REPORT_DIRS:
+        raise HTTPException(status_code=404, detail=f"未知报告类型: {kind}")
+    if not _EVAL_RUN_ID_RE.match(report_id or ""):
+        raise HTTPException(status_code=400, detail=f"非法报告 id: {report_id}")
+    root = _RAG_REPORT_DIRS[kind].resolve()
+    d = (root / report_id).resolve()
+    if d == root or root not in d.parents or not d.is_dir():
+        raise HTTPException(status_code=404, detail=f"报告不存在: {report_id}")
+    return d
+
+
+@app.get("/api/v1/eval/rag-reports")
+async def list_rag_reports():
+    """列出检索层与回答层的财报 RAG 报告（倒序），每项只返回摘要。"""
+    out: dict[str, list] = {}
+    for kind, root in _RAG_REPORT_DIRS.items():
+        items = []
+        if root.is_dir():
+            for d in root.iterdir():
+                p = d / "report.json"
+                if not (d.is_dir() and _EVAL_RUN_ID_RE.match(d.name) and p.is_file()):
+                    continue
+                try:
+                    rep = json.loads(p.read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                items.append({"report_id": d.name, "kind": kind, "created_at": rep.get("created_at")})
+        out[kind] = sorted(items, key=lambda r: r["report_id"], reverse=True)
+    return {"success": True, **out}
+
+
+@app.get("/api/v1/eval/rag-reports/{kind}/{report_id}")
+async def get_rag_report(kind: str, report_id: str):
+    """返回某份财报 RAG 报告的 report.json 全文。"""
+    p = _rag_report_dir(kind, report_id) / "report.json"
+    if not p.is_file():
+        raise HTTPException(status_code=404, detail=f"缺少 report.json: {report_id}")
+    return {"success": True, "kind": kind, "report_id": report_id, "report": json.loads(p.read_text(encoding="utf-8"))}
 
 
 if __name__ == "__main__":

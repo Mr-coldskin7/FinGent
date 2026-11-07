@@ -257,3 +257,29 @@
 - **文档**：`docs/AUTH.md`（威胁模型、规则、行为矩阵、配置、测试、局限、面试表述、待办）。
 - **未做（已列入 AUTH.md 待办）**：速率限制、账号体系、HTTPS 反代配置、CSP、base_url 白名单、审计日志、令牌轮换。
 - **RAG**：本轮只写了待讨论的计划 `docs/RAG_TODO.md`，未实施。RAGAS 判断：现阶段不需要，先做确定性指标。
+
+### 7.20 财报 RAG 重构·第 1 天（2026-10-18）
+
+- **定位**：RAG 从"通用金融问答库"改为 agent 的**证据层**：只检索 SEC 10-K 原文（Item 1 / 1A / 7），输出带 `[E#]` 编号、可溯源的证据。方案、选型数据、评测结果与局限都写在 `docs/RAG_TODO.md`（已由草案改写为实际方案）。
+- **删除**：旧 `RAG/build_db.py`、`db_operations.py`、9141 条通用问答、LFS 指针形式的索引和模型；`.gitattributes` 中 RAG 相关的 LFS 规则；`Test/test_agent_fixes.py::TestBuildDbBugFix`（它针对的文件已删除）。
+- **新增**：`RAG/sec_corpus.py`、`build_index.py`、`retriever.py`（LlamaIndex + 本地 Ollama bge-m3 + Chroma）；`Eval/rag_eval.py`（gen / run / review）；`Test/test_rag_*.py` 共 42 个离线测试。依赖组 `rag` 换成 llama-index 系列（不再需要 torch）；新增配置项 `OLLAMA_BASE_URL / RAG_EMBED_MODEL / SEC_USER_AGENT`。
+- **修复**：`get_cik_code_by_symbol0rName` 原先返回 `'1045810.0'`（CSV 里有空值，pandas 把整列读成 float），导致 SEC 地址 404，这是 agent 10-K/10-Q 工具报 `JSONDecodeError` 的根因。
+- **评测**（n=45 + 10 道超范围题，未人工复核）：默认配置 vector_c512 的 hit@5 为 0.78 [0.64, 0.88]，MRR 0.65，p50 124ms；混合检索只对英文提问有帮助；未收录股票 5/5 确定性拒答；相似度阈值区分能力有限，默认取 0.60。
+- **验证**：pytest 330 passed；ruff 通过。
+- **⚠️ 阻塞演示**：`.env` 中 opencode 的 key 已过期（401 `api_key_expired`），agent 分析全链路不可用，需主人在 OpenCode Console 重新生成。黄金集因此改用本地 `qwen2.5:7b` 生成。
+- **未做**（第 2 天）：agent 工具接入与引用校验（任务 7）、前端证据展示（任务 8）、黄金集人工复核。
+
+### 7.21 财报 RAG 接入 agent（2026-10-18）
+
+- `search_filings` 工具替换旧的 `search_financial_knowledge` / `get_financial_indicator_explanation`；挂到 risk-manager、morefit，SKILL.md 增加年报检索与 `[E#]` 引用要求；technical-nerd 去掉旧 RAG 工具。
+- 证据编号改为全局稳定编号；新增 `RAG/citations.py` 引用校验，结果写入 agent 结果的 `citations` 字段，并推送 `stage=citations` 事件（前端展示属于任务 8，尚未实现）。
+- 新增 `scripts/rag_agent_smoke.py`；测试 347 passed，ruff 通过。
+- 本地 7B 试用：链路打通，但模型不遵守协议（7B 的提示词未针对性调优，属预期）。云端 deepseek-v4-flash 验证通过：两个 agent 都读了 SKILL、JSON 合规、引用 100% 有效；人工抽查发现"编号有效但内容不忠实"的句子，已在 SKILL.md 中收紧引用规则，详见 `docs/RAG_TODO.md` §6.1。
+
+### 7.22 RAG 前端证据展示 + RAGAS 回答层评测（2026-10-18 下午）
+
+- 前端：`MarkdownRender` 支持 `citations` 属性，`[E#]` 变可点击证据链接（无效标红）；新增 `EvidenceModal` 证据弹窗与 `CitationBox` 摘要组件；双 agent 卡片与单 agent DecisionCard 都接入；思维链把 search_filings 步骤显示为"检索年报 · 命中 N 段"；评测中心新增"财报 RAG 评测"区块。后端新增只读接口 `/api/v1/eval/rag-reports*`，单 agent 响应新增顶层 `citations` 字段。Playwright（mock 响应）验证通过；vue-tsc 与构建通过。
+- RAGAS 回答层：生成 deepseek-v4-flash / 裁判 deepseek-v4-pro / 嵌入 bge-m3。faithfulness 0.87，context recall 0.84，引用有效率 1.00；裁判波动 faithfulness 平均 0.147。结论：引用校验抓得住编造编号，抓不住内容不忠实——两数字互为证明。报告见 `Eval/rag/answer_reports/20261018_152134`。
+- 运行教训：裁判 API 延迟波动大、并发 16 会被限流（大量 500，重试恢复）；打分两轮各约 15–20 分钟。
+- 测试 355 passed（新增 RAG 报告接口与 `_build_chat_response` 引用透传 8 个）。
+- 遗留：端口 8000 上有旧版 api_server 进程（PID 2239，旧代码，无 RAG 接口），需重启才能生效。

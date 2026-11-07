@@ -99,6 +99,15 @@ class Settings(BaseSettings):
     # 为空时仅允许本机回环地址访问受保护接口（见 api_auth.py）。
     api_token: str = Field(default="", alias="FINGENT_API_TOKEN")
 
+    # ── RAG（财报检索）──────────────────────────────────────────────
+    # 嵌入走本地 Ollama；选型依据见 docs/RAG_TODO.md（bge-m3 中英文均可命中）
+    ollama_base_url: str = Field(default="http://localhost:11434", alias="OLLAMA_BASE_URL")
+    rag_embed_model: str = Field(default="bge-m3", alias="RAG_EMBED_MODEL")
+    # SEC 要求 User-Agent 带联系方式
+    sec_user_agent: str = Field(
+        default="FinGent Research hw2258@bath.ac.uk", alias="SEC_USER_AGENT"
+    )
+
     # ── 回测 ─────────────────────────────────────────────────────────
     backtest_max_concurrent: int = Field(default=5, alias="BACKTEST_MAX_CONCURRENT")
     backtest_timeout: int = Field(default=7200, alias="BACKTEST_TIMEOUT")

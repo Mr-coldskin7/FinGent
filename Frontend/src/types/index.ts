@@ -1,3 +1,4 @@
+import type { CitationReport } from '../utils/citations';
 export type VoteType = 'BUY' | 'SELL' | 'HOLD' | 'STRONG_BUY' | 'STRONG_SELL';
 
 export interface ToolCall {
@@ -20,6 +21,8 @@ export interface Decision {
   confidence?: number;
   /** 部分响应的 decision 会携带来源 agent 名（缺失时由 allToolChains 顺序兜底） */
   agent?: string;
+  /** 财报引用校验结果（仅当该 agent 调用过 search_filings） */
+  citations?: CitationReport;
 }
 
 export interface AnalysisData {
@@ -54,6 +57,8 @@ export interface Message {
   isClarification?: boolean;
   timestamp?: Date;
   raw?: any;
+  // 财报引用校验（单Agent模式的文本回答）
+  citations?: CitationReport;
   // 工具调用链相关 - 单Agent模式
   toolChain?: ToolCall[];
   agentName?: string;
@@ -104,6 +109,9 @@ export interface ChatResponse {
   agent_name?: string;
   stock?: string;
   
+  // 财报引用校验：{ agent名: citations }（单Agent模式直接取值；多Agent 的引用在 decisions[i].citations 中）
+  citations?: Record<string, CitationReport>;
+
   // 路由解释（T2）
   route_info?: RouteInfo;
   selected_agents?: string[];

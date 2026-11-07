@@ -39,14 +39,13 @@ def _tool_catalog() -> Dict[str, Any]:
     """allowed-tools 名字 → 真实工具对象（langchain BaseTool）。集中维护，新增工具在这里挂。"""
     from LLM.unified_stock_tools import (
         bocha_search,
-        get_financial_indicator_explanation,
         get_full_stock_analysis,
         get_stock_basic_info,
         get_stock_company_info,
         get_stock_financial_report_links,
         get_stock_financial_statements,
         get_stock_price,
-        search_financial_knowledge,
+        search_filings,
     )
     from LLM.risk_tools import RISK_TOOLS
     from LLM.sentiment_tools import SENTIMENT_TOOLS
@@ -60,8 +59,7 @@ def _tool_catalog() -> Dict[str, Any]:
             get_stock_financial_report_links,
             get_stock_financial_statements,
             get_full_stock_analysis,
-            search_financial_knowledge,
-            get_financial_indicator_explanation,
+            search_filings,
             bocha_search,
         ]
     }

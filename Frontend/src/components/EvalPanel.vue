@@ -17,6 +17,7 @@ import type {
   EvalLogResponse,
 } from '../types';
 import MarkdownRender from './MarkdownRender.vue';
+import RagEvalCard from './RagEvalCard.vue';
 
 
 
@@ -213,6 +214,8 @@ function verdict(strict: boolean | null, pipeline: boolean | null) {
         </p>
       </div>
     </header>
+
+    <RagEvalCard />
 
     <div v-if="error" class="alert">{{ error }}</div>
 

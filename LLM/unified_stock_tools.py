@@ -350,184 +350,69 @@ async def get_full_stock_analysis(symbol: str) -> str:
         return f"错误：{str(e)}"
 
 
-# ==================== RAG 检索工具 ====================
-
-# 尝试导入 RAG 模块
-try:
-    from RAG.db_operations import VectorStoreBase
-
-    _rag_available = True
-except ImportError:
-    VectorStoreBase = None
-    _rag_available = False
-
-# 全局 RAG 检索实例（懒加载）
-_rag_store = None
+# ==================== 财报 RAG 检索工具 ====================
 
 
-def _get_rag_store():
-    """获取或初始化 RAG 检索实例（单例模式）"""
-    global _rag_store
-    if _rag_store is None and _rag_available:
-        try:
-            _rag_store = VectorStoreBase()
-            print("[RAG Tools] 向量数据库初始化成功")
-        except Exception as e:
-            print(f"[RAG Tools] 向量数据库初始化失败: {e}")
-            _rag_store = None
-    return _rag_store
-
-
-class RAGSearchArgs(BaseModel):
-    query: str = Field(description="搜索查询文本，如：什么是ROE、如何分析市盈率")
-    top_k: int = Field(default=3, description="返回最相关的结果数量，默认3条，最大5条")
-
-
-@tool(args_schema=RAGSearchArgs)
-def search_financial_knowledge(query: str, top_k: int = 3) -> str:
-    """
-    检索金融知识库，获取与查询相关的专业金融知识
-
-    使用场景：
-    - 需要解释财务指标（ROE、PE、PB、现金流等）的含义和计算方法
-    - 需要了解财务报表分析方法和技巧
-    - 需要获取投资策略和估值方法的相关知识
-    - 需要理解行业分析框架和投资理念
-
-    Args:
-        query: 搜索查询，描述你想了解的金融知识
-        top_k: 返回结果数量（1-5），默认3条
-
-    Returns:
-        JSON格式的检索结果，包含相关问答对和相似度分数
-
-    Example:
-        query="什么是市盈率，如何判断高低" -> 返回PE定义、计算公式、判断标准等
-        query="ROE是什么意思" -> 返回ROE定义、杜邦分析法、使用注意事项等
-    """
-    try:
-        if not _rag_available:
-            return json.dumps(
-                {
-                    "status": "error",
-                    "message": "RAG 模块未安装或不可用",
-                    "query": query,
-                },
-                ensure_ascii=False,
-            )
-
-        rag_store = _get_rag_store()
-
-        if rag_store is None:
-            return json.dumps(
-                {
-                    "status": "error",
-                    "message": "RAG 知识库未初始化，请检查向量数据库是否存在",
-                    "query": query,
-                },
-                ensure_ascii=False,
-            )
-
-        # 限制 top_k 范围
-        top_k = max(1, min(5, top_k))
-
-        # 执行检索
-        results = rag_store.search(query, top_k=top_k)
-
-        # 格式化结果
-        formatted_results = []
-        if results and results.get("documents") and len(results["documents"]) > 0:
-            docs = results["documents"][0]
-            metadatas = (
-                results.get("metadatas", [[]])[0]
-                if results.get("metadatas")
-                else [{}] * len(docs)
-            )
-            distances = (
-                results.get("distances", [[]])[0]
-                if results.get("distances")
-                else [0] * len(docs)
-            )
-
-            for i, (doc, meta, distance) in enumerate(zip(docs, metadatas, distances)):
-                # 计算相似度（余弦相似度：1 - distance）
-                similarity = 1 - distance if distance is not None else 0
-
-                formatted_results.append(
-                    {
-                        "rank": i + 1,
-                        "content": doc,
-                        "similarity": round(similarity, 4),
-                        "metadata": meta,
-                    }
-                )
-
-        if not formatted_results:
-            return json.dumps(
-                {
-                    "status": "empty",
-                    "message": f"未找到与 '{query}' 相关的金融知识",
-                    "query": query,
-                    "suggestions": [
-                        "尝试使用不同的关键词",
-                        "使用更通用的金融术语",
-                        "检查查询是否拼写正确",
-                    ],
-                },
-                ensure_ascii=False,
-            )
-
-        return json.dumps(
-            {
-                "status": "success",
-                "query": query,
-                "total_results": len(formatted_results),
-                "results": formatted_results,
-            },
-            ensure_ascii=False,
-            indent=2,
-        )
-
-    except Exception as e:
-        return json.dumps(
-            {
-                "status": "error",
-                "message": f"检索过程发生错误: {str(e)}",
-                "query": query,
-            },
-            ensure_ascii=False,
-        )
-
-
-class IndicatorExplanationArgs(BaseModel):
-    indicator_name: str = Field(
-        description="财务指标名称，如：ROE、PE、PB、毛利率、净利率、EPS等"
+class FilingsSearchArgs(BaseModel):
+    ticker: str = Field(description="美股代码，如 NVDA、MSFT、AAPL（也可填公司名，会自动映射）")
+    query: str = Field(
+        description="要在年报里查的内容，中英文皆可，如：出口管制风险、客户集中度、数据中心收入增长原因"
     )
-    top_k: int = Field(default=2, description="返回结果数量，默认2条，最大5条")
+    sections: Optional[list[str]] = Field(
+        default=None,
+        description='章节过滤：["1"] 业务概览，["1A"] 风险因素，["7"] 管理层讨论与分析（MD&A）；不填 = 全部',
+    )
+    as_of: Optional[str] = Field(
+        default=None,
+        description="只检索该日期 YYYY-MM-DD 前已披露的年报；实时分析不填。回测时系统会强制限制在分析日之前",
+    )
+    k: int = Field(default=4, description="返回段落数，1-6，默认 4")
 
 
-@tool(args_schema=IndicatorExplanationArgs)
-def get_financial_indicator_explanation(indicator_name: str, top_k: int = 2) -> str:
+_FILINGS_ZH_NAMES = {"英伟达": "NVDA", "辉达": "NVDA", "微软": "MSFT", "苹果": "AAPL", "苹果公司": "AAPL"}
+
+
+@tool(args_schema=FilingsSearchArgs)
+def search_filings(
+    ticker: str,
+    query: str,
+    sections: Optional[list[str]] = None,
+    as_of: Optional[str] = None,
+    k: int = 4,
+) -> str:
     """
-    获取财务指标的详细解释，包括定义、计算方法和分析意义
+    检索美股公司 SEC 10-K 年报原文（业务概览 / 风险因素 / 管理层讨论与分析），返回带编号 [E#] 的原文段落。
 
-    专门用于查询特定财务指标的含义，适合在分析过程中需要
-    引用专业财务知识时使用。
-
-    Args:
-        indicator_name: 财务指标名称，如：ROE、PE、PB、毛利率、净利率、EPS等
-        top_k: 返回结果数量，默认2条
-
-    Returns:
-        该指标的详细解释和应用场景
-
-    Example:
-        indicator_name="ROE" -> 净资产收益率的定义和杜邦分析法
-        indicator_name="市盈率" -> PE的计算方法和估值判断标准
+    适用：公司自己披露的风险、业务构成与竞争格局、管理层对业绩变化的解释。
+    不适用：股价、实时新闻、精确财务数字（用 get_stock_financial_statements）。
+    回答中使用这些内容时，在句末标注对应编号，如 [E237]；只能引用返回结果里出现的编号。
+    返回"资料不足"时如实说明，不要编造。
     """
-    # 构建更精确的查询
-    query = f"{indicator_name} 是什么意思 如何计算 怎么分析"
-    return search_financial_knowledge.func(query, top_k)
+    symbol = (ticker or "").strip()
+    # 只对财报库已收录的公司做中文名映射；不动全局 symbol_alias，避免影响其它路由（"苹果"可能指苹果概念股）
+    symbol = _FILINGS_ZH_NAMES.get(symbol, symbol)
+    try:
+        resolved = us_stock.input2Symbol(symbol)
+        if resolved:
+            symbol = resolved
+    except Exception:
+        pass
+    try:
+        from RAG.point_in_time import effective_as_of
+        from RAG.retriever import get_retriever
+
+        result = get_retriever().search(
+            query, ticker=symbol, sections=sections, as_of=effective_as_of(as_of), k=max(1, min(6, int(k)))
+        )
+        return result.to_prompt()
+    except ImportError:
+        return "[检索不可用] 财报 RAG 依赖未安装（uv sync --group rag）。请在不引用年报的情况下继续分析，并说明这一点。"
+    except FileNotFoundError:
+        return "[检索不可用] 财报索引尚未构建（python -m RAG.build_index）。请在不引用年报的情况下继续分析，并说明这一点。"
+    except ValueError as e:  # 章节 / 日期不合法：让模型改参数重试，不能说成"资料不足"
+        return f"[参数错误] {str(e)[:200]}。请修正参数后重试。"
+    except Exception as e:  # Ollama 未启动等
+        return f"[检索不可用] {type(e).__name__}: {str(e)[:160]}。请在不引用年报的情况下继续分析，并说明这一点。"
 
 
 @tool(args_schema=WebSearchArgs)
@@ -567,8 +452,7 @@ UNIFIED_STOCK_TOOLS = [
     get_stock_financial_report_links,  # 获取财报链接（SEC/交易所）
     get_stock_financial_statements,  # 获取财务报表数据（三张表）
     get_full_stock_analysis,
-    search_financial_knowledge,  # RAG检索金融知识
-    get_financial_indicator_explanation,  # RAG获取财务指标解释
+    search_filings,  # 财报 RAG：SEC 10-K 原文检索（带 [E#] 证据编号）
     bocha_search,  # 网络搜索工具
 ]
 

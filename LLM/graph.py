@@ -27,6 +27,8 @@ import asyncio
 import re
 import contextvars
 
+from RAG.point_in_time import as_of_from_input, bind_as_of, reset_as_of
+
 # ── 执行进度推送（SSE 用）：contextvar 保证并发请求之间互不串扰 ──
 _progress_cb_var: contextvars.ContextVar = contextvars.ContextVar(
     "fingent_progress_cb", default=None
@@ -617,6 +619,27 @@ class FinGraph:
         parsed["raw_output"] = response.final_answer
         parsed["agent_name"] = agent_name
 
+        # 财报引用校验：只在本次调用了 search_filings 时生成（见 RAG/citations.py）
+        try:
+            from RAG.citations import citation_report
+
+            citations = citation_report(response.final_answer or "", response.messages)
+        except Exception as e:  # 校验失败不影响分析结果
+            citations = {"error": f"{type(e).__name__}: {str(e)[:100]}"}
+        if citations is not None:
+            parsed["citations"] = citations
+            if citations.get("invalid"):
+                print(f"│  ⚠️ {agent_name} 引用了未检索到的证据编号: {citations['invalid']}")
+            emit_progress(
+                {
+                    "stage": "citations",
+                    "agent": agent_name,
+                    "retrieved": len(citations.get("retrieved", [])),
+                    "cited": len(citations.get("cited", [])),
+                    "invalid": citations.get("invalid", []),
+                }
+            )
+
         emit_progress(
             {
                 "stage": "agent_done",
@@ -936,6 +959,8 @@ class FinGraph:
                     "target_position_pct": result.get("target_position_pct", 0.5),
                     "confidence": result.get("confidence", 0.7),
                     "weight": w,
+                    # 财报引用校验结果（仅当本 agent 调用过 search_filings）；前端据此渲染证据卡片
+                    **({"citations": result["citations"]} if result.get("citations") else {}),
                 }
             )
             if result.get("tool_chain"):
@@ -1022,9 +1047,11 @@ class FinGraph:
         """Graph 入口。progress_cb: 可选回调 async/sync fn(event: dict)，
         用于 SSE 实时推送执行阶段（preprocess/agent_start/agent_done/voting/chat…）。"""
         token = _progress_cb_var.set(progress_cb)
+        as_of_token = bind_as_of(as_of_from_input(user_input))  # 回测时点由系统强制，不依赖 LLM 传参
         try:
             return await self._run_impl(user_input, thread_id, user_id, agents)
         finally:
+            reset_as_of(as_of_token)
             _progress_cb_var.reset(token)
 
     async def _run_impl(

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Decision, VoteType } from '../types/index';
+import MarkdownRender from './MarkdownRender.vue';
+import CitationBox from './CitationBox.vue';
 
 interface Props {
   decision: Decision;
@@ -85,6 +87,7 @@ const displayName = computed(() => {
 
 // 判断是否为A股代码
 const isStockCode = computed(() => /^\d{6}$/.test(props.decision.symbol));
+
 </script>
 
 <template>
@@ -120,7 +123,11 @@ const isStockCode = computed(() => /^\d{6}$/.test(props.decision.symbol));
           <div class="reason-bar" :style="{ background: config.gradient }"></div>
           <span class="reason-label">分析理由</span>
         </div>
-        <p class="reason-text">{{ decision.reason }}</p>
+        <div class="reason-text">
+          <MarkdownRender :content="decision.reason || ''" :citations="decision.citations" />
+        </div>
+
+        <CitationBox v-if="decision.citations" :citations="decision.citations" />
       </div>
 
       <!-- Metrics -->
@@ -371,4 +378,5 @@ const isStockCode = computed(() => /^\d{6}$/.test(props.decision.symbol));
     transform: translateY(0);
   }
 }
+
 </style>

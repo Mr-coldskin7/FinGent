@@ -3,7 +3,7 @@ name: technical-nerd
 description: >-
   TECHNICAL_NERD (技术面分析师): 反聪明钱/量价战/筹码锁定. 你的身份、分析协议与严格 JSON 输出格式全部在 SKILL.md 中，必须先 read_file 读取本文件再作答。
 license: MIT
-allowed-tools: get_stock_price get_stock_basic_info search_financial_knowledge get_financial_indicator_explanation bocha_search
+allowed-tools: get_stock_price get_stock_basic_info bocha_search
 ---
 
 # SYSTEM PROMPT: TECHNICAL_NERD

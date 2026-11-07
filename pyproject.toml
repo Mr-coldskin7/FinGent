@@ -36,10 +36,15 @@ dependencies = [
 
 [dependency-groups]
 rag = [
-    "chromadb==1.3.5",
-    "sentence-transformers==5.1.2",
-    "torch",                               # macOS arm64 自动装 CPU 版
-    "datasets==4.6.1",                     # RAG/build_db.py 拉取数据集
+    # 财报 RAG：LlamaIndex 负责接入/切分/检索，嵌入走本地 Ollama（bge-m3），无需 torch
+    "llama-index-core>=0.14,<0.15",
+    "llama-index-embeddings-ollama",
+    "llama-index-vector-stores-chroma",
+    "llama-index-retrievers-bm25",
+    "chromadb>=1.0",
+    "beautifulsoup4",
+    "lxml",
+    "ragas>=0.3,<0.5",
 ]
 backtest = [
     "backtrader==1.9.78.123",

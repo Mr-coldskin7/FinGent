@@ -8,6 +8,7 @@ import MessageBubble from './components/MessageBubble.vue';
 import LoadingBubble from './components/LoadingBubble.vue';
 import EmptyState from './components/EmptyState.vue';
 import InputArea from './components/InputArea.vue';
+import AgentPicker from './components/AgentPicker.vue';
 import ThinkingChain from './components/ThinkingChain.vue';
 import BacktestPanel from './components/BacktestPanel.vue';
 import MarketPanel from './components/MarketPanel.vue';
@@ -16,6 +17,8 @@ import EvalPanel from './components/EvalPanel.vue';
 import RulesPanel from './components/RulesPanel.vue';
 import type { Message, ChatResponse, AnalysisData } from './types/index';
 import { agentLabel } from './utils/agents';
+import { describeFilingsCall, describeToolResultTitle, type CitationReport } from './utils/citations';
+import EvidenceModal from './components/EvidenceModal.vue';
 
 
 
@@ -52,6 +55,8 @@ const feedbackAgents = computed<string[]>(() => {
 });
 const selectedAgents = ref<string[]>([]);
 watch(lastAssistantMessage, () => { selectedAgents.value = []; });
+// 下一次提问要路由到哪些 Agent（AgentPicker）；与上面的反馈归因分开，且跨轮保留
+const pickedAgents = ref<string[]>([]);
 
 const feedbackEligible = computed(() => {
   const msg = lastAssistantMessage.value;
@@ -237,11 +242,12 @@ function generateThinkingSteps(data: ChatResponse): any[] {
           if (tool.type === 'tool_call') {
             toolCallCount++;
             // 添加工具调用步骤
+            const filings = describeFilingsCall(tool.name, tool.args);
             steps.push({
               id: `step-${stepId++}`,
               type: 'tool_call',
-              title: tool.name || '调用工具',
-              content: tool.name || '未知工具',
+              title: filings?.title || tool.name || '调用工具',
+              content: filings?.content || tool.name || '未知工具',
               details: tool.args ? JSON.stringify(tool.args, null, 2) : '无参数',
               agent: agentChain.agent,
               status: 'completed'
@@ -254,7 +260,7 @@ function generateThinkingSteps(data: ChatResponse): any[] {
                 steps.push({
                   id: `step-${stepId++}`,
                   type: 'tool_result',
-                  title: '工具返回结果',
+                  title: describeToolResultTitle(toolResult.content),
                   content: toolResult.content?.slice(0, 300) + (toolResult.content?.length > 300 ? '...' : '') || '',
                   agent: agentChain.agent,
                   status: 'completed'
@@ -283,11 +289,12 @@ function generateThinkingSteps(data: ChatResponse): any[] {
     // 单Agent模式
     data.tool_chain.forEach((tool: any) => {
       if (tool.type === 'tool_call') {
+        const filings = describeFilingsCall(tool.name, tool.args);
         steps.push({
           id: `step-${stepId++}`,
           type: 'tool_call',
-          title: tool.name || '调用工具',
-          content: tool.name || '未知工具',
+          title: filings?.title || tool.name || '调用工具',
+          content: filings?.content || tool.name || '未知工具',
           details: tool.args ? JSON.stringify(tool.args, null, 2) : '无参数',
           status: 'completed'
         });
@@ -295,7 +302,7 @@ function generateThinkingSteps(data: ChatResponse): any[] {
         steps.push({
           id: `step-${stepId++}`,
           type: 'tool_result',
-          title: '工具返回结果',
+          title: describeToolResultTitle(tool.content),
           content: tool.content?.slice(0, 300) + (tool.content?.length > 300 ? '...' : '') || '',
           status: 'completed'
         });
@@ -375,6 +382,7 @@ function parseResponse(data: ChatResponse): {
   stock?: string;
   allToolChains?: any[];
   finalDecision?: any;
+  citations?: CitationReport;
 } {
   // 保存原始数据供调试
   const raw = { ...data };
@@ -396,6 +404,9 @@ function parseResponse(data: ChatResponse): {
     return { content: message, isClarification: true, raw };
   }
 
+  // 单Agent 的引用报告（多Agent 时引用挂在 decisions[i] 上，这里不取）
+  const singleCitations = data.citations ? (Object.values(data.citations)[0] as CitationReport | undefined) : undefined;
+
   // 双Agent投票模式 - 优先检查
   if (data.all_tool_chains || data.final_decision || data.detailed_analysis) {
     // 使用 detailed_analysis 作为数据源（包含两个Agent的完整决策）
@@ -415,12 +426,17 @@ function parseResponse(data: ChatResponse): {
   if (data.result) {
     const parsed = extractJsonFromMarkdown(data.result);
     if (parsed && (parsed.decisions || parsed.portfolio_suggestion)) {
+      // 单Agent 输出的 JSON：引用报告挂到每条 decision 上，DecisionCard 据此渲染证据
+      if (singleCitations && parsed.decisions) {
+        parsed.decisions.forEach((d: any) => { d.citations = d.citations ?? singleCitations; });
+      }
       return { 
         content: '', 
         data: parsed,
         toolChain: data.tool_chain,
         agentName: data.agent_name,
         stock: data.stock,
+        citations: singleCitations,
         raw 
       };
     }
@@ -430,6 +446,7 @@ function parseResponse(data: ChatResponse): {
       toolChain: data.tool_chain,
       agentName: data.agent_name,
       stock: data.stock,
+      citations: singleCitations,
       raw 
     };
   }
@@ -485,7 +502,8 @@ const sendMessage = async () => {
         agentName: parsed.agentName,
         stock: parsed.stock,
         allToolChains: parsed.allToolChains,
-        finalDecision: parsed.finalDecision
+        finalDecision: parsed.finalDecision,
+        citations: parsed.citations
       });
     } else {
       messages.value.push({
@@ -511,6 +529,7 @@ const sendMessage = async () => {
           user_input: input,
           thread_id: threadId.value,
           user_id: userId.value,
+          agents: pickedAgents.value.length ? pickedAgents.value : undefined,
         })
       });
     } catch {
@@ -580,6 +599,7 @@ const sendMessage = async () => {
           user_input: input,
           thread_id: threadId.value,
           user_id: userId.value,
+          agents: pickedAgents.value.length ? pickedAgents.value : undefined,
         })
       });
       handleChatResponse(await res.json());
@@ -744,6 +764,7 @@ const quickInput = (text: string) => {
 </script>
 
 <template>
+  <EvidenceModal />
   <div class="app">
 <!-- Sidebar -->
     <Sidebar 
@@ -865,6 +886,7 @@ const quickInput = (text: string) => {
         </div>
 
         <!-- Input Area -->
+        <AgentPicker v-model:selected="pickedAgents" :disabled="loading" />
         <InputArea
           v-model="userInput"
           :loading="loading"

@@ -2,7 +2,7 @@
 Regression tests for the bugs that were fixed.
 
 These tests verify that:
-1. RAG/build_db.py uses `ids` (variable) not `id` (builtin)
+1. （已移除）旧 RAG/build_db.py 的 ids 回归测试 —— 该文件已随 RAG 重构删除
 2. SentimentAnalyzer passes memory_manager to super().__init__()
 3. bare `except:` has been replaced with `except Exception:`
 """
@@ -10,49 +10,6 @@ These tests verify that:
 import ast
 import inspect
 import pytest
-
-
-class TestBuildDbBugFix:
-    """Regression: RAG/build_db.py line 64 was `ids=id` (builtin), should be `ids=ids[...]`."""
-
-    def test_ids_variable_used_not_builtin_id(self):
-        """Verify the source file uses `ids` variable, not `id` builtin."""
-        import os
-
-        path = os.path.join(
-            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-            "RAG",
-            "build_db.py",
-        )
-        with open(path, "r", encoding="utf-8") as f:
-            source = f.read()
-
-        # The fix: should NOT contain `ids=id,` (with comma after id)
-        # The old bug was `ids=id,` which passes the builtin `id` function
-        assert "ids=id," not in source, (
-            "Bug regression: `ids=id,` found in build_db.py — "
-            "should be `ids=ids[i : i + chunk_size],`"
-        )
-        # Should contain the fixed version
-        assert "ids=ids[i : i + chunk_size]" in source
-
-    def test_no_bare_except_in_build_db(self):
-        """Verify no bare `except:` in build_db.py."""
-        import os
-
-        path = os.path.join(
-            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-            "RAG",
-            "build_db.py",
-        )
-        with open(path, "r", encoding="utf-8") as f:
-            tree = ast.parse(f.read())
-
-        for node in ast.walk(tree):
-            if isinstance(node, ast.ExceptHandler) and node.type is None:
-                pytest.fail(
-                    f"Found bare `except:` at line {node.lineno} in build_db.py"
-                )
 
 
 class TestSentimentAnalyzerMemoryFix:
