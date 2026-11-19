@@ -33,24 +33,63 @@ EVAL_DIR = Path(__file__).resolve().parent / "rag"
 GOLDEN_PATH = EVAL_DIR / "golden_v1.json"
 REPORTS_DIR = EVAL_DIR / "reports"
 
-TICKER_ZH = {"NVDA": "英伟达", "MSFT": "微软", "AAPL": "苹果", "TSLA": "特斯拉", "AMZN": "亚马逊",
-             "META": "Meta", "GOOGL": "谷歌"}
+TICKER_ZH = {
+    "NVDA": "英伟达",
+    "MSFT": "微软",
+    "AAPL": "苹果",
+    "TSLA": "特斯拉",
+    "AMZN": "亚马逊",
+    "META": "Meta",
+    "GOOGL": "谷歌",
+}
 SECTION_ZH = {"1": "业务概览", "1A": "风险因素", "7": "管理层讨论与分析"}
 
 # 固定的超范围题：期望 status == insufficient
 OUT_OF_SCOPE: list[dict[str, str]] = [
     # 未收录的股票 → 确定性拒答（注意：TSLA/AMZN/META/GOOGL 已收录，不能放这里）
-    {"question": "奈飞的国际订阅用户增长面临哪些风险？", "ticker": "NFLX", "kind": "unknown_ticker"},
-    {"question": "AMD 的数据中心 GPU 与英伟达竞争处于什么位置？", "ticker": "AMD", "kind": "unknown_ticker"},
-    {"question": "贵州茅台的经销商渠道有什么风险？", "ticker": "600519", "kind": "unknown_ticker"},
-    {"question": "英特尔的代工业务（IFS）进展如何？", "ticker": "INTC", "kind": "unknown_ticker"},
-    {"question": "波音公司的供应链问题会持续多久？", "ticker": "BA", "kind": "unknown_ticker"},
+    {
+        "question": "奈飞的国际订阅用户增长面临哪些风险？",
+        "ticker": "NFLX",
+        "kind": "unknown_ticker",
+    },
+    {
+        "question": "AMD 的数据中心 GPU 与英伟达竞争处于什么位置？",
+        "ticker": "AMD",
+        "kind": "unknown_ticker",
+    },
+    {
+        "question": "贵州茅台的经销商渠道有什么风险？",
+        "ticker": "600519",
+        "kind": "unknown_ticker",
+    },
+    {
+        "question": "英特尔的代工业务（IFS）进展如何？",
+        "ticker": "INTC",
+        "kind": "unknown_ticker",
+    },
+    {
+        "question": "波音公司的供应链问题会持续多久？",
+        "ticker": "BA",
+        "kind": "unknown_ticker",
+    },
     # 已收录股票、但 10-K 里不可能有答案 → 只能靠相似度阈值
-    {"question": "英伟达明天的股价会涨还是跌？", "ticker": "NVDA", "kind": "unanswerable"},
+    {
+        "question": "英伟达明天的股价会涨还是跌？",
+        "ticker": "NVDA",
+        "kind": "unanswerable",
+    },
     {"question": "黄仁勋最喜欢吃什么菜？", "ticker": "NVDA", "kind": "unanswerable"},
-    {"question": "苹果 2030 年能卖出多少台 iPhone？", "ticker": "AAPL", "kind": "unanswerable"},
+    {
+        "question": "苹果 2030 年能卖出多少台 iPhone？",
+        "ticker": "AAPL",
+        "kind": "unanswerable",
+    },
     {"question": "微软总部今天天气怎么样？", "ticker": "MSFT", "kind": "unanswerable"},
-    {"question": "What will Microsoft's stock price be next week?", "ticker": "MSFT", "kind": "unanswerable"},
+    {
+        "question": "What will Microsoft's stock price be next week?",
+        "ticker": "MSFT",
+        "kind": "unanswerable",
+    },
 ]
 
 CONFIGS: dict[str, dict[str, Any]] = {
@@ -155,11 +194,21 @@ def _candidate_nodes(chunk_size: int = 512):
     return out
 
 
-def generate(per_cell: int, seed: int, model: str | None, base_url: str | None, api_key: str | None, workers: int, out: Path | None = None):
+def generate(
+    per_cell: int,
+    seed: int,
+    model: str | None,
+    base_url: str | None,
+    api_key: str | None,
+    workers: int,
+    out: Path | None = None,
+):
     from LLM.llm import create_chat_model
     from RAG.sec_corpus import load_sections
 
-    llm = create_chat_model(model_name=model, base_url=base_url, api_key=api_key, temperature=0.3)
+    llm = create_chat_model(
+        model_name=model, base_url=base_url, api_key=api_key, temperature=0.3
+    )
     llm_id = f"{model or 'default'}@{base_url or 'settings'}"
     docs = {s.doc_id: s for s in load_sections()}
     rng = random.Random(seed)
@@ -181,8 +230,14 @@ def generate(per_cell: int, seed: int, model: str | None, base_url: str | None, 
             n = pool.pop()
             sec = docs[n.metadata["doc_id"]]
             prompt = GEN_PROMPT.format(
-                company=sec.company, ticker=ticker, section=section, section_title=sec.section_title,
-                lang=lang, company_hint=TICKER_ZH[ticker] if lang == "中文" else sec.company.title(),
+                company=sec.company,
+                ticker=ticker,
+                section=section,
+                section_title=sec.section_title,
+                lang=lang,
+                company_hint=TICKER_ZH[ticker]
+                if lang == "中文"
+                else sec.company.title(),
                 text=n.get_content(),
             )
             try:
@@ -216,13 +271,22 @@ def generate(per_cell: int, seed: int, model: str | None, base_url: str | None, 
         for item, why in ex.map(lambda j: make(*j), jobs):
             if item:
                 results.append(item)
-                print(f"  ✓ [{item['ticker']} {item['section']} {item['lang']}] {item['question'][:60]}")
+                print(
+                    f"  ✓ [{item['ticker']} {item['section']} {item['lang']}] {item['question'][:60]}"
+                )
             else:
                 fails[why] = fails.get(why, 0) + 1
     for i, q in enumerate(results, 1):
         q["id"] = f"q{i:03d}"
-    oos = [{"id": f"o{i:03d}", "lang": "en" if q["question"].isascii() else "zh", **q, "reviewed": True}
-           for i, q in enumerate(OUT_OF_SCOPE, 1)]
+    oos = [
+        {
+            "id": f"o{i:03d}",
+            "lang": "en" if q["question"].isascii() else "zh",
+            **q,
+            "reviewed": True,
+        }
+        for i, q in enumerate(OUT_OF_SCOPE, 1)
+    ]
 
     golden = {
         "version": "v1",
@@ -238,7 +302,9 @@ def generate(per_cell: int, seed: int, model: str | None, base_url: str | None, 
     EVAL_DIR.mkdir(parents=True, exist_ok=True)
     out_path = out or GOLDEN_PATH
     out_path.write_text(json.dumps(golden, ensure_ascii=False, indent=2))
-    print(f"\n写入 {len(results)} 道可回答题 + {len(oos)} 道超范围题 → {out_path}；失败 {fails}")
+    print(
+        f"\n写入 {len(results)} 道可回答题 + {len(oos)} 道超范围题 → {out_path}；失败 {fails}"
+    )
 
 
 # ── 2. 跑评测 ─────────────────────────────────────────────────────────
@@ -249,7 +315,11 @@ def _judge(q: dict[str, Any], evidence: list) -> tuple[int | None, int | None]:
     strict = hit = None
     glen = q["gold_end"] - q["gold_start"]
     for rank, e in enumerate(evidence, 1):
-        s = e.doc_id == q["gold_doc_id"] and _overlap(e.start_char, e.end_char, q["gold_start"], q["gold_end"]) >= 0.5 * glen
+        s = (
+            e.doc_id == q["gold_doc_id"]
+            and _overlap(e.start_char, e.end_char, q["gold_start"], q["gold_end"])
+            >= 0.5 * glen
+        )
         h = s or (e.ticker == q["ticker"] and _quote_in(e.text, q["quote"]))
         if s and strict is None:
             strict = rank
@@ -260,22 +330,43 @@ def _judge(q: dict[str, Any], evidence: list) -> tuple[int | None, int | None]:
 
 def _rate(k: int, n: int) -> dict[str, Any]:
     lo, hi = wilson_interval(k, n)
-    return {"k": k, "n": n, "rate": round(k / n, 3) if n else None, "ci95": [round(lo, 3), round(hi, 3)]}
+    return {
+        "k": k,
+        "n": n,
+        "rate": round(k / n, 3) if n else None,
+        "ci95": [round(lo, 3), round(hi, 3)],
+    }
 
 
-def evaluate_config(name: str, cfg: dict[str, Any], questions: list[dict[str, Any]], k: int) -> dict[str, Any]:
+def evaluate_config(
+    name: str, cfg: dict[str, Any], questions: list[dict[str, Any]], k: int
+) -> dict[str, Any]:
     from RAG.retriever import FilingsRetriever
 
     r = FilingsRetriever(chunk_size=cfg["chunk_size"])
     r.search("warm up", k=1, min_score=-1)  # 首次调用加载 Ollama 模型，不计入延迟
     rows, lat = [], []
     for q in questions:
-        res = r.search(q["question"], ticker=q["ticker"] if cfg["use_ticker"] else None,
-                       k=k, mode=cfg["mode"], min_score=-1)  # 关闭阈值：只测排序
+        res = r.search(
+            q["question"],
+            ticker=q["ticker"] if cfg["use_ticker"] else None,
+            k=k,
+            mode=cfg["mode"],
+            min_score=-1,
+        )  # 关闭阈值：只测排序
         strict, hit = _judge(q, res.evidence)
         lat.append(res.latency_ms)
-        rows.append({"id": q["id"], "lang": q["lang"], "ticker": q["ticker"], "section": q["section"],
-                     "strict_rank": strict, "hit_rank": hit, "top_score": res.top_vector_score})
+        rows.append(
+            {
+                "id": q["id"],
+                "lang": q["lang"],
+                "ticker": q["ticker"],
+                "section": q["section"],
+                "strict_rank": strict,
+                "hit_rank": hit,
+                "top_score": res.top_vector_score,
+            }
+        )
     n = len(rows)
 
     def at(key, kk):
@@ -287,11 +378,15 @@ def evaluate_config(name: str, cfg: dict[str, Any], questions: list[dict[str, An
     by_lang = {}
     for lang in ("zh", "en"):
         sub = [x for x in rows if x["lang"] == lang]
-        by_lang[lang] = _rate(sum(1 for x in sub if x["hit_rank"] and x["hit_rank"] <= k), len(sub))
+        by_lang[lang] = _rate(
+            sum(1 for x in sub if x["hit_rank"] and x["hit_rank"] <= k), len(sub)
+        )
     by_section = {}
     for sec in ("1", "1A", "7"):
         sub = [x for x in rows if x["section"] == sec]
-        by_section[sec] = _rate(sum(1 for x in sub if x["hit_rank"] and x["hit_rank"] <= k), len(sub))
+        by_section[sec] = _rate(
+            sum(1 for x in sub if x["hit_rank"] and x["hit_rank"] <= k), len(sub)
+        )
     return {
         "config": cfg,
         "n": n,
@@ -309,16 +404,26 @@ def evaluate_config(name: str, cfg: dict[str, Any], questions: list[dict[str, An
     }
 
 
-def evaluate_refusal(in_scope: list[dict[str, Any]], oos: list[dict[str, Any]]) -> dict[str, Any]:
+def evaluate_refusal(
+    in_scope: list[dict[str, Any]], oos: list[dict[str, Any]]
+) -> dict[str, Any]:
     """拒答：确定性部分（未收录股票）+ 阈值部分（看最高相似度能否区分可回答与不可回答）。"""
     from RAG.retriever import DEFAULT_MIN_SCORE, get_retriever
 
     r = get_retriever(512)
     det = [q for q in oos if q["kind"] == "unknown_ticker"]
-    det_ok = sum(r.search(q["question"], ticker=q["ticker"]).status == "insufficient" for q in det)
+    det_ok = sum(
+        r.search(q["question"], ticker=q["ticker"]).status == "insufficient"
+        for q in det
+    )
 
     def top(q):
-        return r.search(q["question"], ticker=q["ticker"], k=1, min_score=-1).top_vector_score or 0.0
+        return (
+            r.search(
+                q["question"], ticker=q["ticker"], k=1, min_score=-1
+            ).top_vector_score
+            or 0.0
+        )
 
     pos = [top(q) for q in in_scope]
     neg = [top(q) for q in oos if q["kind"] == "unanswerable"]
@@ -326,13 +431,30 @@ def evaluate_refusal(in_scope: list[dict[str, Any]], oos: list[dict[str, Any]]) 
     def acc(th):
         tp = sum(s >= th for s in pos)
         tn = sum(s < th for s in neg)
-        return {"threshold": round(th, 3), "answerable_kept": _rate(tp, len(pos)),
-                "unanswerable_refused": _rate(tn, len(neg)),
-                "balanced_acc": round((tp / len(pos) + tn / len(neg)) / 2, 3) if pos and neg else None}
+        return {
+            "threshold": round(th, 3),
+            "answerable_kept": _rate(tp, len(pos)),
+            "unanswerable_refused": _rate(tn, len(neg)),
+            "balanced_acc": round((tp / len(pos) + tn / len(neg)) / 2, 3)
+            if pos and neg
+            else None,
+        }
 
     grid = sorted(set(round(s, 3) for s in pos + neg))
-    best = max((acc(t) for t in grid), key=lambda a: a["balanced_acc"] or 0) if grid else None
-    stats = lambda xs: {"min": round(min(xs), 3), "median": round(statistics.median(xs), 3), "max": round(max(xs), 3)} if xs else None  # noqa: E731
+    best = (
+        max((acc(t) for t in grid), key=lambda a: a["balanced_acc"] or 0)
+        if grid
+        else None
+    )
+    stats = lambda xs: (
+        {
+            "min": round(min(xs), 3),
+            "median": round(statistics.median(xs), 3),
+            "max": round(max(xs), 3),
+        }
+        if xs
+        else None
+    )  # noqa: E731
     return {
         "deterministic_unknown_ticker": _rate(det_ok, len(det)),
         "top_score_answerable": stats(pos),
@@ -362,8 +484,10 @@ def run(golden_path: Path, configs: list[str], k: int) -> Path:
         t0 = time.time()
         results[name] = evaluate_config(name, CONFIGS[name], in_scope, k)
         m = results[name]
-        print(f"{name:<22} hit@1 {m['hit@1']['rate']}  hit@{k} {m[f'hit@{k}']['rate']}  MRR {m['mrr']}  "
-              f"strict@{k} {m[f'strict_hit@{k}']['rate']}  p50 {m['latency_ms']['p50']}ms  ({time.time()-t0:.0f}s)")
+        print(
+            f"{name:<22} hit@1 {m['hit@1']['rate']}  hit@{k} {m[f'hit@{k}']['rate']}  MRR {m['mrr']}  "
+            f"strict@{k} {m[f'strict_hit@{k}']['rate']}  p50 {m['latency_ms']['p50']}ms  ({time.time() - t0:.0f}s)"
+        )
     refusal = evaluate_refusal(in_scope, oos)
 
     manifests = {}
@@ -372,14 +496,30 @@ def run(golden_path: Path, configs: list[str], k: int) -> Path:
 
         mp = index_dir(CONFIGS[name]["chunk_size"]) / "manifest.json"
         m = json.loads(mp.read_text())
-        manifests[f"c{m['chunk_size']}"] = {kk: m[kk] for kk in ("embed_model", "embed_dim", "chunk_size", "chunk_overlap", "n_nodes", "corpus_sha256", "built_at")}
+        manifests[f"c{m['chunk_size']}"] = {
+            kk: m[kk]
+            for kk in (
+                "embed_model",
+                "embed_dim",
+                "chunk_size",
+                "chunk_overlap",
+                "n_nodes",
+                "corpus_sha256",
+                "built_at",
+            )
+        }
 
     report = {
         "created_at": datetime.now().isoformat(timespec="seconds"),
-        "golden": {"path": _display_path(golden_path), "version": golden["version"],
-                   "generator": golden["generator"], "n_in_scope": len(in_scope), "n_out_of_scope": len(oos),
-                   "reviewed_in_scope": sum(q.get("reviewed", False) for q in in_scope),
-                   "review_rounds": golden.get("review_rounds", 0)},
+        "golden": {
+            "path": _display_path(golden_path),
+            "version": golden["version"],
+            "generator": golden["generator"],
+            "n_in_scope": len(in_scope),
+            "n_out_of_scope": len(oos),
+            "reviewed_in_scope": sum(q.get("reviewed", False) for q in in_scope),
+            "review_rounds": golden.get("review_rounds", 0),
+        },
         "k": k,
         "indexes": manifests,
         "configs": results,
@@ -402,7 +542,11 @@ def render_md(rep: dict[str, Any]) -> str:
         f"- 时间：{rep['created_at']}",
         f"- 黄金集：`{g['path']}`（{g['version']}），可回答 {g['n_in_scope']} 题（人工复核 {g['review_rounds']} 次），"
         f"超范围 {g['n_out_of_scope']} 题；出题模型 `{g['generator']}`",
-        "- 索引：" + "；".join(f"{n} = {m['embed_model']} {m['embed_dim']} 维 · {m['n_nodes']} 节点" for n, m in rep["indexes"].items()),
+        "- 索引："
+        + "；".join(
+            f"{n} = {m['embed_model']} {m['embed_dim']} 维 · {m['n_nodes']} 节点"
+            for n, m in rep["indexes"].items()
+        ),
         "",
         "## 检索排序（关闭阈值）",
         "",
@@ -419,8 +563,14 @@ def render_md(rep: dict[str, Any]) -> str:
         )
     p = rep["configs"].get(PRIMARY_CONFIG)
     if p:
-        L += ["", f"按章节（{PRIMARY_CONFIG}，hit@{k}）：" + "，".join(
-            f"Item {s} {v['rate']} (n={v['n']})" for s, v in p[f"hit@{k}_by_section"].items())]
+        L += [
+            "",
+            f"按章节（{PRIMARY_CONFIG}，hit@{k}）："
+            + "，".join(
+                f"Item {s} {v['rate']} (n={v['n']})"
+                for s, v in p[f"hit@{k}_by_section"].items()
+            ),
+        ]
     r = rep["refusal"]
     d = r["at_default_threshold"]
     b = r["best_threshold_in_sample"] or {}
@@ -437,7 +587,7 @@ def render_md(rep: dict[str, Any]) -> str:
         "",
         "- **hit**：检索结果中出现标注区间（同一份文档、重叠 ≥ 50%），或段落包含答案原句（同公司任一年份）。"
         "题目不写财年，而相邻两年 10-K 大量段落逐字相同，因此以 hit 为主指标；**strict** 只认出题的那一份文档。",
-        "- 题目由 LLM 依据单个段落生成，偏向\"单段可答\"的事实题，没有跨文档综合题；即使要求改写，用词仍可能贴近原文，命中率可能偏高。",
+        '- 题目由 LLM 依据单个段落生成，偏向"单段可答"的事实题，没有跨文档综合题；即使要求改写，用词仍可能贴近原文，命中率可能偏高。',
         f"- 样本量小（每个配置 n={g['n_in_scope']}），请看置信区间而不是小数点后的差异。",
         "- 超范围题只有 10 道，其中依赖阈值的只有 5 道；阈值结论仅供参考。",
         "- 评测只衡量检索，不衡量最终回答质量。",
@@ -458,8 +608,11 @@ def export_review(golden_path: Path) -> Path:
     for q in golden["questions"]:
         if q["kind"] != "in_scope":
             continue
-        L += [f"- [ ] **{q['id']}** `{q['ticker']} Item {q['section']} {q['lang']}` {q['question']}",
-              f"  > {q['quote']}", ""]
+        L += [
+            f"- [ ] **{q['id']}** `{q['ticker']} Item {q['section']} {q['lang']}` {q['question']}",
+            f"  > {q['quote']}",
+            "",
+        ]
     out = golden_path.with_name(golden_path.stem + "_review.md")
     out.write_text("\n".join(L))
     print(f"复核清单 → {out}")
@@ -476,16 +629,28 @@ def main() -> None:
     g.add_argument("--base-url", default=None)
     g.add_argument("--api-key", default=None, help="本地 Ollama 可填任意值")
     g.add_argument("--workers", type=int, default=3)
-    g.add_argument("--out", type=Path, default=None, help="默认 Eval/rag/golden_v1.json")
+    g.add_argument(
+        "--out", type=Path, default=None, help="默认 Eval/rag/golden_v1.json"
+    )
     rr = sub.add_parser("run", help="跑评测")
     rr.add_argument("--golden", type=Path, default=GOLDEN_PATH)
-    rr.add_argument("--configs", nargs="+", default=list(CONFIGS), choices=list(CONFIGS))
+    rr.add_argument(
+        "--configs", nargs="+", default=list(CONFIGS), choices=list(CONFIGS)
+    )
     rr.add_argument("--k", type=int, default=5)
     rv = sub.add_parser("review", help="导出人工复核清单")
     rv.add_argument("--golden", type=Path, default=GOLDEN_PATH)
     args = ap.parse_args()
     if args.cmd == "gen":
-        generate(args.per_cell, args.seed, args.model, args.base_url, args.api_key, args.workers, out=args.out)
+        generate(
+            args.per_cell,
+            args.seed,
+            args.model,
+            args.base_url,
+            args.api_key,
+            args.workers,
+            out=args.out,
+        )
     elif args.cmd == "review":
         export_review(args.golden)
     else:

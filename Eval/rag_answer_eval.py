@@ -63,7 +63,9 @@ REFUSAL_LIKE = re.compile(
 )
 
 
-def refusal_subset_relevancy(rows: list[dict[str, Any]], runs0: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def refusal_subset_relevancy(
+    rows: list[dict[str, Any]], runs0: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
     """剔除拒答式回答后的均值（rag/norag 各自判定）。
 
     覆盖 answer_relevancy（两臂）与 faithfulness（仅 rag）：拒答式回答（"资料不足。"）
@@ -121,7 +123,11 @@ def generate(golden_path: Path, gen_model: str, k: int, workers: int) -> dict[st
 
     llm = create_chat_model(model_name=gen_model, temperature=0)
     r = get_retriever(512)
-    qs = [q for q in json.loads(golden_path.read_text())["questions"] if q["kind"] == "in_scope"]
+    qs = [
+        q
+        for q in json.loads(golden_path.read_text())["questions"]
+        if q["kind"] == "in_scope"
+    ]
 
     def one(q: dict[str, Any]) -> dict[str, Any]:
         t0 = time.time()
@@ -130,12 +136,21 @@ def generate(golden_path: Path, gen_model: str, k: int, workers: int) -> dict[st
         contexts = [e.text for e in res.evidence]
         rag_msg = [
             {"role": "system", "content": RAG_SYSTEM},
-            {"role": "user", "content": f"【检索结果】\n{ctx_text}\n\n【问题】{q['question']}"},
+            {
+                "role": "user",
+                "content": f"【检索结果】\n{ctx_text}\n\n【问题】{q['question']}",
+            },
         ]
         rag_answer = str(llm.invoke(_to_lc(rag_msg)).content)
         norag_answer = str(
-            llm.invoke(_to_lc([{"role": "system", "content": NORAG_SYSTEM},
-                               {"role": "user", "content": q["question"]}])).content
+            llm.invoke(
+                _to_lc(
+                    [
+                        {"role": "system", "content": NORAG_SYSTEM},
+                        {"role": "user", "content": q["question"]},
+                    ]
+                )
+            ).content
         )
         from RAG.citations import check_citations
 
@@ -154,8 +169,13 @@ def generate(golden_path: Path, gen_model: str, k: int, workers: int) -> dict[st
             "norag_answer": norag_answer,
             "citations": cit,
             "retrieval_hit_rank": _judge(
-                {"gold_doc_id": q["gold_doc_id"], "ticker": q["ticker"], "quote": q["quote"],
-                 "gold_start": q["gold_start"], "gold_end": q["gold_end"]},
+                {
+                    "gold_doc_id": q["gold_doc_id"],
+                    "ticker": q["ticker"],
+                    "quote": q["quote"],
+                    "gold_start": q["gold_start"],
+                    "gold_end": q["gold_end"],
+                },
                 res.evidence,
             )[1],
             "gen_seconds": round(time.time() - t0, 1),
@@ -173,7 +193,9 @@ def _to_lc(msgs: list[dict[str, str]]):
     return [m[x["role"]](content=x["content"]) for x in msgs]
 
 
-def load_or_generate(golden_path: Path, regen: bool, gen_model: str, k: int, workers: int) -> dict[str, Any]:
+def load_or_generate(
+    golden_path: Path, regen: bool, gen_model: str, k: int, workers: int
+) -> dict[str, Any]:
     key = _cache_key(golden_path, gen_model, k)
     path = ANSWERS_DIR / f"answers_{key}.json"
     if path.exists() and not regen:
@@ -208,11 +230,18 @@ def build_judge(judge_model: str):
     return llm, emb
 
 
-def score_once(rows: list[dict[str, Any]], judge_model: str, workers: int) -> dict[str, dict[str, Any]]:
+def score_once(
+    rows: list[dict[str, Any]], judge_model: str, workers: int
+) -> dict[str, dict[str, Any]]:
     """返回 {"rag": {metric: [per-question values]}, "norag": {...}}。NaN 表示该指标无法计算。"""
     from ragas import EvaluationDataset, RunConfig, evaluate
     from ragas.dataset_schema import SingleTurnSample
-    from ragas.metrics import FactualCorrectness, Faithfulness, LLMContextRecall, ResponseRelevancy
+    from ragas.metrics import (
+        FactualCorrectness,
+        Faithfulness,
+        LLMContextRecall,
+        ResponseRelevancy,
+    )
 
     llm, emb = build_judge(judge_model)
     # 裁判调用延迟波动很大（同一请求 2–46 秒），靠并发摊薄总耗时；单次超时放宽
@@ -231,20 +260,40 @@ def score_once(rows: list[dict[str, Any]], judge_model: str, workers: int) -> di
     ]
     res = evaluate(
         EvaluationDataset(samples=rag_samples),
-        metrics=[Faithfulness(), ResponseRelevancy(), LLMContextRecall(), FactualCorrectness(mode="recall")],
-        llm=llm, embeddings=emb, run_config=run_cfg, show_progress=False, raise_exceptions=False,
+        metrics=[
+            Faithfulness(),
+            ResponseRelevancy(),
+            LLMContextRecall(),
+            FactualCorrectness(mode="recall"),
+        ],
+        llm=llm,
+        embeddings=emb,
+        run_config=run_cfg,
+        show_progress=False,
+        raise_exceptions=False,
     )
     out["rag"] = _columns(res)
 
     # 对照组：没有证据。Faithfulness / 上下文召回不适用，只算回答相关性与参考答案正确性
     norag_samples = [
-        SingleTurnSample(user_input=r["question"], response=r["norag_answer"], reference=r["reference"])
+        SingleTurnSample(
+            user_input=r["question"],
+            response=r["norag_answer"],
+            reference=r["reference"],
+        )
         for r in rows
     ]
     res = evaluate(
         EvaluationDataset(samples=norag_samples),
-        metrics=[ResponseRelevancy(), FactualCorrectness(mode="recall")],  # 与 RAG 组同口径才能对比
-        llm=llm, embeddings=emb, run_config=run_cfg, show_progress=False, raise_exceptions=False,
+        metrics=[
+            ResponseRelevancy(),
+            FactualCorrectness(mode="recall"),
+        ],  # 与 RAG 组同口径才能对比
+        llm=llm,
+        embeddings=emb,
+        run_config=run_cfg,
+        show_progress=False,
+        raise_exceptions=False,
     )
     out["norag"] = _columns(res)
     return out
@@ -252,13 +301,24 @@ def score_once(rows: list[dict[str, Any]], judge_model: str, workers: int) -> di
 
 def _columns(res) -> dict[str, list[float | None]]:
     df = res.to_pandas()
-    skip = {"user_input", "retrieved_contexts", "response", "reference", "reference_contexts"}
+    skip = {
+        "user_input",
+        "retrieved_contexts",
+        "response",
+        "reference",
+        "reference_contexts",
+    }
     cols: dict[str, list[float | None]] = {}
     for c in df.columns:
         if c in skip:
             continue
         key = c.replace("(mode=recall)", "_recall").replace("(mode=f1)", "_f1")
-        cols[key] = [None if (v is None or (isinstance(v, float) and math.isnan(v))) else float(v) for v in df[c]]
+        cols[key] = [
+            None
+            if (v is None or (isinstance(v, float) and math.isnan(v)))
+            else float(v)
+            for v in df[c]
+        ]
     return cols
 
 
@@ -269,7 +329,9 @@ def _clean(xs):
     return [x for x in xs if x is not None]
 
 
-def mean_ci(xs: list[float | None], n_boot: int = 2000, seed: int = 0) -> dict[str, Any]:
+def mean_ci(
+    xs: list[float | None], n_boot: int = 2000, seed: int = 0
+) -> dict[str, Any]:
     v = _clean(xs)
     nan_rate = round(1 - len(v) / len(xs), 3) if xs else None
     if not v:
@@ -281,7 +343,10 @@ def mean_ci(xs: list[float | None], n_boot: int = 2000, seed: int = 0) -> dict[s
     boots = sorted(sum(rng.choice(v) for _ in v) / len(v) for _ in range(n_boot))
     return {
         "mean": round(m, 3),
-        "ci95": [round(boots[int(0.025 * n_boot)], 3), round(boots[int(0.975 * n_boot)], 3)],
+        "ci95": [
+            round(boots[int(0.025 * n_boot)], 3),
+            round(boots[int(0.975 * n_boot)], 3),
+        ],
         "n": len(v),
         "nan_rate": nan_rate,
     }
@@ -292,19 +357,29 @@ def judge_variance(a: list[float | None], b: list[float | None]) -> dict[str, An
     if not pairs:
         return {"mean_abs_diff": None, "max_abs_diff": None, "n": 0}
     diffs = [abs(x - y) for x, y in pairs]
-    return {"mean_abs_diff": round(sum(diffs) / len(diffs), 3), "max_abs_diff": round(max(diffs), 3), "n": len(pairs)}
+    return {
+        "mean_abs_diff": round(sum(diffs) / len(diffs), 3),
+        "max_abs_diff": round(max(diffs), 3),
+        "n": len(pairs),
+    }
 
 
-def summarize(rows, runs: list[dict[str, dict[str, Any]]], judge_model: str) -> dict[str, Any]:
+def summarize(
+    rows, runs: list[dict[str, dict[str, Any]]], judge_model: str
+) -> dict[str, Any]:
     cit_rates = [r["citations"]["valid_rate"] for r in rows]
     summary: dict[str, Any] = {
         "judge_model": judge_model,
         "gen_model": rows[0].get("_gen_model", GEN_MODEL),
         "n_questions": len(rows),
         "citation_valid_rate": mean_ci(cit_rates),
-        "citation_no_citation_rate": round(sum(1 for r in rows if not r["citations"]["cited"]) / len(rows), 3),
+        "citation_no_citation_rate": round(
+            sum(1 for r in rows if not r["citations"]["cited"]) / len(rows), 3
+        ),
         "citation_invalid_total": sum(len(r["citations"]["invalid"]) for r in rows),
-        "retrieval_hit@4": round(sum(1 for r in rows if r["retrieval_hit_rank"]) / len(rows), 3),
+        "retrieval_hit@4": round(
+            sum(1 for r in rows if r["retrieval_hit_rank"]) / len(rows), 3
+        ),
         "retrieval_empty": sum(1 for r in rows if r["retrieval_status"] != "ok"),
         # relevancy 只在非拒答子集上报（拒答式回答被 RAGAS 判 noncommittal 给 0，见 §8.1）
         "answer_relevancy_non_refusal": refusal_subset_relevancy(rows, runs[0]),
@@ -316,7 +391,8 @@ def summarize(rows, runs: list[dict[str, dict[str, Any]]], judge_model: str) -> 
         summary["arms"][arm] = {m: mean_ci(runs[0][arm].get(m, [])) for m in metrics}
         if len(runs) > 1:
             summary["judge_variance"][arm] = {
-                m: judge_variance(runs[0][arm].get(m, []), runs[1][arm].get(m, [])) for m in metrics
+                m: judge_variance(runs[0][arm].get(m, []), runs[1][arm].get(m, []))
+                for m in metrics
             }
     return summary
 
@@ -351,7 +427,12 @@ def render_md(rep: dict[str, Any]) -> str:
         "factual_correctness_recall": "参考答案中的事实有多少被回答覆盖（recall 模式，不惩罚回答里多出的内容）",
     }
     rag, nor = s["arms"]["rag"], s["arms"]["norag"]
-    for m in ("faithfulness", "answer_relevancy", "context_recall", "factual_correctness_recall"):
+    for m in (
+        "faithfulness",
+        "answer_relevancy",
+        "context_recall",
+        "factual_correctness_recall",
+    ):
         a = rag.get(m)
         b = nor.get(m)
         L.append(f"| {m} | {_fmt(a)} | {_fmt(b) if b else '—'} | {notes[m]} |")
@@ -374,12 +455,20 @@ def render_md(rep: dict[str, Any]) -> str:
         ]
 
     if s["judge_variance"]:
-        L += ["", "## 裁判波动（同一批回答打分两次）", "", "| 组 | 指标 | 平均绝对差 | 最大绝对差 | 两次均有值的题数 |", "|---|---|---|---|---|"]
+        L += [
+            "",
+            "## 裁判波动（同一批回答打分两次）",
+            "",
+            "| 组 | 指标 | 平均绝对差 | 最大绝对差 | 两次均有值的题数 |",
+            "|---|---|---|---|---|",
+        ]
         for arm, metrics in s["judge_variance"].items():
             for m, v in metrics.items():
                 if v.get("mean_abs_diff") is None:
                     continue
-                L.append(f"| {arm} | {m} | {v['mean_abs_diff']} | {v['max_abs_diff']} | {v['n']} |")
+                L.append(
+                    f"| {arm} | {m} | {v['mean_abs_diff']} | {v['max_abs_diff']} | {v['n']} |"
+                )
 
     L += ["", "## 口径与局限", ""]
     L += [f"- {x}" for x in rep["limitations"]]
@@ -400,8 +489,16 @@ def _fmt(v) -> str:
 # ── 入口 ─────────────────────────────────────────────────────────────
 
 
-def run(golden_path: Path, regen: bool, gen_model: str, judge_model: str, judge_runs: int, k: int,
-        workers: int, score_workers: int = 16) -> Path:
+def run(
+    golden_path: Path,
+    regen: bool,
+    gen_model: str,
+    judge_model: str,
+    judge_runs: int,
+    k: int,
+    workers: int,
+    score_workers: int = 16,
+) -> Path:
     import llama_index.core
     import ragas
 
@@ -423,22 +520,41 @@ def run(golden_path: Path, regen: bool, gen_model: str, judge_model: str, judge_
     rep = {
         "created_at": datetime.now().isoformat(timespec="seconds"),
         "k": k,
-        "embed_model": json.loads((index_dir(512) / "manifest.json").read_text())["embed_model"],
-        "golden": {"path": str(golden_path), "version": golden["version"], "generator": golden["generator"]},
-        "reviewed": sum(q.get("reviewed", False) for q in golden["questions"] if q["kind"] == "in_scope"),
+        "embed_model": json.loads((index_dir(512) / "manifest.json").read_text())[
+            "embed_model"
+        ],
+        "golden": {
+            "path": str(golden_path),
+            "version": golden["version"],
+            "generator": golden["generator"],
+        },
+        "reviewed": sum(
+            q.get("reviewed", False)
+            for q in golden["questions"]
+            if q["kind"] == "in_scope"
+        ),
         "review_rounds": golden.get("review_rounds", 0),
         "judge_runs": judge_runs,
-        "versions": {"ragas": ragas.__version__, "llama_index": llama_index.core.__version__},
+        "versions": {
+            "ragas": ragas.__version__,
+            "llama_index": llama_index.core.__version__,
+        },
         "cache_key": data.get("cache_key"),
         "summary": summary,
         "per_question": [
             {
-                "id": r["id"], "lang": r["lang"], "question": r["question"], "reference": r["reference"],
-                "retrieval_hit_rank": r["retrieval_hit_rank"], "citations": r["citations"],
-                "rag_answer": r["rag_answer"], "norag_answer": r["norag_answer"],
+                "id": r["id"],
+                "lang": r["lang"],
+                "question": r["question"],
+                "reference": r["reference"],
+                "retrieval_hit_rank": r["retrieval_hit_rank"],
+                "citations": r["citations"],
+                "rag_answer": r["rag_answer"],
+                "norag_answer": r["norag_answer"],
                 # 每次打分的逐题结果：scores_by_run[run][arm][metric]
                 "scores_by_run": [
-                    {arm: {m: v[i] for m, v in run[arm].items()} for arm in run} for run in runs
+                    {arm: {m: v[i] for m, v in run[arm].items()} for arm in run}
+                    for run in runs
                 ],
             }
             for i, r in enumerate(rows)
@@ -456,7 +572,9 @@ def run(golden_path: Path, regen: bool, gen_model: str, judge_model: str, judge_
     }
     out = REPORTS_DIR / datetime.now().strftime("%Y%m%d_%H%M%S")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2, default=str))
+    (out / "report.json").write_text(
+        json.dumps(rep, ensure_ascii=False, indent=2, default=str)
+    )
     (out / "report.md").write_text(render_md(rep))
     print(f"\n报告 → {out}")
     return out
@@ -475,7 +593,16 @@ def main() -> None:
     r.add_argument("--workers", type=int, default=6, help="回答生成并发")
     r.add_argument("--score-workers", type=int, default=16, help="RAGAS 打分并发")
     a = ap.parse_args()
-    run(a.golden, a.regen, a.gen_model, a.judge_model, a.judge_runs, a.k, a.workers, a.score_workers)
+    run(
+        a.golden,
+        a.regen,
+        a.gen_model,
+        a.judge_model,
+        a.judge_runs,
+        a.k,
+        a.workers,
+        a.score_workers,
+    )
 
 
 if __name__ == "__main__":

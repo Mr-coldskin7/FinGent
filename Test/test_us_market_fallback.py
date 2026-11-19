@@ -3,12 +3,21 @@
 注（2026-10-17 主源互换）：Tiingo 免费额度按小时限流，持续访问会超额（原 Agent.md §7.14 估算
 120s TTL 下约 600 次/小时）；Yahoo 直连无 key、无配额，故改为 Yahoo 主源、Tiingo 兜底。
 """
+
 import asyncio
 
 import api_server as a
 
-_YAHOO_ROW = {"symbol": "AAPL", "name": "Apple Inc.", "price": 1.0, "change": 0.0,
-              "changePercent": 0.0, "volume": 1, "dayHigh": 1.0, "dayLow": 1.0}
+_YAHOO_ROW = {
+    "symbol": "AAPL",
+    "name": "Apple Inc.",
+    "price": 1.0,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "volume": 1,
+    "dayHigh": 1.0,
+    "dayLow": 1.0,
+}
 
 
 def _run(yahoo_result, tiingo_result):
@@ -33,28 +42,47 @@ def _run(yahoo_result, tiingo_result):
 
 
 def _full_yahoo():
-    return {"success": True, "market": "us", "source": "yahoo", "count": len(a.US_HOT_STOCKS),
-            "stocks": [dict(_YAHOO_ROW, symbol=s) for s in a.US_HOT_STOCKS]}
+    return {
+        "success": True,
+        "market": "us",
+        "source": "yahoo",
+        "count": len(a.US_HOT_STOCKS),
+        "stocks": [dict(_YAHOO_ROW, symbol=s) for s in a.US_HOT_STOCKS],
+    }
 
 
 def _full_tiingo():
-    return {"success": True, "market": "us", "source": "tiingo", "count": len(a.US_HOT_STOCKS),
-            "stocks": [dict(_YAHOO_ROW, symbol=s) for s in a.US_HOT_STOCKS]}
+    return {
+        "success": True,
+        "market": "us",
+        "source": "tiingo",
+        "count": len(a.US_HOT_STOCKS),
+        "stocks": [dict(_YAHOO_ROW, symbol=s) for s in a.US_HOT_STOCKS],
+    }
 
 
 def test_yahoo_complete_is_used():
     r = _run(_full_yahoo(), None)
-    assert r["success"] and r["source"] == "yahoo" and r["count"] == len(a.US_HOT_STOCKS)
+    assert (
+        r["success"] and r["source"] == "yahoo" and r["count"] == len(a.US_HOT_STOCKS)
+    )
 
 
 def test_yahoo_failure_falls_back_to_tiingo():
     r = _run({"success": False, "error": "网络错误"}, _full_tiingo())
-    assert r["success"] and r["source"] == "tiingo" and r["count"] == len(a.US_HOT_STOCKS)
+    assert (
+        r["success"] and r["source"] == "tiingo" and r["count"] == len(a.US_HOT_STOCKS)
+    )
 
 
 def test_yahoo_partial_switches_whole_set_to_tiingo():
-    partial = {"success": True, "market": "us", "source": "yahoo", "count": 10,
-               "stocks": [dict(_YAHOO_ROW, symbol=s) for s in a.US_HOT_STOCKS[:10]]}
+    partial = {
+        "success": True,
+        "market": "us",
+        "source": "yahoo",
+        "count": 10,
+        "stocks": [dict(_YAHOO_ROW, symbol=s) for s in a.US_HOT_STOCKS[:10]],
+    }
     r = _run(partial, _full_tiingo())
     assert r["source"] == "tiingo" and r["count"] == len(a.US_HOT_STOCKS)
 
@@ -70,7 +98,12 @@ def test_both_sources_down_returns_chinese_error_not_raise():
 
 
 def test_tiingo_partial_too_returns_chinese_error():
-    partial = {"success": True, "market": "us", "source": "tiingo", "count": 8,
-               "stocks": [dict(_YAHOO_ROW, symbol=s) for s in a.US_HOT_STOCKS[:8]]}
+    partial = {
+        "success": True,
+        "market": "us",
+        "source": "tiingo",
+        "count": 8,
+        "stocks": [dict(_YAHOO_ROW, symbol=s) for s in a.US_HOT_STOCKS[:8]],
+    }
     r = _run({"success": False, "error": "Yahoo 无返回"}, partial)
     assert r["success"] is False and "Tiingo" in r["error"] and "仅返回" in r["error"]

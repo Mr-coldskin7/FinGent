@@ -15,10 +15,16 @@ def client(tmp_path, monkeypatch):
     answer = root / "answer_reports" / "20261018_120000"
     retrieval.mkdir(parents=True)
     answer.mkdir(parents=True)
-    (retrieval / "report.json").write_text(json.dumps({"created_at": "2026-10-18T11:16:41", "configs": {}}))
-    (answer / "report.json").write_text(json.dumps({"created_at": "2026-10-18T12:00:00", "summary": {}}))
+    (retrieval / "report.json").write_text(
+        json.dumps({"created_at": "2026-10-18T11:16:41", "configs": {}})
+    )
+    (answer / "report.json").write_text(
+        json.dumps({"created_at": "2026-10-18T12:00:00", "summary": {}})
+    )
     monkeypatch.setattr(
-        api_server, "_RAG_REPORT_DIRS", {"retrieval": root / "reports", "answer": root / "answer_reports"}
+        api_server,
+        "_RAG_REPORT_DIRS",
+        {"retrieval": root / "reports", "answer": root / "answer_reports"},
     )
     return TestClient(api_server.app, client=("127.0.0.1", 50000))
 
@@ -48,15 +54,31 @@ def test_rag_report_rejects_bad_input(client, path, status):
 
 def test_path_traversal_never_reads_outside_report_dir(client):
     # 编码后的 "/" 在路由层就不匹配，返回 404；关键是绝不能 200
-    assert client.get("/api/v1/eval/rag-reports/answer/..%2F..%2Fsecret").status_code != 200
+    assert (
+        client.get("/api/v1/eval/rag-reports/answer/..%2F..%2Fsecret").status_code
+        != 200
+    )
 
 
 def test_chat_response_exposes_single_agent_citations():
     from api_server import _build_chat_response
 
-    cit = {"valid": ["E1"], "invalid": [], "retrieved": ["E1"], "cited": ["E1"], "valid_rate": 1.0, "evidence": {}}
+    cit = {
+        "valid": ["E1"],
+        "invalid": [],
+        "retrieved": ["E1"],
+        "cited": ["E1"],
+        "valid_rate": 1.0,
+        "evidence": {},
+    }
     resp = _build_chat_response(
-        {"result": "x", "agent_results": {"morefit": {"vote": "BUY", "citations": cit}, "technical-nerd": {"vote": "HOLD"}}},
+        {
+            "result": "x",
+            "agent_results": {
+                "morefit": {"vote": "BUY", "citations": cit},
+                "technical-nerd": {"vote": "HOLD"},
+            },
+        },
         "t1",
     )
     assert resp["citations"] == {"morefit": cit}
@@ -65,5 +87,7 @@ def test_chat_response_exposes_single_agent_citations():
 def test_chat_response_without_citations_has_no_key():
     from api_server import _build_chat_response
 
-    resp = _build_chat_response({"result": "x", "agent_results": {"technical-nerd": {"vote": "HOLD"}}}, "t1")
+    resp = _build_chat_response(
+        {"result": "x", "agent_results": {"technical-nerd": {"vote": "HOLD"}}}, "t1"
+    )
     assert "citations" not in resp

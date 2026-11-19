@@ -47,15 +47,15 @@ class TestSentimentAnalyzerMemoryFix:
                                     and func.value.func.id == "super"
                                 ):
                                     # Check that memory_manager is in keywords
-                                    kwarg_names = [
-                                        kw.arg for kw in stmt.keywords
-                                    ]
+                                    kwarg_names = [kw.arg for kw in stmt.keywords]
                                     assert "memory_manager" in kwarg_names, (
                                         "SentimentAnalyzer.__init__ does not pass "
                                         "memory_manager to super().__init__()"
                                     )
                                     return
-                pytest.fail("Could not find super().__init__() call in SentimentAnalyzer")
+                pytest.fail(
+                    "Could not find super().__init__() call in SentimentAnalyzer"
+                )
         pytest.fail("Could not find SentimentAnalyzer class")
 
     def test_sentiment_analyzer_accepts_memory_manager(self):

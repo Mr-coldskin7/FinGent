@@ -42,7 +42,9 @@ def test_retrieved_ids_only_from_headers():
 
 def test_check_citations_flags_fabricated_ids():
     r = check_citations("风险一 [E237]；风险二 [E999]", ["E237", "E12"])
-    assert r["valid"] == ["E237"] and r["invalid"] == ["E999"] and r["valid_rate"] == 0.5
+    assert (
+        r["valid"] == ["E237"] and r["invalid"] == ["E999"] and r["valid_rate"] == 0.5
+    )
     assert r["used_evidence"] is True
 
 
@@ -55,7 +57,9 @@ def _messages(tool_name="search_filings"):
     return [
         AIMessage(content="", tool_calls=[{"name": tool_name, "args": {}, "id": "c1"}]),
         ToolMessage(content=TOOL_OUT, name=tool_name, tool_call_id="c1"),
-        ToolMessage(content="[E5] 不是财报工具的输出", name="calculate_var", tool_call_id="c2"),
+        ToolMessage(
+            content="[E5] 不是财报工具的输出", name="calculate_var", tool_call_id="c2"
+        ),
     ]
 
 
@@ -68,9 +72,15 @@ def test_citation_report_none_when_tool_not_called():
 
 
 def test_citation_report_without_evidence_lookup():
-    r = citation_report('{"reason": "出口管制 [E237]，编造 [E5]"}', _messages(), with_evidence=False)
+    r = citation_report(
+        '{"reason": "出口管制 [E237]，编造 [E5]"}', _messages(), with_evidence=False
+    )
     assert r is not None
-    assert r["retrieved"] == ["E237", "E12"] and r["valid"] == ["E237"] and r["invalid"] == ["E5"]
+    assert (
+        r["retrieved"] == ["E237", "E12"]
+        and r["valid"] == ["E237"]
+        and r["invalid"] == ["E5"]
+    )
 
 
 # ── 工具接入 ──────────────────────────────────────────────────────────
@@ -116,7 +126,19 @@ def test_tool_passes_arguments_and_resolves_name(monkeypatch):
 
     monkeypatch.setattr(retriever_mod, "get_retriever", lambda: FakeRetriever())
     out = search_filings.invoke(
-        {"ticker": "nvda", "query": "出口管制", "sections": ["1A"], "as_of": "2025-06-01", "k": 99}
+        {
+            "ticker": "nvda",
+            "query": "出口管制",
+            "sections": ["1A"],
+            "as_of": "2025-06-01",
+            "k": 99,
+        }
     )
     assert out == "OK"
-    assert seen == {"query": "出口管制", "ticker": "NVDA", "sections": ["1A"], "as_of": "2025-06-01", "k": 6}
+    assert seen == {
+        "query": "出口管制",
+        "ticker": "NVDA",
+        "sections": ["1A"],
+        "as_of": "2025-06-01",
+        "k": 6,
+    }

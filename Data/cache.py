@@ -77,9 +77,10 @@ class CacheManager:
             result = method(*args, **kwargs)
             # 如果返回了协程（不应发生），丢弃并返回 None
             import asyncio
+
             if asyncio.iscoroutine(result) or asyncio.iscoroutinefunction(method):
                 logger.warning("Redis 方法返回了协程，已丢弃")
-                result.close() if hasattr(result, 'close') else None
+                result.close() if hasattr(result, "close") else None
                 return None
             return result
         except _RedisConnectionError:
@@ -119,9 +120,7 @@ class CacheManager:
 
         return None
 
-    def set(
-        self, symbol: str, data_types: list, data: Any, ttl: Optional[int] = None
-    ):
+    def set(self, symbol: str, data_types: list, data: Any, ttl: Optional[int] = None):
         """设置缓存（L1 + L2）"""
         key = self._make_key(symbol, tuple(dt.value for dt in data_types))
         effective_ttl = ttl or self._default_ttl
@@ -137,7 +136,9 @@ class CacheManager:
                 serialized = json.dumps(data, ensure_ascii=False, default=str)
                 self._safe_call(
                     self._redis.setex,
-                    f"fingent_cache:{key}", self._redis_ttl, serialized
+                    f"fingent_cache:{key}",
+                    self._redis_ttl,
+                    serialized,
                 )
                 if symbol not in self._sym_to_keys:
                     self._sym_to_keys[symbol] = set()
@@ -162,7 +163,14 @@ class CacheManager:
         else:
             self._memory.clear()
             if self._redis:
-                self._safe_call(self._redis.delete, *[f"fingent_cache:{k}" for sym_keys in self._sym_to_keys.values() for k in sym_keys])
+                self._safe_call(
+                    self._redis.delete,
+                    *[
+                        f"fingent_cache:{k}"
+                        for sym_keys in self._sym_to_keys.values()
+                        for k in sym_keys
+                    ],
+                )
             self._sym_to_keys.clear()
 
     def get_stats(self) -> Dict[str, int]:

@@ -14,8 +14,20 @@ from Data.providers.yahoo_us import fetch_us_quotes
 
 # 代表性科技股篮子（覆盖平台、半导体、软件、云）
 TECH_BASKET: list[str] = [
-    "NVDA", "AAPL", "MSFT", "GOOGL", "META", "AMZN",
-    "AVGO", "AMD", "TSM", "ORCL", "CRM", "ADBE", "INTC", "TSLA",
+    "NVDA",
+    "AAPL",
+    "MSFT",
+    "GOOGL",
+    "META",
+    "AMZN",
+    "AVGO",
+    "AMD",
+    "TSM",
+    "ORCL",
+    "CRM",
+    "ADBE",
+    "INTC",
+    "TSLA",
 ]
 
 _TTL_S = 120

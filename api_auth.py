@@ -44,7 +44,7 @@ def validate_token(token: str) -> None:
     if token and len(token) < MIN_TOKEN_LENGTH:
         raise ValueError(
             f"FINGENT_API_TOKEN 长度至少 {MIN_TOKEN_LENGTH} 位（当前 {len(token)} 位）。"
-            "生成方式：python3 -c \"import secrets; print(secrets.token_urlsafe(32))\""
+            '生成方式：python3 -c "import secrets; print(secrets.token_urlsafe(32))"'
         )
 
 
@@ -75,16 +75,22 @@ def decide(
 
     if token:
         presented = _bearer_value(authorization)
-        if presented and hmac.compare_digest(presented.encode("utf-8"), token.encode("utf-8")):
+        if presented and hmac.compare_digest(
+            presented.encode("utf-8"), token.encode("utf-8")
+        ):
             return AuthDecision(True)
         return AuthDecision(
-            False, 401, "unauthorized",
+            False,
+            401,
+            "unauthorized",
             "需要有效的 API 访问令牌：请在「系统设置 → 访问令牌」中填写",
         )
 
     if client_host in LOOPBACK_HOSTS:
         return AuthDecision(True)
     return AuthDecision(
-        False, 403, "forbidden",
+        False,
+        403,
+        "forbidden",
         "服务未配置 API 访问令牌，仅允许本机访问（设置 FINGENT_API_TOKEN 后可远程访问）",
     )

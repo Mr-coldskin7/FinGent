@@ -1,11 +1,14 @@
 """海力士 / 000660 映射到美股 SKHY；A 股代码不受影响。"""
+
 import pytest
 
 from Data import outcome as O
 from Data.symbol_alias import alias_symbol
 
 
-@pytest.mark.parametrize("text", ["海力士", "SK海力士", "sk hynix", "SKHYNIX", "000660", "skhy"])
+@pytest.mark.parametrize(
+    "text", ["海力士", "SK海力士", "sk hynix", "SKHYNIX", "000660", "skhy"]
+)
 def test_alias_maps_to_skhy(text):
     assert alias_symbol(text) == "SKHY"
 

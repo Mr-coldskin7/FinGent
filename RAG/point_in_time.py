@@ -11,7 +11,9 @@ from __future__ import annotations
 import contextvars
 import re
 
-_as_of_var: contextvars.ContextVar[str | None] = contextvars.ContextVar("fingent_filings_as_of", default=None)
+_as_of_var: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    "fingent_filings_as_of", default=None
+)
 
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _INPUT_FIELD = re.compile(r"(?m)^\s*(symbol|date|close_price)\s*=\s*(.*?)\s*$")

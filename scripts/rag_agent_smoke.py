@@ -34,10 +34,19 @@ async def main() -> None:
     from RAG.citations import citation_report
 
     discover_skills()
-    model = create_chat_model(model_name=args.model, base_url=args.base_url, api_key=args.api_key, temperature=0.3)
+    model = create_chat_model(
+        model_name=args.model,
+        base_url=args.base_url,
+        api_key=args.api_key,
+        temperature=0.3,
+    )
     agent = instantiate(args.agent, model)
     question = args.question or f"{args.stock} 现在适合买入吗？主要风险是什么？"
-    prompt = agent.format_prompt(args.stock, question) if hasattr(agent, "format_prompt") else question
+    prompt = (
+        agent.format_prompt(args.stock, question)
+        if hasattr(agent, "format_prompt")
+        else question
+    )
 
     t0 = time.time()
     resp = await agent.achat(prompt, thread_id=f"smoke_{args.agent}_{int(t0)}")
@@ -47,7 +56,9 @@ async def main() -> None:
         kind = type(m).__name__
         if kind == "AIMessage" and getattr(m, "tool_calls", None):
             for tc in m.tool_calls:
-                print(f"→ 调用 {tc['name']}({json.dumps(tc['args'], ensure_ascii=False)[:160]})")
+                print(
+                    f"→ 调用 {tc['name']}({json.dumps(tc['args'], ensure_ascii=False)[:160]})"
+                )
         elif kind == "ToolMessage":
             first = str(m.content).splitlines()[0] if m.content else ""
             print(f"  ← {getattr(m, 'name', '')}: {first[:120]}")
@@ -58,15 +69,34 @@ async def main() -> None:
     if rep is None:
         print("本次未调用 search_filings")
     else:
-        print(json.dumps({k: rep[k] for k in ("retrieved", "cited", "valid", "invalid", "valid_rate")}, ensure_ascii=False))
+        print(
+            json.dumps(
+                {
+                    k: rep[k]
+                    for k in ("retrieved", "cited", "valid", "invalid", "valid_rate")
+                },
+                ensure_ascii=False,
+            )
+        )
         for cid, e in rep["evidence"].items():
             print(f"  [{cid}] {e['header']}  {e['source_url']}")
 
     out_dir = Path(__file__).resolve().parent.parent / "logs" / "rag_smoke"
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{time.strftime('%Y%m%d_%H%M%S')}_{args.agent}_{args.stock}.json"
-    out.write_text(json.dumps({"agent": args.agent, "stock": args.stock, "question": question,
-                               "answer": resp.final_answer, "citations": rep}, ensure_ascii=False, indent=2))
+    out.write_text(
+        json.dumps(
+            {
+                "agent": args.agent,
+                "stock": args.stock,
+                "question": question,
+                "answer": resp.final_answer,
+                "citations": rep,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
     print(f"\n结果已保存 → {out.relative_to(out.parent.parent.parent)}")
 
 

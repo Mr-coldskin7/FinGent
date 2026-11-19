@@ -45,8 +45,11 @@ if AgentMiddleware is not None:
         def wrap_model_call(self, request, handler):  # sync 路径
             return handler(_trim_tool_surface(request))
 
-        async def awrap_model_call(self, request, handler):  # async 路径（图实际走这里）
+        async def awrap_model_call(
+            self, request, handler
+        ):  # async 路径（图实际走这里）
             return await handler(_trim_tool_surface(request))
+
 
 # 技能目录：LLM/skills/<skill_name>/SKILL.md
 SKILLS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "skills")
@@ -165,8 +168,7 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
             self._skill_files = self._load_skill(skill_name)
             skill_path = f"{SKILLS_SOURCE}{skill_name}/SKILL.md"
             skill_system_prompt = (
-                self.reminder
-                + f"\n\nYou are the **{skill_name}** agent of FinGent.\n"
+                self.reminder + f"\n\nYou are the **{skill_name}** agent of FinGent.\n"
                 f"Your full identity, analysis protocol, and required JSON output "
                 f"schema live in your skill file:\n\n`{skill_path}`\n\n"
                 f"### MANDATORY\nRead your skill file **first** (use the `read_file` "
@@ -179,7 +181,9 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
                 system_prompt=skill_system_prompt,
                 skills=[SKILLS_SOURCE],
                 checkpointer=self.checkpointer,
-                middleware=[_ToolSurfaceMiddleware()] if AgentMiddleware is not None else [],
+                middleware=[_ToolSurfaceMiddleware()]
+                if AgentMiddleware is not None
+                else [],
             )
         else:
             # ═══ 传统模式：system_prompt 直接注入（无技能文件时回退）═══════
@@ -241,7 +245,10 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
         return f"请分析股票：{stock}\n\n用户问题：{user_input}"
 
     def _inject_memory_sync(
-        self, user_input: str, stock: Optional[str] = None, user_id: Optional[str] = None
+        self,
+        user_input: str,
+        stock: Optional[str] = None,
+        user_id: Optional[str] = None,
     ) -> str:
         """Synchronous memory injection (fallback when aiosqlite unavailable)."""
         if not self.memory_manager or not stock:
@@ -252,6 +259,7 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
             # sync fallback: use sync methods on MemoryManager
             if hasattr(self.memory_manager, "build_memory_context"):
                 import asyncio
+
                 try:
                     loop = asyncio.get_running_loop()
                 except RuntimeError:
@@ -269,7 +277,10 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
         return user_input
 
     async def _inject_memory_async(
-        self, user_input: str, stock: Optional[str] = None, user_id: Optional[str] = None
+        self,
+        user_input: str,
+        stock: Optional[str] = None,
+        user_id: Optional[str] = None,
     ) -> str:
         """Asynchronous memory injection."""
         if not self.memory_manager or not stock:
@@ -325,7 +336,9 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
 
         invoke_input: Dict[str, Any] = {"messages": [new_message]}
         if self._skill_files:
-            invoke_input["files"] = self._skill_files  # deepagents skills (StateBackend)
+            invoke_input["files"] = (
+                self._skill_files
+            )  # deepagents skills (StateBackend)
 
         for attempt in range(max_retries):
             try:
@@ -380,7 +393,9 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
 
         invoke_input: Dict[str, Any] = {"messages": [new_message]}
         if self._skill_files:
-            invoke_input["files"] = self._skill_files  # deepagents skills (StateBackend)
+            invoke_input["files"] = (
+                self._skill_files
+            )  # deepagents skills (StateBackend)
 
         for attempt in range(max_retries):
             try:

@@ -22,8 +22,23 @@ CACHE = EVAL_DIR / "answers/answers_c4e496319f3a.json"
 OUT_DIR = EVAL_DIR / "ablation"
 
 # 15 题：4 道 0 分样本（q011/q019/q020/q023）+ 11 道正常样本（中英文、不同章节混合）
-IDS = ["q011", "q019", "q020", "q023", "q001", "q002", "q004", "q006", "q009", "q013",
-       "q017", "q025", "q029", "q034", "q044"]
+IDS = [
+    "q011",
+    "q019",
+    "q020",
+    "q023",
+    "q001",
+    "q002",
+    "q004",
+    "q006",
+    "q009",
+    "q013",
+    "q017",
+    "q025",
+    "q029",
+    "q034",
+    "q044",
+]
 
 PROMPT_B = """你是财报分析助手。只能依据下面的 10-K 原文段落回答问题。
 规则：
@@ -63,17 +78,28 @@ def generate(rows, prompt: str, llm):
     from Eval.rag_answer_eval import _to_lc
 
     def one(r):
-        msgs = _to_lc([
-            {"role": "system", "content": prompt},
-            {"role": "user", "content": "【检索结果】\n" + "\n\n".join(f"[段落{i+1}]\n{c}" for i, c in enumerate(r["contexts"])) + f"\n\n【问题】{r['question']}"},
-        ])
+        msgs = _to_lc(
+            [
+                {"role": "system", "content": prompt},
+                {
+                    "role": "user",
+                    "content": "【检索结果】\n"
+                    + "\n\n".join(
+                        f"[段落{i + 1}]\n{c}" for i, c in enumerate(r["contexts"])
+                    )
+                    + f"\n\n【问题】{r['question']}",
+                },
+            ]
+        )
         return r["id"], _invoke_with_retry(llm, msgs)
 
     with ThreadPoolExecutor(max_workers=4) as ex:
         return dict(ex.map(one, rows))
 
 
-def score(answers: dict[str, str], rows, judge_model: str) -> dict[str, list[float | None]]:
+def score(
+    answers: dict[str, str], rows, judge_model: str
+) -> dict[str, list[float | None]]:
     """answer_relevancy + faithfulness 逐题打分。"""
     from ragas import EvaluationDataset, RunConfig, evaluate
     from ragas.dataset_schema import SingleTurnSample
@@ -81,20 +107,29 @@ def score(answers: dict[str, str], rows, judge_model: str) -> dict[str, list[flo
 
     llm, emb = build_judge(judge_model)
     samples = [
-        SingleTurnSample(user_input=r["question"], retrieved_contexts=r["contexts"], response=answers[r["id"]])
+        SingleTurnSample(
+            user_input=r["question"],
+            retrieved_contexts=r["contexts"],
+            response=answers[r["id"]],
+        )
         for r in rows
     ]
     res = evaluate(
         EvaluationDataset(samples=samples),
         metrics=[ResponseRelevancy(), Faithfulness()],
-        llm=llm, embeddings=emb,
+        llm=llm,
+        embeddings=emb,
         run_config=RunConfig(max_workers=16, timeout=600, max_retries=2),
-        show_progress=False, raise_exceptions=False,
+        show_progress=False,
+        raise_exceptions=False,
     )
     df = res.to_pandas()
     out: dict[str, list[float | None]] = {}
     for c in ("answer_relevancy", "faithfulness"):
-        out[c] = [None if (v is None or (isinstance(v, float) and v != v)) else float(v) for v in df[c]]
+        out[c] = [
+            None if (v is None or (isinstance(v, float) and v != v)) else float(v)
+            for v in df[c]
+        ]
     return out
 
 
@@ -106,8 +141,13 @@ def mean(xs):
 def main() -> None:
     rows_all = json.loads(CACHE.read_text())["rows"]
     rows = [r for r in rows_all if r["id"] in IDS]
-    report = json.loads((EVAL_DIR / "answer_reports/20261018_152134/report.json").read_text())
-    base_rel = {p["id"]: p["scores_by_run"][0]["rag"].get("answer_relevancy") for p in report["per_question"]}
+    report = json.loads(
+        (EVAL_DIR / "answer_reports/20261018_152134/report.json").read_text()
+    )
+    base_rel = {
+        p["id"]: p["scores_by_run"][0]["rag"].get("answer_relevancy")
+        for p in report["per_question"]
+    }
 
     from LLM.llm import create_chat_model
 
@@ -119,12 +159,16 @@ def main() -> None:
     print(f"生成 B/C 回答：{time.time() - t0:.0f}s")
 
     judge = "deepseek-v4-pro"
+
     def safe_score(answers):
         try:
             return score(answers, rows, judge)
         except Exception as e:
             print(f"打分失败（{type(e).__name__}），该变体记 NaN: {e}")
-            return {"answer_relevancy": [None] * len(rows), "faithfulness": [None] * len(rows)}
+            return {
+                "answer_relevancy": [None] * len(rows),
+                "faithfulness": [None] * len(rows),
+            }
 
     res_a2 = safe_score({r["id"]: strip_citations(r["rag_answer"]) for r in rows})
     res_b = safe_score(ans_b)
@@ -132,16 +176,21 @@ def main() -> None:
 
     table = []
     for i, r in enumerate(rows):
-        table.append({
-            "id": r["id"], "lang": r["lang"],
-            "A_relevancy": base_rel.get(r["id"]),
-            "A_prime_relevancy": res_a2["answer_relevancy"][i],
-            "B_relevancy": res_b["answer_relevancy"][i],
-            "C_relevancy": res_c["answer_relevancy"][i],
-            "B_faithfulness": res_b["faithfulness"][i],
-            "C_faithfulness": res_c["faithfulness"][i],
-            "A_len": len(r["rag_answer"]), "B_len": len(ans_b[r["id"]]), "C_len": len(ans_c[r["id"]]),
-        })
+        table.append(
+            {
+                "id": r["id"],
+                "lang": r["lang"],
+                "A_relevancy": base_rel.get(r["id"]),
+                "A_prime_relevancy": res_a2["answer_relevancy"][i],
+                "B_relevancy": res_b["answer_relevancy"][i],
+                "C_relevancy": res_c["answer_relevancy"][i],
+                "B_faithfulness": res_b["faithfulness"][i],
+                "C_faithfulness": res_c["faithfulness"][i],
+                "A_len": len(r["rag_answer"]),
+                "B_len": len(ans_b[r["id"]]),
+                "C_len": len(ans_c[r["id"]]),
+            }
+        )
 
     summary = {
         "A_relevancy": mean([t["A_relevancy"] for t in table]),
@@ -150,11 +199,21 @@ def main() -> None:
         "C_relevancy": mean(res_c["answer_relevancy"]),
         "B_faithfulness": mean(res_b["faithfulness"]),
         "C_faithfulness": mean(res_c["faithfulness"]),
-        "avg_len": {k: round(sum(t[f"{k}_len"] for t in table) / len(table)) for k in "ABC"},
+        "avg_len": {
+            k: round(sum(t[f"{k}_len"] for t in table) / len(table)) for k in "ABC"
+        },
     }
-    out = {"created_at": datetime.now().isoformat(timespec="seconds"), "ids": IDS, "judge": judge,
-           "prompt_B": PROMPT_B, "prompt_C": PROMPT_C, "summary": summary, "rows": table,
-           "answers_B": ans_b, "answers_C": ans_c}
+    out = {
+        "created_at": datetime.now().isoformat(timespec="seconds"),
+        "ids": IDS,
+        "judge": judge,
+        "prompt_B": PROMPT_B,
+        "prompt_C": PROMPT_C,
+        "summary": summary,
+        "rows": table,
+        "answers_B": ans_b,
+        "answers_C": ans_c,
+    }
     d = OUT_DIR / f"ablation_{datetime.now():%Y%m%d_%H%M%S}"
     d.mkdir(parents=True, exist_ok=True)
     (d / "ablation.json").write_text(json.dumps(out, ensure_ascii=False, indent=2))
@@ -162,7 +221,9 @@ def main() -> None:
     print("\n逐题（relevancy）：")
     for t in table:
         f = lambda x: "—" if x is None else f"{x:.2f}"
-        print(f"  {t['id']} {t['lang']}  A={f(t['A_relevancy'])}  A'={f(t['A_prime_relevancy'])}  B={f(t['B_relevancy'])}  C={f(t['C_relevancy'])}")
+        print(
+            f"  {t['id']} {t['lang']}  A={f(t['A_relevancy'])}  A'={f(t['A_prime_relevancy'])}  B={f(t['B_relevancy'])}  C={f(t['C_relevancy'])}"
+        )
     print(f"\n产物 → {d}")
 
 

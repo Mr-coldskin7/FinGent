@@ -1,4 +1,5 @@
 """没有个股实体时的路由：板块/通用回答，而不是澄清死胡同（不走网络、不调模型）。"""
+
 import asyncio
 from types import SimpleNamespace
 
@@ -34,8 +35,12 @@ def test_route_no_entity_goes_to_sector_not_clarify():
 def test_llm_explicit_clarification_still_clarifies():
     """LLM 明确判定需要澄清（如指代不清）时，仍走澄清，不被板块分支吞掉。"""
     g = _graph()
-    parse = {"status": "clarification_needed", "intent": {"type": "MARKET_DATA"},
-             "entities": {}, "clarification": {"message": "请说明是哪只股票"}}
+    parse = {
+        "status": "clarification_needed",
+        "intent": {"type": "MARKET_DATA"},
+        "entities": {},
+        "clarification": {"message": "请说明是哪只股票"},
+    }
     out = g._route({"input": "这个怎么样", "parse_result": parse})
     assert out["next_agent"] == "clarify_node"
 
@@ -110,6 +115,7 @@ def test_market_context_format_and_stats():
 def test_market_context_returns_empty_when_source_down(monkeypatch):
     async def down(symbols, **kw):
         return []
+
     monkeypatch.setattr(market_context, "fetch_us_quotes", down)
     market_context._cache.update(ts=0.0, text=None, stats=None)
     assert asyncio.run(market_context.tech_market_context()) == ("", None)

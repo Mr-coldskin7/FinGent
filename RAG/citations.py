@@ -45,7 +45,8 @@ def filings_tool_outputs(messages: Iterable[Any]) -> list[str]:
     return [
         str(getattr(m, "content", ""))
         for m in messages
-        if type(m).__name__ == "ToolMessage" and getattr(m, "name", "") == FILINGS_TOOL_NAME
+        if type(m).__name__ == "ToolMessage"
+        and getattr(m, "name", "") == FILINGS_TOOL_NAME
     ]
 
 
@@ -64,7 +65,9 @@ def check_citations(answer: str, retrieved: list[str]) -> dict[str, Any]:
     }
 
 
-def citation_report(answer: str, messages: Iterable[Any], with_evidence: bool = True) -> dict[str, Any] | None:
+def citation_report(
+    answer: str, messages: Iterable[Any], with_evidence: bool = True
+) -> dict[str, Any] | None:
     """agent 本次未调用 search_filings 时返回 None；否则返回校验结果（可附带被引段落详情供前端展示）。"""
     outputs = filings_tool_outputs(messages)
     if not outputs:

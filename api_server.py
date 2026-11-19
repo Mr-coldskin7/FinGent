@@ -22,7 +22,14 @@ from dataclasses import dataclass, field
 load_dotenv()
 
 # ========== 统一配置 ==========
-from config import get_settings, get_model_config, update_model_config, reset_model_config, ModelConfig, MODEL_PRESETS
+from config import (
+    get_settings,
+    get_model_config,
+    update_model_config,
+    reset_model_config,
+    ModelConfig,
+    MODEL_PRESETS,
+)
 from api_auth import decide, validate_token
 
 settings = get_settings()
@@ -93,8 +100,14 @@ app.add_middleware(
 
 # 鉴权：判定逻辑见 api_auth.py（默认拒绝；公开接口清单也在那里）
 validate_token(settings.api_token)  # token 过短则拒绝启动
-if not settings.api_token and settings.api_host not in ("127.0.0.1", "localhost", "::1"):
-    print("⚠️  API 监听非本机地址，但未设置 FINGENT_API_TOKEN：受保护接口仅允许本机访问。")
+if not settings.api_token and settings.api_host not in (
+    "127.0.0.1",
+    "localhost",
+    "::1",
+):
+    print(
+        "⚠️  API 监听非本机地址，但未设置 FINGENT_API_TOKEN：受保护接口仅允许本机访问。"
+    )
 
 
 @app.middleware("http")
@@ -119,14 +132,18 @@ class ChatRequest(BaseModel):
     user_input: str
     thread_id: Optional[str] = None
     user_id: Optional[str] = "anonymous"
-    agents: Optional[List[str]] = None  # 显式指定参与分析的 agent（注册表名）；缺省=语义选择
+    agents: Optional[List[str]] = (
+        None  # 显式指定参与分析的 agent（注册表名）；缺省=语义选择
+    )
 
 
 class FeedbackRequest(BaseModel):
     session_id: str
     stock_symbol: str
     agent_name: Optional[str] = None  # 单 Agent 结果上的反馈
-    agent_names: Optional[List[str]] = None  # 多 Agent 结果上用户勾选的 Agent（优先于 agent_name）
+    agent_names: Optional[List[str]] = (
+        None  # 多 Agent 结果上用户勾选的 Agent（优先于 agent_name）
+    )
     feedback: str  # agree | disagree | correction
     rule_text: Optional[str] = None  # 用户纠正内容，correction 时必填
     user_id: Optional[str] = "anonymous"
@@ -166,13 +183,19 @@ async def feedback(req: FeedbackRequest):
         if req.session_id and req.stock_symbol:
             await mm.record_feedback(req.session_id, req.stock_symbol, feedback_lower)
 
-        raw_names = [n for n in (req.agent_names or []) if n] or ([req.agent_name] if req.agent_name else [])
-        names = list(dict.fromkeys(canonical_agent_name(n) for n in raw_names))  # 归一化 + 去重
+        raw_names = [n for n in (req.agent_names or []) if n] or (
+            [req.agent_name] if req.agent_name else []
+        )
+        names = list(
+            dict.fromkeys(canonical_agent_name(n) for n in raw_names)
+        )  # 归一化 + 去重
         # 注意：record_agent_outcome 内部已按反馈调整 current_weight，
         # 不能再叠加 adjust_weight（同一 delta 会应用两次，review P1 已修）。
         weights: Dict[str, float] = {}
         for name in names:
-            weights[name] = await mm.record_agent_outcome(name, feedback_lower, user_id=user_id)
+            weights[name] = await mm.record_agent_outcome(
+                name, feedback_lower, user_id=user_id
+            )
 
         rule = None
         if feedback_lower in ("disagree", "correction") and req.rule_text:
@@ -303,7 +326,11 @@ async def delete_memory_rule(rule_id: int, user_id: str = "anonymous"):
 @app.get("/api/v1/memory/accuracy")
 async def memory_accuracy(horizon: int = 20):
     """各 Agent 的前向命中率（结果验证产出）。"""
-    return {"success": True, "horizon": horizon, "agents": await memory_manager.accuracy_report(horizon)}
+    return {
+        "success": True,
+        "horizon": horizon,
+        "agents": await memory_manager.accuracy_report(horizon),
+    }
 
 
 def _build_chat_response(result: dict, thread_id: str) -> dict:
@@ -388,7 +415,9 @@ async def chat_stream(req: ChatRequest):
     queue: asyncio.Queue = asyncio.Queue()
 
     async def progress_cb(event: dict):
-        await queue.put({"event": "progress", "data": json.dumps(event, ensure_ascii=False)})
+        await queue.put(
+            {"event": "progress", "data": json.dumps(event, ensure_ascii=False)}
+        )
 
     async def run_graph():
         try:
@@ -534,14 +563,20 @@ async def update_model_config_api(req: ModelConfigRequest):
             api_key=req.api_key or current.api_key,
             base_url=preset["base_url"],
             model_name=preset["model_name"],
-            temperature=req.temperature if req.temperature is not None else current.temperature,
+            temperature=req.temperature
+            if req.temperature is not None
+            else current.temperature,
         )
     else:
         new_config = ModelConfig(
             api_key=req.api_key if req.api_key is not None else current.api_key,
             base_url=req.base_url if req.base_url is not None else current.base_url,
-            model_name=req.model_name if req.model_name is not None else current.model_name,
-            temperature=req.temperature if req.temperature is not None else current.temperature,
+            model_name=req.model_name
+            if req.model_name is not None
+            else current.model_name,
+            temperature=req.temperature
+            if req.temperature is not None
+            else current.temperature,
         )
 
     # 验证：api_key 不能为空
@@ -607,10 +642,10 @@ async def reset_model_config_api():
 # 行情数据源（AKShare 全量 A 股快照 / Tiingo 逐只拉取）单次都要几秒到几十秒。
 # 策略：有缓存就立即返回（过期则返回旧数据并后台刷新）；只有冷启动才等待。
 _MARKET_TTL_S = {"zh": 60, "us": 120}
-_MARKET_CACHE: dict = {}          # key -> {"data": payload, "ts": float}
-_MARKET_LOCKS: dict = {}          # key -> asyncio.Lock，防止并发重复拉取
-_MARKET_REFRESHING: set = set()   # 正在后台刷新的 key
-_BG_TASKS: set = set()            # 后台任务引用，防止 fire-and-forget 被 GC（review P3）
+_MARKET_CACHE: dict = {}  # key -> {"data": payload, "ts": float}
+_MARKET_LOCKS: dict = {}  # key -> asyncio.Lock，防止并发重复拉取
+_MARKET_REFRESHING: set = set()  # 正在后台刷新的 key
+_BG_TASKS: set = set()  # 后台任务引用，防止 fire-and-forget 被 GC（review P3）
 
 
 async def _fetch_market(market: str, limit: int) -> dict:
@@ -664,7 +699,10 @@ async def _refresh_market(key: str, market: str, limit: int) -> dict:
             data = {"success": False, "error": f"行情获取失败: {e}"}
         # 空结果（如数据源限流返回 429 导致 0 条）视为失败，不能当成功缓存
         if data.get("success") and not data.get("stocks"):
-            data = {"success": False, "error": "行情数据源暂时没有返回数据（可能是接口限流），请稍后重试"}
+            data = {
+                "success": False,
+                "error": "行情数据源暂时没有返回数据（可能是接口限流），请稍后重试",
+            }
         if data.get("success"):
             ts = time.time()
             _MARKET_CACHE[key] = {"data": data, "ts": ts}
@@ -725,7 +763,12 @@ async def get_market(market: str = "zh", limit: int = 50):
         age = time.time() - entry["ts"]
         if age >= ttl:
             _schedule_market_refresh(key, market, limit)  # 旧数据先返回，后台刷新
-        return {**entry["data"], "cached": True, "age_s": round(age, 1), "stale": age >= ttl}
+        return {
+            **entry["data"],
+            "cached": True,
+            "age_s": round(age, 1),
+            "stale": age >= ttl,
+        }
 
     # 冷启动：只能等待首次拉取
     data = await _refresh_market(key, market, limit)
@@ -842,13 +885,21 @@ async def _get_us_market_tiingo():
 
         # 并发请求（原来是串行 await，每只股票一次往返）
         async with httpx.AsyncClient(timeout=15.0) as client:
-            results = await asyncio.gather(*(_one(client, sym) for sym in US_HOT_STOCKS))
+            results = await asyncio.gather(
+                *(_one(client, sym) for sym in US_HOT_STOCKS)
+            )
         stocks = [r for r in results if r]
 
         # 按涨跌幅绝对值排序
         stocks.sort(key=lambda x: abs(x["changePercent"]), reverse=True)
 
-        return {"success": True, "market": "us", "source": "tiingo", "count": len(stocks), "stocks": stocks}
+        return {
+            "success": True,
+            "market": "us",
+            "source": "tiingo",
+            "count": len(stocks),
+            "stocks": stocks,
+        }
     except Exception as e:
         return {"success": False, "error": f"获取美股行情失败: {str(e)}"}
 
@@ -862,7 +913,13 @@ async def _get_us_market_yahoo():
         if not stocks:
             return {"success": False, "error": "Yahoo 无返回"}
         stocks.sort(key=lambda x: abs(x["changePercent"]), reverse=True)
-        return {"success": True, "market": "us", "source": "yahoo", "count": len(stocks), "stocks": stocks}
+        return {
+            "success": True,
+            "market": "us",
+            "source": "yahoo",
+            "count": len(stocks),
+            "stocks": stocks,
+        }
     except Exception as e:
         return {"success": False, "error": str(e)}
 
@@ -874,19 +931,32 @@ async def _get_us_market():
     except Exception as e:  # 主源异常也必须进入兜底，不能穿透成 500
         primary = {"success": False, "error": f"异常: {e}"}
     # 只接受完整结果：主源部分缺票时整体切到兜底源
-    if primary.get("success") and len(primary.get("stocks") or []) >= len(US_HOT_STOCKS):
+    if primary.get("success") and len(primary.get("stocks") or []) >= len(
+        US_HOT_STOCKS
+    ):
         return primary
 
-    primary_err = primary.get("error") or f"仅返回 {len(primary.get('stocks') or [])}/{len(US_HOT_STOCKS)} 只"
+    primary_err = (
+        primary.get("error")
+        or f"仅返回 {len(primary.get('stocks') or [])}/{len(US_HOT_STOCKS)} 只"
+    )
     try:
         fallback = await _get_us_market_tiingo()
     except Exception as e:  # 兜底源异常同样不能穿透成 500
         fallback = {"success": False, "error": f"异常: {e}"}
-    if fallback.get("success") and len(fallback.get("stocks") or []) >= len(US_HOT_STOCKS):
+    if fallback.get("success") and len(fallback.get("stocks") or []) >= len(
+        US_HOT_STOCKS
+    ):
         return fallback
 
-    fallback_err = fallback.get("error") or f"仅返回 {len(fallback.get('stocks') or [])}/{len(US_HOT_STOCKS)} 只"
-    return {"success": False, "error": f"美股行情暂不可用（Yahoo：{primary_err}；Tiingo：{fallback_err}）"}
+    fallback_err = (
+        fallback.get("error")
+        or f"仅返回 {len(fallback.get('stocks') or [])}/{len(US_HOT_STOCKS)} 只"
+    )
+    return {
+        "success": False,
+        "error": f"美股行情暂不可用（Yahoo：{primary_err}；Tiingo：{fallback_err}）",
+    }
 
 
 class BacktestRequest(BaseModel):
@@ -920,7 +990,9 @@ class BacktestSession:
 backtest_sessions: dict[str, BacktestSession] = {}
 
 
-def get_or_create_session(session_id: Optional[str] = None) -> tuple[str, BacktestSession]:
+def get_or_create_session(
+    session_id: Optional[str] = None,
+) -> tuple[str, BacktestSession]:
     """获取或创建回测会话，限制并发数"""
     if session_id and session_id in backtest_sessions:
         existing = backtest_sessions[session_id]
@@ -1079,7 +1151,12 @@ async def backtest_stream(req: BacktestRequest):
 
             print(f"[StreamBacktest:{sid}] 加载 {req.symbol} 数据...")
             data = asyncio.run(
-                load_price_dataframe(symbol=req.symbol, start=req.start, end=req.end, resample_freq=req.interval)
+                load_price_dataframe(
+                    symbol=req.symbol,
+                    start=req.start,
+                    end=req.end,
+                    resample_freq=req.interval,
+                )
             )
             print(f"[StreamBacktest:{sid}] 加载完成: {len(data)} 条")
 
@@ -1286,7 +1363,7 @@ async def backtest_stream(req: BacktestRequest):
                         yield {
                             "event": "error",
                             "data": json.dumps(
-                                {"error": f"回测执行超时（{max_wait/60:.0f}分钟）"},
+                                {"error": f"回测执行超时（{max_wait / 60:.0f}分钟）"},
                                 ensure_ascii=False,
                             ),
                         }
@@ -1350,7 +1427,11 @@ async def cancel_backtest(session_id: Optional[str] = None):
             cancelled.append(sid)
     if cancelled:
         print(f"[Backtest] 批量取消: {cancelled}")
-        return {"success": True, "message": f"已取消 {len(cancelled)} 个回测会话", "cancelled_sessions": cancelled}
+        return {
+            "success": True,
+            "message": f"已取消 {len(cancelled)} 个回测会话",
+            "cancelled_sessions": cancelled,
+        }
     return {"success": False, "message": "没有活跃的回测会话"}
 
 
@@ -1491,7 +1572,8 @@ async def list_agents():
                 "name": name,
                 "description": info.description,
                 "allowed_tools": list(info.allowed_tools),
-                "builtin": (info.skill_name or "") in (
+                "builtin": (info.skill_name or "")
+                in (
                     "technical-nerd",
                     "morefit",
                     "risk-manager",
@@ -1508,7 +1590,9 @@ async def get_agent_skill(name: str):
     """读取某个 agent 的 SKILL.md 全文"""
     path = _skill_file_for(name)
     if path is None:
-        raise HTTPException(status_code=404, detail=f"agent {name} 没有可编辑的技能文件")
+        raise HTTPException(
+            status_code=404, detail=f"agent {name} 没有可编辑的技能文件"
+        )
     content = path.read_text(encoding="utf-8")
     return {
         "success": True,
@@ -1529,7 +1613,9 @@ async def update_agent_skill(name: str, req: SkillUpdateRequest):
 
     path = _skill_file_for(name)
     if path is None:
-        raise HTTPException(status_code=404, detail=f"agent {name} 没有可编辑的技能文件")
+        raise HTTPException(
+            status_code=404, detail=f"agent {name} 没有可编辑的技能文件"
+        )
 
     if not req.content or len(req.content) > 100_000:
         raise HTTPException(status_code=400, detail="内容为空或超过 100KB")
@@ -1544,7 +1630,9 @@ async def update_agent_skill(name: str, req: SkillUpdateRequest):
                 detail=f"frontmatter name '{fm_name}' 与 agent '{name}' 不一致",
             )
     elif not req.content.lstrip().startswith("---"):
-        raise HTTPException(status_code=400, detail="SKILL.md 需要以 --- frontmatter --- 开头")
+        raise HTTPException(
+            status_code=400, detail="SKILL.md 需要以 --- frontmatter --- 开头"
+        )
 
     # 备份原文件（演示/回滚保险）
     backup = path.with_suffix(".md.bak")
@@ -1561,7 +1649,10 @@ async def update_agent_skill(name: str, req: SkillUpdateRequest):
         async with _graph_lock:
             fin_graph = build_fin_graph(get_model_config())
     except Exception as e:
-        return {"success": False, "error": f"已保存文件，但热重建失败（重启服务后生效）: {e}"}
+        return {
+            "success": False,
+            "error": f"已保存文件，但热重建失败（重启服务后生效）: {e}",
+        }
 
     return {
         "success": True,
@@ -1628,7 +1719,9 @@ async def list_eval_runs():
                     "run_id": d.name,
                     "generated_at": rep.get("generated_at"),
                     "k": rep.get("k"),
-                    "total_runs": rep.get("total_runs", sum(c.get("runs", 0) for c in cases)),
+                    "total_runs": rep.get(
+                        "total_runs", sum(c.get("runs", 0) for c in cases)
+                    ),
                     "case_count": len(cases),
                     "pipeline_ok": sum(c.get("pipeline_ok", 0) for c in cases),
                     "strict_ok": sum(c.get("strict_ok", 0) for c in cases),
@@ -1670,7 +1763,14 @@ async def get_eval_log(run_id: str, level: Optional[str] = None):
     log_path = _resolve_eval_run(run_id) / "run_log.jsonl"
     if not log_path.is_file():
         # 早期批次没有结构化日志：这是正常情况，返回 200 + available=false，不当作错误
-        return {"success": True, "run_id": run_id, "available": False, "count": 0, "skipped_lines": 0, "rows": []}
+        return {
+            "success": True,
+            "run_id": run_id,
+            "available": False,
+            "count": 0,
+            "skipped_lines": 0,
+            "rows": [],
+        }
     rows, skipped = [], 0
     for line in log_path.read_text(encoding="utf-8").splitlines():
         if not line.strip():
@@ -1683,7 +1783,14 @@ async def get_eval_log(run_id: str, level: Optional[str] = None):
         if level and row.get("level") != level.upper():
             continue
         rows.append(row)
-    return {"success": True, "run_id": run_id, "available": True, "count": len(rows), "skipped_lines": skipped, "rows": rows}
+    return {
+        "success": True,
+        "run_id": run_id,
+        "available": True,
+        "count": len(rows),
+        "skipped_lines": skipped,
+        "rows": rows,
+    }
 
 
 @app.get("/api/v1/eval/runs/{run_id}/report-md")
@@ -1692,7 +1799,12 @@ async def get_eval_report_md(run_id: str):
     report_md = _resolve_eval_run(run_id) / "report.md"
     if not report_md.is_file():
         return {"success": True, "run_id": run_id, "available": False, "markdown": ""}
-    return {"success": True, "run_id": run_id, "available": True, "markdown": report_md.read_text(encoding="utf-8")}
+    return {
+        "success": True,
+        "run_id": run_id,
+        "available": True,
+        "markdown": report_md.read_text(encoding="utf-8"),
+    }
 
 
 # ── 财报 RAG 评测报告（只读）─────────────────────────────────────────
@@ -1700,7 +1812,10 @@ async def get_eval_report_md(run_id: str):
 # 与上面的可靠性评测一样：report_id 必须匹配 ^\d{8}_\d{6}$，解析后的目录必须在对应根目录下。
 
 _RAG_EVAL_ROOT = Path(__file__).resolve().parent / "Eval" / "rag"
-_RAG_REPORT_DIRS = {"retrieval": _RAG_EVAL_ROOT / "reports", "answer": _RAG_EVAL_ROOT / "answer_reports"}
+_RAG_REPORT_DIRS = {
+    "retrieval": _RAG_EVAL_ROOT / "reports",
+    "answer": _RAG_EVAL_ROOT / "answer_reports",
+}
 
 
 def _rag_report_dir(kind: str, report_id: str) -> Path:
@@ -1730,7 +1845,13 @@ async def list_rag_reports():
                     rep = json.loads(p.read_text(encoding="utf-8"))
                 except Exception:
                     continue
-                items.append({"report_id": d.name, "kind": kind, "created_at": rep.get("created_at")})
+                items.append(
+                    {
+                        "report_id": d.name,
+                        "kind": kind,
+                        "created_at": rep.get("created_at"),
+                    }
+                )
         out[kind] = sorted(items, key=lambda r: r["report_id"], reverse=True)
     return {"success": True, **out}
 
@@ -1741,7 +1862,12 @@ async def get_rag_report(kind: str, report_id: str):
     p = _rag_report_dir(kind, report_id) / "report.json"
     if not p.is_file():
         raise HTTPException(status_code=404, detail=f"缺少 report.json: {report_id}")
-    return {"success": True, "kind": kind, "report_id": report_id, "report": json.loads(p.read_text(encoding="utf-8"))}
+    return {
+        "success": True,
+        "kind": kind,
+        "report_id": report_id,
+        "report": json.loads(p.read_text(encoding="utf-8")),
+    }
 
 
 if __name__ == "__main__":

@@ -142,15 +142,11 @@ class TestAnalysisCRUD:
 # ── Agent Weights ────────────────────────────────────────────────────
 class TestAgentWeights:
     def test_default_weight(self, memory_manager):
-        weights = _run(
-            memory_manager.get_agent_weights("global", ["TECHNICAL_NERD"])
-        )
+        weights = _run(memory_manager.get_agent_weights("global", ["TECHNICAL_NERD"]))
         assert weights["TECHNICAL_NERD"] == 1.0
 
     def test_adjust_weight_increases(self, memory_manager):
-        new_w = _run(
-            memory_manager.adjust_weight("TECHNICAL_NERD", WEIGHT_AGREE_DELTA)
-        )
+        new_w = _run(memory_manager.adjust_weight("TECHNICAL_NERD", WEIGHT_AGREE_DELTA))
         assert new_w == pytest.approx(1.0 + WEIGHT_AGREE_DELTA, abs=0.001)
 
     def test_weight_clamped_at_max(self, memory_manager):
@@ -249,9 +245,7 @@ class TestInconsistency:
                 user_id="u1",
             )
         )
-        warning = _run(
-            memory_manager.find_inconsistencies("u1", "AAPL", "SELL")
-        )
+        warning = _run(memory_manager.find_inconsistencies("u1", "AAPL", "SELL"))
         assert warning is not None
         assert "方向反转" in warning
 
@@ -266,9 +260,7 @@ class TestInconsistency:
                 user_id="u1",
             )
         )
-        warning = _run(
-            memory_manager.find_inconsistencies("u1", "AAPL", "STRONG_BUY")
-        )
+        warning = _run(memory_manager.find_inconsistencies("u1", "AAPL", "STRONG_BUY"))
         assert warning is not None
 
     def test_hold_then_buy_no_warning(self, memory_manager):
@@ -282,15 +274,11 @@ class TestInconsistency:
                 user_id="u1",
             )
         )
-        warning = _run(
-            memory_manager.find_inconsistencies("u1", "AAPL", "BUY")
-        )
+        warning = _run(memory_manager.find_inconsistencies("u1", "AAPL", "BUY"))
         assert warning is None
 
     def test_no_history_no_warning(self, memory_manager):
-        warning = _run(
-            memory_manager.find_inconsistencies("u1", "NEWSTOCK", "SELL")
-        )
+        warning = _run(memory_manager.find_inconsistencies("u1", "NEWSTOCK", "SELL"))
         assert warning is None
 
 

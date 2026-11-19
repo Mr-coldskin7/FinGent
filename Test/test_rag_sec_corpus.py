@@ -33,7 +33,10 @@ def test_inline_tags_inside_sentence_are_joined():
 
 def test_block_elements_become_lines_and_nbsp_normalized():
     html = "<p>Item&nbsp;1A.&nbsp;Risk Factors</p><p>First paragraph.</p>"
-    assert html_to_text(html).splitlines() == ["Item 1A. Risk Factors", "First paragraph."]
+    assert html_to_text(html).splitlines() == [
+        "Item 1A. Risk Factors",
+        "First paragraph.",
+    ]
 
 
 def test_hidden_xbrl_header_and_scripts_removed():
@@ -46,7 +49,14 @@ def test_hidden_xbrl_header_and_scripts_removed():
 
 @pytest.mark.parametrize(
     "noise",
-    ["Table of Contents", "42", "PART I", "Item 1A", "Item 2, 3, 4", "Apple Inc. | 2025 Form 10-K | 17"],
+    [
+        "Table of Contents",
+        "42",
+        "PART I",
+        "Item 1A",
+        "Item 2, 3, 4",
+        "Apple Inc. | 2025 Form 10-K | 17",
+    ],
 )
 def test_page_headers_and_footers_dropped(noise):
     html = f"<p>Real text.</p><p>{noise}</p><p>More text.</p>"
@@ -126,22 +136,43 @@ def test_uppercase_headings_msft_style():
 
 
 def test_heading_split_across_two_lines():
-    text = _doc(TOC, "Item 1A.", "Risk Factors", "RISK-BODY " + FILLER, "Item 1B.", "Unresolved Staff Comments")
+    text = _doc(
+        TOC,
+        "Item 1A.",
+        "Risk Factors",
+        "RISK-BODY " + FILLER,
+        "Item 1B.",
+        "Unresolved Staff Comments",
+    )
     body = extract_section(text, "1A")
     assert body is not None and "RISK-BODY" in body
 
 
 def test_item1a_ends_at_1c_when_1b_absent():
-    text = _doc("Item 1A. Risk Factors", "RISK-BODY " + FILLER, "Item 1C. Cybersecurity", "CYBER " + FILLER)
+    text = _doc(
+        "Item 1A. Risk Factors",
+        "RISK-BODY " + FILLER,
+        "Item 1C. Cybersecurity",
+        "CYBER " + FILLER,
+    )
     body = extract_section(text, "1A")
     assert body is not None and "CYBER" not in body
 
 
 def test_too_short_section_returns_none():
-    text = _doc("Item 1A. Risk Factors", "only a few words", "Item 1B. Unresolved Staff Comments")
+    text = _doc(
+        "Item 1A. Risk Factors",
+        "only a few words",
+        "Item 1B. Unresolved Staff Comments",
+    )
     assert extract_section(text, "1A") is None
 
 
 def test_extract_sections_returns_only_found():
-    text = _doc(TOC, "Item 1A. Risk Factors", "RISK-BODY " + FILLER, "Item 1B. Unresolved Staff Comments")
+    text = _doc(
+        TOC,
+        "Item 1A. Risk Factors",
+        "RISK-BODY " + FILLER,
+        "Item 1B. Unresolved Staff Comments",
+    )
     assert set(extract_sections(text)) == {"1A"}

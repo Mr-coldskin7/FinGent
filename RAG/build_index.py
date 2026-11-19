@@ -92,7 +92,9 @@ def section_to_document(sec: Section) -> Document:
     )
 
 
-def split_documents(docs: list[Document], chunk_size: int, chunk_overlap: int) -> list[BaseNode]:
+def split_documents(
+    docs: list[Document], chunk_size: int, chunk_overlap: int
+) -> list[BaseNode]:
     """切分并赋稳定 id：{doc_id}:{序号}。同一切分参数下重建 id 不变，引用和评测可复现。"""
     splitter = SentenceSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
     nodes: list[BaseNode] = []
@@ -104,10 +106,14 @@ def split_documents(docs: list[Document], chunk_size: int, chunk_overlap: int) -
 
 
 def corpus_sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()[:16] if path.exists() else "n/a"
+    return (
+        hashlib.sha256(path.read_bytes()).hexdigest()[:16] if path.exists() else "n/a"
+    )
 
 
-def assign_cite_ids(node_ids: Iterable[str], existing: dict[str, str]) -> dict[str, str]:
+def assign_cite_ids(
+    node_ids: Iterable[str], existing: dict[str, str]
+) -> dict[str, str]:
     """保留已有编号，新节点按 id 排序接在最大编号之后。"""
     ids = dict(existing)
     next_n = max((int(v[1:]) for v in ids.values()), default=0) + 1
@@ -125,7 +131,9 @@ def load_cite_ids(persist_dir: Path) -> dict[str, str]:
     docstore = persist_dir / "docstore.json"
     if not docstore.exists():
         return {}
-    return assign_cite_ids(SimpleDocumentStore.from_persist_path(str(docstore)).docs, {})
+    return assign_cite_ids(
+        SimpleDocumentStore.from_persist_path(str(docstore)).docs, {}
+    )
 
 
 def build_index(
@@ -153,8 +161,17 @@ def build_index(
     collection = client.create_collection(name, metadata={"hnsw:space": "cosine"})
     try:
         manifest = _write_index(
-            nodes, docs, sections, collection, name, tmp_dir, embed_model,
-            chunk_size, chunk_overlap, corpus_hash, load_cite_ids(out_dir),
+            nodes,
+            docs,
+            sections,
+            collection,
+            name,
+            tmp_dir,
+            embed_model,
+            chunk_size,
+            chunk_overlap,
+            corpus_hash,
+            load_cite_ids(out_dir),
         )
     except BaseException:
         shutil.rmtree(tmp_dir, ignore_errors=True)
@@ -163,7 +180,9 @@ def build_index(
 
     old_manifest = out_dir / "manifest.json"
     old_collection = (
-        json.loads(old_manifest.read_text()).get("collection", collection_name(chunk_size))
+        json.loads(old_manifest.read_text()).get(
+            "collection", collection_name(chunk_size)
+        )
         if old_manifest.exists()
         else None
     )
@@ -199,11 +218,17 @@ def _write_index(
 ) -> dict[str, Any]:
     from llama_index.vector_stores.chroma import ChromaVectorStore
 
-    storage = StorageContext.from_defaults(vector_store=ChromaVectorStore(chroma_collection=collection))
-    storage.docstore.add_documents(nodes)  # 向量库只存向量；docstore 留一份节点给 BM25 与原文展示
+    storage = StorageContext.from_defaults(
+        vector_store=ChromaVectorStore(chroma_collection=collection)
+    )
+    storage.docstore.add_documents(
+        nodes
+    )  # 向量库只存向量；docstore 留一份节点给 BM25 与原文展示
 
     t0 = time.time()
-    VectorStoreIndex(nodes, storage_context=storage, embed_model=embed_model, show_progress=True)
+    VectorStoreIndex(
+        nodes, storage_context=storage, embed_model=embed_model, show_progress=True
+    )
     elapsed = time.time() - t0
     storage.persist(persist_dir=str(out_dir))
 
@@ -228,7 +253,9 @@ def _write_index(
     }
     cite_ids = assign_cite_ids((n.node_id for n in nodes), prior_cite_ids)
     (out_dir / CITE_IDS_FILE).write_text(json.dumps(cite_ids, ensure_ascii=False))
-    (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
+    (out_dir / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2)
+    )
     return manifest
 
 

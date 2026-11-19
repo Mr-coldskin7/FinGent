@@ -3,7 +3,6 @@ Tests for LLM/router.py — Router (pure logic, no external deps).
 """
 
 
-
 class TestRouterRoute:
     """Test Router.route() intent → agent mapping."""
 

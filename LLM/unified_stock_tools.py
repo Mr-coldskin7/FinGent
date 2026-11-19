@@ -1,4 +1,4 @@
-﻿"""
+"""
 统一的Agent工具 - 基于Data.service
 自动识别美股/A股，无需区分工具
 """
@@ -354,7 +354,9 @@ async def get_full_stock_analysis(symbol: str) -> str:
 
 
 class FilingsSearchArgs(BaseModel):
-    ticker: str = Field(description="美股代码，如 NVDA、MSFT、AAPL（也可填公司名，会自动映射）")
+    ticker: str = Field(
+        description="美股代码，如 NVDA、MSFT、AAPL（也可填公司名，会自动映射）"
+    )
     query: str = Field(
         description="要在年报里查的内容，中英文皆可，如：出口管制风险、客户集中度、数据中心收入增长原因"
     )
@@ -369,7 +371,13 @@ class FilingsSearchArgs(BaseModel):
     k: int = Field(default=4, description="返回段落数，1-6，默认 4")
 
 
-_FILINGS_ZH_NAMES = {"英伟达": "NVDA", "辉达": "NVDA", "微软": "MSFT", "苹果": "AAPL", "苹果公司": "AAPL"}
+_FILINGS_ZH_NAMES = {
+    "英伟达": "NVDA",
+    "辉达": "NVDA",
+    "微软": "MSFT",
+    "苹果": "AAPL",
+    "苹果公司": "AAPL",
+}
 
 
 @tool(args_schema=FilingsSearchArgs)
@@ -402,7 +410,11 @@ def search_filings(
         from RAG.retriever import get_retriever
 
         result = get_retriever().search(
-            query, ticker=symbol, sections=sections, as_of=effective_as_of(as_of), k=max(1, min(6, int(k)))
+            query,
+            ticker=symbol,
+            sections=sections,
+            as_of=effective_as_of(as_of),
+            k=max(1, min(6, int(k))),
         )
         return result.to_prompt()
     except ImportError:

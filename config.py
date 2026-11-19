@@ -13,6 +13,7 @@ from pydantic import Field
 @dataclass
 class ModelConfig:
     """LLM 模型配置 — 运行时可动态修改"""
+
     api_key: str = ""
     base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     model_name: str = "qwen-max"
@@ -101,7 +102,9 @@ class Settings(BaseSettings):
 
     # ── RAG（财报检索）──────────────────────────────────────────────
     # 嵌入走本地 Ollama；选型依据见 docs/RAG_TODO.md（bge-m3 中英文均可命中）
-    ollama_base_url: str = Field(default="http://localhost:11434", alias="OLLAMA_BASE_URL")
+    ollama_base_url: str = Field(
+        default="http://localhost:11434", alias="OLLAMA_BASE_URL"
+    )
     rag_embed_model: str = Field(default="bge-m3", alias="RAG_EMBED_MODEL")
     # SEC 要求 User-Agent 带联系方式
     sec_user_agent: str = Field(

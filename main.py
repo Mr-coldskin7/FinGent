@@ -20,6 +20,7 @@ load_dotenv()
 
 # 统一配置
 from config import get_settings
+
 settings = get_settings()
 
 # 导入LLM模块
@@ -220,14 +221,14 @@ async def test_dual_agent_voting(fin_graph: FinGraph, symbol: str = "AAPL"):
     print(f"   投票: {morefit_vote.get('vote', 'N/A')}")
     print(f"   理由: {morefit_vote.get('reason', 'N/A')[:150]}...")
     if "target_position_pct" in morefit_vote:
-        print(f"   目标仓位: {morefit_vote.get('target_position_pct')*100:.1f}%")
+        print(f"   目标仓位: {morefit_vote.get('target_position_pct') * 100:.1f}%")
 
     # Technical_Nerd (技术面)
     print("\n📈 Technical_Nerd (技术面分析):")
     print(f"   投票: {tech_vote.get('vote', 'N/A')}")
     print(f"   理由: {tech_vote.get('reason', 'N/A')[:150]}...")
     if "target_position_pct" in tech_vote:
-        print(f"   目标仓位: {tech_vote.get('target_position_pct')*100:.1f}%")
+        print(f"   目标仓位: {tech_vote.get('target_position_pct') * 100:.1f}%")
 
     # 最终结果
     print("\n" + "-" * 70)
@@ -236,7 +237,7 @@ async def test_dual_agent_voting(fin_graph: FinGraph, symbol: str = "AAPL"):
     print(f"   置信度: {final_decision.get('confidence', 'N/A')}%")
     print(f"   建议: {final_decision.get('suggestion', 'N/A')}")
     if "target_position_pct" in final_decision:
-        print(f"   目标仓位: {final_decision.get('target_position_pct')*100:.1f}%")
+        print(f"   目标仓位: {final_decision.get('target_position_pct') * 100:.1f}%")
 
     print("\n" + "=" * 70)
 

@@ -5,7 +5,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-bocha_api_key = os.getenv("BOCHA_API_KEY", "")  # 与 .env.example / config.py 的名字保持一致
+bocha_api_key = os.getenv(
+    "BOCHA_API_KEY", ""
+)  # 与 .env.example / config.py 的名字保持一致
 
 
 async def search(

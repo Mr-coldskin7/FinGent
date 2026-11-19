@@ -15,22 +15,34 @@ from RAG.sec_corpus import merge_sections  # noqa: E402
 from Test.test_rag_retriever import HashEmbedding, _para, _section  # noqa: E402
 
 BASE = [
-    _section("NVDA", "n-25", "1A", "2025-02-26", _para("export controls china data center")),
-    _section("MSFT", "m-25", "1A", "2025-07-30", _para("cloud azure competition regulation")),
+    _section(
+        "NVDA", "n-25", "1A", "2025-02-26", _para("export controls china data center")
+    ),
+    _section(
+        "MSFT", "m-25", "1A", "2025-07-30", _para("cloud azure competition regulation")
+    ),
 ]
-EARLIER_SORTING = _section("AMZN", "a-25", "1A", "2025-02-07", _para("retail logistics aws fulfillment"))
+EARLIER_SORTING = _section(
+    "AMZN", "a-25", "1A", "2025-02-07", _para("retail logistics aws fulfillment")
+)
 
 
 def _build(sections, d, emb=None):
     return build_index(
-        sections, chunk_size=128, chunk_overlap=16,
-        embed_model=emb or HashEmbedding(model_name="hash-test"), storage_dir=d,
+        sections,
+        chunk_size=128,
+        chunk_overlap=16,
+        embed_model=emb or HashEmbedding(model_name="hash-test"),
+        storage_dir=d,
     )
 
 
 def _retriever(d):
     return FilingsRetriever(
-        chunk_size=128, storage_dir=d, embed_model=HashEmbedding(model_name="hash-test"), min_score=0.1
+        chunk_size=128,
+        storage_dir=d,
+        embed_model=HashEmbedding(model_name="hash-test"),
+        min_score=0.1,
     )
 
 
@@ -57,7 +69,9 @@ def test_failed_rebuild_keeps_existing_index(tmp_path):
         _build(BASE, tmp_path, emb=_BrokenEmbedding(model_name="hash-test"))
     res = _retriever(tmp_path).search("export controls", ticker="NVDA", k=2)
     assert res.status == "ok"
-    assert sorted(p.name for p in tmp_path.iterdir() if p.name.startswith("c128")) == ["c128"]
+    assert sorted(p.name for p in tmp_path.iterdir() if p.name.startswith("c128")) == [
+        "c128"
+    ]
 
 
 def test_rebuild_removes_previous_collection(tmp_path):
@@ -65,7 +79,12 @@ def test_rebuild_removes_previous_collection(tmp_path):
 
     first = _build(BASE, tmp_path)
     second = _build(BASE, tmp_path)
-    names = {c.name for c in chromadb.PersistentClient(path=str(tmp_path / "chroma")).list_collections()}
+    names = {
+        c.name
+        for c in chromadb.PersistentClient(
+            path=str(tmp_path / "chroma")
+        ).list_collections()
+    }
     assert second["collection"] in names and first["collection"] not in names
 
 
@@ -97,11 +116,15 @@ def test_get_retriever_reloads_when_manifest_changes(tmp_path, monkeypatch):
 def test_cite_ids_survive_corpus_growth(tmp_path):
     _build(BASE, tmp_path)
     before = dict(_retriever(tmp_path).cite_ids)
-    _build([EARLIER_SORTING, *BASE], tmp_path)  # AMZN 排序靠前，位置序号会让其它节点全部错位
+    _build(
+        [EARLIER_SORTING, *BASE], tmp_path
+    )  # AMZN 排序靠前，位置序号会让其它节点全部错位
     r = _retriever(tmp_path)
     assert {k: r.cite_ids[k] for k in before} == before
     new = [v for k, v in r.cite_ids.items() if k not in before]
-    assert new and min(int(v[1:]) for v in new) > max(int(v[1:]) for v in before.values())
+    assert new and min(int(v[1:]) for v in new) > max(
+        int(v[1:]) for v in before.values()
+    )
     some_node, some_id = next(iter(before.items()))
     evidence = r.get_evidence(some_id)
     assert evidence is not None and evidence.node_id == some_node
@@ -111,7 +134,10 @@ def test_ids_of_removed_nodes_are_not_reused(tmp_path):
     _build([EARLIER_SORTING, *BASE], tmp_path)
     before = dict(_retriever(tmp_path).cite_ids)
     _build(BASE, tmp_path)
-    _build([*BASE, _section("TSLA", "t-25", "1A", "2025-01-30", _para("vehicle battery"))], tmp_path)
+    _build(
+        [*BASE, _section("TSLA", "t-25", "1A", "2025-01-30", _para("vehicle battery"))],
+        tmp_path,
+    )
     r = _retriever(tmp_path)
     removed = [v for k, v in before.items() if k.startswith("AMZN")]
     assert removed and all(r.get_evidence(v) is None for v in removed)
@@ -187,7 +213,9 @@ def test_merge_keeps_other_tickers_and_replaces_same_doc():
 
 # ── 回测时点 ─────────────────────────────────────────────────────────
 
-BT_INPUT = "backtest\nsymbol=NVDA\ndate=2024-01-15\nclose_price=500.0\nportfolio_context={}"
+BT_INPUT = (
+    "backtest\nsymbol=NVDA\ndate=2024-01-15\nclose_price=500.0\nportfolio_context={}"
+)
 
 
 def test_as_of_from_input():
@@ -198,8 +226,13 @@ def test_as_of_from_input():
 
 @pytest.mark.parametrize(
     "requested,want",
-    [(None, "2024-01-15"), ("", "2024-01-15"), ("2026-01-01", "2024-01-15"),
-     ("2023-06-01", "2023-06-01"), ("latest", "2024-01-15")],
+    [
+        (None, "2024-01-15"),
+        ("", "2024-01-15"),
+        ("2026-01-01", "2024-01-15"),
+        ("2023-06-01", "2023-06-01"),
+        ("latest", "2024-01-15"),
+    ],
 )
 def test_effective_as_of_in_backtest(requested, want):
     token = bind_as_of("2024-01-15")
@@ -241,9 +274,16 @@ def test_tool_enforces_date_through_tool_node(monkeypatch):
     from LLM.unified_stock_tools import search_filings
 
     seen = _capture_search(monkeypatch)
-    msg = AIMessage(content="", tool_calls=[
-        {"name": "search_filings", "id": "c1", "args": {"ticker": "NVDA", "query": "x", "sections": ["1A"]}}
-    ])
+    msg = AIMessage(
+        content="",
+        tool_calls=[
+            {
+                "name": "search_filings",
+                "id": "c1",
+                "args": {"ticker": "NVDA", "query": "x", "sections": ["1A"]},
+            }
+        ],
+    )
 
     async def main():
         token = bind_as_of("2024-01-15")

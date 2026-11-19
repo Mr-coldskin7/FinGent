@@ -61,7 +61,9 @@ def benchmark_for(symbol: str) -> str:
     return "^GSPC"
 
 
-def judge_vote(vote: str, excess_return: float, threshold: float = OUTCOME_THRESHOLD) -> Optional[int]:
+def judge_vote(
+    vote: str, excess_return: float, threshold: float = OUTCOME_THRESHOLD
+) -> Optional[int]:
     """判定某个投票是否正确：1 对 / 0 错 / None 无法判定（未知投票类型）。"""
     if vote in BULLISH:
         return int(excess_return > threshold)
@@ -111,7 +113,11 @@ def compute_outcome(
 
 def _decision_day(created_at: str) -> date:
     """SQLite CURRENT_TIMESTAMP 是 UTC 字符串。"""
-    return datetime.strptime(created_at[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).date()
+    return (
+        datetime.strptime(created_at[:19], "%Y-%m-%d %H:%M:%S")
+        .replace(tzinfo=timezone.utc)
+        .date()
+    )
 
 
 async def verify_pending(
@@ -121,7 +127,13 @@ async def verify_pending(
     fetch: Fetcher = fetch_daily_bars,
 ) -> Dict[str, Any]:
     """验证所有已到期的记录，写入 agent_outcomes。返回汇总（可用于日志/评测）。"""
-    summary: Dict[str, Any] = {"checked": 0, "verified": 0, "pending": 0, "errors": 0, "by_horizon": {}}
+    summary: Dict[str, Any] = {
+        "checked": 0,
+        "verified": 0,
+        "pending": 0,
+        "errors": 0,
+        "by_horizon": {},
+    }
     cache: Dict[tuple, List[Dict[str, Any]]] = {}
 
     async def bars(sym: str, start: date, end: date) -> List[Dict[str, Any]]:
@@ -140,7 +152,10 @@ async def verify_pending(
             h_stats["checked"] += 1
             try:
                 d0 = _decision_day(item["created_at"])
-                start, end = d0 - timedelta(days=7), d0 + timedelta(days=int(h * 1.4) + 10)
+                start, end = (
+                    d0 - timedelta(days=7),
+                    d0 + timedelta(days=int(h * 1.4) + 10),
+                )
                 stock_bars = await bars(yahoo_symbol(item["stock_symbol"]), start, end)
                 bench_bars = await bars(benchmark_for(item["stock_symbol"]), start, end)
                 out = compute_outcome(stock_bars, bench_bars, d0, h)
@@ -159,22 +174,37 @@ async def verify_pending(
             rows = []
             for agent, vote in item["votes"].items():
                 correct = judge_vote(vote, out["excess_return"])
-                rows.append((
-                    agent, vote, out["entry_date"], out["exit_date"], out["entry_price"],
-                    out["exit_price"], out["stock_return"], out["bench_return"],
-                    out["excess_return"], correct,
-                ))
-            await mm.save_outcome_rows(item["id"], h, rows, mark_verified=(h == PRIMARY_HORIZON))
+                rows.append(
+                    (
+                        agent,
+                        vote,
+                        out["entry_date"],
+                        out["exit_date"],
+                        out["entry_price"],
+                        out["exit_price"],
+                        out["stock_return"],
+                        out["bench_return"],
+                        out["excess_return"],
+                        correct,
+                    )
+                )
+            await mm.save_outcome_rows(
+                item["id"], h, rows, mark_verified=(h == PRIMARY_HORIZON)
+            )
             summary["verified"] += 1
             h_stats["verified"] += 1
         summary["by_horizon"][h] = h_stats
     return summary
 
 
-async def run(mm: MemoryManager, horizons: Sequence[int], limit: int, update_weights: bool) -> Dict[str, Any]:
+async def run(
+    mm: MemoryManager, horizons: Sequence[int], limit: int, update_weights: bool
+) -> Dict[str, Any]:
     result: Dict[str, Any] = {"verify": await verify_pending(mm, horizons, limit)}
     if update_weights:
-        result["objective_weights"] = await mm.refresh_objective_weights(PRIMARY_HORIZON, MIN_VERIFIED_SAMPLES)
+        result["objective_weights"] = await mm.refresh_objective_weights(
+            PRIMARY_HORIZON, MIN_VERIFIED_SAMPLES
+        )
     # 自挖掘规则：从验证失败中提炼候选纠正规则（默认禁用，需在规则面板人工启用）
     try:
         result["self_mined_rules"] = await mm.mine_outcome_rules(PRIMARY_HORIZON)
@@ -187,13 +217,21 @@ def _main() -> None:
     parser = argparse.ArgumentParser(description="结果验证（前向检验）与客观权重更新")
     parser.add_argument("--horizons", default=",".join(str(h) for h in VERIFY_HORIZONS))
     parser.add_argument("--limit", type=int, default=200)
-    parser.add_argument("--no-weights", action="store_true", help="只验证，不更新客观权重")
-    parser.add_argument("--db", default=None, help="记忆库路径（默认 FINGENT_MEMORY_DB / memory/l3_memory.db）")
+    parser.add_argument(
+        "--no-weights", action="store_true", help="只验证，不更新客观权重"
+    )
+    parser.add_argument(
+        "--db",
+        default=None,
+        help="记忆库路径（默认 FINGENT_MEMORY_DB / memory/l3_memory.db）",
+    )
     args = parser.parse_args()
 
     horizons = [int(x) for x in args.horizons.split(",") if x.strip()]
     mm = MemoryManager(db_path=args.db)
-    result = asyncio.run(run(mm, horizons, args.limit, update_weights=not args.no_weights))
+    result = asyncio.run(
+        run(mm, horizons, args.limit, update_weights=not args.no_weights)
+    )
     print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
 
 

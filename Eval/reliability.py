@@ -103,7 +103,9 @@ def evaluate_run(
         reasons.append(f"bad status: {status}")
     if not str(text).strip():
         reasons.append("empty result text")
-    pipeline_ok = (not error) and status in PIPELINE_OK_STATUSES and bool(str(text).strip())
+    pipeline_ok = (
+        (not error) and status in PIPELINE_OK_STATUSES and bool(str(text).strip())
+    )
 
     route = classify_route(events)
     route_ok = route == expect_route
@@ -114,7 +116,9 @@ def evaluate_run(
     # 降级 = 异常兜底（error）或 JSON 解析失败兜底（parse_fallback）；两者都会被兜底成 HOLD，
     # 若只看 error，解析失败会被误计为"正常观望"
     degraded = [
-        name for name, r in agent_results.items() if r.get("error") or r.get("parse_fallback")
+        name
+        for name, r in agent_results.items()
+        if r.get("error") or r.get("parse_fallback")
     ]
     if degraded:
         reasons.append(f"degraded agents: {degraded}")
@@ -174,7 +178,9 @@ def summarize_case(case_id: str, records: List[Dict[str, Any]]) -> Dict[str, Any
         "latency_p50_s": _r(percentile(latencies, 50)),
         "latency_p95_s": _r(percentile(latencies, 95)),
         "latency_mean_s": _r(sum(latencies) / n if n else None),
-        "degraded_run_rate": round(degraded_runs / len(with_agents), 3) if with_agents else None,
+        "degraded_run_rate": round(degraded_runs / len(with_agents), 3)
+        if with_agents
+        else None,
         "routes": _count([r["eval"]["route"] for r in records]),
         "final_votes": votes,
     }
@@ -280,8 +286,16 @@ async def run_once(
     }
 
     for e in events:
-        trace_fp.write(json.dumps({"run_id": run_id, "type": "event", **e}, ensure_ascii=False) + "\n")
-    trace_fp.write(json.dumps({"run_id": run_id, "type": "end", **record}, ensure_ascii=False, default=str) + "\n")
+        trace_fp.write(
+            json.dumps({"run_id": run_id, "type": "event", **e}, ensure_ascii=False)
+            + "\n"
+        )
+    trace_fp.write(
+        json.dumps(
+            {"run_id": run_id, "type": "end", **record}, ensure_ascii=False, default=str
+        )
+        + "\n"
+    )
     trace_fp.flush()
     return record
 
@@ -319,7 +333,10 @@ async def run_suite(
 ) -> Dict[str, Any]:
     records: List[Dict[str, Any]] = []
     log_path = log_path or trace_path.parent / "run_log.jsonl"
-    with trace_path.open("w", encoding="utf-8") as fp, log_path.open("w", encoding="utf-8") as lg:
+    with (
+        trace_path.open("w", encoding="utf-8") as fp,
+        log_path.open("w", encoding="utf-8") as lg,
+    ):
         _log_entry(lg, "suite_start", cases=[c["id"] for c in cases], k=k)
         for case in cases:
             for i in range(1, k + 1):
@@ -327,13 +344,19 @@ async def run_suite(
                 _log_entry(lg, "run_start", case_id=case["id"], run_idx=i)
                 rec = await run_once(graph, case, i, fp)
                 ev = rec["eval"]
-                mark = "✅" if ev["strict_ok"] else ("🟡" if ev["pipeline_ok"] else "❌")
+                mark = (
+                    "✅" if ev["strict_ok"] else ("🟡" if ev["pipeline_ok"] else "❌")
+                )
                 print(
                     f"  {mark} route={ev['route']} latency={rec['latency_s']}s "
                     f"vote={ev['final_vote']} reasons={ev['reasons']}",
                     flush=True,
                 )
-                level = "ERROR" if not ev["pipeline_ok"] else ("WARN" if not ev["strict_ok"] else "INFO")
+                level = (
+                    "ERROR"
+                    if not ev["pipeline_ok"]
+                    else ("WARN" if not ev["strict_ok"] else "INFO")
+                )
                 _log_entry(
                     lg,
                     "run_end",
@@ -456,7 +479,9 @@ def format_trace(trace_path: Path) -> str:
             head = f"■ {g['run_id']}  (无结束记录，运行可能中断)"
         out.append(head)
         for ev in g["events"]:
-            detail = " ".join(f"{k}={ev[k]}" for k in ("agent", "vote", "error") if k in ev)
+            detail = " ".join(
+                f"{k}={ev[k]}" for k in ("agent", "vote", "error") if k in ev
+            )
             out.append(f"    {ev['t']:>7.2f}s  {ev['stage']:<12} {detail}".rstrip())
         for reason in g["reasons"]:
             out.append(f"    ! {reason}")
@@ -469,8 +494,15 @@ def main(argv: Optional[List[str]] = None) -> None:
     parser.add_argument("--k", type=int, default=5, help="每个用例运行次数")
     parser.add_argument("--cases", type=Path, default=DEFAULT_CASES)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    parser.add_argument("--only", type=str, default="", help="逗号分隔的用例 id，如 chat,single_morefit")
-    parser.add_argument("--show", type=Path, default=None, help="只渲染已有的 trace.jsonl 时间线，不运行")
+    parser.add_argument(
+        "--only", type=str, default="", help="逗号分隔的用例 id，如 chat,single_morefit"
+    )
+    parser.add_argument(
+        "--show",
+        type=Path,
+        default=None,
+        help="只渲染已有的 trace.jsonl 时间线，不运行",
+    )
     args = parser.parse_args(argv)
 
     if args.show:
@@ -480,7 +512,9 @@ def main(argv: Optional[List[str]] = None) -> None:
     only = [s.strip() for s in args.only.split(",") if s.strip()] or None
     cases = load_cases(args.cases, only)
     total = len(cases) * args.k
-    print(f"用例 {len(cases)} 个 × K={args.k} = {total} 次运行（会消耗 LLM 配额，多 agent 用例约 1–2 分钟/次）")
+    print(
+        f"用例 {len(cases)} 个 × K={args.k} = {total} 次运行（会消耗 LLM 配额，多 agent 用例约 1–2 分钟/次）"
+    )
 
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     out_dir = args.out / stamp
@@ -488,11 +522,15 @@ def main(argv: Optional[List[str]] = None) -> None:
 
     graph = build_graph()
     report = asyncio.run(
-        run_suite(graph, cases, args.k, out_dir / "trace.jsonl", out_dir / "run_log.jsonl")
+        run_suite(
+            graph, cases, args.k, out_dir / "trace.jsonl", out_dir / "run_log.jsonl"
+        )
     )
     report["cases_file"] = str(args.cases)
 
-    (out_dir / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+    (out_dir / "report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2, default=str), encoding="utf-8"
+    )
     (out_dir / "report.md").write_text(render_markdown(report), encoding="utf-8")
 
     print("\n" + render_markdown(report))

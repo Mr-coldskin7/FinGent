@@ -30,7 +30,11 @@ from typing import Any, Literal
 from llama_index.core import StorageContext, VectorStoreIndex
 from llama_index.core.base.embeddings.base import BaseEmbedding
 from llama_index.core.schema import BaseNode, NodeWithScore
-from llama_index.core.vector_stores import FilterOperator, MetadataFilter, MetadataFilters
+from llama_index.core.vector_stores import (
+    FilterOperator,
+    MetadataFilter,
+    MetadataFilters,
+)
 
 from RAG.build_index import (
     STORAGE_DIR,
@@ -119,9 +123,13 @@ def _as_of_int(as_of: str | date | None) -> int | None:
 
 _SECTION_ID = re.compile(r"(?<![0-9A-Z])(1A|1|7)(?![0-9A-Z])")
 _SECTION_NAMES = {
-    "RISK FACTOR": "1A", "风险": "1A",
-    "BUSINESS": "1", "业务": "1",
-    "MD&A": "7", "MANAGEMENT": "7", "管理层": "7",
+    "RISK FACTOR": "1A",
+    "风险": "1A",
+    "BUSINESS": "1",
+    "业务": "1",
+    "MD&A": "7",
+    "MANAGEMENT": "7",
+    "管理层": "7",
 }
 
 
@@ -134,9 +142,15 @@ def normalize_sections(sections: list[str]) -> list[str]:
     for raw in sections:
         s = str(raw).upper().replace("ITEM", " ")
         m = _SECTION_ID.search(s)
-        found = m.group(1) if m else next((v for k, v in _SECTION_NAMES.items() if k in s), None)
+        found = (
+            m.group(1)
+            if m
+            else next((v for k, v in _SECTION_NAMES.items() if k in s), None)
+        )
         if found is None:
-            raise ValueError(f"未收录的章节 {raw!r}，sections 只能取 {sorted(SECTION_SPECS)}")
+            raise ValueError(
+                f"未收录的章节 {raw!r}，sections 只能取 {sorted(SECTION_SPECS)}"
+            )
         if found not in out:
             out.append(found)
     return out
@@ -174,12 +188,22 @@ class FilingsRetriever:
         self.min_score = min_score
 
         client = chromadb.PersistentClient(path=str(storage_dir / "chroma"))
-        vector_store = ChromaVectorStore(chroma_collection=client.get_collection(self.manifest.get("collection", collection_name(chunk_size))))
-        self.index = VectorStoreIndex.from_vector_store(vector_store, embed_model=self.embed_model)
+        vector_store = ChromaVectorStore(
+            chroma_collection=client.get_collection(
+                self.manifest.get("collection", collection_name(chunk_size))
+            )
+        )
+        self.index = VectorStoreIndex.from_vector_store(
+            vector_store, embed_model=self.embed_model
+        )
         self.docstore = StorageContext.from_defaults(persist_dir=str(persist)).docstore
         self.nodes: list[BaseNode] = list(self.docstore.docs.values())
-        self.cite_ids: dict[str, str] = assign_cite_ids((n.node_id for n in self.nodes), load_cite_ids(persist))
-        self.node_by_cite: dict[str, BaseNode] = {self.cite_ids[n.node_id]: n for n in self.nodes}
+        self.cite_ids: dict[str, str] = assign_cite_ids(
+            (n.node_id for n in self.nodes), load_cite_ids(persist)
+        )
+        self.node_by_cite: dict[str, BaseNode] = {
+            self.cite_ids[n.node_id]: n for n in self.nodes
+        }
 
         # ticker -> 已收录财报的披露日期列表，用于确定性的"资料不足"判断
         self.filed_dates: dict[str, list[int]] = {}
@@ -201,18 +225,37 @@ class FilingsRetriever:
     ) -> MetadataFilters | None:
         fs: list[MetadataFilter | MetadataFilters] = []
         if ticker:
-            fs.append(MetadataFilter(key="ticker", value=ticker, operator=FilterOperator.EQ))
+            fs.append(
+                MetadataFilter(key="ticker", value=ticker, operator=FilterOperator.EQ)
+            )
         if sections:
             if len(sections) == 1:
-                fs.append(MetadataFilter(key="section", value=sections[0], operator=FilterOperator.EQ))
+                fs.append(
+                    MetadataFilter(
+                        key="section", value=sections[0], operator=FilterOperator.EQ
+                    )
+                )
             else:
-                fs.append(MetadataFilter(key="section", value=sections, operator=FilterOperator.IN))
+                fs.append(
+                    MetadataFilter(
+                        key="section", value=sections, operator=FilterOperator.IN
+                    )
+                )
         if as_of_int is not None:
-            fs.append(MetadataFilter(key="filed_at", value=as_of_int, operator=FilterOperator.LTE))
+            fs.append(
+                MetadataFilter(
+                    key="filed_at", value=as_of_int, operator=FilterOperator.LTE
+                )
+            )
         return MetadataFilters(filters=fs) if fs else None
 
     @staticmethod
-    def _match(node: BaseNode, ticker: str | None, sections: list[str] | None, as_of_int: int | None) -> bool:
+    def _match(
+        node: BaseNode,
+        ticker: str | None,
+        sections: list[str] | None,
+        as_of_int: int | None,
+    ) -> bool:
         m = node.metadata
         return (
             (not ticker or m["ticker"] == ticker)
@@ -220,13 +263,21 @@ class FilingsRetriever:
             and (as_of_int is None or m["filed_at"] <= as_of_int)
         )
 
-    def _bm25(self, ticker: str | None, sections: list[str] | None, as_of_int: int | None, top_k: int):
+    def _bm25(
+        self,
+        ticker: str | None,
+        sections: list[str] | None,
+        as_of_int: int | None,
+        top_k: int,
+    ):
         """BM25 不支持向量库过滤，按同样条件在内存里筛节点后建检索器（按条件缓存）。"""
         from llama_index.retrievers.bm25 import BM25Retriever
 
         key = (ticker, tuple(sections or ()), as_of_int, top_k)
         if key not in self._bm25_cache:
-            subset = [n for n in self.nodes if self._match(n, ticker, sections, as_of_int)]
+            subset = [
+                n for n in self.nodes if self._match(n, ticker, sections, as_of_int)
+            ]
             self._bm25_cache[key] = BM25Retriever.from_defaults(
                 nodes=subset, similarity_top_k=min(top_k, len(subset))
             )
@@ -249,19 +300,35 @@ class FilingsRetriever:
         sections = normalize_sections(sections) if sections else None
         as_of_int = _as_of_int(as_of)
         threshold = self.min_score if min_score is None else min_score
-        filters_desc = {"ticker": ticker, "sections": sections, "as_of": as_of and str(as_of)}
+        filters_desc = {
+            "ticker": ticker,
+            "sections": sections,
+            "as_of": as_of and str(as_of),
+        }
 
         def done(status, evidence=None, reason="", top=None) -> SearchResult:
             return SearchResult(
-                status=status, query=query, mode=mode, filters=filters_desc,
-                evidence=evidence or [], reason=reason, top_vector_score=top,
+                status=status,
+                query=query,
+                mode=mode,
+                filters=filters_desc,
+                evidence=evidence or [],
+                reason=reason,
+                top_vector_score=top,
                 latency_ms=round((time.perf_counter() - t0) * 1000, 1),
             )
 
         # 1–2. 确定性的资料不足
         if ticker and ticker not in self.filed_dates:
-            return done("insufficient", reason=f"财报库未收录 {ticker}（已收录：{', '.join(self.tickers)}）")
-        if ticker and as_of_int is not None and min(self.filed_dates[ticker]) > as_of_int:
+            return done(
+                "insufficient",
+                reason=f"财报库未收录 {ticker}（已收录：{', '.join(self.tickers)}）",
+            )
+        if (
+            ticker
+            and as_of_int is not None
+            and min(self.filed_dates[ticker]) > as_of_int
+        ):
             return done(
                 "insufficient",
                 reason=f"{as_of} 之前 {ticker} 没有已收录的 10-K（最早披露于 {_fmt_date(min(self.filed_dates[ticker]))}）",
@@ -269,20 +336,32 @@ class FilingsRetriever:
 
         filters = self.build_filters(ticker, sections, as_of_int)
         n_cand = k * CANDIDATE_FACTOR if mode == "hybrid" else k
-        vec_hits = self.index.as_retriever(similarity_top_k=n_cand, filters=filters).retrieve(query)
+        vec_hits = self.index.as_retriever(
+            similarity_top_k=n_cand, filters=filters
+        ).retrieve(query)
         top = max((h.score or 0.0) for h in vec_hits) if vec_hits else None
 
         # 3. 统计意义上的资料不足：最相近的段落也不够像
         if top is None or top < threshold:
-            return done("insufficient", reason=f"最高相似度 {top or 0:.2f} 低于阈值 {threshold:.2f}", top=top)
+            return done(
+                "insufficient",
+                reason=f"最高相似度 {top or 0:.2f} 低于阈值 {threshold:.2f}",
+                top=top,
+            )
 
         # 必须在融合前记下：QueryFusionRetriever 会原地改写 NodeWithScore.score 为 RRF 分
         vec_scores = {h.node.node_id: h.score for h in vec_hits}
-        hits = vec_hits[:k] if mode == "vector" else self._fuse(query, vec_hits, ticker, sections, as_of_int, k)
+        hits = (
+            vec_hits[:k]
+            if mode == "vector"
+            else self._fuse(query, vec_hits, ticker, sections, as_of_int, k)
+        )
         evidence = [self._to_evidence(h, vec_scores.get(h.node.node_id)) for h in hits]
         return done("ok", evidence=evidence, top=top)
 
-    def _fuse(self, query, vec_hits, ticker, sections, as_of_int, k) -> list[NodeWithScore]:
+    def _fuse(
+        self, query, vec_hits, ticker, sections, as_of_int, k
+    ) -> list[NodeWithScore]:
         """向量 + BM25，用 LlamaIndex QueryFusionRetriever 做倒数排名融合（RRF）。"""
         from llama_index.core.llms import MockLLM
         from llama_index.core.retrievers import BaseRetriever, QueryFusionRetriever
@@ -310,7 +389,11 @@ class FilingsRetriever:
     def get_evidence(self, cite_id: str) -> Evidence | None:
         """按稳定编号反查证据（score 置 0）；编号不存在返回 None。"""
         node = self.node_by_cite.get(cite_id.upper().strip("[] "))
-        return self._to_evidence(NodeWithScore(node=node, score=0.0), None) if node else None
+        return (
+            self._to_evidence(NodeWithScore(node=node, score=0.0), None)
+            if node
+            else None
+        )
 
     def _to_evidence(self, h: NodeWithScore, vector_score: float | None) -> Evidence:
         m = h.node.metadata
@@ -329,7 +412,9 @@ class FilingsRetriever:
             text=h.node.get_content(),
             start_char=getattr(h.node, "start_char_idx", None),
             end_char=getattr(h.node, "end_char_idx", None),
-            vector_score=None if vector_score is None else round(float(vector_score), 4),
+            vector_score=None
+            if vector_score is None
+            else round(float(vector_score), 4),
         )
 
 

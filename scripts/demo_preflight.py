@@ -73,22 +73,39 @@ def check_env(env: dict[str, str]) -> None:
     cors = env.get("CORS_ORIGINS", "*")
     token = env.get("FINGENT_API_TOKEN", "")
     if token:
-        record(OK, f"访问令牌已启用（FINGENT_API_TOKEN，长度 {len(token)}，不显示内容）")
+        record(
+            OK, f"访问令牌已启用（FINGENT_API_TOKEN，长度 {len(token)}，不显示内容）"
+        )
     elif host not in ("127.0.0.1", "localhost", "::1"):
-        record(FAIL, f"监听 {host} 但未设置 FINGENT_API_TOKEN", "受保护接口会拒绝非本机访问；请设置令牌或改回 127.0.0.1")
+        record(
+            FAIL,
+            f"监听 {host} 但未设置 FINGENT_API_TOKEN",
+            "受保护接口会拒绝非本机访问；请设置令牌或改回 127.0.0.1",
+        )
     else:
         record(OK, f"未设置访问令牌，受保护接口仅本机可用（实际绑定 {host}）")
     if host == "0.0.0.0":
-        record(WARN, "后端将监听 0.0.0.0（局域网可达）", "演示在会场网络下建议取消 API_HOST 环境变量")
+        record(
+            WARN,
+            "后端将监听 0.0.0.0（局域网可达）",
+            "演示在会场网络下建议取消 API_HOST 环境变量",
+        )
     if cors == "*":
-        record(WARN, "CORS_ORIGINS=*（任意网页可跨域调用后端）", "建议改为 http://localhost:5173")
+        record(
+            WARN,
+            "CORS_ORIGINS=*（任意网页可跨域调用后端）",
+            "建议改为 http://localhost:5173",
+        )
     else:
         record(OK, "CORS 已限定来源")
     if env.get("BOCHA_API_KEY"):
         record(OK, "新闻检索已配置（BOCHA_API_KEY）")
     else:
-        record(WARN, "新闻检索未启用（BOCHA_API_KEY 为空）",
-               "舆情/基本面将缺少新闻背景；如需启用请在 .env 配置，或在 DEMO.md 中说明")
+        record(
+            WARN,
+            "新闻检索未启用（BOCHA_API_KEY 为空）",
+            "舆情/基本面将缺少新闻背景；如需启用请在 .env 配置，或在 DEMO.md 中说明",
+        )
     if env.get("FINGENT_CHECKPOINTER", "memory") == "memory":
         record(OK, "Checkpointer = memory（无需 Redis）")
 
@@ -104,7 +121,9 @@ def check_backend(base: str) -> bool:
     try:
         payload = http_json(f"{base}/api/v1/agents", timeout=5)
         items = payload.get("agents") or []
-        names = [str(a.get("name")) for a in items if isinstance(a, dict) and a.get("name")]
+        names = [
+            str(a.get("name")) for a in items if isinstance(a, dict) and a.get("name")
+        ]
         if len(names) >= 4:
             record(OK, f"Agent 注册表 {len(names)} 个", ", ".join(names))
         else:
@@ -118,7 +137,11 @@ def check_model(base: str) -> None:
     print("\n[3] 模型配置")
     try:
         cfg = http_json(f"{base}/api/v1/model/config", timeout=5).get("config", {})
-        record(OK, f"模型 {cfg.get('model_name', '?')}", f"base_url={cfg.get('base_url', '?')}")
+        record(
+            OK,
+            f"模型 {cfg.get('model_name', '?')}",
+            f"base_url={cfg.get('base_url', '?')}",
+        )
     except Exception as exc:  # noqa: BLE001
         record(FAIL, "读取模型配置失败", str(exc))
 
@@ -127,7 +150,9 @@ def check_market(base: str) -> None:
     print("\n[4] 行情预热（冷启动 A 股约 50 秒，此处会等待）")
     for market in ("zh", "us"):
         try:
-            data = http_json(f"{base}/api/v1/market?market={market}&limit=20", timeout=120)
+            data = http_json(
+                f"{base}/api/v1/market?market={market}&limit=20", timeout=120
+            )
             if not data.get("success", False):
                 record(WARN, f"行情 {market} 失败", str(data.get("error", "未知错误")))
                 continue
@@ -142,7 +167,11 @@ def check_market(base: str) -> None:
             if rows:
                 record(OK, f"行情 {market}", detail)
             else:
-                record(WARN, f"行情 {market} 为空", "数据源可能限流，演示时行情页会显示提示")
+                record(
+                    WARN,
+                    f"行情 {market} 为空",
+                    "数据源可能限流，演示时行情页会显示提示",
+                )
         except Exception as exc:  # noqa: BLE001
             record(WARN, f"行情 {market} 失败", str(exc))
 
@@ -150,8 +179,12 @@ def check_market(base: str) -> None:
 def check_ask(base: str) -> None:
     print("\n[5] 真实模型链路（--ask，消耗一次额度）")
     try:
-        data = http_json(f"{base}/api/v1/chat", timeout=180, method="POST",
-                         body={"user_input": "你好", "user_id": "preflight"})
+        data = http_json(
+            f"{base}/api/v1/chat",
+            timeout=180,
+            method="POST",
+            body={"user_input": "你好", "user_id": "preflight"},
+        )
         text = str(data.get("result") or data.get("response") or data)[:60]
         record(OK, "闲聊问答返回", text.replace("\n", " "))
     except Exception as exc:  # noqa: BLE001
@@ -164,7 +197,11 @@ def check_frontend() -> None:
     if dist.exists():
         record(OK, "Frontend/dist 已构建")
     else:
-        record(WARN, "Frontend/dist 未构建", "cd Frontend && npm run build（dev 模式可忽略）")
+        record(
+            WARN,
+            "Frontend/dist 未构建",
+            "cd Frontend && npm run build（dev 模式可忽略）",
+        )
     try:
         urllib.request.urlopen("http://127.0.0.1:5173", timeout=2)
         record(OK, "开发服务器 :5173 在线")
@@ -178,7 +215,11 @@ def check_eval() -> None:
     if runs:
         record(OK, f"已有 {len(runs)} 份评测报告", f"最新：{runs[-1].parent.name}")
     else:
-        record(WARN, "没有评测报告", "uv run python -m Eval.reliability --k 5（约 25 分钟）")
+        record(
+            WARN,
+            "没有评测报告",
+            "uv run python -m Eval.reliability --k 5（约 25 分钟）",
+        )
 
 
 def check_tests(skip: bool) -> None:
@@ -188,7 +229,10 @@ def check_tests(skip: bool) -> None:
         return
     proc = subprocess.run(
         ["uv", "run", "pytest", "Test", "-q", "-p", "no:cacheprovider"],
-        cwd=ROOT, capture_output=True, text=True, timeout=300,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=300,
     )
     last = (proc.stdout.strip().splitlines() or ["(无输出)"])[-1]
     if proc.returncode == 0:
@@ -199,7 +243,9 @@ def check_tests(skip: bool) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="FinGent 演示前自检")
-    parser.add_argument("--base", default=os.getenv("FINGENT_API_BASE", "http://127.0.0.1:8000"))
+    parser.add_argument(
+        "--base", default=os.getenv("FINGENT_API_BASE", "http://127.0.0.1:8000")
+    )
     parser.add_argument("--ask", action="store_true", help="发一次真实问答（消耗额度）")
     parser.add_argument("--skip-tests", action="store_true", help="跳过 pytest")
     args = parser.parse_args()
@@ -220,7 +266,9 @@ def main() -> int:
     fails = [r for r in results if r[0] == FAIL]
     warns = [r for r in results if r[0] == WARN]
     print("\n" + "=" * 60)
-    print(f"结果：{len(results) - len(fails) - len(warns)} 通过 · {len(warns)} 警告 · {len(fails)} 失败")
+    print(
+        f"结果：{len(results) - len(fails) - len(warns)} 通过 · {len(warns)} 警告 · {len(fails)} 失败"
+    )
     if fails:
         print("存在失败项，请先处理后再演示。")
     elif warns:

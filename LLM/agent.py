@@ -56,7 +56,6 @@ class TechnicalNerd(base.Agent):
         user_id=None,
     ):
 
-
         # 身份/分析协议/JSON输出格式已迁移至技能文件: LLM/skills/technical-nerd/SKILL.md
         super().__init__(
             model,
@@ -89,7 +88,6 @@ class Morefit(base.Agent):
         memory_manager=None,
         user_id=None,
     ):
-
 
         # 身份/分析协议/JSON输出格式已迁移至技能文件: LLM/skills/morefit/SKILL.md
         super().__init__(

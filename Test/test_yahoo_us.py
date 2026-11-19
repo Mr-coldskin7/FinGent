@@ -1,9 +1,19 @@
 """Yahoo Finance 美股兜底解析测试（纯函数，不走网络）。"""
+
 from datetime import datetime, timezone
 
 from Data.providers.yahoo_us import parse_chart
 
-EXPECTED_KEYS = {"symbol", "name", "price", "change", "changePercent", "volume", "dayHigh", "dayLow"}
+EXPECTED_KEYS = {
+    "symbol",
+    "name",
+    "price",
+    "change",
+    "changePercent",
+    "volume",
+    "dayHigh",
+    "dayLow",
+}
 
 
 def _ts(y, m, d, hh=13, mm=30):
@@ -22,7 +32,17 @@ def _payload(timestamps, closes, **meta_overrides):
         "regularMarketDayLow": 341.6,
     }
     meta.update(meta_overrides)
-    return {"chart": {"result": [{"meta": meta, "timestamp": timestamps, "indicators": {"quote": [{"close": closes}]}}]}}
+    return {
+        "chart": {
+            "result": [
+                {
+                    "meta": meta,
+                    "timestamp": timestamps,
+                    "indicators": {"quote": [{"close": closes}]},
+                }
+            ]
+        }
+    }
 
 
 def test_parse_normal_uses_previous_bar_when_last_bar_is_today():
@@ -41,7 +61,15 @@ def test_parse_when_today_bar_missing_last_bar_is_previous_close():
     # 今日尚无 K 线：最后一根就是昨收，不能再往前退一根
     ts = [_ts(2026, 10, 13), _ts(2026, 10, 14), _ts(2026, 10, 15)]
     # 今日现价 345，昨收 = 最后一根 342（不是倒数第二根 340）
-    out = parse_chart("AAPL", _payload(ts, [336.0, 340.0, 342.0], regularMarketPrice=345.0, regularMarketTime=_ts(2026, 10, 16, 13, 0)))
+    out = parse_chart(
+        "AAPL",
+        _payload(
+            ts,
+            [336.0, 340.0, 342.0],
+            regularMarketPrice=345.0,
+            regularMarketTime=_ts(2026, 10, 16, 13, 0),
+        ),
+    )
     assert out["change"] == 3.0
 
 

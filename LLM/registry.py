@@ -70,6 +70,7 @@ def _tool_catalog() -> Dict[str, Any]:
 
 TOOL_CATALOG = _tool_catalog()
 
+
 @dataclass
 class AgentInfo:
     """一个 agent 的注册元数据。tools 在 instantiate 时装配。"""

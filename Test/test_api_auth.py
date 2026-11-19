@@ -11,57 +11,107 @@ TOKEN = "test-token-0123456789abcdef"  # 长度 >= 16
 
 # ── 纯函数：判定表 ──────────────────────────────────────────────────
 
+
 class TestDecide:
     def test_public_read_only_paths_need_no_token(self):
-        for path in ("/api/v1/market", "/api/v1/eval/runs", "/api/v1/eval/runs/20261017_112055",
-                     "/api/v1/backtest-chart", "/health", "/docs"):
-            d = decide(method="GET", path=path, authorization=None,
-                       client_host="203.0.113.9", token=TOKEN)
+        for path in (
+            "/api/v1/market",
+            "/api/v1/eval/runs",
+            "/api/v1/eval/runs/20261017_112055",
+            "/api/v1/backtest-chart",
+            "/health",
+            "/docs",
+        ):
+            d = decide(
+                method="GET",
+                path=path,
+                authorization=None,
+                client_host="203.0.113.9",
+                token=TOKEN,
+            )
             assert d.allowed, path
 
     def test_options_preflight_is_not_blocked(self):
-        d = decide(method="OPTIONS", path="/api/v1/feedback", authorization=None,
-                   client_host="203.0.113.9", token=TOKEN)
+        d = decide(
+            method="OPTIONS",
+            path="/api/v1/feedback",
+            authorization=None,
+            client_host="203.0.113.9",
+            token=TOKEN,
+        )
         assert d.allowed
 
-    @pytest.mark.parametrize("method,path", [
-        ("POST", "/api/v1/feedback"),
-        ("POST", "/api/v1/chat"),
-        ("POST", "/api/v1/chat-stream"),
-        ("PUT", "/api/v1/model/config"),
-        ("POST", "/api/v1/model/test"),
-        ("PATCH", "/api/v1/memory/rules/3"),
-        ("DELETE", "/api/v1/memory/rules/3"),
-        ("PUT", "/api/v1/agents/morefit"),
-        ("POST", "/api/v1/agents/reload"),
-        ("POST", "/api/v1/backtest-stream"),
-        ("GET", "/api/v1/agents"),
-        ("GET", "/api/v1/model/config"),
-        ("GET", "/api/v1/memory/rules"),
-    ])
+    @pytest.mark.parametrize(
+        "method,path",
+        [
+            ("POST", "/api/v1/feedback"),
+            ("POST", "/api/v1/chat"),
+            ("POST", "/api/v1/chat-stream"),
+            ("PUT", "/api/v1/model/config"),
+            ("POST", "/api/v1/model/test"),
+            ("PATCH", "/api/v1/memory/rules/3"),
+            ("DELETE", "/api/v1/memory/rules/3"),
+            ("PUT", "/api/v1/agents/morefit"),
+            ("POST", "/api/v1/agents/reload"),
+            ("POST", "/api/v1/backtest-stream"),
+            ("GET", "/api/v1/agents"),
+            ("GET", "/api/v1/model/config"),
+            ("GET", "/api/v1/memory/rules"),
+        ],
+    )
     def test_protected_without_token_is_401_when_token_configured(self, method, path):
-        d = decide(method=method, path=path, authorization=None,
-                   client_host="127.0.0.1", token=TOKEN)
+        d = decide(
+            method=method,
+            path=path,
+            authorization=None,
+            client_host="127.0.0.1",
+            token=TOKEN,
+        )
         assert not d.allowed and d.status == 401 and d.code == "unauthorized"
 
     def test_wrong_token_and_wrong_scheme_are_rejected(self):
         # 错误 token、错误 scheme、空 Bearer、裸 token（没有 Bearer 前缀）都必须是 401
-        for header in ("Bearer wrong-token-xxxxxxxx", "Basic dGVzdDp0ZXN0", "Bearer ", TOKEN):
-            d = decide(method="GET", path="/api/v1/agents", authorization=header,
-                       client_host="127.0.0.1", token=TOKEN)
+        for header in (
+            "Bearer wrong-token-xxxxxxxx",
+            "Basic dGVzdDp0ZXN0",
+            "Bearer ",
+            TOKEN,
+        ):
+            d = decide(
+                method="GET",
+                path="/api/v1/agents",
+                authorization=header,
+                client_host="127.0.0.1",
+                token=TOKEN,
+            )
             assert d.status == 401, header
 
     def test_correct_bearer_token_is_allowed_from_any_host(self):
-        d = decide(method="POST", path="/api/v1/feedback", authorization=f"Bearer {TOKEN}",
-                   client_host="203.0.113.9", token=TOKEN)
+        d = decide(
+            method="POST",
+            path="/api/v1/feedback",
+            authorization=f"Bearer {TOKEN}",
+            client_host="203.0.113.9",
+            token=TOKEN,
+        )
         assert d.allowed
 
     def test_no_token_configured_allows_loopback_only(self):
         for host in ("127.0.0.1", "::1", "localhost"):
-            assert decide(method="POST", path="/api/v1/feedback", authorization=None,
-                          client_host=host, token="").allowed, host
-        d = decide(method="POST", path="/api/v1/feedback", authorization=None,
-                   client_host="192.168.1.20", token="")
+            assert decide(
+                method="POST",
+                path="/api/v1/feedback",
+                authorization=None,
+                client_host=host,
+                token="",
+            ).allowed, host
+        d = decide(
+            method="POST",
+            path="/api/v1/feedback",
+            authorization=None,
+            client_host="192.168.1.20",
+            token="",
+        )
         assert not d.allowed and d.status == 403 and d.code == "forbidden"
 
     def test_is_public_only_for_known_paths(self):
@@ -83,6 +133,7 @@ class TestValidateToken:
 
 
 # ── HTTP 层 ─────────────────────────────────────────────────────────
+
 
 @pytest.fixture
 def token_on(monkeypatch):
@@ -120,9 +171,15 @@ def test_http_public_endpoint_needs_no_token(token_on):
 
 
 def test_http_write_without_token_does_not_touch_db(token_on):
-    r = _client().post("/api/v1/feedback", json={
-        "session_id": "s", "stock_symbol": "NVDA", "feedback": "agree", "user_id": "u-auth",
-    })
+    r = _client().post(
+        "/api/v1/feedback",
+        json={
+            "session_id": "s",
+            "stock_symbol": "NVDA",
+            "feedback": "agree",
+            "user_id": "u-auth",
+        },
+    )
     assert r.status_code == 401
 
 
@@ -138,11 +195,14 @@ def test_http_loopback_without_token_configured_is_allowed(token_off):
 
 
 def test_http_cors_preflight_passes_without_credentials(token_on):
-    r = _client("203.0.113.9").options("/api/v1/feedback", headers={
-        "Origin": "http://localhost:5173",
-        "Access-Control-Request-Method": "POST",
-        "Access-Control-Request-Headers": "authorization,content-type",
-    })
+    r = _client("203.0.113.9").options(
+        "/api/v1/feedback",
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "authorization,content-type",
+        },
+    )
     # 不断言具体来源：实际 CORS 来源取决于本机 .env（CORS_ORIGINS），这里只验证预检本身不被鉴权拦截
     assert r.status_code == 200
     assert "access-control-allow-origin" in r.headers

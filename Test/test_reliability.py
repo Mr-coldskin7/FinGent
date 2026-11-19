@@ -136,7 +136,10 @@ def test_evaluate_run_route_mismatch_not_strict():
 
 
 def test_evaluate_run_invalid_vote_not_strict():
-    result = {**GOOD_MULTI, "agent_results": {"morefit": {"vote": "MAYBE", "error": False}}}
+    result = {
+        **GOOD_MULTI,
+        "agent_results": {"morefit": {"vote": "MAYBE", "error": False}},
+    }
     ev = evaluate_run(result, MULTI_EVENTS[:1], expect_route="single")
     assert ev["votes_valid"] is False
     assert ev["strict_ok"] is False
@@ -162,7 +165,9 @@ def test_evaluate_run_clarification_is_pipeline_ok():
 
 
 # ── 汇总 ────────────────────────────────────────────────────────────
-def _rec(pipe, strict, latency, route="multi", degraded=None, vote: Optional[str] = "BUY"):
+def _rec(
+    pipe, strict, latency, route="multi", degraded=None, vote: Optional[str] = "BUY"
+):
     return {
         "latency_s": latency,
         "eval": {
@@ -199,7 +204,9 @@ def test_render_markdown_contains_case_row():
         "generated_at": "2026-10-16T00:00:00",
         "k": 2,
         "total_runs": 2,
-        "cases": [summarize_case("chat", [_rec(True, True, 1.0, route="chat", vote=None)] * 2)],
+        "cases": [
+            summarize_case("chat", [_rec(True, True, 1.0, route="chat", vote=None)] * 2)
+        ],
         "runs": [{"eval": {"reasons": []}}] * 2,
     }
     md = render_markdown(report)
@@ -215,7 +222,9 @@ class FakeGraph:
         self.fail_on = fail_on or set()
         self.calls = 0
 
-    async def run(self, user_input, thread_id, user_id=None, agents=None, progress_cb=None):
+    async def run(
+        self, user_input, thread_id, user_id=None, agents=None, progress_cb=None
+    ):
         self.calls += 1
         if user_input in self.fail_on:
             raise RuntimeError("injected failure")
@@ -240,7 +249,12 @@ class FakeGraph:
 
 CASES = [
     {"id": "chat", "query": "你好", "expect_route": "chat"},
-    {"id": "multi", "query": "英伟达", "agents": ["morefit", "risk-manager"], "expect_route": "multi"},
+    {
+        "id": "multi",
+        "query": "英伟达",
+        "agents": ["morefit", "risk-manager"],
+        "expect_route": "multi",
+    },
 ]
 
 
@@ -284,16 +298,35 @@ def test_format_trace_renders_timeline_and_reasons(tmp_path):
     path = tmp_path / "trace.jsonl"
     rows = [
         {"run_id": "r1", "type": "event", "t": 0.0, "stage": "preprocess"},
-        {"run_id": "r1", "type": "event", "t": 1.5, "stage": "agent_done", "agent": "morefit", "vote": "HOLD"},
+        {
+            "run_id": "r1",
+            "type": "event",
+            "t": 1.5,
+            "stage": "agent_done",
+            "agent": "morefit",
+            "vote": "HOLD",
+        },
         {
             "run_id": "r1",
             "type": "end",
             "latency_s": 2.0,
-            "eval": {"strict_ok": False, "pipeline_ok": True, "route": "single", "reasons": ["degraded agents: ['morefit']"]},
+            "eval": {
+                "strict_ok": False,
+                "pipeline_ok": True,
+                "route": "single",
+                "reasons": ["degraded agents: ['morefit']"],
+            },
         },
-        {"run_id": "r2", "type": "event", "t": 0.0, "stage": "preprocess"},  # \u65e0 end\uff1a\u6a21\u62df\u4e2d\u65ad
+        {
+            "run_id": "r2",
+            "type": "event",
+            "t": 0.0,
+            "stage": "preprocess",
+        },  # \u65e0 end\uff1a\u6a21\u62df\u4e2d\u65ad
     ]
-    path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")
+    path.write_text(
+        "\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8"
+    )
 
     text = format_trace(path)
     assert "r1" in text and "single" in text
@@ -323,7 +356,10 @@ async def test_run_suite_writes_structured_run_log(tmp_path):
 async def test_run_suite_log_level_reflects_failure(tmp_path):
     graph = FakeGraph(fail_on={"英伟达"})
     await run_suite(graph, CASES, k=1, trace_path=tmp_path / "trace.jsonl")
-    rows = [json.loads(l) for l in (tmp_path / "run_log.jsonl").read_text(encoding="utf-8").splitlines()]
+    rows = [
+        json.loads(l)
+        for l in (tmp_path / "run_log.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
     ends = {r["case_id"]: r for r in rows if r["event"] == "run_end"}
     assert ends["multi"]["level"] == "ERROR"
     assert ends["chat"]["level"] == "INFO"

@@ -99,7 +99,20 @@ class Section:
 # ── HTML → 纯文本 ────────────────────────────────────────────────────
 
 
-_BLOCK_TAGS = ["p", "div", "br", "tr", "li", "table", "h1", "h2", "h3", "h4", "h5", "h6"]
+_BLOCK_TAGS = [
+    "p",
+    "div",
+    "br",
+    "tr",
+    "li",
+    "table",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+]
 
 
 def html_to_text(html: str) -> str:
@@ -197,10 +210,14 @@ def _client() -> httpx.Client:
     from config import get_settings
 
     ua = get_settings().sec_user_agent
-    return httpx.Client(headers={"User-Agent": ua}, timeout=httpx.Timeout(30.0, connect=10.0))
+    return httpx.Client(
+        headers={"User-Agent": ua}, timeout=httpx.Timeout(30.0, connect=10.0)
+    )
 
 
-def list_filings(client: httpx.Client, ticker: str, form: str = "10-K", num: int = 2) -> list[FilingMeta]:
+def list_filings(
+    client: httpx.Client, ticker: str, form: str = "10-K", num: int = 2
+) -> list[FilingMeta]:
     from Data.providers.us_stock import get_cik_code_by_symbol0rName
 
     cik = get_cik_code_by_symbol0rName(ticker)
@@ -250,7 +267,9 @@ def fetch_html(client: httpx.Client, meta: FilingMeta, refresh: bool = False) ->
     return resp.text
 
 
-def build_corpus(tickers: list[str], num: int = 2, refresh: bool = False) -> list[Section]:
+def build_corpus(
+    tickers: list[str], num: int = 2, refresh: bool = False
+) -> list[Section]:
     sections: list[Section] = []
     with _client() as client:
         for ticker in tickers:
@@ -260,7 +279,9 @@ def build_corpus(tickers: list[str], num: int = 2, refresh: bool = False) -> lis
                 missing = sorted(set(SECTION_SPECS) - set(found))
                 print(
                     f"{meta.ticker} FY{meta.fiscal_year} {meta.accession}: "
-                    + ", ".join(f"Item {k} {len(v.split())}词" for k, v in found.items())
+                    + ", ".join(
+                        f"Item {k} {len(v.split())}词" for k, v in found.items()
+                    )
                     + (f" | 缺失 {missing}" if missing else "")
                 )
                 for sec, body in found.items():
@@ -294,7 +315,9 @@ def merge_sections(existing: list[Section], new: list[Section]) -> list[Section]
 
 def load_sections(path: Path = SECTIONS_PATH) -> list[Section]:
     if not path.exists():
-        raise FileNotFoundError(f"{path} 不存在，先运行 uv run python -m RAG.sec_corpus")
+        raise FileNotFoundError(
+            f"{path} 不存在，先运行 uv run python -m RAG.sec_corpus"
+        )
     with path.open(encoding="utf-8") as f:
         return [Section(**json.loads(line)) for line in f if line.strip()]
 
@@ -304,13 +327,21 @@ def main() -> None:
     ap.add_argument("--tickers", nargs="+", default=DEFAULT_TICKERS)
     ap.add_argument("--num", type=int, default=2, help="每只股票取最近几份 10-K")
     ap.add_argument("--refresh", action="store_true", help="忽略本地缓存重新下载")
-    ap.add_argument("--replace-all", action="store_true", help="用本次结果替换整个语料（默认合并，保留其它已有章节）")
+    ap.add_argument(
+        "--replace-all",
+        action="store_true",
+        help="用本次结果替换整个语料（默认合并，保留其它已有章节）",
+    )
     args = ap.parse_args()
-    sections = build_corpus([t.upper() for t in args.tickers], num=args.num, refresh=args.refresh)
+    sections = build_corpus(
+        [t.upper() for t in args.tickers], num=args.num, refresh=args.refresh
+    )
     if not args.replace_all and SECTIONS_PATH.exists():
         sections = merge_sections(load_sections(), sections)
     save_sections(sections)
-    print(f"\n写入 {len(sections)} 个章节 → {SECTIONS_PATH.relative_to(RAG_DIR.parent)}")
+    print(
+        f"\n写入 {len(sections)} 个章节 → {SECTIONS_PATH.relative_to(RAG_DIR.parent)}"
+    )
 
 
 if __name__ == "__main__":

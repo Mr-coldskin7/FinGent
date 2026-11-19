@@ -38,7 +38,9 @@ class TestExtractJson:
         assert result["status"] == "ready"
 
     def test_json_with_surrounding_text(self, preprocessor):
-        raw = 'Here is the result:\n{"status": "ready", "intent": {"type": "BUY"}}\nDone.'
+        raw = (
+            'Here is the result:\n{"status": "ready", "intent": {"type": "BUY"}}\nDone.'
+        )
         result = preprocessor._extract_json(raw)
         assert result["status"] == "ready"
 
@@ -70,10 +72,7 @@ class TestExtractJson:
 class TestParseBacktestFormat:
     def test_valid_backtest_input(self, preprocessor):
         user_input = (
-            "symbol=AAPL\n"
-            "date=2025-01-15\n"
-            "close_price=150.5\n"
-            "portfolio_context={}"
+            "symbol=AAPL\ndate=2025-01-15\nclose_price=150.5\nportfolio_context={}"
         )
         result = preprocessor._parse_backtest_format(user_input)
         assert result is not None
@@ -100,10 +99,7 @@ class TestParseBacktestFormat:
 
     def test_extra_fields_preserved(self, preprocessor):
         user_input = (
-            "symbol=TSLA\n"
-            "date=2025-06-01\n"
-            "close_price=250.0\n"
-            "extra_field=hello"
+            "symbol=TSLA\ndate=2025-06-01\nclose_price=250.0\nextra_field=hello"
         )
         result = preprocessor._parse_backtest_format(user_input)
         assert result is not None

@@ -62,4 +62,6 @@ async def ak_call(func_name: str, *, timeout: float = 120, **kwargs: Any) -> Any
             continue
         except asyncio.TimeoutError as e:
             raise RuntimeError(f"行情数据获取超时（{func_name}），请稍后重试") from e
-    raise RuntimeError(f"行情数据服务暂时不可用（{func_name}），请稍后重试") from last_error
+    raise RuntimeError(
+        f"行情数据服务暂时不可用（{func_name}），请稍后重试"
+    ) from last_error

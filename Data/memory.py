@@ -36,8 +36,8 @@ WEIGHT_MIN = 0.3
 WEIGHT_RULE_PROMOTE_THRESHOLD = 3
 
 # 结果验证（前向检验）相关
-PRIMARY_HORIZON = 20          # 用于判定"已验证"与更新客观权重的交易日数
-MIN_VERIFIED_SAMPLES = 30     # 每个 Agent 至少这么多已验证样本才更新客观权重
+PRIMARY_HORIZON = 20  # 用于判定"已验证"与更新客观权重的交易日数
+MIN_VERIFIED_SAMPLES = 30  # 每个 Agent 至少这么多已验证样本才更新客观权重
 
 # 存储版本（PRAGMA user_version）。只追加新表/列，不改已有字段语义。
 SCHEMA_VERSION = 4
@@ -80,7 +80,13 @@ CREATE INDEX IF NOT EXISTS idx_ao_agent ON agent_outcomes(agent_name);
 
 # Agent 标准名（与 LLM/registry.py 的注册名一致）。历史数据里存在类名/旧写法（TECHNICAL_NERD、RiskManager 等），
 # 必须统一，否则同一个 Agent 的权重和命中率会被拆成多份。
-CANONICAL_AGENT_NAMES = ("technical-nerd", "morefit", "risk-manager", "sentiment-analyzer", "tiktok-auntie")
+CANONICAL_AGENT_NAMES = (
+    "technical-nerd",
+    "morefit",
+    "risk-manager",
+    "sentiment-analyzer",
+    "tiktok-auntie",
+)
 _CANON_KEY = {re.sub(r"[^a-z0-9]", "", n): n for n in CANONICAL_AGENT_NAMES}
 
 
@@ -96,36 +102,61 @@ def canonical_votes(votes: Dict[str, str]) -> Dict[str, str]:
 
 def _utc_cutoff(days: int) -> str:
     """与 SQLite CURRENT_TIMESTAMP 同格式（UTC，空格分隔）的截止时间字符串。"""
-    return (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
+    return (datetime.now(timezone.utc) - timedelta(days=days)).strftime(
+        "%Y-%m-%d %H:%M:%S"
+    )
 
 
 def _canonicalize_legacy_names(conn: sqlite3.Connection) -> None:
     """把历史 agent_votes / agent_outcomes / agent_stats / analysis_history.agent_votes 改写为标准名。"""
     for table in ("agent_votes", "agent_outcomes"):
-        names = [r[0] for r in conn.execute(f"SELECT DISTINCT agent_name FROM {table}").fetchall()]
+        names = [
+            r[0]
+            for r in conn.execute(f"SELECT DISTINCT agent_name FROM {table}").fetchall()
+        ]
         for old in names:
             new = canonical_agent_name(old)
             if new != old:
-                conn.execute(f"UPDATE OR IGNORE {table} SET agent_name = ? WHERE agent_name = ?", (new, old))
-                conn.execute(f"DELETE FROM {table} WHERE agent_name = ?", (old,))  # 与已有标准名冲突的残留
-    for rid, raw in conn.execute("SELECT id, agent_votes FROM analysis_history WHERE agent_votes IS NOT NULL").fetchall():
+                conn.execute(
+                    f"UPDATE OR IGNORE {table} SET agent_name = ? WHERE agent_name = ?",
+                    (new, old),
+                )
+                conn.execute(
+                    f"DELETE FROM {table} WHERE agent_name = ?", (old,)
+                )  # 与已有标准名冲突的残留
+    for rid, raw in conn.execute(
+        "SELECT id, agent_votes FROM analysis_history WHERE agent_votes IS NOT NULL"
+    ).fetchall():
         try:
             votes = json.loads(raw or "{}")
         except json.JSONDecodeError:
             continue
         canon = canonical_votes(votes)
         if canon != votes:
-            conn.execute("UPDATE analysis_history SET agent_votes = ? WHERE id = ?",
-                         (json.dumps(canon, ensure_ascii=False), rid))
+            conn.execute(
+                "UPDATE analysis_history SET agent_votes = ? WHERE id = ?",
+                (json.dumps(canon, ensure_ascii=False), rid),
+            )
 
 
-def _vote_rows(analysis_id: int, agent_votes: Dict[str, str],
-               agent_details: Optional[Dict[str, Dict[str, Any]]]) -> List[tuple]:
+def _vote_rows(
+    analysis_id: int,
+    agent_votes: Dict[str, str],
+    agent_details: Optional[Dict[str, Dict[str, Any]]],
+) -> List[tuple]:
     details = {canonical_agent_name(k): v for k, v in (agent_details or {}).items()}
     rows = []
     for agent, vote in canonical_votes(agent_votes).items():
         d = details.get(agent) or {}
-        rows.append((analysis_id, agent, vote, d.get("target_position_pct"), d.get("confidence")))
+        rows.append(
+            (
+                analysis_id,
+                agent,
+                vote,
+                d.get("target_position_pct"),
+                d.get("confidence"),
+            )
+        )
     return rows
 
 
@@ -267,7 +298,10 @@ class MemoryManager:
         if version < 4:
             # 验证尝试计数：防止永久无法验证的记录（退市/格式异常/数据源长期失败）
             # 在 oldest-拉取中无限占据名额，阻塞新记录（review P2 已修）
-            cols = {r[1] for r in conn.execute("PRAGMA table_info(analysis_history)").fetchall()}
+            cols = {
+                r[1]
+                for r in conn.execute("PRAGMA table_info(analysis_history)").fetchall()
+            }
             if "verify_attempts" not in cols:
                 conn.execute(
                     "ALTER TABLE analysis_history ADD COLUMN verify_attempts INTEGER NOT NULL DEFAULT 0"
@@ -296,8 +330,14 @@ class MemoryManager:
         """Record a new analysis entry. Returns the row id."""
         if aiosqlite is None:
             return self._sync_record_analysis(
-                session_id, stock_symbol, query, agent_votes,
-                final_decision, reasoning_summary, user_id, agent_details,
+                session_id,
+                stock_symbol,
+                query,
+                agent_votes,
+                final_decision,
+                reasoning_summary,
+                user_id,
+                agent_details,
             )
         async with self._aconnection() as conn:
             cursor = await conn.execute(
@@ -413,7 +453,7 @@ class MemoryManager:
                     WHERE session_id = ?
                     ORDER BY created_at DESC LIMIT 1
                     """,
-                    (session_id,)
+                    (session_id,),
                 )
             row = await cursor.fetchone()
             return self._row_to_analysis(row) if row else None
@@ -441,7 +481,7 @@ class MemoryManager:
                     WHERE session_id = ?
                     ORDER BY created_at DESC LIMIT 1
                     """,
-                    (session_id,)
+                    (session_id,),
                 )
             row = cursor.fetchone()
             return self._row_to_analysis(row) if row else None
@@ -548,7 +588,9 @@ class MemoryManager:
             # 有名字被改写成标准名时，才按标准名转发一次（转发后的名字不会再改写，避免递归）
             canon = {n: canonical_agent_name(n) for n in agent_names}
             if any(k != v for k, v in canon.items()):
-                loaded = await self.get_agent_weights(user_id=user_id, agent_names=sorted(set(canon.values())))
+                loaded = await self.get_agent_weights(
+                    user_id=user_id, agent_names=sorted(set(canon.values()))
+                )
                 return {orig: loaded.get(c, 1.0) for orig, c in canon.items()}
         if aiosqlite is None:
             return self._sync_get_agent_weights(user_id, agent_names)
@@ -639,7 +681,9 @@ class MemoryManager:
             row = await cursor.fetchone()
             return row[0] if row else 1.0
 
-    def _sync_adjust_weight(self, agent_name: str, delta: float, user_id: str = "global") -> float:
+    def _sync_adjust_weight(
+        self, agent_name: str, delta: float, user_id: str = "global"
+    ) -> float:
         with self._connection() as conn:
             conn.execute(
                 """
@@ -718,8 +762,16 @@ class MemoryManager:
                     updated_at = CURRENT_TIMESTAMP
                 WHERE agent_name = ? AND user_id = ?
                 """,
-                (agree_inc, disagree_inc, self_corr_inc,
-                 WEIGHT_MAX, WEIGHT_MIN, delta, agent_name, user_id),
+                (
+                    agree_inc,
+                    disagree_inc,
+                    self_corr_inc,
+                    WEIGHT_MAX,
+                    WEIGHT_MIN,
+                    delta,
+                    agent_name,
+                    user_id,
+                ),
             )
             await conn.commit()
             cursor = await conn.execute(
@@ -758,8 +810,16 @@ class MemoryManager:
                     updated_at = CURRENT_TIMESTAMP
                 WHERE agent_name = ? AND user_id = ?
                 """,
-                (agree_inc, disagree_inc, self_corr_inc,
-                 WEIGHT_MAX, WEIGHT_MIN, delta, agent_name, user_id),
+                (
+                    agree_inc,
+                    disagree_inc,
+                    self_corr_inc,
+                    WEIGHT_MAX,
+                    WEIGHT_MIN,
+                    delta,
+                    agent_name,
+                    user_id,
+                ),
             )
             conn.commit()
             cursor = conn.execute(
@@ -829,7 +889,9 @@ class MemoryManager:
                     trigger_count=1,
                     source=source,
                     active=True,
-                    created_at=datetime.now(timezone.utc).isoformat(),  # 与 SQLite CURRENT_TIMESTAMP(UTC) 口径一致
+                    created_at=datetime.now(
+                        timezone.utc
+                    ).isoformat(),  # 与 SQLite CURRENT_TIMESTAMP(UTC) 口径一致
                 )
 
     def _sync_add_or_update_rule(
@@ -879,7 +941,9 @@ class MemoryManager:
                     trigger_count=1,
                     source=source,
                     active=True,
-                    created_at=datetime.now(timezone.utc).isoformat(),  # 与 SQLite CURRENT_TIMESTAMP(UTC) 口径一致
+                    created_at=datetime.now(
+                        timezone.utc
+                    ).isoformat(),  # 与 SQLite CURRENT_TIMESTAMP(UTC) 口径一致
                 )
 
     async def get_rules(
@@ -990,29 +1054,31 @@ class MemoryManager:
             stats = await self._get_agent_stat(user_id, agent_name)
             if stats:
                 parts.append("【你的表现统计】")
-                parts.append(
-                    f"- 当前权重: {weight:.2f} (基准 1.0)"
-                )
+                parts.append(f"- 当前权重: {weight:.2f} (基准 1.0)")
                 if stats.disagrees > 0:
                     parts.append(
                         f"- 用户否定次数: {stats.disagrees}，同意次数: {stats.agrees}"
                     )
                 if stats.self_corrections > 0:
-                    parts.append(
-                        f"- 自我修正次数: {stats.self_corrections}"
-                    )
+                    parts.append(f"- 自我修正次数: {stats.self_corrections}")
 
         # 3. User rules for this agent
         rules = await self.get_rules(user_id, agent_name, min_trigger_count=1)
         if rules:
             parts.append("【用户特定规则】")
             for rule in rules:
-                tag = " (强规则)" if rule.trigger_count >= WEIGHT_RULE_PROMOTE_THRESHOLD else ""
+                tag = (
+                    " (强规则)"
+                    if rule.trigger_count >= WEIGHT_RULE_PROMOTE_THRESHOLD
+                    else ""
+                )
                 parts.append(f"- {rule.rule_text}{tag}")
 
         return "\n".join(parts) if parts else ""
 
-    async def _get_agent_stat(self, user_id: str, agent_name: str) -> Optional[AgentStat]:
+    async def _get_agent_stat(
+        self, user_id: str, agent_name: str
+    ) -> Optional[AgentStat]:
         agent_name = canonical_agent_name(agent_name)
         if aiosqlite is None:
             return self._sync_get_agent_stat(user_id, agent_name)
@@ -1036,7 +1102,9 @@ class MemoryManager:
                 )
             return None
 
-    def _sync_get_agent_stat(self, user_id: str, agent_name: str) -> Optional[AgentStat]:
+    def _sync_get_agent_stat(
+        self, user_id: str, agent_name: str
+    ) -> Optional[AgentStat]:
         with self._connection() as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute(
@@ -1098,7 +1166,10 @@ class MemoryManager:
             return self._row_to_analysis(row) if row else None
 
     async def find_inconsistencies(
-        self, user_id: str, stock_symbol: str, current_decision: str,
+        self,
+        user_id: str,
+        stock_symbol: str,
+        current_decision: str,
         exclude_id: Optional[int] = None,
     ) -> Optional[str]:
         """
@@ -1113,18 +1184,24 @@ class MemoryManager:
         old = prev.final_decision
         buy_like = {"BUY", "STRONG_BUY"}
         sell_like = {"SELL", "STRONG_SELL"}
-        if (old in buy_like and current_decision in sell_like) or (old in sell_like and current_decision in buy_like):
+        if (old in buy_like and current_decision in sell_like) or (
+            old in sell_like and current_decision in buy_like
+        ):
             return (
                 f"方向反转告警: 上次 ({prev.created_at[:10]}) 决策为 {old}，"
                 f"本次为 {current_decision}。请确认是否有重大新数据支撑此反转。"
             )
         return None
 
-    def _sync_previous_decision(self, user_id: str, stock: str, exclude_id: Optional[int]):
+    def _sync_previous_decision(
+        self, user_id: str, stock: str, exclude_id: Optional[int]
+    ):
         with self._sync_conn() as conn:
             conn.row_factory = sqlite3.Row
-            sql = ("SELECT * FROM analysis_history WHERE user_id = ? AND stock_symbol = ? "
-                   "AND created_at > ?")
+            sql = (
+                "SELECT * FROM analysis_history WHERE user_id = ? AND stock_symbol = ? "
+                "AND created_at > ?"
+            )
             params: list = [user_id, stock, _utc_cutoff(30)]
             if exclude_id is not None:
                 sql += " AND id < ?"
@@ -1136,12 +1213,16 @@ class MemoryManager:
     # 权重解析：有效权重 = 客观权重(global, 来自前向验证) × 个人调整(用户行, 来自反馈)
     # ------------------------------------------------------------------
 
-    async def resolve_weights(self, user_id: str, agent_names: List[str]) -> Dict[str, float]:
+    async def resolve_weights(
+        self, user_id: str, agent_names: List[str]
+    ) -> Dict[str, float]:
         return await asyncio.to_thread(
             self._sync_resolve_weights, user_id or "anonymous", list(agent_names)
         )
 
-    def _sync_resolve_weights(self, user_id: str, agent_names: List[str]) -> Dict[str, float]:
+    def _sync_resolve_weights(
+        self, user_id: str, agent_names: List[str]
+    ) -> Dict[str, float]:
         if not agent_names:
             return {}
         canon = {n: canonical_agent_name(n) for n in agent_names}
@@ -1165,10 +1246,16 @@ class MemoryManager:
     # 结果验证：待验证记录 / 写入结果 / 客观权重
     # ------------------------------------------------------------------
 
-    async def pending_verifications(self, horizon: int, min_age_days: int, limit: int = 200) -> List[Dict[str, Any]]:
-        return await asyncio.to_thread(self._sync_pending_verifications, horizon, min_age_days, limit)
+    async def pending_verifications(
+        self, horizon: int, min_age_days: int, limit: int = 200
+    ) -> List[Dict[str, Any]]:
+        return await asyncio.to_thread(
+            self._sync_pending_verifications, horizon, min_age_days, limit
+        )
 
-    def _sync_pending_verifications(self, horizon: int, min_age_days: int, limit: int) -> List[Dict[str, Any]]:
+    def _sync_pending_verifications(
+        self, horizon: int, min_age_days: int, limit: int
+    ) -> List[Dict[str, Any]]:
         with self._sync_conn() as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
@@ -1185,14 +1272,17 @@ class MemoryManager:
             out = []
             for r in rows:
                 votes = conn.execute(
-                    "SELECT agent_name, vote FROM agent_votes WHERE analysis_id = ?", (r["id"],)
+                    "SELECT agent_name, vote FROM agent_votes WHERE analysis_id = ?",
+                    (r["id"],),
                 ).fetchall()
-                out.append({
-                    "id": r["id"],
-                    "stock_symbol": r["stock_symbol"],
-                    "created_at": r["created_at"],
-                    "votes": {a: v for a, v in votes},
-                })
+                out.append(
+                    {
+                        "id": r["id"],
+                        "stock_symbol": r["stock_symbol"],
+                        "created_at": r["created_at"],
+                        "votes": {a: v for a, v in votes},
+                    }
+                )
             return out
 
     async def bump_verify_attempts(self, analysis_id: int) -> None:
@@ -1207,13 +1297,18 @@ class MemoryManager:
             )
             conn.commit()
 
-    async def save_outcome_rows(self, analysis_id: int, horizon: int, rows: List[tuple],
-                                mark_verified: bool) -> None:
+    async def save_outcome_rows(
+        self, analysis_id: int, horizon: int, rows: List[tuple], mark_verified: bool
+    ) -> None:
         """rows: (agent_name, vote, entry_date, exit_date, entry_price, exit_price,
-                  stock_return, bench_return, excess_return, correct)"""
-        await asyncio.to_thread(self._sync_save_outcome_rows, analysis_id, horizon, rows, mark_verified)
+        stock_return, bench_return, excess_return, correct)"""
+        await asyncio.to_thread(
+            self._sync_save_outcome_rows, analysis_id, horizon, rows, mark_verified
+        )
 
-    def _sync_save_outcome_rows(self, analysis_id, horizon, rows, mark_verified) -> None:
+    def _sync_save_outcome_rows(
+        self, analysis_id, horizon, rows, mark_verified
+    ) -> None:
         with self._sync_conn() as conn:
             conn.executemany(
                 """
@@ -1222,8 +1317,23 @@ class MemoryManager:
                  entry_price, exit_price, stock_return, bench_return, excess_return, correct)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                [(analysis_id, r[0], r[1], horizon, r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9])
-                 for r in rows],
+                [
+                    (
+                        analysis_id,
+                        r[0],
+                        r[1],
+                        horizon,
+                        r[2],
+                        r[3],
+                        r[4],
+                        r[5],
+                        r[6],
+                        r[7],
+                        r[8],
+                        r[9],
+                    )
+                    for r in rows
+                ],
             )
             if mark_verified:
                 conn.execute(
@@ -1232,26 +1342,39 @@ class MemoryManager:
                 )
             conn.commit()
 
-    async def refresh_objective_weights(self, horizon: int = PRIMARY_HORIZON,
-                                        min_samples: int = MIN_VERIFIED_SAMPLES) -> Dict[str, Dict[str, Any]]:
-        return await asyncio.to_thread(self._sync_refresh_objective_weights, horizon, min_samples)
+    async def refresh_objective_weights(
+        self, horizon: int = PRIMARY_HORIZON, min_samples: int = MIN_VERIFIED_SAMPLES
+    ) -> Dict[str, Dict[str, Any]]:
+        return await asyncio.to_thread(
+            self._sync_refresh_objective_weights, horizon, min_samples
+        )
 
-    def _sync_refresh_objective_weights(self, horizon: int, min_samples: int) -> Dict[str, Dict[str, Any]]:
+    def _sync_refresh_objective_weights(
+        self, horizon: int, min_samples: int
+    ) -> Dict[str, Dict[str, Any]]:
         """客观权重 = clamp(1 + 2*(命中率 - 1/3), MIN, MAX)。1/3 为三分类随机基线。
         样本不足的 Agent 不更新（保持原值），避免小样本噪声。"""
         report: Dict[str, Dict[str, Any]] = {}
         with self._sync_conn() as conn:
-            agents = [r[0] for r in conn.execute(
-                "SELECT DISTINCT agent_name FROM agent_outcomes WHERE horizon_days = ?", (horizon,)
-            ).fetchall()]
+            agents = [
+                r[0]
+                for r in conn.execute(
+                    "SELECT DISTINCT agent_name FROM agent_outcomes WHERE horizon_days = ?",
+                    (horizon,),
+                ).fetchall()
+            ]
             for agent in agents:
                 n, c = conn.execute(
                     "SELECT COUNT(*), COALESCE(SUM(correct), 0) FROM agent_outcomes "
                     "WHERE agent_name = ? AND horizon_days = ? AND correct IS NOT NULL",
                     (agent, horizon),
                 ).fetchone()
-                entry: Dict[str, Any] = {"n": n, "correct": c,
-                                         "accuracy": round(c / n, 3) if n else None, "weight": None}
+                entry: Dict[str, Any] = {
+                    "n": n,
+                    "correct": c,
+                    "accuracy": round(c / n, 3) if n else None,
+                    "weight": None,
+                }
                 if n >= min_samples:
                     w = max(WEIGHT_MIN, min(WEIGHT_MAX, 1.0 + 2.0 * (c / n - 1 / 3)))
                     conn.execute(
@@ -1269,7 +1392,9 @@ class MemoryManager:
             conn.commit()
         return report
 
-    async def accuracy_report(self, horizon: int = PRIMARY_HORIZON) -> Dict[str, Dict[str, Any]]:
+    async def accuracy_report(
+        self, horizon: int = PRIMARY_HORIZON
+    ) -> Dict[str, Dict[str, Any]]:
         return await asyncio.to_thread(self._sync_accuracy_report, horizon)
 
     def _sync_accuracy_report(self, horizon: int) -> Dict[str, Dict[str, Any]]:
@@ -1279,7 +1404,10 @@ class MemoryManager:
                 "WHERE horizon_days = ? AND correct IS NOT NULL GROUP BY agent_name",
                 (horizon,),
             ).fetchall()
-        return {a: {"n": n, "correct": int(c or 0), "accuracy": round((c or 0) / n, 3)} for a, n, c in rows}
+        return {
+            a: {"n": n, "correct": int(c or 0), "accuracy": round((c or 0) / n, 3)}
+            for a, n, c in rows
+        }
 
     async def analysis_outcomes(self, analysis_id: int) -> List[Dict[str, Any]]:
         return await asyncio.to_thread(self._sync_analysis_outcomes, analysis_id)
@@ -1292,8 +1420,17 @@ class MemoryManager:
                 "ORDER BY horizon_days, agent_name",
                 (analysis_id,),
             ).fetchall()
-        keys = ["agent", "vote", "horizon_days", "entry_date", "exit_date",
-                "stock_return", "bench_return", "excess_return", "correct"]
+        keys = [
+            "agent",
+            "vote",
+            "horizon_days",
+            "entry_date",
+            "exit_date",
+            "stock_return",
+            "bench_return",
+            "excess_return",
+            "correct",
+        ]
         return [dict(zip(keys, r)) for r in rows]
 
     # ------------------------------------------------------------------
@@ -1304,8 +1441,9 @@ class MemoryManager:
     _SELF_MINED_BULLISH = {"BUY", "STRONG_BUY"}
     _SELF_MINED_BEARISH = {"SELL", "STRONG_SELL", "REDUCE"}
 
-    async def mine_outcome_rules(self, horizon: int = PRIMARY_HORIZON,
-                                 limit: int = 100) -> List[Dict[str, Any]]:
+    async def mine_outcome_rules(
+        self, horizon: int = PRIMARY_HORIZON, limit: int = 100
+    ) -> List[Dict[str, Any]]:
         """从已验证且判为错的投票中提炼候选纠正规则。
 
         低配版（不调 LLM，纯模板）：
@@ -1317,8 +1455,9 @@ class MemoryManager:
         """
         return await asyncio.to_thread(self._sync_mine_outcome_rules, horizon, limit)
 
-    def _sync_mine_outcome_rules(self, horizon: int = PRIMARY_HORIZON,
-                                 limit: int = 100) -> List[Dict[str, Any]]:
+    def _sync_mine_outcome_rules(
+        self, horizon: int = PRIMARY_HORIZON, limit: int = 100
+    ) -> List[Dict[str, Any]]:
         with self._sync_conn() as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
@@ -1348,7 +1487,9 @@ class MemoryManager:
                 else:
                     continue  # 方向矛盾/无法归类的失败不生成规则
 
-                rule_text = f"[结果验证反馈] {r['agent_name']} 对 {r['stock_symbol']} {body}"
+                rule_text = (
+                    f"[结果验证反馈] {r['agent_name']} 对 {r['stock_symbol']} {body}"
+                )
                 user_id = r["user_id"] or "anonymous"
                 agent_name = canonical_agent_name(r["agent_name"])
 
@@ -1362,9 +1503,13 @@ class MemoryManager:
                         "UPDATE user_rules SET trigger_count = trigger_count + 1 WHERE id = ?",
                         (existing["id"],),
                     )
-                    mined_result = {"id": existing["id"], "rule_text": rule_text,
-                                    "trigger_count": existing["trigger_count"] + 1,
-                                    "active": bool(existing["active"]), "created": False}
+                    mined_result = {
+                        "id": existing["id"],
+                        "rule_text": rule_text,
+                        "trigger_count": existing["trigger_count"] + 1,
+                        "active": bool(existing["active"]),
+                        "created": False,
+                    }
                 else:
                     cur = conn.execute(
                         """
@@ -1373,8 +1518,13 @@ class MemoryManager:
                         """,
                         (user_id, agent_name, rule_text),
                     )
-                    mined_result = {"id": cur.lastrowid, "rule_text": rule_text,
-                                    "trigger_count": 1, "active": False, "created": True}
+                    mined_result = {
+                        "id": cur.lastrowid,
+                        "rule_text": rule_text,
+                        "trigger_count": 1,
+                        "active": False,
+                        "created": True,
+                    }
                 mined.append(mined_result)
             conn.commit()
         return mined
@@ -1383,26 +1533,40 @@ class MemoryManager:
     # 规则管理（列表 / 启用禁用 / 删除）
     # ------------------------------------------------------------------
 
-    async def list_rules(self, user_id: str, include_inactive: bool = True) -> List[Dict[str, Any]]:
+    async def list_rules(
+        self, user_id: str, include_inactive: bool = True
+    ) -> List[Dict[str, Any]]:
         return await asyncio.to_thread(self._sync_list_rules, user_id, include_inactive)
 
-    def _sync_list_rules(self, user_id: str,
-                         include_inactive: bool = True) -> List[Dict[str, Any]]:
-        sql = ("SELECT id, agent_name, rule_text, trigger_count, source, active, created_at "
-               "FROM user_rules WHERE user_id = ?")
+    def _sync_list_rules(
+        self, user_id: str, include_inactive: bool = True
+    ) -> List[Dict[str, Any]]:
+        sql = (
+            "SELECT id, agent_name, rule_text, trigger_count, source, active, created_at "
+            "FROM user_rules WHERE user_id = ?"
+        )
         if not include_inactive:
             sql += " AND active = 1"
         sql += " ORDER BY active DESC, trigger_count DESC, id DESC"
         with self._sync_conn() as conn:
             rows = conn.execute(sql, (user_id,)).fetchall()
         return [
-            {"id": r[0], "agent_name": r[1], "rule_text": r[2], "trigger_count": r[3],
-             "source": r[4], "active": bool(r[5]), "created_at": r[6]}
+            {
+                "id": r[0],
+                "agent_name": r[1],
+                "rule_text": r[2],
+                "trigger_count": r[3],
+                "source": r[4],
+                "active": bool(r[5]),
+                "created_at": r[6],
+            }
             for r in rows
         ]
 
     async def set_rule_active(self, rule_id: int, user_id: str, active: bool) -> bool:
-        return await asyncio.to_thread(self._sync_set_rule_active, rule_id, user_id, active)
+        return await asyncio.to_thread(
+            self._sync_set_rule_active, rule_id, user_id, active
+        )
 
     def _sync_set_rule_active(self, rule_id: int, user_id: str, active: bool) -> bool:
         with self._sync_conn() as conn:
@@ -1418,7 +1582,10 @@ class MemoryManager:
 
     def _sync_delete_rule(self, rule_id: int, user_id: str) -> bool:
         with self._sync_conn() as conn:
-            cur = conn.execute("DELETE FROM user_rules WHERE id = ? AND user_id = ?", (rule_id, user_id))
+            cur = conn.execute(
+                "DELETE FROM user_rules WHERE id = ? AND user_id = ?",
+                (rule_id, user_id),
+            )
             conn.commit()
             return cur.rowcount > 0
 

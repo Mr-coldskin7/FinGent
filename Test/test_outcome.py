@@ -1,4 +1,5 @@
 """结果验证（前向检验）：判定规则、无前视偏差、待验证处理、客观权重。全部用合成数据，不走网络。"""
+
 import asyncio
 import sqlite3
 from datetime import date, datetime, timedelta, timezone
@@ -10,7 +11,14 @@ from Data.memory import MemoryManager
 from Data.providers.yahoo_us import parse_history
 
 
-def _bars(start: date, n: int, base: float = 100.0, step: float = 0.0, spike_day: date = None, spike_close: float = None):
+def _bars(
+    start: date,
+    n: int,
+    base: float = 100.0,
+    step: float = 0.0,
+    spike_day: date = None,
+    spike_close: float = None,
+):
     out = []
     d = start
     i = 0
@@ -25,12 +33,22 @@ def _bars(start: date, n: int, base: float = 100.0, step: float = 0.0, spike_day
 
 
 # ---------- 判定规则 ----------
-@pytest.mark.parametrize("vote,excess,expected", [
-    ("BUY", 0.05, 1), ("STRONG_BUY", 0.021, 1), ("BUY", 0.01, 0), ("BUY", -0.05, 0),
-    ("SELL", -0.05, 1), ("REDUCE", -0.03, 1), ("SELL", 0.0, 0),
-    ("HOLD", 0.01, 1), ("HOLD", -0.019, 1), ("HOLD", 0.05, 0),
-    ("WEIRD", 0.5, None),
-])
+@pytest.mark.parametrize(
+    "vote,excess,expected",
+    [
+        ("BUY", 0.05, 1),
+        ("STRONG_BUY", 0.021, 1),
+        ("BUY", 0.01, 0),
+        ("BUY", -0.05, 0),
+        ("SELL", -0.05, 1),
+        ("REDUCE", -0.03, 1),
+        ("SELL", 0.0, 0),
+        ("HOLD", 0.01, 1),
+        ("HOLD", -0.019, 1),
+        ("HOLD", 0.05, 0),
+        ("WEIRD", 0.5, None),
+    ],
+)
 def test_judge_vote(vote, excess, expected):
     assert O.judge_vote(vote, excess) == expected
 
@@ -49,10 +67,12 @@ def test_entry_uses_next_day_open_not_decision_day_close():
 
 def test_excess_return_is_stock_minus_benchmark():
     d0 = date(2026, 10, 5)
-    stock = _bars(d0, 40, base=100, step=1.0)   # 个股上涨
-    bench = _bars(d0, 40, base=100, step=0.2)   # 基准涨得少
+    stock = _bars(d0, 40, base=100, step=1.0)  # 个股上涨
+    bench = _bars(d0, 40, base=100, step=0.2)  # 基准涨得少
     out = O.compute_outcome(stock, bench, d0, horizon=5)
-    assert out["excess_return"] == pytest.approx(out["stock_return"] - out["bench_return"])
+    assert out["excess_return"] == pytest.approx(
+        out["stock_return"] - out["bench_return"]
+    )
     assert out["excess_return"] > 0
 
 
@@ -80,14 +100,24 @@ def test_symbol_and_benchmark_mapping():
 
 # ---------- Yahoo 历史解析 ----------
 def test_parse_history_uses_exchange_local_dates_and_skips_nulls():
-    ts = [int(datetime(2026, 10, 14, 13, 30, tzinfo=timezone.utc).timestamp()),
-          int(datetime(2026, 10, 15, 13, 30, tzinfo=timezone.utc).timestamp()),
-          int(datetime(2026, 10, 16, 13, 30, tzinfo=timezone.utc).timestamp())]
-    payload = {"chart": {"result": [{
-        "meta": {"gmtoffset": -4 * 3600},
-        "timestamp": ts,
-        "indicators": {"quote": [{"open": [1.0, None, 3.0], "close": [1.5, 2.0, 3.5]}]},
-    }]}}
+    ts = [
+        int(datetime(2026, 10, 14, 13, 30, tzinfo=timezone.utc).timestamp()),
+        int(datetime(2026, 10, 15, 13, 30, tzinfo=timezone.utc).timestamp()),
+        int(datetime(2026, 10, 16, 13, 30, tzinfo=timezone.utc).timestamp()),
+    ]
+    payload = {
+        "chart": {
+            "result": [
+                {
+                    "meta": {"gmtoffset": -4 * 3600},
+                    "timestamp": ts,
+                    "indicators": {
+                        "quote": [{"open": [1.0, None, 3.0], "close": [1.5, 2.0, 3.5]}]
+                    },
+                }
+            ]
+        }
+    }
     bars = parse_history(payload)
     assert [b["date"] for b in bars] == [date(2026, 10, 14), date(2026, 10, 16)]
     assert bars[0]["open"] == 1.0 and bars[1]["close"] == 3.5
@@ -100,7 +130,9 @@ def test_parse_history_bad_payload_is_empty():
 
 # ---------- 端到端（临时库 + 假数据源） ----------
 def _insert_old_analysis(db, created_days_ago: int, votes: dict, symbol="NVDA") -> int:
-    created = (datetime.now(timezone.utc) - timedelta(days=created_days_ago)).strftime("%Y-%m-%d %H:%M:%S")
+    created = (datetime.now(timezone.utc) - timedelta(days=created_days_ago)).strftime(
+        "%Y-%m-%d %H:%M:%S"
+    )
     with sqlite3.connect(db) as c:
         cur = c.execute(
             "INSERT INTO analysis_history (user_id, session_id, stock_symbol, agent_votes, final_decision, created_at) "
@@ -109,7 +141,10 @@ def _insert_old_analysis(db, created_days_ago: int, votes: dict, symbol="NVDA") 
         )
         rid = cur.lastrowid
         for a, v in votes.items():
-            c.execute("INSERT INTO agent_votes (analysis_id, agent_name, vote) VALUES (?, ?, ?)", (rid, a, v))
+            c.execute(
+                "INSERT INTO agent_votes (analysis_id, agent_name, vote) VALUES (?, ?, ?)",
+                (rid, a, v),
+            )
         c.commit()
         return rid
 
@@ -127,11 +162,20 @@ def test_verify_pending_writes_outcomes_and_marks_primary(tmp_path):
 
     summary = asyncio.run(O.verify_pending(mm, horizons=(5, 20), fetch=fake_fetch))
     assert summary["verified"] >= 2
-    rows = {r["agent"]: r for r in asyncio.run(mm.analysis_outcomes(rid)) if r["horizon_days"] == 20}
-    assert rows["A"]["correct"] == 1   # BUY 在强势股上判对
-    assert rows["B"]["correct"] == 0   # SELL 在强势股上判错
+    rows = {
+        r["agent"]: r
+        for r in asyncio.run(mm.analysis_outcomes(rid))
+        if r["horizon_days"] == 20
+    }
+    assert rows["A"]["correct"] == 1  # BUY 在强势股上判对
+    assert rows["B"]["correct"] == 0  # SELL 在强势股上判错
     with sqlite3.connect(db) as c:
-        assert c.execute("SELECT market_outcome FROM analysis_history WHERE id=?", (rid,)).fetchone()[0] == "verified"
+        assert (
+            c.execute(
+                "SELECT market_outcome FROM analysis_history WHERE id=?", (rid,)
+            ).fetchone()[0]
+            == "verified"
+        )
 
 
 def test_verify_pending_is_idempotent_and_skips_unavailable_data(tmp_path):
@@ -182,13 +226,27 @@ def test_objective_weight_follows_hit_rate(tmp_path):
     mm = MemoryManager(db_path=db)
     # 30 个样本，全部判对 -> 1 + 2*(1 - 1/3) = 1.6 -> 截断到 1.5
     for i in range(30):
-        asyncio.run(mm.save_outcome_rows(2000 + i, 20,
-                    [("GOOD", "BUY", "2026-01-01", "2026-01-31", 1, 1, 0, 0, 0.05, 1)], mark_verified=False))
+        asyncio.run(
+            mm.save_outcome_rows(
+                2000 + i,
+                20,
+                [("GOOD", "BUY", "2026-01-01", "2026-01-31", 1, 1, 0, 0, 0.05, 1)],
+                mark_verified=False,
+            )
+        )
     # 30 个样本，全部判错 -> 1 + 2*(0 - 1/3) = 0.333
     for i in range(30):
-        asyncio.run(mm.save_outcome_rows(3000 + i, 20,
-                    [("BAD", "BUY", "2026-01-01", "2026-01-31", 1, 1, 0, 0, -0.05, 0)], mark_verified=False))
+        asyncio.run(
+            mm.save_outcome_rows(
+                3000 + i,
+                20,
+                [("BAD", "BUY", "2026-01-01", "2026-01-31", 1, 1, 0, 0, -0.05, 0)],
+                mark_verified=False,
+            )
+        )
     rep = asyncio.run(mm.refresh_objective_weights(20, min_samples=30))
     assert rep["GOOD"]["weight"] == pytest.approx(1.5)
-    assert rep["BAD"]["weight"] == pytest.approx(round(1 + 2 * (0 - 1 / 3), 4), abs=1e-3)
+    assert rep["BAD"]["weight"] == pytest.approx(
+        round(1 + 2 * (0 - 1 / 3), 4), abs=1e-3
+    )
     assert asyncio.run(mm.resolve_weights("u", ["BAD"]))["BAD"] < 0.5

@@ -40,11 +40,24 @@ class HashEmbedding(BaseEmbedding):
 
 
 def _section(ticker, acc, sec, filed, body) -> Section:
-    titles = {"1": "Business", "1A": "Risk Factors", "7": "Management's Discussion and Analysis"}
+    titles = {
+        "1": "Business",
+        "1A": "Risk Factors",
+        "7": "Management's Discussion and Analysis",
+    }
     return Section(
-        doc_id=f"{ticker}:{acc}:{sec}", ticker=ticker, company=f"{ticker} Corp", form="10-K",
-        fiscal_year=int(filed[:4]), period_of_report=filed, filed_at=filed, accession=acc,
-        section=sec, section_title=titles[sec], source_url=f"https://sec.example/{ticker}/{acc}", text=body,
+        doc_id=f"{ticker}:{acc}:{sec}",
+        ticker=ticker,
+        company=f"{ticker} Corp",
+        form="10-K",
+        fiscal_year=int(filed[:4]),
+        period_of_report=filed,
+        filed_at=filed,
+        accession=acc,
+        section=sec,
+        section_title=titles[sec],
+        source_url=f"https://sec.example/{ticker}/{acc}",
+        text=body,
     )
 
 
@@ -53,10 +66,30 @@ def _para(topic: str, n: int = 60) -> str:
 
 
 SECTIONS = [
-    _section("NVDA", "a-25", "1A", "2025-02-26", _para("export controls china restrictions") + "\n\n" + _para("foundry tsmc supply")),
-    _section("NVDA", "a-26", "1A", "2026-02-25", _para("export controls license requirements")),
+    _section(
+        "NVDA",
+        "a-25",
+        "1A",
+        "2025-02-26",
+        _para("export controls china restrictions")
+        + "\n\n"
+        + _para("foundry tsmc supply"),
+    ),
+    _section(
+        "NVDA",
+        "a-26",
+        "1A",
+        "2026-02-25",
+        _para("export controls license requirements"),
+    ),
     _section("NVDA", "a-26", "7", "2026-02-25", _para("data center revenue growth")),
-    _section("AAPL", "b-25", "1A", "2025-10-31", _para("china manufacturing outsourcing partners")),
+    _section(
+        "AAPL",
+        "b-25",
+        "1A",
+        "2025-10-31",
+        _para("china manufacturing outsourcing partners"),
+    ),
     _section("AAPL", "b-25", "1", "2025-10-31", _para("iphone mac ipad products")),
 ]
 
@@ -65,14 +98,18 @@ SECTIONS = [
 def store(tmp_path_factory):
     d = tmp_path_factory.mktemp("rag_storage")
     emb = HashEmbedding(model_name="hash-test")
-    manifest = build_index(SECTIONS, chunk_size=128, chunk_overlap=16, embed_model=emb, storage_dir=d)
+    manifest = build_index(
+        SECTIONS, chunk_size=128, chunk_overlap=16, embed_model=emb, storage_dir=d
+    )
     return d, emb, manifest
 
 
 @pytest.fixture(scope="module")
 def retriever(store):
     d, emb, _ = store
-    return FilingsRetriever(chunk_size=128, storage_dir=d, embed_model=emb, min_score=0.1)
+    return FilingsRetriever(
+        chunk_size=128, storage_dir=d, embed_model=emb, min_score=0.1
+    )
 
 
 # ── 建库 ──────────────────────────────────────────────────────────────
@@ -102,18 +139,26 @@ def test_url_and_ids_not_embedded():
 def test_manifest_records_config(store):
     _, _, m = store
     assert m["embed_model"] == "hash-test" and m["chunk_size"] == 128
-    assert m["tickers"] == ["AAPL", "NVDA"] and m["n_documents"] == 5 and m["n_nodes"] >= 5
+    assert (
+        m["tickers"] == ["AAPL", "NVDA"] and m["n_documents"] == 5 and m["n_nodes"] >= 5
+    )
 
 
 def test_embed_model_mismatch_refused(store):
     d, _, _ = store
     with pytest.raises(RuntimeError, match="嵌入模型不一致"):
-        FilingsRetriever(chunk_size=128, storage_dir=d, embed_model=HashEmbedding(model_name="other"))
+        FilingsRetriever(
+            chunk_size=128, storage_dir=d, embed_model=HashEmbedding(model_name="other")
+        )
 
 
 def test_missing_index_has_actionable_error(tmp_path):
     with pytest.raises(FileNotFoundError, match="build_index"):
-        FilingsRetriever(chunk_size=128, storage_dir=tmp_path, embed_model=HashEmbedding(model_name="x"))
+        FilingsRetriever(
+            chunk_size=128,
+            storage_dir=tmp_path,
+            embed_model=HashEmbedding(model_name="x"),
+        )
 
 
 # ── 过滤 ──────────────────────────────────────────────────────────────
@@ -125,9 +170,13 @@ def test_ticker_filter(retriever):
 
 
 def test_multi_section_filter(retriever):
-    res = retriever.search("export data center revenue", ticker="NVDA", sections=["1A", "7"], k=10)
+    res = retriever.search(
+        "export data center revenue", ticker="NVDA", sections=["1A", "7"], k=10
+    )
     assert {e.section for e in res.evidence} == {"1A", "7"}
-    res = retriever.search("export data center revenue", ticker="NVDA", sections=["Item 7"], k=10)
+    res = retriever.search(
+        "export data center revenue", ticker="NVDA", sections=["Item 7"], k=10
+    )
     assert {e.section for e in res.evidence} == {"7"}
 
 
@@ -139,7 +188,9 @@ def test_as_of_excludes_later_filings(retriever):
 
 def test_as_of_before_first_filing_is_insufficient(retriever):
     res = retriever.search("export controls", ticker="NVDA", as_of="2024-06-01")
-    assert res.status == "insufficient" and "2025-02-26" in res.reason and not res.evidence
+    assert (
+        res.status == "insufficient" and "2025-02-26" in res.reason and not res.evidence
+    )
 
 
 def test_unknown_ticker_is_insufficient(retriever):
@@ -176,7 +227,11 @@ def test_hybrid_keeps_vector_scores_and_numbering(retriever):
 def test_prompt_contains_citation_ids_and_sources(retriever):
     res = retriever.search("export controls", ticker="NVDA", k=2)
     p = res.to_prompt()
-    assert f"[{res.evidence[0].id}]" in p and "https://sec.example/NVDA" in p and "不要编造" in p
+    assert (
+        f"[{res.evidence[0].id}]" in p
+        and "https://sec.example/NVDA" in p
+        and "不要编造" in p
+    )
 
 
 def test_cite_ids_are_global_and_resolvable(retriever):
@@ -187,7 +242,11 @@ def test_cite_ids_are_global_and_resolvable(retriever):
     for e in a.evidence + b.evidence:
         assert by_id[e.id] == e.node_id
     got = retriever.get_evidence(a.evidence[0].id)
-    assert got is not None and got.node_id == a.evidence[0].node_id and got.text == a.evidence[0].text
+    assert (
+        got is not None
+        and got.node_id == a.evidence[0].node_id
+        and got.text == a.evidence[0].text
+    )
     assert retriever.get_evidence("[E99999]") is None
 
 

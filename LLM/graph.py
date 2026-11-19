@@ -4,6 +4,7 @@ from langgraph.checkpoint.memory import MemorySaver
 
 try:
     from config import get_settings as _get_settings
+
     _config = _get_settings()
 except Exception:
     _config = None
@@ -60,6 +61,7 @@ def emit_progress(event: dict) -> None:
         _t.add_done_callback(_background_tasks.discard)
     except RuntimeError:
         pass  # 无事件循环（CLI 同步场景），跳过进度
+
 
 load_dotenv()
 qianwen_api_key = os.getenv("QIANWEN_API_KEY")
@@ -132,8 +134,12 @@ class FinGraph:
         workflow.add_node("clarify_node", self._clarify)
         workflow.add_node("ALL", self._run_all_agents)  # 并行多 Agent
         workflow.add_node("voting", self._voting)  # 通用投票汇总
-        workflow.add_node("chat_node", self._chat)  # 闲聊/通用问题直接回复（不走分析流程）
-        workflow.add_node("sector_node", self._sector)  # 板块/市场问题（未指定个股）直接回答，不走澄清
+        workflow.add_node(
+            "chat_node", self._chat
+        )  # 闲聊/通用问题直接回复（不走分析流程）
+        workflow.add_node(
+            "sector_node", self._sector
+        )  # 板块/市场问题（未指定个股）直接回答，不走澄清
 
         workflow.set_entry_point("preprocess")
         workflow.add_edge("preprocess", "route")
@@ -202,7 +208,9 @@ class FinGraph:
                     HumanMessage(content=user_input),
                 ]
             )
-            answer = resp.content if isinstance(resp.content, str) else str(resp.content)
+            answer = (
+                resp.content if isinstance(resp.content, str) else str(resp.content)
+            )
         except Exception as e:
             print(f"│  ⚠️ 闲聊回复失败: {e}")
             answer = "你好！我是 FinGent，可以帮你分析 A 股和美股。直接告诉我股票名称或代码就可以开始～"
@@ -211,7 +219,8 @@ class FinGraph:
         return {"result": answer, "status": "completed"}
 
     _SECTOR_TECH_RE = re.compile(
-        r"科技|纳指|纳斯达克|美股|芯片|半导体|算力|人工智能|\bAI\b|大厂|英伟达|nvda", re.IGNORECASE
+        r"科技|纳指|纳斯达克|美股|芯片|半导体|算力|人工智能|\bAI\b|大厂|英伟达|nvda",
+        re.IGNORECASE,
     )
 
     async def _sector(self, state: GraphStatus) -> dict:
@@ -225,7 +234,9 @@ class FinGraph:
         context_text, stats = "", None
         if self._SECTOR_TECH_RE.search(user_input or ""):
             context_text, stats = await tech_market_context()
-        print(f"│  实时背景: {'有' if context_text else '无（数据源不可用，不编造数字）'}")
+        print(
+            f"│  实时背景: {'有' if context_text else '无（数据源不可用，不编造数字）'}"
+        )
 
         model = getattr(self.preprocessor, "model", None)
         if model is None:
@@ -233,8 +244,8 @@ class FinGraph:
 
         context_block = (
             f"【实时背景（仅此处数字可引用）】\n{context_text}\n"
-            if context_text else
-            "【实时背景】暂无可用数据。不要编造任何价格、涨跌或估值数字。\n"
+            if context_text
+            else "【实时背景】暂无可用数据。不要编造任何价格、涨跌或估值数字。\n"
         )
         system_prompt = (
             "你是 FinGent，一个 AI 股票分析助手。用户在问板块或市场层面的问题，没有指定具体股票。"
@@ -249,7 +260,9 @@ class FinGraph:
             resp = await model.ainvoke(
                 [SystemMessage(content=system_prompt), HumanMessage(content=user_input)]
             )
-            answer = resp.content if isinstance(resp.content, str) else str(resp.content)
+            answer = (
+                resp.content if isinstance(resp.content, str) else str(resp.content)
+            )
         except Exception as e:
             print(f"│  ⚠️ 板块回答失败: {e}")
             answer = self._sector_fallback_text(context_text)
@@ -527,8 +540,8 @@ class FinGraph:
             result_text = (
                 f"## 📊 {agent_name} 分析 - {result.get('symbol', stock)}\n\n"
                 f"**投票**: {result.get('vote', 'HOLD')} | "
-                f"**建议仓位**: {result.get('target_position_pct', 0.5)*100:.0f}% | "
-                f"**置信度**: {result.get('confidence', 0.5)*100:.0f}%\n\n"
+                f"**建议仓位**: {result.get('target_position_pct', 0.5) * 100:.0f}% | "
+                f"**置信度**: {result.get('confidence', 0.5) * 100:.0f}%\n\n"
                 f"**分析理由**:\n{result.get('reason', '暂无分析')}"
             )
         else:
@@ -591,7 +604,12 @@ class FinGraph:
         except Exception as e:
             print(f"│  ❌ {agent_name} 分析失败，已兜底为观望: {str(e)[:100]}")
             emit_progress(
-                {"stage": "agent_done", "agent": agent_name, "vote": "HOLD", "error": True}
+                {
+                    "stage": "agent_done",
+                    "agent": agent_name,
+                    "vote": "HOLD",
+                    "error": True,
+                }
             )
             return {
                 "symbol": stock,
@@ -629,7 +647,9 @@ class FinGraph:
         if citations is not None:
             parsed["citations"] = citations
             if citations.get("invalid"):
-                print(f"│  ⚠️ {agent_name} 引用了未检索到的证据编号: {citations['invalid']}")
+                print(
+                    f"│  ⚠️ {agent_name} 引用了未检索到的证据编号: {citations['invalid']}"
+                )
             emit_progress(
                 {
                     "stage": "citations",
@@ -690,7 +710,11 @@ class FinGraph:
         return (
             code
             if code
-            else symbols[0] if symbols else names[0] if names else "未知股票"
+            else symbols[0]
+            if symbols
+            else names[0]
+            if names
+            else "未知股票"
         )
 
     # -------------------------------------------------------------------------
@@ -862,7 +886,9 @@ class FinGraph:
         if self.memory_manager:
             try:
                 # 与反馈写入口径一致：客观权重(global) × 该用户的个人调整
-                loaded = await self.memory_manager.resolve_weights(voter_uid, agent_names)
+                loaded = await self.memory_manager.resolve_weights(
+                    voter_uid, agent_names
+                )
                 weights.update(loaded)
             except Exception as e:
                 print(f"│  ⚠️ 权重加载失败: {e}")
@@ -883,7 +909,7 @@ class FinGraph:
             conf = r.get("confidence", 0.75)
             print(
                 f"│  {name}: {vote} "
-                f"(仓位{pct*100:.0f}%, 置信度{conf*100:.0f}%, 权重{w:.2f})"
+                f"(仓位{pct * 100:.0f}%, 置信度{conf * 100:.0f}%, 权重{w:.2f})"
             )
             if vote in ("BUY", "STRONG_BUY"):
                 weighted_buy += w
@@ -917,7 +943,11 @@ class FinGraph:
             )
             target_pct = min(0.8, avg_target_pct * 1.2)
         elif norm_buy > majority_th and norm_sell == 0 and norm_reduce == 0:
-            final_vote, confidence, suggestion = "BUY", int(50 + norm_buy * 40), "加权多数看多，可考虑买入"
+            final_vote, confidence, suggestion = (
+                "BUY",
+                int(50 + norm_buy * 40),
+                "加权多数看多，可考虑买入",
+            )
             target_pct = avg_target_pct * 0.8
         elif norm_sell >= strong_th:
             final_vote, confidence, suggestion = (
@@ -927,7 +957,11 @@ class FinGraph:
             )
             target_pct = 0.0
         elif norm_sell > majority_th and norm_buy == 0:
-            final_vote, confidence, suggestion = "SELL", int(50 + norm_sell * 40), "加权多数看空，建议减仓"
+            final_vote, confidence, suggestion = (
+                "SELL",
+                int(50 + norm_sell * 40),
+                "加权多数看空，建议减仓",
+            )
             target_pct = 0.1
         elif norm_reduce > reduce_th and norm_buy == 0 and norm_sell == 0:
             final_vote, confidence, suggestion = (
@@ -937,11 +971,15 @@ class FinGraph:
             )
             target_pct = avg_target_pct * 0.5
         else:
-            final_vote, confidence, suggestion = "HOLD", int(30 + max(norm_buy, norm_sell, norm_hold) * 40), "加权分歧或观望，建议持有"
+            final_vote, confidence, suggestion = (
+                "HOLD",
+                int(30 + max(norm_buy, norm_sell, norm_hold) * 40),
+                "加权分歧或观望，建议持有",
+            )
             target_pct = max(0.3, min(0.5, avg_target_pct))
 
         print(
-            f"│  📊 最终决策: {final_vote} (置信度: {confidence}%, 目标仓位: {target_pct*100:.0f}%)"
+            f"│  📊 最终决策: {final_vote} (置信度: {confidence}%, 目标仓位: {target_pct * 100:.0f}%)"
         )
 
         # 构建各 Agent 详细决策
@@ -960,7 +998,11 @@ class FinGraph:
                     "confidence": result.get("confidence", 0.7),
                     "weight": w,
                     # 财报引用校验结果（仅当本 agent 调用过 search_filings）；前端据此渲染证据卡片
-                    **({"citations": result["citations"]} if result.get("citations") else {}),
+                    **(
+                        {"citations": result["citations"]}
+                        if result.get("citations")
+                        else {}
+                    ),
                 }
             )
             if result.get("tool_chain"):
@@ -971,8 +1013,8 @@ class FinGraph:
             result_parts.append(
                 f"### 🤖 {agent_name} (权重: {w:.2f})\n\n"
                 f"**投票**: {result.get('vote', 'HOLD')} | "
-                f"**建议仓位**: {result.get('target_position_pct', 0.5)*100:.0f}% | "
-                f"**置信度**: {result.get('confidence', 0.7)*100:.0f}%\n\n"
+                f"**建议仓位**: {result.get('target_position_pct', 0.5) * 100:.0f}% | "
+                f"**置信度**: {result.get('confidence', 0.7) * 100:.0f}%\n\n"
                 f"**分析理由**:\n{result.get('reason', '暂无分析')}"
             )
 
@@ -1000,7 +1042,7 @@ class FinGraph:
             f"---\n\n" + "\n\n---\n\n".join(result_parts) + f"\n\n---\n\n"
             f"### 🎯 最终加权投票结果\n\n"
             f"**综合决策**: {final_vote} (置信度: {confidence}%)  \n"
-            f"**建议仓位**: {target_pct*100:.0f}%  \n"
+            f"**建议仓位**: {target_pct * 100:.0f}%  \n"
             f"**操作建议**: {suggestion}"
         )
 
@@ -1047,7 +1089,9 @@ class FinGraph:
         """Graph 入口。progress_cb: 可选回调 async/sync fn(event: dict)，
         用于 SSE 实时推送执行阶段（preprocess/agent_start/agent_done/voting/chat…）。"""
         token = _progress_cb_var.set(progress_cb)
-        as_of_token = bind_as_of(as_of_from_input(user_input))  # 回测时点由系统强制，不依赖 LLM 传参
+        as_of_token = bind_as_of(
+            as_of_from_input(user_input)
+        )  # 回测时点由系统强制，不依赖 LLM 传参
         try:
             return await self._run_impl(user_input, thread_id, user_id, agents)
         finally:
@@ -1069,14 +1113,14 @@ class FinGraph:
             current_state
             and current_state.values.get("status") == "waiting_for_clarification"
         ):
-            print(f"\n{'='*60}")
+            print(f"\n{'=' * 60}")
             print(f"🔄 澄清回复后重新运行 | 输入: '{user_input}'")
-            print(f"{'='*60}")
+            print(f"{'=' * 60}")
             count = current_state.values.get("clarification_count", 0)
         else:
-            print(f"\n{'='*60}")
+            print(f"\n{'=' * 60}")
             print(f"🚀 开始运行 Graph | 输入: '{user_input}'")
-            print(f"{'='*60}")
+            print(f"{'=' * 60}")
             count = 0
 
         initial_state = {
@@ -1134,15 +1178,18 @@ class FinGraph:
                 agent_results = final_values.get("agent_results", {})
                 final_decision = final_values.get("final_decision") or {}
                 votes = {
-                    name: r.get("vote", "HOLD")
-                    for name, r in agent_results.items()
+                    name: r.get("vote", "HOLD") for name, r in agent_results.items()
                 }
                 # 单 Agent 分析没有 final_decision：从唯一投试点导出真实投票，
                 # 否则会被记成 HOLD，污染复盘/不一致检测/结果验证（review P2 已修，
                 # 与 Eval/reliability 的单 Agent 判定口径一致）
                 final_vote = final_decision.get("final_vote")
                 if not final_vote:
-                    final_vote = next(iter(votes.values()), "HOLD") if len(votes) == 1 else "HOLD"
+                    final_vote = (
+                        next(iter(votes.values()), "HOLD")
+                        if len(votes) == 1
+                        else "HOLD"
+                    )
                 user_id = final_values.get("user_id", "anonymous")
                 details = {
                     name: {
@@ -1173,9 +1220,9 @@ class FinGraph:
             except Exception as e:
                 print(f"│  ⚠️ L3 record failed: {e}")
 
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print("✅ Graph 运行完成")
-        print(f"{'='*60}")
+        print(f"{'=' * 60}")
         return final_values
 
     async def resume(
@@ -1196,7 +1243,10 @@ class FinGraph:
 
 def _create_test_agents(checkpointer, memory_manager=None):
     """统一构造测试 Agent 实例（注册表装配，含 DIY agent）"""
-    from LLM.registry import all_agents as _registry_all_agents, instantiate as _instantiate
+    from LLM.registry import (
+        all_agents as _registry_all_agents,
+        instantiate as _instantiate,
+    )
     from LLM.llm import create_chat_model
 
     model = create_chat_model(temperature=0.3)
@@ -1317,7 +1367,9 @@ def assemble_fin_graph(
     from LLM.registry import instantiate
 
     names = list(agent_names) if agent_names is not None else _registry_all_agents()
-    agents = {name: instantiate(name, llm, checkpointer, memory_manager) for name in names}
+    agents = {
+        name: instantiate(name, llm, checkpointer, memory_manager) for name in names
+    }
     return FinGraph(
         preprocessor=Preprocessor(llm, checkpointer),
         router=Router(),

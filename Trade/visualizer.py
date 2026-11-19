@@ -363,7 +363,7 @@ def visualize_backtest_cli(
     # 提取交易和信号
     daily_records, trades = extract_trades_and_signals(records)
     print(
-        f"识别到 {len(trades)} 笔交易 ({len([t for t in trades if t.type=='buy'])} 买 / {len([t for t in trades if t.type=='sell'])} 卖)"
+        f"识别到 {len(trades)} 笔交易 ({len([t for t in trades if t.type == 'buy'])} 买 / {len([t for t in trades if t.type == 'sell'])} 卖)"
     )
 
     # 生成图表

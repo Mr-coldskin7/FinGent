@@ -45,6 +45,7 @@ class InfoService:
         """
         try:
             from config import get_settings
+
             _settings = get_settings()
             if cache_ttl is None:
                 cache_ttl = _settings.cache_default_ttl
@@ -59,7 +60,9 @@ class InfoService:
                 self.cache = CacheManager(default_ttl=cache_ttl)
         except Exception:
             # 配置读取失败时退回默认 300（与 CACHE_DEFAULT_TTL 默认值一致）
-            self.cache = CacheManager(default_ttl=cache_ttl if cache_ttl is not None else 300)
+            self.cache = CacheManager(
+                default_ttl=cache_ttl if cache_ttl is not None else 300
+            )
 
     async def fetch(
         self,

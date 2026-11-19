@@ -52,7 +52,9 @@ def parse_chart(symbol: str, payload: dict[str, Any]) -> Optional[dict[str, Any]
         gmtoffset = int(meta.get("gmtoffset") or 0)
         market_time = meta.get("regularMarketTime")
         last_ts = bars[-1][0]
-        if market_time is not None and _local_date(last_ts, gmtoffset) == _local_date(int(market_time), gmtoffset):
+        if market_time is not None and _local_date(last_ts, gmtoffset) == _local_date(
+            int(market_time), gmtoffset
+        ):
             prev_candidates = bars[:-1]
         else:
             prev_candidates = bars
@@ -79,7 +81,9 @@ def parse_chart(symbol: str, payload: dict[str, Any]) -> Optional[dict[str, Any]
         return None
 
 
-async def _fetch_one(client: httpx.AsyncClient, sem: asyncio.Semaphore, symbol: str, days: int) -> Optional[dict]:
+async def _fetch_one(
+    client: httpx.AsyncClient, sem: asyncio.Semaphore, symbol: str, days: int
+) -> Optional[dict]:
     async with sem:
         try:
             r = await client.get(
@@ -94,11 +98,15 @@ async def _fetch_one(client: httpx.AsyncClient, sem: asyncio.Semaphore, symbol: 
             return None
 
 
-async def fetch_us_quotes(symbols: Iterable[str], days: int = 7, timeout: float = 10.0) -> list[dict]:
+async def fetch_us_quotes(
+    symbols: Iterable[str], days: int = 7, timeout: float = 10.0
+) -> list[dict]:
     """并发拉取多只美股，返回解析成功的行情列表（按原顺序，失败的跳过）。"""
     sem = asyncio.Semaphore(_CONCURRENCY)
     async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
-        results = await asyncio.gather(*(_fetch_one(client, sem, s, days) for s in symbols))
+        results = await asyncio.gather(
+            *(_fetch_one(client, sem, s, days) for s in symbols)
+        )
     return [r for r in results if r]
 
 
@@ -120,18 +128,32 @@ def parse_history(payload: dict[str, Any]) -> list[dict[str, Any]]:
         for ts, o, c in zip(timestamps, opens, closes):
             if o is None or c is None:
                 continue
-            bars.append({"date": _local_date(int(ts), gmtoffset), "open": float(o), "close": float(c)})
+            bars.append(
+                {
+                    "date": _local_date(int(ts), gmtoffset),
+                    "open": float(o),
+                    "close": float(c),
+                }
+            )
         return sorted(bars, key=lambda b: b["date"])
     except (TypeError, ValueError, KeyError, IndexError):
         return []
 
 
-async def fetch_daily_bars(symbol: str, start: date, end: date, timeout: float = 15.0) -> list[dict[str, Any]]:
+async def fetch_daily_bars(
+    symbol: str, start: date, end: date, timeout: float = 15.0
+) -> list[dict[str, Any]]:
     """拉取 [start, end] 的日线（Yahoo 直连）。失败返回空列表，由上层判定为"待验证"。"""
-    p1 = int(datetime(start.year, start.month, start.day, tzinfo=timezone.utc).timestamp())
+    p1 = int(
+        datetime(start.year, start.month, start.day, tzinfo=timezone.utc).timestamp()
+    )
     # period2 是开区间：end 当日 00:00 的时间戳会把末日 K 线排除在外，
     # 末端恰好落在出場日附近的记录会多一轮“待验证”（review P3 已修）
-    p2 = int(datetime(end.year, end.month, end.day, tzinfo=timezone.utc).timestamp()) + 86_400 - 1
+    p2 = (
+        int(datetime(end.year, end.month, end.day, tzinfo=timezone.utc).timestamp())
+        + 86_400
+        - 1
+    )
     async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
         try:
             r = await client.get(

@@ -43,9 +43,12 @@ class Preprocessor(Agent):
             _agent_catalog = list(_registry_all_agents().items())
         except Exception:
             _agent_catalog = []
-        agents_section = "\n".join(
-            f'- "{name}": {info.description}' for name, info in _agent_catalog
-        ) or "- （无可用 agent）"
+        agents_section = (
+            "\n".join(
+                f'- "{name}": {info.description}' for name, info in _agent_catalog
+            )
+            or "- （无可用 agent）"
+        )
 
         system_prompt = (
             "You are a financial query parser. Convert user questions to structured JSON.\n\n"
@@ -84,9 +87,7 @@ class Preprocessor(Agent):
             '5. "agent_selection": pick 1-2 most relevant agents from the list below based on the user intent. Empty [] if not applicable. MUST use exact names from the list. Always also output "agent_selection_reason": one short Chinese sentence (<=40 chars) explaining the choice; use "" when agent_selection is [].\n'
             '6. intent="CHAT" for greetings/thanks/capability questions/general conversation NOT about analyzing a specific stock or the market. entities empty, clarification null.\n'
             "7. Return ONLY valid JSON, no markdown, no explanations\n\n"
-            "## Available Agents (semantic selection)\n"
-            + agents_section
-            + "\n\n"
+            "## Available Agents (semantic selection)\n" + agents_section + "\n\n"
             "## Examples\n"
             'Input: "达子今天股价多少"\n'
             f'Output: {{"status":"ready","intent":{{"type":"MARKET_DATA"}},"entities":{{"symbols":["NVDA"],"names":["英伟达"]}},"time_range":{{"start":"{current_date}","end":"{current_date}"}},"original_input":"达子今天股价多少","clarification":null}}\n\n'
