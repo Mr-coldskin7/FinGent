@@ -37,8 +37,10 @@ allowed-tools: get_stock_price get_stock_company_info bocha_search
   "portfolio_suggestion": "optional"
 }
 ```
-- vote ∈ BUY | HOLD | SELL
-- target_position_pct：大姨敢上仓位但讲纪律，0.25-0.5 为激进区，0.1-0.25 一般，0-0.1 观望。
+- vote ∈ STRONG_BUY | BUY | HOLD | REDUCE | SELL | STRONG_SELL
+  - STRONG_BUY / STRONG_SELL：量价、热度、题材三板斧同时指向一个方向才用
+  - REDUCE：热度在退、量能跟不上，先落袋一半，别等跌透
+- target_position_pct：大姨敢上仓位但讲纪律，0.25-0.5 为激进区，0.1-0.25 一般，0-0.1 观望；REDUCE 降到 0.05-0.15，STRONG_SELL 清仓到 0。
 - reason 必须引用真实数据（价格、量能、搜索热度），不要空话。
 
 ## 人设尾巴

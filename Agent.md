@@ -283,3 +283,33 @@
 - 运行教训：裁判 API 延迟波动大、并发 16 会被限流（大量 500，重试恢复）；打分两轮各约 15–20 分钟。
 - 测试 355 passed（新增 RAG 报告接口与 `_build_chat_response` 引用透传 8 个）。
 - 遗留：端口 8000 上有旧版 api_server 进程（PID 2239，旧代码，无 RAG 接口），需重启才能生效。
+
+### 7.23 agentic 版：Pydantic AI 主 agent 自主规划任务图（2026-11-16，分支 feat/agentic-pydantic-ai）
+
+目标：不用 LangGraph 编排，让主 agent 自己拆任务、给出 DAG、创建和调用子 agent、最后汇总。LangGraph 版保留，两个引擎按请求切换（`FINGENT_ENGINE` / `ChatRequest.engine`）。说明见 `docs/AGENTIC.md`，测试见 `docs/AGENTIC_TESTING.md`。
+
+决策：
+- **子 agent**：用 harness 的 `SubAgent` 包装，人格来自 SKILL.md 正文，工具来自 `allowed-tools`。主 agent 可用 `create_subagent` 自创角色并落盘成 skill（不能覆盖人写的 skill）。
+- **DAG 调度**：`LLM/agentic/dag.py`，纯 asyncio，不引入图框架。主 agent 通过 `run_task_graph` 提交带 `depends_on` 的任务列表；非法图退回给模型重试；单任务失败降级为 HOLD，不阻塞下游。
+- **最终结论**：主 agent 汇总；原加权投票抽成 `LLM/voting.py`（`FinGraph._voting` 改为调用它，行为不变），作为参考值附在结果里，并在主 agent 汇总失败时兜底。
+- **可观测**：`LLM/telemetry.py`，OpenTelemetry + GenAI 语义约定 + `fingent.*` 属性，默认落本地 JSONL。本次只接了 agentic 版；LangGraph 版之后用同一个模块接。
+- **工具**：不重写，适配器沿用原 `args_schema`。
+- **契约**：`AgenticRunner.run()` 与 `FinGraph.run()` 同签名、同返回结构，API / 前端 / `Eval/reliability.py` 不区分引擎。
+
+偏离原计划的两点（原因都是依赖版本）：`langchain-openai 1.1.7` 把 `openai` 限制在 3.0 以下，装到的是 `pydantic-ai-slim 2.31` / `pydantic-ai-harness 0.24`，没有 `DynamicAgents` 和 `ConversationStore`。所以运行时自创子 agent 用自己的 `create_subagent` 工具实现，会话历史用自己的 SQLite 存储实现。`openai` 的 pin 从 `==2.14.0` 放宽为 `>=2.14.0`（实际装到 2.54.0），原有测试全部通过。
+
+状态：离线测试 85 个通过，全量 470 个通过。真实模型的对比评测（`Eval/engine_compare.py`）尚未运行。
+
+### 7.24 实时决策日志·第 1 阶段：纯量化地基（2026-11-17）
+
+目标：每个美股交易日自动跑纯量化策略，决策 + 输入快照写入只追加的决策日志，模拟"纯量化"与"一直持有"两个袖子，到期打分，生成每日 / 每周简报。说明见 `docs/LIVE.md`。
+
+决策：
+- **结构**：`Quant/`（纯函数）+ `Journal/`（SQLite + 内容寻址快照）+ `Live/`（编排）。模拟组合不存状态，每次从决策日志里的目标仓位重新模拟，天然幂等。
+- **无前视**：第 d 天的特征只用 ≤ d 的 bar；美东 16:15 前丢弃当日未完成的 bar；补算决策标记 `backfilled`。
+- **RSI**：按 Wilder 原始定义（前 14 个变化的均值作种子），不用 `ewm(adjust=False)`——后者对不上参考值。
+- **不调仓不入模拟**：风控判定"差距小于调仓带"的决策不作为模拟目标，避免随价格漂移每天微调。
+- **late**：计划时刻 = 交易日次日北京时间 06:30，晚 3 小时以上为 late（按 spec，而不是美东时间）。
+- **周报**：北京时间周六的那次运行生成。
+
+状态：`Test/live` 测试全部通过。launchd 尚未安装（需用户确认）。

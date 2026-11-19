@@ -29,6 +29,7 @@ import re
 import contextvars
 
 from RAG.point_in_time import as_of_from_input, bind_as_of, reset_as_of
+from LLM.voting import vote_thresholds, weighted_vote
 
 # ── 执行进度推送（SSE 用）：contextvar 保证并发请求之间互不串扰 ──
 _progress_cb_var: contextvars.ContextVar = contextvars.ContextVar(
@@ -893,90 +894,19 @@ class FinGraph:
             except Exception as e:
                 print(f"│  ⚠️ 权重加载失败: {e}")
 
-        # 加权投票统计
-        weighted_buy = 0.0
-        weighted_sell = 0.0
-        weighted_reduce = 0.0
-        weighted_hold = 0.0
-        weighted_target_pct = 0.0
-        total_weight = 0.0
-
+        # 加权投票统计（纯函数见 LLM/voting.py，与 agentic 版共用）
         print(f"│  股票: {symbol}")
         for name, r in agent_results.items():
-            w = weights.get(name, 1.0)
-            vote = r.get("vote", "HOLD")
-            pct = r.get("target_position_pct", 0.5)
-            conf = r.get("confidence", 0.75)
             print(
-                f"│  {name}: {vote} "
-                f"(仓位{pct * 100:.0f}%, 置信度{conf * 100:.0f}%, 权重{w:.2f})"
+                f"│  {name}: {r.get('vote', 'HOLD')} "
+                f"(仓位{r.get('target_position_pct', 0.5) * 100:.0f}%, "
+                f"置信度{r.get('confidence', 0.75) * 100:.0f}%, 权重{weights.get(name, 1.0):.2f})"
             )
-            if vote in ("BUY", "STRONG_BUY"):
-                weighted_buy += w
-            elif vote in ("SELL", "STRONG_SELL"):
-                weighted_sell += w
-            elif vote == "REDUCE":
-                weighted_reduce += w
-            else:
-                weighted_hold += w
-            weighted_target_pct += pct * w
-            total_weight += w
-
-        # 归一化
-        norm_buy = weighted_buy / total_weight if total_weight else 0
-        norm_sell = weighted_sell / total_weight if total_weight else 0
-        norm_reduce = weighted_reduce / total_weight if total_weight else 0
-        norm_hold = weighted_hold / total_weight if total_weight else 0
-        avg_target_pct = weighted_target_pct / total_weight if total_weight else 0.4
-
-        # 决策阈值（可配置）
-        strong_th = _config.vote_strong_threshold if _config else 0.75
-        majority_th = _config.vote_majority_threshold if _config else 0.4
-        reduce_th = _config.vote_reduce_threshold if _config else 0.4
-
-        # 决策逻辑
-        if norm_buy >= strong_th:
-            final_vote, confidence, suggestion = (
-                "STRONG_BUY",
-                int(70 + norm_buy * 30),
-                "加权全体看多，建议大胆买入",
-            )
-            target_pct = min(0.8, avg_target_pct * 1.2)
-        elif norm_buy > majority_th and norm_sell == 0 and norm_reduce == 0:
-            final_vote, confidence, suggestion = (
-                "BUY",
-                int(50 + norm_buy * 40),
-                "加权多数看多，可考虑买入",
-            )
-            target_pct = avg_target_pct * 0.8
-        elif norm_sell >= strong_th:
-            final_vote, confidence, suggestion = (
-                "STRONG_SELL",
-                int(70 + norm_sell * 30),
-                "加权全体看空，建议果断卖出",
-            )
-            target_pct = 0.0
-        elif norm_sell > majority_th and norm_buy == 0:
-            final_vote, confidence, suggestion = (
-                "SELL",
-                int(50 + norm_sell * 40),
-                "加权多数看空，建议减仓",
-            )
-            target_pct = 0.1
-        elif norm_reduce > reduce_th and norm_buy == 0 and norm_sell == 0:
-            final_vote, confidence, suggestion = (
-                "REDUCE",
-                int(40 + norm_reduce * 40),
-                "加权风险指标提示减仓，建议降低仓位",
-            )
-            target_pct = avg_target_pct * 0.5
-        else:
-            final_vote, confidence, suggestion = (
-                "HOLD",
-                int(30 + max(norm_buy, norm_sell, norm_hold) * 40),
-                "加权分歧或观望，建议持有",
-            )
-            target_pct = max(0.3, min(0.5, avg_target_pct))
+        tally = weighted_vote(agent_results, weights, **vote_thresholds(_config))
+        final_vote = tally["final_vote"]
+        confidence = tally["confidence"]
+        suggestion = tally["suggestion"]
+        target_pct = tally["target_pct"]
 
         print(
             f"│  📊 最终决策: {final_vote} (置信度: {confidence}%, 目标仓位: {target_pct * 100:.0f}%)"

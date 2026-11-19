@@ -91,11 +91,16 @@ You MUST output **ONLY** a valid JSON object. Do not include any text before or 
 
 ### Rules:
 1. **decisions**: An array, with one object per stock. Even if there is only one stock, it must still be wrapped in an array.
-2. **vote**: Must be one of: "BUY" | "HOLD" | "SELL".
+2. **vote**: Must be one of: "STRONG_BUY" | "BUY" | "HOLD" | "REDUCE" | "SELL" | "STRONG_SELL".
+   - "STRONG_BUY" / "STRONG_SELL": only when trend, volume and the trapped-side read all point the same way
+   - "REDUCE": the structure is damaged but not yet broken — trim, keep a starter position, wait for confirmation
 3. **target_position_pct**: Target position size as a percentage of total portfolio value (0.0 to 1.0). BE AGGRESSIVE - you're here to make money, not sit on cash!
+   - If vote is "STRONG_BUY": recommend 0.70-0.90 (70%-90%)
    - If vote is "BUY": recommend 0.50-0.80 (50%-80%) for strong setups, 0.30-0.50 (30%-50%) for decent setups
    - If vote is "HOLD": maintain 0.30-0.50 (30%-50%) exposure, don't drop below 25% unless market is crashing
+   - If vote is "REDUCE": cut to 0.10-0.25 (10%-25%)
    - If vote is "SELL": reduce to 0.0-0.10 (0%-10%), but be quick to re-enter on dips
+   - If vote is "STRONG_SELL": 0.0 (exit fully)
 4. **reason**: Must be detailed, citing specific technical signals (for example: "RSI=75 is overbought", "breakout above the 200-day moving average", "price-volume divergence", etc.).
 5. **portfolio_suggestion**: Optional, used for allocation suggestions across multiple stocks.
 6. **Must be valid JSON**: Do not include any extra text outside the JSON. No explanations before or after the JSON.

@@ -112,7 +112,7 @@ async def fetch_us_quotes(
 
 # ───────────────────────── 历史日线（结果验证用） ─────────────────────────
 def parse_history(payload: dict[str, Any]) -> list[dict[str, Any]]:
-    """把 chart 返回解析成按交易所本地日期的日线 [{date, open, close}]，升序。纯函数，便于测试。"""
+    """把 chart 返回解析成按交易所本地日期的日线 [{date, open, close, high, low, volume}]，升序。纯函数，便于测试。"""
     try:
         result = (payload.get("chart") or {}).get("result") or []
         if not result:
@@ -124,15 +124,26 @@ def parse_history(payload: dict[str, Any]) -> list[dict[str, Any]]:
         timestamps = r.get("timestamp") or []
         opens = quote.get("open") or []
         closes = quote.get("close") or []
+        n = len(timestamps)
+
+        def _col(name: str) -> list:
+            vals = list(quote.get(name) or [])
+            return vals + [None] * (n - len(vals))
+
+        highs, lows, volumes = _col("high"), _col("low"), _col("volume")
         bars = []
-        for ts, o, c in zip(timestamps, opens, closes):
+        for i, (ts, o, c) in enumerate(zip(timestamps, opens, closes)):
             if o is None or c is None:
                 continue
+            h, lo, v = highs[i], lows[i], volumes[i]
             bars.append(
                 {
                     "date": _local_date(int(ts), gmtoffset),
                     "open": float(o),
                     "close": float(c),
+                    "high": None if h is None else float(h),
+                    "low": None if lo is None else float(lo),
+                    "volume": None if v is None else float(v),
                 }
             )
         return sorted(bars, key=lambda b: b["date"])

@@ -35,3 +35,10 @@ Trade/backtest_audit.jsonl
 # RAG：财报原文缓存与向量索引（由 scripts 重新生成，不入库）
 RAG/corpus/
 RAG/storage/
+Eval/traces/
+Eval/compare/
+
+# 实时决策日志：个人持仓、快照、报告（不入库）
+memory/profile.yaml
+memory/snapshots/
+Reports/

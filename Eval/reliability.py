@@ -283,6 +283,7 @@ async def run_once(
         "result_preview": str((result or {}).get("result") or "")[:200],
         "agents": _agent_summary((result or {}).get("agent_results") or {}),
         "eval": ev,
+        "engine_extra": engine_extra(result or {}),
     }
 
     for e in events:
@@ -298,6 +299,34 @@ async def run_once(
     )
     trace_fp.flush()
     return record
+
+
+def engine_extra(result: Dict[str, Any]) -> Dict[str, Any]:
+    """引擎相关的可对比信息（纯函数）。LangGraph 版没有任务图 / 参考投票，对应字段为 None。"""
+    fd = result.get("final_decision") or {}
+    dag = (result.get("route_info") or {}).get("dag") or {}
+    tasks = dag.get("tasks") or []
+    depth: Dict[str, int] = {}
+    for t in tasks:  # 任务按提交顺序记录；同一张图内上游一定先出现或在本图内可解析
+        key = (t.get("graph"), t["id"])
+        deps = [depth.get((t.get("graph"), d), 1) for d in t.get("depends_on") or []]
+        depth[key] = 1 + max(deps) if deps else 1
+    usage = result.get("usage") or {}
+    reference = fd.get("reference_vote") or {}
+    return {
+        "engine": result.get("engine", "langgraph"),
+        "decision_source": fd.get("source"),
+        "reference_vote": reference.get("final_vote"),
+        "agrees_with_reference": fd.get("agrees_with_reference"),
+        "dag_graphs": dag.get("graphs"),
+        "dag_tasks": len(tasks) if dag else None,
+        "dag_layers": max(depth.values()) if depth else (0 if dag else None),
+        "dag_roles": [t["agent"] for t in tasks],
+        "created_agents": [a["name"] for a in dag.get("created_agents") or []],
+        "llm_requests": usage.get("requests"),
+        "input_tokens": usage.get("input_tokens"),
+        "output_tokens": usage.get("output_tokens"),
+    }
 
 
 def _agent_summary(agent_results: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
@@ -398,8 +427,23 @@ def load_cases(path: Path, only: Optional[List[str]] = None) -> List[Dict[str, A
     return cases
 
 
-def build_graph():
-    """复用 main.create_fin_graph，但关闭 L3 记忆写入，避免评测数据污染用户记忆。"""
+def build_graph(engine: str = "langgraph"):
+    """构造被测执行器，并关闭 L3 记忆写入，避免评测数据污染用户记忆。
+
+    engine=langgraph 复用 main.create_fin_graph；engine=agentic 用 Pydantic AI 版
+    （会话历史只放内存）。两者 run() 签名与返回结构一致，后面的评测逻辑不区分。
+    """
+    if engine == "agentic":
+        from LLM.agentic import assemble_agentic_runner
+        from LLM.agentic.store import InMemoryMessageStore
+
+        # 评测不落盘自创角色，避免污染 skills 目录
+        return assemble_agentic_runner(
+            store=InMemoryMessageStore(), persist_skills=False
+        )
+    if engine != "langgraph":
+        raise ValueError(f"未知 engine: {engine}")
+
     from main import create_fin_graph  # 延迟导入：仅 CLI 需要真实模型
 
     graph = create_fin_graph()
@@ -503,6 +547,12 @@ def main(argv: Optional[List[str]] = None) -> None:
         default=None,
         help="只渲染已有的 trace.jsonl 时间线，不运行",
     )
+    parser.add_argument(
+        "--engine",
+        choices=["langgraph", "agentic"],
+        default="langgraph",
+        help="被测编排引擎",
+    )
     args = parser.parse_args(argv)
 
     if args.show:
@@ -520,13 +570,14 @@ def main(argv: Optional[List[str]] = None) -> None:
     out_dir = args.out / stamp
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    graph = build_graph()
+    graph = build_graph(args.engine)
     report = asyncio.run(
         run_suite(
             graph, cases, args.k, out_dir / "trace.jsonl", out_dir / "run_log.jsonl"
         )
     )
     report["cases_file"] = str(args.cases)
+    report["engine"] = args.engine
 
     (out_dir / "report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2, default=str), encoding="utf-8"

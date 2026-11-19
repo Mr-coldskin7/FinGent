@@ -90,6 +90,23 @@ class Settings(BaseSettings):
     vote_majority_threshold: float = Field(default=0.4, alias="VOTE_MAJORITY_THRESHOLD")
     vote_reduce_threshold: float = Field(default=0.4, alias="VOTE_REDUCE_THRESHOLD")
 
+    # ── 编排引擎 ─────────────────────────────────────────────────────
+    # langgraph: 固定拓扑的 LangGraph 版（默认）；agentic: Pydantic AI 主 agent 自主规划任务图。
+    # 单次请求可用 ChatRequest.engine 覆盖。
+    fingent_engine: str = Field(default="langgraph", alias="FINGENT_ENGINE")
+    # agentic 版：主 agent 自创的角色是否落盘为 LLM/skills/<name>/SKILL.md
+    agentic_persist_skills: bool = Field(
+        default=True, alias="FINGENT_AGENTIC_PERSIST_SKILLS"
+    )
+    # agentic 版：任务图里同时运行的子 agent 上限
+    agentic_max_concurrency: int = Field(
+        default=4, alias="FINGENT_AGENTIC_MAX_CONCURRENCY"
+    )
+    # agentic 版：是否保留模型的推理过程（thinking / CoT）。默认开：推理过程是判断结论是否
+    # 靠谱的重要依据。代价是慢——实测一次多 agent 分析约 2/3 的输出 token 是推理，耗时约翻倍；
+    # 只想要速度（如演示）时可设为 false。关闭目前只对 deepseek 系列模型生效。
+    agentic_thinking: bool = Field(default=True, alias="FINGENT_AGENTIC_THINKING")
+
     # ── 服务器 ───────────────────────────────────────────────────────
     api_host: str = Field(default="127.0.0.1", alias="API_HOST")
     api_port: int = Field(default=8000, alias="API_PORT")

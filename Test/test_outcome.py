@@ -250,3 +250,34 @@ def test_objective_weight_follows_hit_rate(tmp_path):
         round(1 + 2 * (0 - 1 / 3), 4), abs=1e-3
     )
     assert asyncio.run(mm.resolve_weights("u", ["BAD"]))["BAD"] < 0.5
+
+
+def test_parse_history_includes_high_low_volume():
+    ts = [
+        int(datetime(2026, 10, d, 13, 30, tzinfo=timezone.utc).timestamp())
+        for d in (14, 15, 16)
+    ]
+    payload = {
+        "chart": {
+            "result": [
+                {
+                    "meta": {"gmtoffset": -4 * 3600},
+                    "timestamp": ts,
+                    "indicators": {
+                        "quote": [
+                            {
+                                "open": [1.0, 2.0, 3.0],
+                                "close": [1.5, 2.0, 3.5],
+                                "high": [2.0, 2.5, 4.0],
+                                "low": [0.5, 1.5, 2.5],
+                                "volume": [100, 200, None],
+                            }
+                        ]
+                    },
+                }
+            ]
+        }
+    }
+    bars = parse_history(payload)
+    assert bars[0]["high"] == 2.0 and bars[0]["low"] == 0.5 and bars[0]["volume"] == 100
+    assert bars[2]["volume"] is None

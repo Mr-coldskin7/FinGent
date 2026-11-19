@@ -69,6 +69,44 @@ def build_fin_graph(model_config: ModelConfig) -> FinGraph:
 fin_graph = build_fin_graph(get_model_config())
 _graph_lock = asyncio.Lock()
 
+# ── agentic 引擎（Pydantic AI）：首次使用时才构建；模型配置变更后置空重建 ──
+ENGINES = ("langgraph", "agentic")
+_agentic_runner = None
+
+
+def build_agentic_runner(model_config: ModelConfig):
+    from LLM.agentic import assemble_agentic_runner
+    from LLM.agentic.model import create_agentic_model
+
+    model = create_agentic_model(
+        api_key=model_config.api_key,
+        base_url=model_config.base_url,
+        model_name=model_config.model_name,
+        temperature=model_config.temperature,
+    )
+    return assemble_agentic_runner(model, memory_manager)
+
+
+def resolve_engine(requested: Optional[str]) -> str:
+    """请求级 engine > FINGENT_ENGINE > langgraph；非法值抛 ValueError。"""
+    engine = (requested or settings.fingent_engine or "langgraph").strip().lower()
+    if engine not in ENGINES:
+        raise ValueError(f"未知 engine: {engine}（可选: {', '.join(ENGINES)}）")
+    return engine
+
+
+async def pick_runner(requested: Optional[str]):
+    """按 engine 取执行器；两者的 run() 签名和返回结构一致。"""
+    global _agentic_runner
+
+    engine = resolve_engine(requested)
+    async with _graph_lock:
+        if engine == "langgraph":
+            return fin_graph
+        if _agentic_runner is None:
+            _agentic_runner = build_agentic_runner(get_model_config())
+        return _agentic_runner
+
 
 # 注册关闭钩子（程序退出时清理）
 import atexit
@@ -135,6 +173,7 @@ class ChatRequest(BaseModel):
     agents: Optional[List[str]] = (
         None  # 显式指定参与分析的 agent（注册表名）；缺省=语义选择
     )
+    engine: Optional[str] = None  # langgraph | agentic；缺省取 FINGENT_ENGINE
 
 
 class FeedbackRequest(BaseModel):
@@ -359,6 +398,8 @@ def _build_chat_response(result: dict, thread_id: str) -> dict:
         response["selected_agents"] = result["selected_agents"]
     if result.get("route_info"):
         response["route_info"] = result["route_info"]
+    if result.get("engine"):
+        response["engine"] = result["engine"]
     # 单 agent 模式下 decisions 不存在，引用结果从 agent_results 取（多 agent 模式已写入 decisions[i].citations）
     citations = {
         name: r["citations"]
@@ -380,8 +421,7 @@ async def chat(req: ChatRequest):
     )
 
     try:
-        async with _graph_lock:
-            current_graph = fin_graph
+        current_graph = await pick_runner(req.engine)
         result = await asyncio.wait_for(
             current_graph.run(
                 req.user_input, thread_id, user_id=req.user_id, agents=req.agents
@@ -421,8 +461,7 @@ async def chat_stream(req: ChatRequest):
 
     async def run_graph():
         try:
-            async with _graph_lock:
-                current_graph = fin_graph
+            current_graph = await pick_runner(req.engine)
             result = await asyncio.wait_for(
                 current_graph.run(
                     req.user_input,
@@ -552,7 +591,7 @@ async def get_model_config_api():
 @app.put("/api/v1/model/config")
 async def update_model_config_api(req: ModelConfigRequest):
     """更新模型配置并重建 FinGraph"""
-    global fin_graph
+    global fin_graph, _agentic_runner
 
     current = get_model_config()
 
@@ -587,6 +626,7 @@ async def update_model_config_api(req: ModelConfigRequest):
     try:
         async with _graph_lock:
             fin_graph = build_fin_graph(new_config)
+            _agentic_runner = None  # 下次请求按新模型配置重建
         update_model_config(new_config)
         return {
             "success": True,
@@ -623,12 +663,13 @@ async def test_model_connection(req: ModelTestRequest):
 @app.post("/api/v1/model/reset")
 async def reset_model_config_api():
     """重置为 .env 默认配置"""
-    global fin_graph
+    global fin_graph, _agentic_runner
 
     try:
         default_config = reset_model_config()
         async with _graph_lock:
             fin_graph = build_fin_graph(default_config)
+            _agentic_runner = None  # 下次请求按新模型配置重建
         return {
             "success": True,
             "message": "已恢复默认配置",

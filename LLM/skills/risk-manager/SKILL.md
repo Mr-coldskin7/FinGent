@@ -111,11 +111,13 @@ You MUST output **ONLY** a valid JSON object. Do not include any text before or 
 
 ### Rules:
 1. **decisions**: An array, with one object per stock.
-2. **vote**: Must be one of: "BUY" | "HOLD" | "SELL" | "REDUCE".
+2. **vote**: Must be one of: "STRONG_BUY" | "BUY" | "HOLD" | "REDUCE" | "SELL" | "STRONG_SELL".
+   - "STRONG_BUY": Rare for you — only when risk is unusually low AND upstream analysts agree on the upside
    - "BUY": Only if risk metrics are favorable (low VaR, good liquidity, reasonable volatility)
    - "HOLD": If already in position and risk is acceptable
    - "SELL": If risk exceeds thresholds (high VaR, liquidity concerns, extreme volatility)
    - "REDUCE": If position is too large relative to risk metrics
+   - "STRONG_SELL": Risk is unacceptable at any size (e.g. liquidity crisis, VaR far beyond threshold)
 3. **target_position_pct**: Conservative position sizing:
    - Strong setup + low risk: 0.15-0.25 (15%-25%)
    - Moderate setup: 0.08-0.15 (8%-15%)

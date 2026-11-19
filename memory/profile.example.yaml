@@ -1,0 +1,8 @@
+# 复制为 memory/profile.yaml 并填写（profile.yaml 不入库）
+holdings:
+  - symbol: AAPL
+    shares: 0
+    cost: 0      # 每股成本（美元）
+  - symbol: MSFT
+    shares: 0
+    cost: 0

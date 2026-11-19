@@ -1,0 +1,13 @@
+# 实时运行配置（不含个人信息；持仓写在 memory/profile.yaml，不入库）
+universe: [NVDA, SKHY, AMD, AVGO, TSM, MU, ASML, AMAT, LRCX, KLAC, MRVL, ARM, QCOM, INTC]
+market_ref: SPY        # 大盘过滤（MA200）
+sector_ref: SMH        # 行业参考
+score_benchmark: ^GSPC # 打分超额收益基准
+lookback_days: 420     # 拉取的日历日数（覆盖 252 个交易日特征）
+late_hours: 3          # 晚于北京时间 06:30 超过该小时数 → late
+backfill_max_days: 10  # 补跑最多回溯的交易日数
+paths:
+  journal_db: memory/journal.db
+  snapshot_dir: memory/snapshots
+  reports_dir: Reports
+params: {}             # 覆盖 Quant.params.QuantParams 默认值；改动会改变策略版本号
