@@ -14,6 +14,7 @@ import json
 import re
 import time
 from datetime import datetime
+from typing import Any, cast
 
 from Eval.rag_eval import EVAL_DIR
 from Eval.rag_answer_eval import build_judge
@@ -69,7 +70,7 @@ def _invoke_with_retry(llm, msgs, tries: int = 8):
         except Exception as e:  # 5xx / 网络
             last = e
             time.sleep(6 * (i + 1))
-    raise last
+    raise last or RuntimeError("tries 必须 >= 1")
 
 
 def generate(rows, prompt: str, llm):
@@ -115,7 +116,7 @@ def score(
         for r in rows
     ]
     res = evaluate(
-        EvaluationDataset(samples=samples),
+        EvaluationDataset(samples=cast(Any, samples)),
         metrics=[ResponseRelevancy(), Faithfulness()],
         llm=llm,
         embeddings=emb,

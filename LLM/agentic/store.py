@@ -106,7 +106,7 @@ class SqliteMessageStore:
             )
             rows = await cur.fetchall()
         out: List[ModelMessage] = []
-        for (blob,) in reversed(rows):
+        for (blob,) in reversed(list(rows)):
             out.extend(ModelMessagesTypeAdapter.validate_json(blob))
         return out
 

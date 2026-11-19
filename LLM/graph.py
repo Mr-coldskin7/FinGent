@@ -1,4 +1,6 @@
-from typing import TypedDict, Any, Optional, Dict
+from typing import TypedDict, Any, Optional, Dict, Hashable, cast
+
+from langchain_core.runnables import RunnableConfig
 from langgraph.graph import StateGraph, END
 from langgraph.checkpoint.memory import MemorySaver
 
@@ -114,7 +116,7 @@ class FinGraph:
         self,
         preprocessor: Preprocessor,
         router: Router,
-        agent: dict = None,
+        agent: dict | None = None,
         checkpointer=None,
         memory_manager=None,
     ):
@@ -146,7 +148,9 @@ class FinGraph:
         workflow.add_edge("preprocess", "route")
 
         # 动态路由映射：固定节点 + 注册表名兼容（路由结果以 execute_agent/ALL/clarify 为准）
-        route_mapping = {name: "execute_agent" for name in _registry_all_agents()}
+        route_mapping: Dict[Hashable, str] = {
+            name: "execute_agent" for name in _registry_all_agents()
+        }
         route_mapping["execute_agent"] = "execute_agent"
         route_mapping["ALL"] = "ALL"
         route_mapping["clarify_node"] = "clarify_node"
@@ -460,7 +464,8 @@ class FinGraph:
             names, source = list(semantic), "semantic"
         else:
             source = "fallback"
-            routed = self.router.route(parse_result)
+            # 没有解析结果时 Router 无从判断（会 KeyError），按 unknown 处理
+            routed = self.router.route(parse_result) if parse_result else "unknown"
             if routed == "ALL":
                 names = [n for n in _registry_all_agents() if n in self.agent]
             elif routed in self.agent:
@@ -675,7 +680,7 @@ class FinGraph:
     # 辅助：从 State 提取股票信息
     # -------------------------------------------------------------------------
     def _extract_stock(self, state: GraphStatus) -> str:
-        entities = state.get("parse_result", {}).get("entities", {})
+        entities = (state.get("parse_result") or {}).get("entities", {})
         return self._pick_stock(entities or {})
 
     def _pick_stock(self, entities: dict) -> str:
@@ -838,7 +843,7 @@ class FinGraph:
 
         agent_results = {}
         for name, r in zip(agent_names, results):
-            if isinstance(r, Exception):
+            if isinstance(r, BaseException):
                 print(f"│  ❌ {name} 抛异常，已兜底为观望: {str(r)[:80]}")
                 agent_results[name] = {
                     "symbol": stock,
@@ -991,7 +996,7 @@ class FinGraph:
     def _clarify(self, state: GraphStatus) -> dict:
         print("\n┌─ [clarify_node] 需要澄清")
         emit_progress({"stage": "clarify"})
-        clarification_question = state.get("parse_result", {}).get(
+        clarification_question = (state.get("parse_result") or {}).get(
             "clarification",
             "抱歉，我没有理解您的问题。请提供更多关于股票名称或分析需求的信息。",
         )
@@ -1011,7 +1016,7 @@ class FinGraph:
     async def run(
         self,
         user_input: str,
-        thread_id: str = None,
+        thread_id: str | None = None,
         user_id: Optional[str] = None,
         agents: Optional[list] = None,
         progress_cb=None,
@@ -1031,12 +1036,12 @@ class FinGraph:
     async def _run_impl(
         self,
         user_input: str,
-        thread_id: str = None,
+        thread_id: str | None = None,
         user_id: Optional[str] = None,
         agents: Optional[list] = None,
     ) -> dict:
         thread_id = thread_id or "default_thread"
-        config = {"configurable": {"thread_id": thread_id}}
+        config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
 
         current_state = await self.graph.aget_state(config)
         if (
@@ -1053,7 +1058,7 @@ class FinGraph:
             print(f"{'=' * 60}")
             count = 0
 
-        initial_state = {
+        initial_state: Dict[str, Any] = {
             "input": user_input,
             "parse_result": None,
             "result": None,
@@ -1070,7 +1075,9 @@ class FinGraph:
         }
 
         try:
-            async for _event in self.graph.astream(initial_state, config=config):
+            async for _event in self.graph.astream(
+                cast(GraphStatus, initial_state), config=config
+            ):
                 pass
         except Exception as e:
             # 顶层兜底：图执行任何异常都转换为结构化错误返回，不向上抛出（不会让 API 500）

@@ -23,12 +23,12 @@ os.environ["FINGENT_MEMORY_DB"] = os.path.join(_TEST_MEMORY_DIR, "test_l3.db")
 if "langchain.agents" in sys.modules:
     _agents_mod = sys.modules["langchain.agents"]
     if not hasattr(_agents_mod, "create_agent"):
-        _agents_mod.create_agent = MagicMock()
+        _agents_mod.create_agent = MagicMock()  # pyright: ignore[reportAttributeAccessIssue]
 else:
     import langchain.agents as _agents_mod
 
     if not hasattr(_agents_mod, "create_agent"):
-        _agents_mod.create_agent = MagicMock()
+        _agents_mod.create_agent = MagicMock()  # pyright: ignore[reportAttributeAccessIssue]
         sys.modules["langchain.agents"] = _agents_mod
 
 # 2. langgraph.checkpoint.redis may not be installed.

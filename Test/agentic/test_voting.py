@@ -1,5 +1,7 @@
 """加权投票纯函数（LangGraph 版 _voting 与 agentic 版共用）。"""
 
+from typing import Any, cast
+
 import pytest
 
 from LLM.voting import vote_thresholds, weighted_vote
@@ -79,7 +81,7 @@ async def test_graph_voting_matches_pure_function():
             "reason": "z",
         },
     }
-    out = await FinGraph._voting(
+    out = await cast(Any, FinGraph)._voting(
         type("G", (), {"memory_manager": None})(), {"agent_results": results}
     )
     tally = weighted_vote(results)

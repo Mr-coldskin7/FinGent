@@ -31,7 +31,7 @@ class TestClampPct:
         assert clamp_pct(2) == 1.0
 
     def test_string_input(self):
-        assert clamp_pct("0.7") == 0.7
+        assert clamp_pct("0.7") == 0.7  # pyright: ignore[reportArgumentType]  # 故意传 str
 
 
 class TestMapVoteToTargetPct:
@@ -57,7 +57,7 @@ class TestMapVoteToTargetPct:
         assert map_vote_to_target_pct("HOLD", -0.1) == 0.0
 
     def test_none_vote_defaults_to_hold(self):
-        assert map_vote_to_target_pct(None, 0.3) == 0.3
+        assert map_vote_to_target_pct(None, 0.3) == 0.3  # pyright: ignore[reportArgumentType]  # 故意传 None
 
     def test_case_insensitive(self):
         assert map_vote_to_target_pct("buy", 0.0) == 0.30

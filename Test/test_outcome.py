@@ -16,8 +16,8 @@ def _bars(
     n: int,
     base: float = 100.0,
     step: float = 0.0,
-    spike_day: date = None,
-    spike_close: float = None,
+    spike_day: date | None = None,
+    spike_close: float | None = None,
 ):
     out = []
     d = start
@@ -60,6 +60,7 @@ def test_entry_uses_next_day_open_not_decision_day_close():
     stock = _bars(d0, 40, base=100, spike_day=d0, spike_close=500)
     bench = _bars(d0, 40, base=100)
     out = O.compute_outcome(stock, bench, d0, horizon=5)
+    assert out is not None
     entry = [b for b in stock if b["date"] > d0][0]
     assert out["entry_date"] == entry["date"].isoformat()
     assert out["entry_price"] == entry["open"]  # 决策日的 500 不参与入场
@@ -70,6 +71,7 @@ def test_excess_return_is_stock_minus_benchmark():
     stock = _bars(d0, 40, base=100, step=1.0)  # 个股上涨
     bench = _bars(d0, 40, base=100, step=0.2)  # 基准涨得少
     out = O.compute_outcome(stock, bench, d0, horizon=5)
+    assert out is not None
     assert out["excess_return"] == pytest.approx(
         out["stock_return"] - out["bench_return"]
     )
@@ -146,6 +148,7 @@ def _insert_old_analysis(db, created_days_ago: int, votes: dict, symbol="NVDA") 
                 (rid, a, v),
             )
         c.commit()
+        assert rid is not None
         return rid
 
 

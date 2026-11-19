@@ -54,8 +54,9 @@ async def main() -> None:
 
     for m in resp.messages:
         kind = type(m).__name__
-        if kind == "AIMessage" and getattr(m, "tool_calls", None):
-            for tc in m.tool_calls:
+        tool_calls = getattr(m, "tool_calls", None) or []
+        if kind == "AIMessage" and tool_calls:
+            for tc in tool_calls:
                 print(
                     f"→ 调用 {tc['name']}({json.dumps(tc['args'], ensure_ascii=False)[:160]})"
                 )

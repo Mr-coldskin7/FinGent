@@ -296,7 +296,7 @@ async def test_reasoning_is_returned_for_review(make_runner):
 
     async def sub_with_thinking(messages, info):
         resp = await inner(messages, info)
-        resp.parts.insert(0, ThinkingPart("PE 低于历史中枢"))
+        resp.parts = [ThinkingPart("PE 低于历史中枢"), *resp.parts]
         return resp
 
     runner = make_runner(FunctionModel(orchestrator))

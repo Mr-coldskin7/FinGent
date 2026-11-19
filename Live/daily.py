@@ -14,6 +14,7 @@ import math
 from dataclasses import asdict, dataclass, field, replace
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
+from typing import Any, cast
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -69,11 +70,12 @@ def is_late(trading_day: date, now_utc: datetime, late_hours: float) -> bool:
     return now_utc > scheduled + timedelta(hours=late_hours)
 
 
-def _clean(v):
+def _clean(v: Any) -> Any:
     if isinstance(v, float) and not math.isfinite(v):
         return None
-    if hasattr(v, "item"):  # numpy 标量
-        return _clean(v.item())
+    item = getattr(v, "item", None)
+    if callable(item):  # numpy 标量
+        return _clean(item())
     return v
 
 
@@ -89,7 +91,7 @@ def _row_dict(row: pd.Series | None, day: date | None = None) -> dict | None:
 def _bars_records(df: pd.DataFrame) -> list[dict]:
     tail = df.iloc[-SNAPSHOT_BARS:]
     return [
-        {"date": d.isoformat(), **{k: _clean(v) for k, v in r.items()}}
+        {"date": cast(date, d).isoformat(), **{k: _clean(v) for k, v in r.items()}}
         for d, r in tail.iterrows()
     ]
 

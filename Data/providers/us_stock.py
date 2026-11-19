@@ -62,12 +62,12 @@ def input2Symbol(name: str = "Apple Inc.") -> Optional[str]:
     input_upper = str(name).strip().upper()
     row_by_ticker = df[df["ticker"] == input_upper]
     if not row_by_ticker.empty:
-        return str(row_by_ticker["ticker"].values[0])
+        return str(row_by_ticker["ticker"].iloc[0])
 
     input_name = str(name).strip()
     row_by_name = df[df["name"].str.lower() == input_name.lower()]
     if not row_by_name.empty:
-        return str(row_by_name["ticker"].values[0])
+        return str(row_by_name["ticker"].iloc[0])
 
     # 映射表是 4 月的快照，新上市美股（如 SKHY、SpaceX IPO 后）不在表内。
     # 若输入本身就是标准美股代码形态（字母开头，含字母/数字/./-，1-6 位），直接放行。
@@ -96,7 +96,7 @@ def input2Name(symbol: str = "AAPL") -> Optional[str]:
 
     input_upper = str(symbol).strip().upper()
     row = df[df["ticker"] == input_upper]
-    return str(row["name"].values[0]) if not row.empty else None
+    return str(row["name"].iloc[0]) if not row.empty else None
 
 
 async def get_basic_info_by_symbol(symbol: str):
@@ -106,7 +106,7 @@ async def get_basic_info_by_symbol(symbol: str):
     :return: basic_info DataFrame
     'symbol', 'name', 'currency', 'exchangeFullName', 'exchange'
     """
-    symbol = input2Symbol(symbol)
+    symbol = input2Symbol(symbol) or symbol
     url = f"https://financialmodelingprep.com/stable/search-symbol?query={symbol}&apikey={fmp_api_key}"
     response = await _async_client.get(url)
     data = response.json()
@@ -120,7 +120,7 @@ async def get_basic_info_by_name(name: str):
     :return: basic_info DataFrame
     'symbol', 'name', 'currency', 'exchangeFullName', 'exchange'
     """
-    name = input2Name(name)
+    name = input2Name(name) or name
     url = f"https://financialmodelingprep.com/stable/search-name?query={name}&apikey={fmp_api_key}"
     response = await _async_client.get(url)
     data = response.json()
@@ -129,8 +129,8 @@ async def get_basic_info_by_name(name: str):
 
 async def get_historical_stock_price_by_symbol(
     symbol: str = "AAPL",
-    startDate: str = None,
-    endDate: str = None,
+    startDate: str | None = None,
+    endDate: str | None = None,
     resampleFreq: str = "daily",
 ):
     """
@@ -142,7 +142,7 @@ async def get_historical_stock_price_by_symbol(
     :return: stock_price DataFrame
     'symbol', 'name', 'currency', 'exchangeFullName', 'exchange'
     """
-    symbol = input2Symbol(symbol)
+    symbol = input2Symbol(symbol) or symbol
     datetime_format = "%Y-%m-%d"
     if startDate is None:
         startDate = (datetime.now() - timedelta(days=365)).strftime(datetime_format)
@@ -161,7 +161,7 @@ async def get_description(symbol: str = "AAPL"):
     :param symbol: stock name exp: 'AAPL'
     :return: description DataFrame
     """
-    symbol = input2Symbol(symbol)
+    symbol = input2Symbol(symbol) or symbol
     url = f"https://api.tiingo.com/tiingo/daily/{symbol}?token={tiingo_api_key}"
     response = await _async_client.get(url)
     return response.json()
@@ -192,7 +192,7 @@ def get_cik_code_by_symbol0rName(symbol: str = "AAPL"):
     :param symbol: stock name exp: 'AAPL'or full name 'Apple Inc.'
     :return: cik code DataFrame
     """
-    symbol = input2Symbol(symbol)
+    symbol = input2Symbol(symbol) or symbol
     import os
 
     base_dir = os.path.dirname(
@@ -205,9 +205,9 @@ def get_cik_code_by_symbol0rName(symbol: str = "AAPL"):
     row = df[df["ticker"].eq(symbol) | df["name"].eq(symbol)]
     # CSV 中 cik 列含空值，pandas 会读成 float64（1045810.0），必须转回整数字符串，
     # 否则拼出的 SEC URL 为 CIK01045810.0.json → 404 XML → JSONDecodeError
-    if row.empty or pd.isna(row["cik"].values[0]):
+    if row.empty or pd.isna(row["cik"].iloc[0]):
         return None
-    return str(int(row["cik"].values[0]))
+    return str(int(row["cik"].iloc[0]))
 
 
 async def get_10Q_financial_report(symbol: str = "AAPL", num: int = 1):
@@ -217,8 +217,10 @@ async def get_10Q_financial_report(symbol: str = "AAPL", num: int = 1):
     :param num: number of reports to retrieve
     :return: financial report DataFrame
     """
-    symbol = input2Symbol(symbol)
+    symbol = input2Symbol(symbol) or symbol
     cik_num = get_cik_code_by_symbol0rName(symbol)
+    if cik_num is None:
+        raise ValueError(f"找不到 {symbol} 的 SEC CIK")
     cik10 = _cik10(cik_num)
     response = await _async_client.get(
         f"https://data.sec.gov/submissions/CIK{cik10}.json"
@@ -257,8 +259,10 @@ async def get_10K_financial_report(symbol: str = "AAPL", num: int = 1):
     :param num: number of reports to retrieve
     :return: financial report DataFrame
     """
-    symbol = input2Symbol(symbol)
+    symbol = input2Symbol(symbol) or symbol
     cik_num = get_cik_code_by_symbol0rName(symbol)
+    if cik_num is None:
+        raise ValueError(f"找不到 {symbol} 的 SEC CIK")
     cik10 = _cik10(cik_num)
     response = await _async_client.get(
         f"https://data.sec.gov/submissions/CIK{cik10}.json"
@@ -453,7 +457,7 @@ async def get_financial_report(symbol: str):
     print(f"--- Starting extraction for symbol: {symbol} ---")
 
     # 1. Get the URL for the latest 10-Q (this function needs your implementation)
-    symbol = input2Symbol(symbol)
+    symbol = input2Symbol(symbol) or symbol
     urls = await get_10Q_financial_report(symbol)
     if urls is None or not urls:
         print("Failed to get the latest 10-Q URL.")

@@ -18,6 +18,14 @@ from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 models.ALLOW_MODEL_REQUESTS = False  # 任何真实模型请求都直接报错
 
+
+def first_instructions(messages: List[ModelMessage]) -> str:
+    """一次运行里第一条请求的 instructions（系统提示）。"""
+    req = messages[0]
+    assert isinstance(req, ModelRequest)
+    return req.instructions or ""
+
+
 FAKE_TOOL_NAMES = [
     "get_stock_price",
     "get_stock_basic_info",
@@ -239,7 +247,7 @@ def make_runner(skills_dir, tmp_path):
             subagent_model=(sub or SubModel()).model(),
             **kwargs,
         )
-        runner.exporter = exporter
+        runner.exporter = exporter  # pyright: ignore[reportAttributeAccessIssue]  # 供测试读取 span
         return runner
 
     return _make

@@ -180,8 +180,8 @@ async def get_financial_report(stock_num: str):
 
 async def get_historical_stock_price_by_symbol(
     symbol: str = "贵州茅台",
-    startDate: str = None,
-    endDate: str = None,
+    startDate: str | None = None,
+    endDate: str | None = None,
     resampleFreq: str = "daily",
 ):
     """

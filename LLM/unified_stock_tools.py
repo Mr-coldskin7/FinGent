@@ -164,7 +164,7 @@ async def get_stock_company_info(symbol: str) -> str:
 
         import json
 
-        data = {
+        data: dict[str, str | None] = {
             "symbol": result.symbol,
             "market_type": result.market_type,
         }
@@ -445,7 +445,10 @@ async def bocha_search(
     """
     try:
         result = await web_search.search(
-            query=query, freshness=freshness, summary=summary, count=count
+            query=query,
+            freshness=freshness or "noLimit",
+            summary=summary,
+            count=count,
         )
         return json.dumps(result, ensure_ascii=False, indent=2)
     except Exception as e:

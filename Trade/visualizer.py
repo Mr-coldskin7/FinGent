@@ -138,8 +138,8 @@ def plot_backtest_matplotlib(
     包含：价格曲线、买卖点标记、资金曲线
     """
     try:
-        import matplotlib.pyplot as plt
-        import matplotlib.dates as mdates
+        import matplotlib.pyplot as plt  # pyright: ignore[reportMissingImports]
+        import matplotlib.dates as mdates  # pyright: ignore[reportMissingImports]
         from datetime import datetime
     except ImportError:
         print("请先安装 matplotlib: pip install matplotlib")

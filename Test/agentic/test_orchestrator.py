@@ -1,6 +1,7 @@
 """主 agent 端到端（离线）：自己规划任务图 → 派发子 agent → 汇总。"""
 
 import asyncio
+from typing import Any
 
 from pydantic_ai import capture_run_messages
 from pydantic_ai.messages import (
@@ -10,7 +11,14 @@ from pydantic_ai.messages import (
     ToolCallPart,
 )
 
-from Test.agentic.conftest import SubModel, call, final, scripted, task
+from Test.agentic.conftest import (
+    SubModel,
+    call,
+    final,
+    first_instructions,
+    scripted,
+    task,
+)
 
 ANALYSIS = dict(
     mode="analysis",
@@ -148,7 +156,7 @@ async def test_reference_vote_is_returned_to_orchestrator(make_runner):
     seen = {}
 
     def summarize(messages, info):
-        ret = [
+        ret: Any = [
             p
             for m in messages
             if isinstance(m, ModelRequest)
@@ -313,7 +321,7 @@ async def test_explicit_agents_restrict_roster(make_runner):
     )
     with capture_run_messages() as messages:
         result = await runner.run("NVDA 估值", "t1", agents=["alpha"])
-    instructions = messages[0].instructions
+    instructions = first_instructions(messages)
     assert "本次只能使用这些角色: alpha" in instructions
     assert "- beta:" not in instructions
     assert list(result["agent_results"]) == ["alpha"]
@@ -324,7 +332,7 @@ async def test_instructions_list_roles_with_their_tools(make_runner):
     runner = make_runner(scripted(final(mode="chat", answer="hi")))
     with capture_run_messages() as messages:
         await runner.run("你好", "t1")
-    instructions = messages[0].instructions
+    instructions = first_instructions(messages)
     for line in (
         "- alpha: Alpha 基本面分析师",
         "工具: calculate_var",

@@ -55,7 +55,7 @@ class CacheManager:
         self._sym_to_keys: Dict[str, set] = {}
 
         # 尝试连接 Redis L2（StrictRedis 同步客户端）
-        if redis_url and _HAS_REDIS:
+        if redis_url and _StrictRedis is not None:
             try:
                 self._redis = _StrictRedis.from_url(
                     redis_url, decode_responses=True, socket_connect_timeout=2
@@ -146,7 +146,7 @@ class CacheManager:
             except (TypeError, ValueError):
                 pass  # 不可序列化，跳过 L2
 
-    def invalidate(self, symbol: str = None):
+    def invalidate(self, symbol: str | None = None):
         """清除缓存（symbol 模式下同时失效 L1 与 L2；无 symbol 时清 空 全部）"""
         if symbol:
             keys_to_del = [
@@ -158,8 +158,10 @@ class CacheManager:
                 del self._memory[k]
             # L2 失效：否则 Redis 里的旧行会存活到 redis_ttl，
             # L1 过期后又回填出旧数据，形成"复活"（review P2 已修）
-            for k in self._sym_to_keys.pop(symbol, set()):
-                self._safe_call(self._redis.delete, f"fingent_cache:{k}")
+            sym_keys = self._sym_to_keys.pop(symbol, set())
+            if self._redis:
+                for k in sym_keys:
+                    self._safe_call(self._redis.delete, f"fingent_cache:{k}")
         else:
             self._memory.clear()
             if self._redis:

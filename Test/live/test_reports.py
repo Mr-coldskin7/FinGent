@@ -20,6 +20,7 @@ async def test_daily_brief_lists_holdings_first(tmp_path):
         tmp_path, universe=("AAA", "BBB"), holdings=[Holding("BBB", 10, 150.0)]
     )
     store, report, frames = await _run(cfg)
+    assert report.trading_day is not None
     text = daily_brief(store, cfg, frames, report.trading_day, report)
     assert text.index("BBB") < text.index("AAA")
     assert "我的持仓" in text and "150" in text
@@ -45,6 +46,7 @@ async def test_daily_brief_explains_abort(tmp_path):
 async def test_weekly_brief_flags_small_sample(tmp_path):
     cfg = make_cfg(tmp_path)
     store, report, frames = await _run(cfg)
+    assert report.trading_day is not None
     text = weekly_brief(store, cfg, frames, report.trading_day)
     assert text.startswith("【样本不足，仅供观察】")
     assert "AAA" in text and "BBB" in text

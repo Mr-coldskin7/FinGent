@@ -277,7 +277,7 @@ class InfoService:
         result.data_sources = sources
         return result
 
-    def clear_cache(self, symbol: str = None):
+    def clear_cache(self, symbol: str | None = None):
         """清除缓存"""
         self.cache.invalidate(symbol)
 
@@ -291,7 +291,7 @@ class InfoService:
 
 async def fetch_stock_data(
     identifier: str,
-    data_types: List[DataType] = None,
+    data_types: List[DataType] | None = None,
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
 ) -> UnifiedStockData:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import numpy as np
 import pandas as pd
 
@@ -47,7 +49,7 @@ def compute_features(bars: pd.DataFrame) -> pd.DataFrame:
     """bars：按日期升序，列 open high low close volume，索引 date。历史不足为 NaN。"""
     close = bars["close"].astype(float)
     volume = pd.to_numeric(bars["volume"], errors="coerce").astype(float)
-    logret = np.log(close).diff()
+    logret = cast(pd.Series, np.log(close)).diff()
     out = pd.DataFrame(index=bars.index)
     out["close"] = close
     out["rsi14"] = _rsi(close)

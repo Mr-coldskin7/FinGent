@@ -22,6 +22,7 @@ async def test_scores_only_matured_horizons(tmp_path):
     outs = store.outcomes("live")
     assert [(o["horizon"], o["strategy"]) for o in outs] == [(5, "quant")]
     expected = compute_outcome(SERIES["AAA"], SERIES["^GSPC"], DAYS[-11], 5)
+    assert expected is not None
     assert math.isclose(outs[0]["excess_return"], expected["excess_return"])
     assert outs[0]["vol_norm_excess"] is not None
     assert sorted(calls) == ["AAA", "^GSPC"]
@@ -30,7 +31,9 @@ async def test_scores_only_matured_horizons(tmp_path):
 
 
 def test_vol_normalized_excess():
-    assert math.isclose(vol_normalized(0.02, 0.4, 5), 0.02 / (0.4 * math.sqrt(5 / 252)))
+    v = vol_normalized(0.02, 0.4, 5)
+    assert v is not None
+    assert math.isclose(v, 0.02 / (0.4 * math.sqrt(5 / 252)))
     assert vol_normalized(0.02, None, 5) is None
     assert vol_normalized(0.02, 0.0, 5) is None
 

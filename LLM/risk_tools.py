@@ -8,7 +8,7 @@ import asyncio
 import json
 import sys
 import os
-from typing import List, Optional
+from typing import List, Optional, cast
 
 import numpy as np
 import pandas as pd
@@ -120,7 +120,7 @@ def _price_data_to_df(price_data: list) -> pd.DataFrame:
 
 def _calculate_returns(df: pd.DataFrame) -> pd.Series:
     """计算日收益率（对数收益率）"""
-    return np.log(df["close"] / df["close"].shift(1)).dropna()
+    return cast(pd.Series, np.log(df["close"] / df["close"].shift(1))).dropna()
 
 
 def _calculate_max_drawdown(df: pd.DataFrame) -> float:
@@ -167,8 +167,8 @@ def _calculate_beta(stock_returns: pd.Series, benchmark_returns: pd.Series) -> f
     aligned = pd.concat([stock_returns, benchmark_returns], axis=1).dropna()
     if aligned.empty or len(aligned) < 2:
         return 1.0
-    cov = aligned.cov().iloc[0, 1]
-    bench_var = aligned.iloc[:, 1].var()
+    cov = float(aligned.cov().to_numpy()[0, 1])
+    bench_var = float(aligned.iloc[:, 1].var())
     if bench_var == 0:
         return 1.0
     return cov / bench_var
@@ -528,8 +528,7 @@ async def calculate_correlation_matrix(
         corr_dict = {}
         for col in corr_matrix.columns:
             corr_dict[col] = {
-                row: round(float(corr_matrix.loc[row, col]), 4)
-                for row in corr_matrix.index
+                row: round(float(v), 4) for row, v in corr_matrix[col].items()
             }
 
         # 计算分散化评分：平均相关系数的补数（1 - avg_corr）
@@ -537,7 +536,8 @@ async def calculate_correlation_matrix(
         upper_tri = corr_matrix.where(
             np.triu(np.ones(corr_matrix.shape), k=1).astype(bool)
         )
-        avg_corr = upper_tri.stack().mean()
+        # 上三角以外为 NaN；nanmean 只对上三角取均值（等价于 stack().mean()）
+        avg_corr = float(np.nanmean(upper_tri.to_numpy()))
         diversification_score = round(1 - avg_corr, 4)
 
         # 流动性评级

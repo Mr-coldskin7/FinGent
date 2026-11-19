@@ -306,7 +306,7 @@ def engine_extra(result: Dict[str, Any]) -> Dict[str, Any]:
     fd = result.get("final_decision") or {}
     dag = (result.get("route_info") or {}).get("dag") or {}
     tasks = dag.get("tasks") or []
-    depth: Dict[str, int] = {}
+    depth: Dict[tuple, int] = {}  # (graph, task_id) -> 深度
     for t in tasks:  # 任务按提交顺序记录；同一张图内上游一定先出现或在本图内可解析
         key = (t.get("graph"), t["id"])
         deps = [depth.get((t.get("graph"), d), 1) for d in t.get("depends_on") or []]

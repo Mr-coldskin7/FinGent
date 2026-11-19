@@ -9,7 +9,7 @@ import uuid
 from pathlib import Path
 from datetime import datetime
 from dotenv import load_dotenv
-from sse_starlette.sse import EventSourceResponse
+from sse_starlette import EventSourceResponse, ServerSentEvent
 import asyncio
 from typing import Any, Dict, List, Optional
 from contextlib import asynccontextmanager
@@ -531,7 +531,7 @@ async def chat_stream(req: ChatRequest):
     return EventSourceResponse(
         event_generator(),
         ping=15,
-        ping_message_factory=lambda: {"event": "ping", "data": "{}"},
+        ping_message_factory=lambda: ServerSentEvent(event="ping", data="{}"),
     )
 
 
@@ -1170,7 +1170,7 @@ async def backtest_stream(req: BacktestRequest):
     import json
     import threading
     from Trade.runner import GraphSignalStrategy, load_price_dataframe
-    import backtrader as bt
+    import backtrader as bt  # pyright: ignore[reportMissingImports]  # 可选依赖组 backtest
 
     # 创建或获取回测会话（并发隔离）
     sid, session = get_or_create_session(req.session_id)
@@ -1447,7 +1447,7 @@ async def backtest_stream(req: BacktestRequest):
     return EventSourceResponse(
         event_generator(),
         ping=15,
-        ping_message_factory=lambda: {"event": "ping", "data": "{}"},
+        ping_message_factory=lambda: ServerSentEvent(event="ping", data="{}"),
     )
 
 

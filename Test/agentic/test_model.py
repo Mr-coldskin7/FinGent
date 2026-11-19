@@ -6,8 +6,8 @@ from LLM.agentic.model import model_settings
 def test_thinking_can_be_disabled_for_deepseek():
     s = model_settings("deepseek-v4.1-flash", 0.5, thinking=False)
     assert (
-        s["extra_body"] == {"thinking": {"type": "disabled"}}
-        and s["temperature"] == 0.5
+        s.get("extra_body") == {"thinking": {"type": "disabled"}}
+        and s.get("temperature") == 0.5
     )
 
 

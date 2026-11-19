@@ -161,7 +161,7 @@ async def test_include_content_off_keeps_prompts_out_of_spans(make_runner, monke
     )
     await runner.run("SECRET-QUESTION", "t1")
     dumped = json.dumps(
-        [dict(s.attributes) for s in exporter.get_finished_spans()],
+        [dict(s.attributes or {}) for s in exporter.get_finished_spans()],
         default=str,
         ensure_ascii=False,
     )

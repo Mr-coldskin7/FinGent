@@ -74,8 +74,8 @@ def span_to_dict(span: ReadableSpan) -> dict:
     ctx = span.get_span_context()
     parent = span.parent
     return {
-        "trace_id": f"{ctx.trace_id:032x}",
-        "span_id": f"{ctx.span_id:016x}",
+        "trace_id": f"{ctx.trace_id:032x}" if ctx else None,
+        "span_id": f"{ctx.span_id:016x}" if ctx else None,
         "parent_span_id": f"{parent.span_id:016x}" if parent else None,
         "name": span.name,
         "start": _ns_to_iso(span.start_time),

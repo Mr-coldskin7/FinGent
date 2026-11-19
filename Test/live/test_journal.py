@@ -47,6 +47,7 @@ def test_unscored_excludes_scored(tmp_path):
     s.record_decision(_d(day="2026-11-16"))
     s.record_decision(_d(day="2026-11-16", strategy="buy_hold"))
     first = s.decisions("live", strategy="quant")[0]
+    assert first.id is not None
     s.record_outcome(
         first.id,
         5,

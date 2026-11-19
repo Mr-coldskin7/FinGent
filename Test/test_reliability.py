@@ -3,7 +3,7 @@ Eval/reliability.py 的单元测试（全部使用假图，不消耗 LLM 配额�
 """
 
 import json
-from typing import Optional
+from typing import Any, Optional, cast
 
 import pytest
 
@@ -103,14 +103,14 @@ def test_parse_agent_output_json_failure_sets_parse_fallback():
     from LLM.graph import FinGraph
 
     # 非 JSON 输出 → HOLD 兜底，且必须打标记
-    bad = FinGraph._parse_agent_output(None, "这不是 json", "json", "NVDA")
+    bad = cast(Any, FinGraph)._parse_agent_output(None, "这不是 json", "json", "NVDA")
     assert bad["vote"] == "HOLD" and bad["parse_fallback"] is True
     # 合法 JSON → 正常解析，不打标记
     good_json = '{"decisions":[{"symbol":"NVDA","vote":"BUY","reason":"x"}]}'
-    good = FinGraph._parse_agent_output(None, good_json, "json", "NVDA")
+    good = cast(Any, FinGraph)._parse_agent_output(None, good_json, "json", "NVDA")
     assert good["vote"] == "BUY" and not good.get("parse_fallback")
     # 纯文本解析器不属于"解析失败"，不打标记
-    text = FinGraph._parse_agent_output(None, "自由文本", "text", "NVDA")
+    text = cast(Any, FinGraph)._parse_agent_output(None, "自由文本", "text", "NVDA")
     assert not text.get("parse_fallback")
 
 
@@ -226,6 +226,7 @@ class FakeGraph:
         self, user_input, thread_id, user_id=None, agents=None, progress_cb=None
     ):
         self.calls += 1
+        assert progress_cb is not None
         if user_input in self.fail_on:
             raise RuntimeError("injected failure")
         if user_input == "你好":

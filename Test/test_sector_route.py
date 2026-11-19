@@ -2,6 +2,7 @@
 
 import asyncio
 from types import SimpleNamespace
+from typing import Any
 
 
 from Data import market_context
@@ -9,8 +10,8 @@ from Eval.reliability import classify_route
 from LLM.graph import FinGraph
 
 
-def _graph(model=None):
-    g = object.__new__(FinGraph)  # 不走 __init__，避免初始化模型/检查点
+def _graph(model=None) -> Any:
+    g: Any = object.__new__(FinGraph)  # 不走 __init__，避免初始化模型/检查点
     g.preprocessor = SimpleNamespace(model=model)
     return g
 

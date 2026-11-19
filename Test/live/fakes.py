@@ -42,7 +42,9 @@ SERIES = {s: _series(s) for s in ("SPY", "AAA", "BBB", "SMH", "^GSPC")}
 
 
 def make_fetch(
-    fail: set[str] = frozenset(), until: date | None = None, calls: list | None = None
+    fail: frozenset[str] | set[str] = frozenset(),
+    until: date | None = None,
+    calls: list | None = None,
 ):
     async def fetch(sym, start, end):
         if calls is not None:

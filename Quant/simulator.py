@@ -49,7 +49,7 @@ def simulate(
                 price = o * (1 - params.slippage)
                 qty = max(delta_value / price, -shares)
             else:
-                qty = 0.0
+                price, qty = o, 0.0
             if abs(qty) > _EPS:
                 notional = abs(qty) * price
                 cost = notional * params.fee

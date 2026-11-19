@@ -139,6 +139,14 @@ def _canonicalize_legacy_names(conn: sqlite3.Connection) -> None:
             )
 
 
+def _inserted_id(cursor: Any) -> int:
+    """INSERT 之后的 rowid；sqlite 对成功的 INSERT 总会给出，None 说明调用方用错了。"""
+    rid = cursor.lastrowid
+    if rid is None:
+        raise RuntimeError("INSERT 未返回 rowid")
+    return int(rid)
+
+
 def _vote_rows(
     analysis_id: int,
     agent_votes: Dict[str, str],
@@ -357,7 +365,7 @@ class MemoryManager:
                     reasoning_summary,
                 ),
             )
-            rid = cursor.lastrowid
+            rid = _inserted_id(cursor)
             await conn.executemany(
                 "INSERT OR REPLACE INTO agent_votes (analysis_id, agent_name, vote, target_pct, confidence) "
                 "VALUES (?, ?, ?, ?, ?)",
@@ -395,7 +403,7 @@ class MemoryManager:
                     reasoning_summary,
                 ),
             )
-            rid = cursor.lastrowid
+            rid = _inserted_id(cursor)
             conn.executemany(
                 "INSERT OR REPLACE INTO agent_votes (analysis_id, agent_name, vote, target_pct, confidence) "
                 "VALUES (?, ?, ?, ?, ?)",
@@ -882,7 +890,7 @@ class MemoryManager:
                 )
                 await conn.commit()
                 return UserRule(
-                    id=cursor.lastrowid,
+                    id=_inserted_id(cursor),
                     user_id=user_id,
                     agent_name=agent_name,
                     rule_text=rule_text,
@@ -934,7 +942,7 @@ class MemoryManager:
                 )
                 conn.commit()
                 return UserRule(
-                    id=cursor.lastrowid,
+                    id=_inserted_id(cursor),
                     user_id=user_id,
                     agent_name=agent_name,
                     rule_text=rule_text,

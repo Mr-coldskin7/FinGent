@@ -73,6 +73,13 @@ def _row_to_decision(r: sqlite3.Row) -> Decision:
     )
 
 
+def _rowid(cur: sqlite3.Cursor) -> int:
+    """INSERT 之后的 rowid；成功的 INSERT 总会给出。"""
+    if cur.lastrowid is None:
+        raise RuntimeError("INSERT 未返回 rowid")
+    return cur.lastrowid
+
+
 class JournalStore:
     def __init__(self, path: Path):
         self.path = Path(path)
@@ -96,11 +103,11 @@ class JournalStore:
 
     # ── runs ──
     def start_run(self, started_at: str) -> int:
-        return int(
+        return _rowid(
             self._exec(
                 "INSERT INTO runs (started_at, status) VALUES (?, 'running')",
                 (started_at,),
-            ).lastrowid
+            )
         )
 
     def finish_run(
@@ -159,7 +166,7 @@ class JournalStore:
             ),
         )
         if cur.rowcount:
-            d.id = int(cur.lastrowid)
+            d.id = _rowid(cur)
         return bool(cur.rowcount)
 
     def decisions(

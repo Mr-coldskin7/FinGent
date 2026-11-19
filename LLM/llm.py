@@ -14,6 +14,7 @@ import uuid
 from typing import Any, Dict, Optional
 
 from langchain_openai import ChatOpenAI
+from pydantic import SecretStr
 
 from config import get_settings
 
@@ -46,7 +47,7 @@ def create_chat_model(
         kwargs["default_headers"] = headers
 
     return ChatOpenAI(
-        api_key=api_key,
+        api_key=SecretStr(api_key) if api_key else None,
         base_url=base_url,
         model=model_name,
         temperature=temperature,

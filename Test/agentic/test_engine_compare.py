@@ -35,6 +35,7 @@ class FakeLangGraph:
     async def run(
         self, user_input, thread_id=None, user_id=None, agents=None, progress_cb=None
     ):
+        assert progress_cb is not None
         if user_input == "你好":
             await progress_cb({"stage": "chat"})
             return {"status": "completed", "result": "你好"}
@@ -175,7 +176,8 @@ def test_cli_from_existing_reports(tmp_path, capsys):
         "runs": [{"case_id": "chat", "engine_extra": {"dag_tasks": 0}}],
     }
     a, b = tmp_path / "a.json", tmp_path / "b.json"
-    a.write_text(json.dumps(rep)), b.write_text(json.dumps(rep))
+    a.write_text(json.dumps(rep))
+    b.write_text(json.dumps(rep))
     engine_compare.main(
         ["--from-reports", str(a), str(b), "--out", str(tmp_path / "out")]
     )

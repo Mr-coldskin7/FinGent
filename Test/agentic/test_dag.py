@@ -78,7 +78,7 @@ async def test_failure_is_contained_and_downstream_still_runs():
         return {dep: res.ok for dep, res in upstream.items()}
 
     results = await run_dag([T("a"), T("b", ["a"]), T("c")], run)
-    assert not results["a"].ok and "boom" in results["a"].error
+    assert not results["a"].ok and "boom" in (results["a"].error or "")
     assert results["b"].ok and results["b"].output == {"a": False}
     assert results["c"].ok
 
@@ -88,7 +88,7 @@ async def test_timeout_marks_task_failed():
         await asyncio.sleep(1)
 
     results = await run_dag([T("a")], run, task_timeout_s=0.01)
-    assert not results["a"].ok and "timeout" in results["a"].error
+    assert not results["a"].ok and "timeout" in (results["a"].error or "")
 
 
 async def test_concurrency_limit():

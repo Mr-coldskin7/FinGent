@@ -31,7 +31,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from Eval.rag_eval import EVAL_DIR, GOLDEN_PATH, _judge
 
@@ -223,7 +223,9 @@ def build_judge(judge_model: str):
     from config import get_settings
 
     s = get_settings()
-    llm = LangchainLLMWrapper(create_chat_model(model_name=judge_model, temperature=0))
+    llm = LangchainLLMWrapper(
+        cast(Any, create_chat_model(model_name=judge_model, temperature=0))
+    )
     emb = LangchainEmbeddingsWrapper(
         OllamaEmbeddings(model=s.rag_embed_model, base_url=s.ollama_base_url)
     )
@@ -259,7 +261,7 @@ def score_once(
         for r in rows
     ]
     res = evaluate(
-        EvaluationDataset(samples=rag_samples),
+        EvaluationDataset(samples=cast(Any, rag_samples)),
         metrics=[
             Faithfulness(),
             ResponseRelevancy(),
@@ -284,7 +286,7 @@ def score_once(
         for r in rows
     ]
     res = evaluate(
-        EvaluationDataset(samples=norag_samples),
+        EvaluationDataset(samples=cast(Any, norag_samples)),
         metrics=[
             ResponseRelevancy(),
             FactualCorrectness(mode="recall"),

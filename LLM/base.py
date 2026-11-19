@@ -3,7 +3,9 @@ from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage, AIMessage, ToolMessage, BaseMessage
 from dotenv import load_dotenv
 from dataclasses import dataclass
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any, List, cast
+
+from langchain_core.runnables import RunnableConfig
 import os
 import uuid
 import asyncio
@@ -212,7 +214,7 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
 
         return {f"{SKILLS_SOURCE}{skill_name}/SKILL.md": create_file_data(content)}
 
-    def _get_config(self, thread_id: Optional[str] = None) -> dict:
+    def _get_config(self, thread_id: Optional[str] = None) -> RunnableConfig:
         tid = thread_id or self.thread_id
         return {"configurable": {"thread_id": tid}}
 
@@ -221,9 +223,8 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
     ) -> AgentResponse:
         """Build AgentResponse from message list"""
         final_msg = messages[-1] if messages else None
-        final_content = (
-            final_msg.content if hasattr(final_msg, "content") else str(final_msg)
-        )
+        content = final_msg.content if final_msg is not None else None
+        final_content = content if isinstance(content, str) else str(content)
 
         tool_call_count = sum(
             1 for m in messages if isinstance(m, AIMessage) and m.tool_calls
@@ -342,7 +343,7 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
 
         for attempt in range(max_retries):
             try:
-                response = self.agent.invoke(invoke_input, config=config)
+                response = self.agent.invoke(cast(Any, invoke_input), config=config)
                 return self._build_response(response["messages"], self.thread_id)
             except Exception as e:
                 if attempt < max_retries - 1:
@@ -355,6 +356,7 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
                 else:
                     print(f"❌ API调用最终失败: {str(e)[:100]}")
                     raise
+        raise AssertionError("unreachable: max_retries >= 1")
 
     async def achat(
         self,
@@ -399,7 +401,9 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
 
         for attempt in range(max_retries):
             try:
-                response = await self.agent.ainvoke(invoke_input, config=config)
+                response = await self.agent.ainvoke(
+                    cast(Any, invoke_input), config=config
+                )
                 return self._build_response(response["messages"], self.thread_id)
             except Exception as e:
                 if attempt < max_retries - 1:
@@ -412,6 +416,7 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
                 else:
                     print(f"❌ API调用最终失败: {str(e)[:100]}")
                     raise
+        raise AssertionError("unreachable: max_retries >= 1")
 
     def get_state(self, thread_id: Optional[str] = None) -> Optional[AgentResponse]:
         """
@@ -424,6 +429,8 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
         Returns:
             AgentResponse: Complete conversation state with CoT tracking, or None
         """
+        if self.checkpointer is None:
+            return None
         config = self._get_config(thread_id)
         state = self.checkpointer.get(config)
 
@@ -565,6 +572,8 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
         Returns:
             List[BaseMessage]: List of all messages in the thread
         """
+        if self.checkpointer is None:
+            return []
         config = self._get_config(thread_id)
         state = self.checkpointer.get(config)
         if state and "channel_values" in state:

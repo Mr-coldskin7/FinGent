@@ -11,7 +11,7 @@ from Trade.adapter import build_graph_input, extract_graph_signal
 from typing import List
 
 try:
-    import backtrader as bt
+    import backtrader as bt  # pyright: ignore[reportMissingImports]  # 可选依赖组 backtest
 except ImportError as exc:
     bt = None
     _BACKTRADER_IMPORT_ERROR = exc
@@ -19,11 +19,13 @@ else:
     _BACKTRADER_IMPORT_ERROR = None
 
 
-def _require_backtrader() -> None:
+def _require_backtrader() -> Any:
+    """返回 backtrader 模块；未安装时抛出带安装提示的 ImportError。"""
     if bt is None:
         raise ImportError(
             "backtrader is required. Install it with: pip install backtrader"
         ) from _BACKTRADER_IMPORT_ERROR
+    return bt
 
 
 async def load_price_dataframe(
@@ -307,7 +309,7 @@ def run_backtest(
     printlog: bool = True,
     audit_path: Optional[str] = None,
 ) -> Dict[str, Any]:
-    _require_backtrader()
+    bt = _require_backtrader()
     if data.empty:
         raise ValueError("Backtest data is empty.")
 

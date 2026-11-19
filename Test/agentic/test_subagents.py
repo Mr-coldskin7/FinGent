@@ -6,6 +6,7 @@ from pydantic_ai_harness.subagents import SubAgent
 from LLM.agentic.schemas import AgentVote
 from LLM.agentic.subagents import adhoc_subagent, subagent_from_skill
 from LLM.agentic.tools import DEFAULT_TOOL_NAMES
+from Test.agentic.conftest import first_instructions
 
 VOTE = {
     "symbol": "NVDA",
@@ -49,7 +50,7 @@ async def test_persona_comes_from_skill_body(skills_dir):
     )
     with capture_run_messages() as messages:
         await sub.agent.run("go")
-    instructions = messages[0].instructions
+    instructions = first_instructions(messages)
     assert "You are the **alpha** agent" in instructions
     assert "Be alpha." in instructions
     assert "allowed-tools" not in instructions  # frontmatter 不进 prompt
@@ -77,7 +78,7 @@ async def test_adhoc_subagent_custom_tools_and_persona(fake_tools, tool_calls):
     with capture_run_messages() as messages:
         await sub.agent.run("go")
     assert tool_calls == ["calculate_var"]
-    assert "只看利率。" in messages[0].instructions
+    assert "只看利率。" in first_instructions(messages)
 
 
 def test_persona_drops_json_text_format_but_keeps_role_rules():

@@ -2,6 +2,7 @@
 
 import asyncio
 import sqlite3
+from typing import Any
 
 import pytest
 
@@ -220,7 +221,7 @@ def test_voting_uses_user_personal_weight(mm):
     from LLM.graph import FinGraph
 
     _run(mm.adjust_weight("morefit", -0.5, "user_A"))  # 个人权重 1.0 -> 0.5
-    g = object.__new__(FinGraph)
+    g: Any = object.__new__(FinGraph)
     g.memory_manager = mm
     results = {
         "morefit": {
