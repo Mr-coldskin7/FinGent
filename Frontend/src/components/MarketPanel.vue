@@ -29,34 +29,14 @@ import { API_BASE, apiFetch } from '../utils/api';
 import { friendlyError } from '../utils/errors';
 import { ref, onMounted, watch } from 'vue';
 
-interface Stock {
-  symbol: string;
-  name: string;
-  price: number;
-  change: number;
-  changePercent: number;
-  volume: number;
-  turnover?: number;
-  high?: number;
-  low?: number;
-  open?: number;
-  prevClose?: number;
-  dayHigh?: number;
-  dayLow?: number;
-  yearHigh?: number;
-  yearLow?: number;
-  marketCap?: number;
-}
-
 const emit = defineEmits<{
   analyze: [symbol: string, name: string];
 }>();
 
-
 const CACHE_TTL = 30000; // 30 秒内视为新鲜，不重复请求
 
 const activeTab = ref<'zh' | 'us' | 'hk'>('zh');
-const stocks = ref<Stock[]>([]);
+const stocks = ref<MarketStockRow[]>([]);
 const loading = ref(false);     // 仅"没有任何可显示数据"时显示加载态
 const refreshing = ref(false);  // 已有数据时的后台静默刷新，不遮挡内容
 const error = ref('');
@@ -67,7 +47,7 @@ const dataSource = ref('');
 function showCached(key: string): boolean {
   const entry = marketCache[key];
   if (!entry) return false;
-  stocks.value = entry.data as Stock[];
+  stocks.value = entry.data;
   lastUpdated.value = new Date(entry.timestamp).toLocaleTimeString('zh-CN');
   dataSource.value = entry.source;
   return true;
@@ -80,13 +60,17 @@ async function fetchMarketData(force = false) {
 
   // 有旧数据：立即显示，不等待网络
   if (entry) showCached(key);
-  else stocks.value = [];
+  else {
+    stocks.value = [];
+    lastUpdated.value = dataSource.value = '';
+  }
 
+  error.value = '';
+  loading.value = refreshing.value = dataStale.value = false;
   if (fresh && !force) return;
 
   if (entry) refreshing.value = true;
   else loading.value = true;
-  error.value = '';
   try {
     const res = await apiFetch(`${API_BASE}/api/v1/market?market=${key}&limit=50`);
     const data = await res.json();
@@ -96,45 +80,29 @@ async function fetchMarketData(force = false) {
       marketCache[key] = { data: data.stocks || [], timestamp: Date.now(), source };
       showCached(key);
       dataStale.value = !!data.stale;
-    } else if (!entry) {
-      error.value = data.error || '获取数据失败';
-    }
+    } else if (entry) dataStale.value = true;
+    else error.value = data.error || '获取数据失败';
   } catch (e: any) {
-    if (!entry) error.value = friendlyError(e);
+    if (activeTab.value !== key) return;
+    if (entry) dataStale.value = true;
+    else error.value = friendlyError(e);
   } finally {
-    loading.value = false;
-    refreshing.value = false;
+    // A newer request for another market owns the indicators now.
+    if (activeTab.value === key) loading.value = refreshing.value = false;
   }
 }
 
 function formatNumber(num: number): string {
-  if (num >= 1e8) {
-    return (num / 1e8).toFixed(2) + '亿';
-  }
-  if (num >= 1e4) {
-    return (num / 1e4).toFixed(2) + '万';
-  }
+  if (num >= 1e12) return `${(num / 1e12).toFixed(2)} 万亿`;
+  if (num >= 1e8) return `${(num / 1e8).toFixed(2)} 亿`;
+  if (num >= 1e4) return `${(num / 1e4).toFixed(2)} 万`;
   return num.toLocaleString('zh-CN');
 }
+/** 涨跌只用正负号表示，不用红绿 */
+const signed = (n: number, unit = '') => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(2)}${unit}`;
+const code = (symbol: string) => symbol.replace(/^(sh|sz|bj)(?=\d{6}$)/i, '');
 
-function formatPrice(price: number): string {
-  return price.toFixed(2);
-}
-
-function formatChangePercent(pct: number): string {
-  const sign = pct >= 0 ? '+' : '';
-  return `${sign}${pct.toFixed(2)}%`;
-}
-
-function getChangeClass(pct: number): string {
-  if (pct > 0) return 'up';
-  if (pct < 0) return 'down';
-  return 'flat';
-}
-
-function handleAnalyze(stock: Stock) {
-  emit('analyze', stock.symbol, stock.name);
-}
+const MARKETS = [['zh', 'A 股'], ['us', '美股'], ['hk', '港股']] as const;
 
 watch(activeTab, () => {
   fetchMarketData();
@@ -146,447 +114,47 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="market-panel">
-    <!-- 标题栏 -->
-    <div class="panel-header">
-      <div class="header-left">
-        <h2 class="panel-title">实时行情</h2>
-        <span v-if="lastUpdated" class="update-time">更新于 {{ lastUpdated }}<template v-if="dataSource"> · 数据源 {{ dataSource }}</template></span>
+  <div class="view">
+    <div class="pad">
+      <div class="flex">
+        <div class="tabs" role="tablist" aria-label="市场">
+          <button v-for="[id, label] in MARKETS" :key="id" type="button" role="tab" :aria-selected="activeTab === id" @click="activeTab = id"><i class="dot" />{{ label }}</button>
+        </div>
+        <span v-if="lastUpdated" class="push small mute">{{ lastUpdated }} 更新<template v-if="dataSource">，来自 {{ dataSource }}</template><template v-if="dataStale">，数据源暂时不可用，这是上一次的数据</template></span>
+        <button type="button" class="btn slim" :class="{ push: !lastUpdated }" :disabled="loading || refreshing" @click="fetchMarketData(true)">{{ loading || refreshing ? '更新中' : '刷新' }}</button>
       </div>
-      <button class="refresh-btn" :disabled="loading" @click="fetchMarketData(true)">
-        <span class="refresh-icon" :class="{ spinning: loading || refreshing }">↻</span>
-        <span>{{ loading ? '加载中' : refreshing ? '更新中' : '刷新' }}</span>
-      </button>
-    </div>
 
-    <!-- Tab 切换 -->
-    <div class="tab-bar">
-      <button
-        class="tab-btn"
-        :class="{ active: activeTab === 'zh' }"
-        @click="activeTab = 'zh'"
-      >
-         A股
-      </button>
-      <button
-        class="tab-btn"
-        :class="{ active: activeTab === 'us' }"
-        @click="activeTab = 'us'"
-      >
-         美股
-      </button>
-      <button
-        class="tab-btn"
-        :class="{ active: activeTab === 'hk' }"
-        @click="activeTab = 'hk'"
-      >
-         港股
-      </button>
-    </div>
+      <p v-if="error" class="fault" role="alert">{{ error }}</p>
+      <p v-else-if="loading && !stocks.length" class="flex mute" role="status"><i class="dot run" />正在取行情</p>
+      <p v-else-if="!stocks.length" class="mute">暂时没有行情数据。</p>
 
-    <!-- 错误提示 -->
-    <div v-if="error" class="error-box">
-      <span class="error-icon"></span>
-      <span>{{ error }}</span>
-    </div>
-
-    <!-- 加载状态 -->
-    <div v-if="loading && stocks.length === 0" class="loading-box">
-      <div class="spinner"></div>
-      <span>正在加载行情数据...</span>
-    </div>
-
-    <!-- 数据表格 -->
-    <div v-else class="table-wrapper">
-      <table class="stock-table">
-        <thead>
-          <tr>
-            <th class="col-name">名称</th>
-            <th class="col-symbol">代码</th>
-            <th class="col-price">现价</th>
-            <th class="col-change">涨跌额</th>
-            <th class="col-pct">涨跌幅</th>
-            <th class="col-volume">成交量</th>
-            <th v-if="activeTab === 'zh'" class="col-turnover">成交额</th>
-            <th v-if="activeTab === 'us'" class="col-cap">市值</th>
-            <th class="col-action">操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="stock in stocks"
-            :key="stock.symbol"
-            class="stock-row"
-          >
-            <td class="col-name">
-              <div class="stock-name">{{ stock.name }}</div>
-            </td>
-            <td class="col-symbol">
-              <span class="symbol-tag">{{ stock.symbol }}</span>
-            </td>
-            <td class="col-price">
-              <span class="price">{{ formatPrice(stock.price) }}</span>
-            </td>
-            <td class="col-change">
-              <span :class="getChangeClass(stock.change)">
-                {{ stock.change >= 0 ? '+' : '' }}{{ formatPrice(stock.change) }}
-              </span>
-            </td>
-            <td class="col-pct">
-              <span class="pct-badge" :class="getChangeClass(stock.changePercent)">
-                {{ formatChangePercent(stock.changePercent) }}
-              </span>
-            </td>
-            <td class="col-volume">{{ activeTab === 'hk' && !stock.volume ? '-' : formatNumber(stock.volume) }}</td>
-            <td v-if="activeTab === 'zh'" class="col-turnover">
-              {{ stock.turnover ? formatNumber(stock.turnover) : '-' }}
-            </td>
-            <td v-if="activeTab === 'us'" class="col-cap">
-              {{ stock.marketCap ? formatNumber(stock.marketCap) : '-' }}
-            </td>
-            <td class="col-action">
-              <button class="analyze-btn" @click="handleAnalyze(stock)">
-                分析
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-else class="scroll-x">
+        <table class="grid-table">
+          <thead>
+            <tr><th>名称</th><th class="r">现价</th><th class="r">涨跌额</th><th class="r">涨跌幅</th><th class="r">成交量</th><th v-if="activeTab === 'zh'" class="r">成交额</th><th v-if="activeTab === 'us'" class="r">市值</th><th /></tr>
+          </thead>
+          <tbody>
+            <tr v-for="stock in stocks" :key="stock.symbol">
+              <td class="who">{{ stock.name }}<span class="small mute">{{ code(stock.symbol) }}</span></td>
+              <td class="r num">{{ stock.price.toFixed(2) }}</td>
+              <td class="r num">{{ signed(stock.change) }}</td>
+              <td class="r num">{{ signed(stock.changePercent, '%') }}</td>
+              <td class="r">{{ stock.volume ? formatNumber(stock.volume) : '无' }}</td>
+              <td v-if="activeTab === 'zh'" class="r">{{ stock.turnover ? formatNumber(stock.turnover) : '无' }}</td>
+              <td v-if="activeTab === 'us'" class="r">{{ stock.marketCap ? formatNumber(stock.marketCap) : '无' }}</td>
+              <td class="r"><button type="button" class="quiet" :aria-label="`分析${stock.name}`" @click="emit('analyze', stock.symbol, stock.name)">分析</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.market-panel {
-  flex: 1;
-  overflow-y: auto;
-  padding: 1.5rem;
-  max-width: 72rem;
-  margin: 0 auto;
-  width: 100%;
-}
-
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1.25rem;
-}
-
-.header-left {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-}
-
-.panel-title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #e4e4e7;
-  margin: 0;
-}
-
-.update-time {
-  font-size: 0.75rem;
-  color: rgba(255,255,255,0.4);
-}
-
-.refresh-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  background: rgba(59, 130, 246, 0.1);
-  border: 1px solid rgba(59, 130, 246, 0.2);
-  border-radius: 0.625rem;
-  color: #60a5fa;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.refresh-btn:hover:not(:disabled) {
-  background: rgba(59, 130, 246, 0.15);
-  transform: translateY(-1px);
-}
-
-.refresh-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.refresh-icon {
-  display: inline-block;
-  transition: transform 0.3s;
-}
-
-.refresh-icon.spinning {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-/* Tab 栏 */
-.tab-bar {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1.25rem;
-  padding: 0.375rem;
-  background: rgba(255,255,255,0.03);
-  border-radius: 0.75rem;
-  width: fit-content;
-}
-
-.tab-btn {
-  padding: 0.625rem 1.25rem;
-  background: transparent;
-  border: none;
-  border-radius: 0.625rem;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: rgba(255,255,255,0.55);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.tab-btn:hover {
-  color: #e4e4e7;
-}
-
-.tab-btn.active {
-  background: #0b0b0c;
-  color: #f5a524;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  font-weight: 600;
-}
-
-/* 错误提示 */
-.error-box {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 1rem;
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  border-radius: 0.75rem;
-  color: #ff4d4f;
-  font-size: 0.875rem;
-  margin-bottom: 1rem;
-}
-
-/* 加载状态 */
-.loading-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  padding: 4rem;
-  color: rgba(255,255,255,0.45);
-}
-
-.spinner {
-  width: 2rem;
-  height: 2rem;
-  border: 2px solid rgba(255,255,255,0.08);
-  border-top-color: #f5a524;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-/* 表格 */
-.table-wrapper {
-  background: rgba(11,11,12,0.92);
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 1rem;
-  overflow: hidden;
-}
-
-.stock-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-
-.stock-table thead {
-  background: rgba(255,255,255,0.02);
-}
-
-.stock-table th {
-  padding: 0.875rem 1rem;
-  text-align: left;
-  font-weight: 600;
-  color: rgba(255,255,255,0.5);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  white-space: nowrap;
-}
-
-.stock-table td {
-  padding: 0.875rem 1rem;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
-  white-space: nowrap;
-}
-
-.stock-row:hover {
-  background: rgba(245,165,36,0.03);
-}
-
-.stock-row:last-child td {
-  border-bottom: none;
-}
-
-.col-name {
-  min-width: 8rem;
-}
-
-.col-symbol {
-  min-width: 5rem;
-}
-
-.col-price {
-  min-width: 5rem;
-}
-
-.col-change {
-  min-width: 5rem;
-}
-
-.col-pct {
-  min-width: 5rem;
-}
-
-.col-volume {
-  min-width: 6rem;
-}
-
-.col-turnover {
-  min-width: 6rem;
-}
-
-.col-cap {
-  min-width: 6rem;
-}
-
-.col-action {
-  min-width: 5rem;
-  text-align: center;
-}
-
-.stock-name {
-  font-weight: 600;
-  color: #e4e4e7;
-}
-
-.symbol-tag {
-  font-family: monospace;
-  font-size: 0.8125rem;
-  color: rgba(255,255,255,0.5);
-  background: rgba(255,255,255,0.04);
-  padding: 0.125rem 0.5rem;
-  border-radius: 0.375rem;
-}
-
-.price {
-  font-weight: 600;
-  color: #e4e4e7;
-  font-variant-numeric: tabular-nums;
-}
-
-/* 涨跌颜色 - 国内习惯：红涨绿跌 */
-.up {
-  color: #ff4d4f;
-}
-
-.down {
-  color: #22c55e;
-}
-
-.flat {
-  color: #8b8f98;
-}
-
-.pct-badge {
-  display: inline-block;
-  padding: 0.25rem 0.625rem;
-  border-radius: 0.375rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.pct-badge.up {
-  background: rgba(220, 38, 38, 0.1);
-}
-
-.pct-badge.down {
-  background: rgba(22, 163, 74, 0.1);
-}
-
-.pct-badge.flat {
-  background: rgba(107, 114, 128, 0.1);
-}
-
-.analyze-btn {
-  padding: 0.375rem 0.75rem;
-  background: linear-gradient(135deg, rgba(245,165,36,0.1), rgba(245,165,36,0.1));
-  border: 1px solid rgba(245,165,36,0.25);
-  border-radius: 0.5rem;
-  color: #f5a524;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.analyze-btn:hover {
-  background: linear-gradient(135deg, rgba(245,165,36,0.2), rgba(245,165,36,0.2));
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(245,165,36,0.15);
-}
-
-/* 滚动条 */
-.market-panel::-webkit-scrollbar {
-  width: 6px;
-}
-
-.market-panel::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.market-panel::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.1);
-  border-radius: 3px;
-}
-
-.market-panel::-webkit-scrollbar-thumb:hover {
-  background: rgba(255,255,255,0.2);
-}
-
-/* 响应式 */
-@media (max-width: 768px) {
-  .market-panel {
-    padding: 1rem;
-  }
-
-  .stock-table {
-    font-size: 0.8125rem;
-  }
-
-  .stock-table th,
-  .stock-table td {
-    padding: 0.625rem 0.5rem;
-  }
-
-  .col-volume,
-  .col-turnover,
-  .col-cap {
-    display: none;
-  }
-}
+.scroll-x, .fault, p { margin-top: 18px; }
+td { white-space: nowrap; }
+.who { white-space: normal; min-width: 130px; line-height: 1.4; }
+.who span { display: block; }
+.grid-table :is(th, td):last-child { padding-right: 0; }
 </style>

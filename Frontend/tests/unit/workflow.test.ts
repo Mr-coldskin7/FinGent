@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { agentAvatar, agentLabel, setAgentProfiles } from '../../src/utils/agents';
-import { SHAPES, botValue, defaultBot, eyeColor, parseBot } from '../../src/utils/bot';
+import { SHAPES, botValue, defaultBot, parseBot } from '../../src/utils/bot';
 import { arrange, connectError, levels, type Edge } from '../../src/utils/workflow';
 
 const chain: Edge[] = [['a', 'b'], ['b', 'c']];
@@ -48,5 +48,4 @@ it('机器人头像：同名固定，格式可还原，非法值不采用', () =
   expect(defaultBot('custom-1')).toBe(defaultBot('custom-1'));
   for (const n of ['custom-1', 'morefit', '', '估值']) expect(botValue(parseBot(defaultBot(n))!)).toBe(defaultBot(n));
   expect([parseBot('🐻'), parseBot(`bot:${SHAPES.length}-0`)]).toEqual([null, null]);
-  expect([eyeColor('#fbbf24'), eyeColor('#1e3a8a')]).toEqual(['#17181c', '#ffffff']);
 });

@@ -449,6 +449,12 @@ def _build_chat_response(result: dict, thread_id: str) -> dict:
         response["transcript"] = result.get("transcript") or []
     if result.get("engine"):
         response["engine"] = result["engine"]
+    # A single role answers in prose; also send its vote as data so clients need not parse the text.
+    agent_results = result.get("agent_results") or {}
+    solo = agent_results.get(result.get("agent_name")) or {}
+    if len(agent_results) == 1 and solo.get("vote") and not solo.get("error"):
+        fields = ("symbol", "vote", "target_position_pct", "confidence", "reason")
+        response["decision"] = {k: solo[k] for k in fields if k in solo}
     # 单 agent 模式下 decisions 不存在，引用结果从 agent_results 取（多 agent 模式已写入 decisions[i].citations）
     citations = {
         name: r["citations"]

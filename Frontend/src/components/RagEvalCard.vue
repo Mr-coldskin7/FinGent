@@ -72,14 +72,14 @@ const ARMS_FOR: Record<string, ('rag' | 'norag')[]> = {
 };
 
 function fmtRate(v: number | null | undefined): string {
-  return v == null ? '—' : v.toFixed(2);
+  return v == null ? '无' : v.toFixed(2);
 }
 function fmtCI(c: CI | undefined): string {
-  if (!c || c.rate == null) return '—';
+  if (!c || c.rate == null) return '无';
   return `${c.rate.toFixed(2)} [${c.ci95[0].toFixed(2)}, ${c.ci95[1].toFixed(2)}]`;
 }
 function fmtMean(m: Mean | undefined): string {
-  if (!m || m.mean == null) return '—';
+  if (!m || m.mean == null) return '无';
   const ci = m.ci95 ? ` [${m.ci95[0].toFixed(2)}, ${m.ci95[1].toFixed(2)}]` : '';
   return `${m.mean.toFixed(2)}${ci}`;
 }
@@ -92,8 +92,8 @@ const metricRows = computed(() => {
   return Object.keys(METRIC_LABEL).map((m) => ({
     key: m,
     label: METRIC_LABEL[m],
-    rag: (ARMS_FOR[m] ?? []).includes('rag') && present('rag', m) ? fmtMean(s.arms.rag[m]) : '—',
-    norag: (ARMS_FOR[m] ?? []).includes('norag') && present('norag', m) ? fmtMean(s.arms.norag[m]) : '—',
+    rag: (ARMS_FOR[m] ?? []).includes('rag') && present('rag', m) ? fmtMean(s.arms.rag[m]) : '无',
+    norag: (ARMS_FOR[m] ?? []).includes('norag') && present('norag', m) ? fmtMean(s.arms.norag[m]) : '无',
     nan: Math.max(s.arms.rag[m]?.nan_rate ?? 0, s.arms.norag[m]?.nan_rate ?? 0),
   }));
 });
@@ -154,15 +154,15 @@ onMounted(load);
   <section class="rag-eval">
     <header class="rag-head">
       <div>
-        <h2>财报 RAG 评测</h2>
         <p class="muted small">
           检索层确定性可复现；回答层由 RAGAS 打分（裁判模型与生成模型不同），与无证据的对照组比较。样本量小，请看置信区间。
         </p>
       </div>
-      <button class="btn-ghost" @click="load">刷新</button>
+      <button type="button" class="btn slim" @click="load">刷新</button>
     </header>
 
-    <p v-if="error" class="alert">{{ error }}</p>
+    <p v-if="error" class="fault" role="alert">{{ error }}</p>
+    <p v-else-if="!loaded" class="flex mute"><i class="dot run" />正在读取</p>
     <p v-else-if="loaded && !retrieval && !answer" class="muted small">
       暂无财报 RAG 报告。运行 <code>uv run python -m Eval.rag_eval run</code> 与
       <code>uv run python -m Eval.rag_answer_eval run</code> 生成。
@@ -170,7 +170,7 @@ onMounted(load);
 
     <div v-else class="rag-grid">
       <!-- 回答层 -->
-      <article v-if="answer" class="card">
+      <article v-if="answer">
         <h3>回答层（RAGAS）</h3>
         <p class="muted small">
           生成 <code>{{ answer.summary.gen_model }}</code> · 裁判 <code>{{ answer.summary.judge_model }}</code> ·
@@ -178,19 +178,19 @@ onMounted(load);
           ragas {{ answer.versions.ragas }} · 报告 <code>{{ answerId }}</code>
         </p>
 
-        <table class="metric-table">
+        <div class="scroll-x"><table class="grid-table">
           <thead>
-            <tr><th>指标</th><th>有证据</th><th>无证据</th><th title="打分失败或无法计算的比例">NaN</th></tr>
+            <tr><th>指标</th><th>有证据</th><th>无证据</th><th title="打分失败或无法计算">没打出分的比例</th></tr>
           </thead>
           <tbody>
             <tr v-for="row in metricRows" :key="row.key">
               <td>{{ row.label }}</td>
               <td>{{ row.rag }}</td>
               <td>{{ row.norag }}</td>
-              <td :class="{ 'warn-text': row.nan > 0 }">{{ fmtRate(row.nan) }}</td>
+              <td :class="{ strong: row.nan > 0 }">{{ fmtRate(row.nan) }}</td>
             </tr>
           </tbody>
-        </table>
+        </table></div>
 
         <ul class="facts">
           <li>
@@ -224,14 +224,14 @@ onMounted(load);
       </article>
 
       <!-- 检索层 -->
-      <article v-if="retrieval" class="card">
+      <article v-if="retrieval">
         <h3>检索层（确定性）</h3>
         <p class="muted small">
           {{ retrieval.golden.n_in_scope }} 道可回答题 + {{ retrieval.golden.n_out_of_scope }} 道超范围题 · 命中按标注区间重叠或原句包含判定
           · 报告 <code>{{ retrievalId }}</code>
         </p>
 
-        <table class="metric-table">
+        <div class="scroll-x"><table class="grid-table">
           <thead>
             <tr><th>配置</th><th>hit@1</th><th>hit@{{ retrievalK }} [95% CI]</th><th>MRR</th><th>中文 hit@{{ retrievalK }}</th><th>英文 hit@{{ retrievalK }}</th></tr>
           </thead>
@@ -245,14 +245,14 @@ onMounted(load);
               <td>{{ row.en }}</td>
             </tr>
           </tbody>
-        </table>
+        </table></div>
 
         <ul class="facts">
           <li>
             <b>未收录股票</b> 确定性拒答 {{ retrieval.refusal.deterministic_unknown_ticker.k }}/{{ retrieval.refusal.deterministic_unknown_ticker.n }}
           </li>
           <li>
-            <b>相似度阈值</b> AUROC {{ retrieval.refusal.auroc?.toFixed(2) ?? '—' }}；默认阈值
+            <b>相似度阈值</b> AUROC {{ retrieval.refusal.auroc?.toFixed(2) ?? '无' }}；默认阈值
             {{ retrieval.refusal.at_default_threshold.threshold }} 时可回答题保留
             {{ fmtRate(retrieval.refusal.at_default_threshold.answerable_kept.rate) }}，不可回答题拒答
             {{ fmtRate(retrieval.refusal.at_default_threshold.unanswerable_refused.rate) }}
@@ -264,93 +264,16 @@ onMounted(load);
 </template>
 
 <style scoped>
-.rag-eval {
-  margin-bottom: 1.5rem;
-}
-
-.rag-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
-}
-
-.rag-head h2 {
-  font-size: 1.1rem;
-  color: #e4e4e7;
-}
-
-.rag-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
-  gap: 1rem;
-}
-
-.card {
-  background: #0b0b0c;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 1.1rem 1.25rem;
-}
-
-.card h3 {
-  font-size: 0.98rem;
-  color: #e4e4e7;
-  margin-bottom: 0.25rem;
-}
-
-.metric-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 0.75rem 0;
-  font-size: 0.82rem;
-}
-
-.metric-table th,
-.metric-table td {
-  text-align: left;
-  padding: 0.4rem 0.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.metric-table th {
-  color: rgba(255, 255, 255, 0.45);
-  font-weight: 500;
-}
-
-.facts {
-  list-style: none;
-  padding: 0;
-  margin: 0.5rem 0;
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.facts li {
-  margin-bottom: 0.35rem;
-}
-
-.muted {
-  color: rgba(255, 255, 255, 0.45);
-}
-
-.small {
-  font-size: 0.8rem;
-}
-
-.alert {
-  color: #f87171;
-  font-size: 0.85rem;
-}
-
-.warn-text {
-  color: #fbbf24;
-}
-
-code {
-  font-size: 0.78rem;
-  color: #fbbf24;
-}
+.rag-eval { margin-top: 14px; }
+.rag-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 26px; }
+.rag-head p { max-width: 760px; }
+.rag-grid { display: flex; flex-direction: column; gap: 44px; }
+h3 { margin-bottom: 4px; }
+.scroll-x { margin: 12px 0; }
+.facts { list-style: none; }
+.facts li { padding: 5px 0; }
+.facts b { font-weight: 600; }
+.strong { font-weight: 600; }
+article > p:last-child { margin-top: 8px; }
+code { font: 12px ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
 </style>
