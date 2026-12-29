@@ -1,0 +1,163 @@
+"""机构样例组合加载与直接/间接持仓关联映射。"""
+
+from __future__ import annotations
+
+import json
+from collections import deque
+from pathlib import Path
+
+import yaml
+
+from Sentinel.schemas import (
+    AffectedHolding,
+    Event,
+    Portfolio,
+    RelationEdge,
+    normalize_symbol,
+)
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_PORTFOLIOS_PATH = PROJECT_ROOT / "config" / "portfolios.yaml"
+
+
+def _resolve_path(path: Path) -> Path:
+    return path if path.is_absolute() else PROJECT_ROOT / path
+
+
+def load_portfolios(path: Path = Path("config/portfolios.yaml")) -> list[Portfolio]:
+    """从 YAML 加载机构样例组合配置。"""
+    resolved = _resolve_path(path)
+    raw = yaml.safe_load(resolved.read_text(encoding="utf-8")) or {}
+    items = raw.get("portfolios") if isinstance(raw, dict) else raw
+    if not isinstance(items, list):
+        raise ValueError(f"组合配置格式错误（期望 portfolios 列表）: {resolved}")
+    return [Portfolio.model_validate(item) for item in items]
+
+
+def load_relations(path: Path) -> list[RelationEdge]:
+    """从 JSON 或 YAML 加载 4 号整理的实体关系图谱。"""
+    resolved = _resolve_path(path)
+    text = resolved.read_text(encoding="utf-8")
+    raw = (
+        json.loads(text) if resolved.suffix.lower() == ".json" else yaml.safe_load(text)
+    )
+    items = raw.get("relations") if isinstance(raw, dict) else raw
+    if not isinstance(items, list):
+        raise ValueError(f"关系图谱格式错误（期望 relations 列表）: {resolved}")
+    return [RelationEdge.model_validate(item) for item in items]
+
+
+def universe_symbols(portfolios: list[Portfolio]) -> list[str]:
+    """汇总全部组合里的去重股票代码（保持配置顺序）。"""
+    seen: set[str] = set()
+    out: list[str] = []
+    for pf in portfolios:
+        for h in pf.holdings:
+            if h.symbol not in seen:
+                seen.add(h.symbol)
+                out.append(h.symbol)
+    return out
+
+
+def match_affected_holdings(
+    event: Event,
+    portfolios: list[Portfolio],
+    relations: list[RelationEdge] | None = None,
+    max_hops: int = 2,
+) -> list[AffectedHolding]:
+    """根据事件与关系图谱，找出全部直接持仓及供应链/行业间接风险敞口。
+
+    查找逻辑：
+    1. 直接关联：组合持有 event.symbol（或全局事件时持有 event.related_symbols）；
+    2. 间接关联：从事件起点节点沿 relations 双向（supplier_of / impacts）做最多 max_hops 跳广度搜索，
+       命中的其它持仓标的一律标记 relation='indirect' 并保留传导路径 transmission_path。
+    """
+    relations = relations or []
+    direct_seeds: list[str] = []
+    if event.symbol:
+        direct_seeds.append(event.symbol)
+    else:
+        direct_seeds.extend(event.related_symbols)
+    direct_set = set(direct_seeds)
+
+    # 1. 先记录全部直接持仓
+    affected: list[AffectedHolding] = []
+    seen_pairs: set[tuple[str, str]] = set()
+    for pf in portfolios:
+        for h in pf.holdings:
+            if h.symbol in direct_set:
+                seen_pairs.add((pf.portfolio_id, h.symbol))
+                path = [h.symbol, pf.portfolio_id]
+                affected.append(
+                    AffectedHolding(
+                        portfolio_id=pf.portfolio_id,
+                        portfolio_name=pf.name,
+                        symbol=h.symbol,
+                        relation="direct",
+                        weight=h.weight,
+                        transmission_path=path,
+                        impact_note=f"直接持仓（权重 {h.weight * 100:.1f}%），命中事件 {event.title or event.event_id}",
+                    )
+                )
+
+    if not relations or max_hops <= 0:
+        return affected
+
+    # 2. 沿关系图谱传播（supplier_of 双向可传导上下游风险，impacts 正向传导）
+    adjacency: dict[str, list[tuple[str, str]]] = {}
+    for edge in relations:
+        src = normalize_symbol(edge.source_id) or edge.source_id
+        dst = normalize_symbol(edge.target_id) or edge.target_id
+        adjacency.setdefault(src, []).append((dst, edge.relation_label))
+        if edge.relation_type == "supplier_of":
+            adjacency.setdefault(dst, []).append(
+                (src, f"供应链联动（{edge.relation_label}）")
+            )
+
+    # 起点包括直接标的 + 宏观节点（如果 raw_data 或 event_id 标识了宏观代码）
+    bfs_roots = list(direct_seeds)
+    macro_node = event.raw_data.get("macro_node_id")
+    if isinstance(macro_node, str) and macro_node.strip():
+        bfs_roots.append(macro_node.strip().upper())
+
+    discovered_paths: dict[str, tuple[list[str], str]] = {}
+    queue: deque[tuple[str, list[str], int]] = deque(
+        (root, [root], 0) for root in bfs_roots
+    )
+    visited = set(bfs_roots)
+
+    while queue:
+        node, path, depth = queue.popleft()
+        if depth >= max_hops:
+            continue
+        for nxt, label in adjacency.get(node, []):
+            if nxt in visited:
+                continue
+            visited.add(nxt)
+            next_path = [*path, nxt]
+            if nxt not in direct_set:
+                discovered_paths[nxt] = (next_path, label)
+            queue.append((nxt, next_path, depth + 1))
+
+    for pf in portfolios:
+        for h in pf.holdings:
+            if (pf.portfolio_id, h.symbol) in seen_pairs:
+                continue
+            hit = discovered_paths.get(h.symbol)
+            if hit is None:
+                continue
+            path, label = hit
+            seen_pairs.add((pf.portfolio_id, h.symbol))
+            affected.append(
+                AffectedHolding(
+                    portfolio_id=pf.portfolio_id,
+                    portfolio_name=pf.name,
+                    symbol=h.symbol,
+                    relation="indirect",
+                    weight=h.weight,
+                    transmission_path=[*path, pf.portfolio_id],
+                    impact_note=f"间接风险（{label}，权重 {h.weight * 100:.1f}%）",
+                )
+            )
+
+    return affected
