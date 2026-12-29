@@ -55,10 +55,10 @@ async function setup(stream = '', options: Response = new Response(JSON.stringif
     url.endsWith('/backtest-options') ? options : new Response(stream),
   );
   vi.stubGlobal('fetch', fetchMock);
-  const w = mount(BacktestPanel, { global: { stubs: { BacktestCandleChart: true } } });
+  const w = mount(BacktestPanel, { global: { stubs: { BacktestCandleChart: true, EquityDots: true } } });
   await flushPromises();
   const run = async () => {
-    await w.find('[data-test=run]').trigger('click');
+    await w.get('form').trigger('submit');
     await flushPromises();
     const call = fetchMock.mock.calls.find(([url]) => url.endsWith('/backtest-stream'))!;
     return JSON.parse(call[1]!.body as string);
@@ -109,9 +109,9 @@ describe('BacktestPanel', () => {
     expect(segments[1]!.text()).toContain('全区间');
     expect(w.find('.notice.danger').text()).toContain('不能作为预测能力的证据');
     expect(w.find('[data-test=estimate]').text()).toContain('8 次模型调用');
-    const chart = w.findComponent({ name: 'BacktestCandleChart' }).props('data') as any;
-    expect(chart.candles).toHaveLength(2);
-    expect(chart.trade_markers).toEqual([expect.objectContaining({ time: '2024-01-03', type: 'buy', size: 7 })]);
+    const chart = w.findComponent({ name: 'BacktestCandleChart' }).props() as any;
+    expect(chart.bars).toHaveLength(2);
+    expect(chart.trades).toEqual([expect.objectContaining({ date: '2024-01-03', side: 'buy', shares: 7 })]);
   });
 
   it('连接提前断开时报错，不会一直转圈', async () => {

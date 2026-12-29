@@ -1,0 +1,11 @@
+export const VIEWS = {
+  chat: '智能对话',
+  risk: '风险指挥中心',
+  studio: 'Agent 编排',
+  market: '行情',
+  backtest: '回测',
+  eval: '评测',
+  rules: '规则',
+  settings: '设置',
+} as const;
+export type View = keyof typeof VIEWS;

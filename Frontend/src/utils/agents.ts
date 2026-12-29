@@ -13,21 +13,19 @@ export interface AgentMeta {
   label: string;
   /** 完整名称：加载气泡等 */
   fullName: string;
-  /** 强调色（边框、徽标） */
+  /** 角色资料里的颜色；界面只用黑白灰，这里只为保存资料时原样带回 */
   color: string;
-  /** 消息气泡的样式类（见 MessageBubble.vue 的 .agent-analysis-section.*） */
-  cssClass: string;
 }
 
 const AGENTS: Record<string, AgentMeta> = {
-  'technical-nerd': { label: '技术面分析', fullName: '技术面分析师', color: '#34d399', cssClass: 'technical' },
-  morefit: { label: '基本面分析', fullName: '基本面分析师', color: '#60a5fa', cssClass: 'morefit' },
-  'risk-manager': { label: '风控分析', fullName: '风控分析师', color: '#fbbf24', cssClass: 'riskmanager' },
-  'sentiment-analyzer': { label: '舆情分析', fullName: '舆情分析师', color: '#f5a524', cssClass: 'sentimentanalyzer' },
-  'anomaly-attribution': { label: '异动归因', fullName: '异动归因分析师', color: '#a3e635', cssClass: 'default' },
-  'macro-analyst': { label: '宏观', fullName: '宏观分析师', color: '#38bdf8', cssClass: 'default' },
-  'stock-screener': { label: '选股', fullName: '选股筛选员', color: '#f472b6', cssClass: 'default' },
-  'tiktok-auntie': { label: '涨停大姨（短线情绪）', fullName: '涨停大姨', color: '#f472b6', cssClass: 'default' },
+  'technical-nerd': { label: '技术面分析', fullName: '技术面分析师', color: '#34d399' },
+  morefit: { label: '基本面分析', fullName: '基本面分析师', color: '#60a5fa' },
+  'risk-manager': { label: '风控分析', fullName: '风控分析师', color: '#fbbf24' },
+  'sentiment-analyzer': { label: '舆情分析', fullName: '舆情分析师', color: '#f5a524' },
+  'anomaly-attribution': { label: '异动归因', fullName: '异动归因分析师', color: '#a3e635' },
+  'macro-analyst': { label: '宏观', fullName: '宏观分析师', color: '#38bdf8' },
+  'stock-screener': { label: '选股', fullName: '选股筛选员', color: '#f472b6' },
+  'tiktok-auntie': { label: '涨停大姨（短线情绪）', fullName: '涨停大姨', color: '#f472b6' },
 };
 
 const DEFAULT_COLOR = '#6b7280';
@@ -76,8 +74,4 @@ export function agentFullName(name: string | null | undefined): string {
 
 export function agentColor(name: string | null | undefined): string {
   return profileOf(name)?.color || agentMeta(name)?.color || DEFAULT_COLOR;
-}
-
-export function agentCssClass(name: string | null | undefined): string {
-  return agentMeta(name)?.cssClass ?? 'default';
 }
