@@ -159,10 +159,10 @@ describe('team contract replay.json', () => {
     vi.useFakeTimers()
     const app = mount(Replay, { props: { run: parseReplay(contract()) } })
     try {
-      expect(app.get('footer').text()).toContain('不构成投资建议')
+      expect(app.get('.disclaimer').text()).toContain('不构成投资建议')
       await app.findAll('nav button')[3]!.trigger('click')
       expect(app.findAll('.vote')).toHaveLength(4)
-      await app.get('.controls button').trigger('click')
+      await app.get('.top button').trigger('click')
       expect(app.findAll('.investigation .step').length).toBeLessThan(8)
       expect(app.findAll('.vote')).toHaveLength(0)
     } finally {

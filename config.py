@@ -164,7 +164,7 @@ class Settings(BaseSettings):
     rag_embed_model: str = Field(default="bge-m3", alias="RAG_EMBED_MODEL")
     # SEC 要求 User-Agent 带联系方式
     sec_user_agent: str = Field(
-        default="FinGent Research hw2258@bath.ac.uk", alias="SEC_USER_AGENT"
+        default="FinGent Research contact@example.com", alias="SEC_USER_AGENT"
     )
 
     # ── 回测 ─────────────────────────────────────────────────────────

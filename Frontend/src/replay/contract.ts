@@ -108,7 +108,7 @@ export interface ContractReplay {
 }
 
 const REPO = 'https://github.com/Mr-coldskin7/FinGent'
-const votes: Record<string, string> = { BUY: '买入', SELL: '卖出', HOLD: '观望', REDUCE: '减仓' }
+const votes: Record<string, string> = { BUY: '买入', SELL: '卖出', HOLD: '观望', REDUCE: '减仓', STRONG_BUY: '强烈买入', STRONG_SELL: '强烈卖出' }
 const channels: Record<string, string> = { feishu: '飞书', wecom: '企业微信' }
 const pushStatus: Record<string, string> = { sent: '已发送', failed: '发送失败' }
 const statuses: Record<string, Status> = {

@@ -15,6 +15,7 @@ import type {
 import { DEFAULT_BACKTEST_CONFIG } from '../../types/backtest';
 import { getSaved, listSaved, localTime, removeSaved, type Saved } from '../../utils/history';
 import { friendlyError, httpError } from '../../utils/errors';
+import { trend } from '../../utils/theme';
 import { voteLabel } from '../../utils/chat';
 import { toBars, tradesOn } from '../../utils/series';
 import BacktestCandleChart from '../BacktestCandleChart.vue';
@@ -337,7 +338,7 @@ const cancelBacktest = async () => {
 
     <section v-if="result" class="head">
       <p class="mute">{{ tx('{0}，{1} 至 {2}', result.symbol, result.period.start, result.period.end) }}</p>
-      <h1>{{ pct(result.total_return_pct) }}</h1>
+      <h1 :class="trend(result.total_return_pct)">{{ pct(result.total_return_pct) }}</h1>
       <p>{{ tx('{0} 变成 {1} {2}，成交 {3} 次，最大回撤 {4}', result.start_value.toFixed(0), result.end_value.toFixed(0), result.currency, result.total_trades, pct(result.max_drawdown_pct)) }}</p>
       <p v-for="n in result.notices" :key="n.text" class="notice small" :class="[n.level, n.level === 'info' ? 'mute' : 'fault']">{{ tr(n.text) }}</p>
     </section>

@@ -9,6 +9,7 @@ import {
   type Alert, type Holding, type LiveRun,
 } from '../../utils/risk';
 import { call, loadWorkflows, workflows } from '../../utils/studio';
+import { trend } from '../../utils/theme';
 import RiskDots from '../dots/RiskDots.vue';
 import ProcessLog from '../dots/ProcessLog.vue';
 import ThoughtBox from '../dots/ThoughtBox.vue';
@@ -143,7 +144,7 @@ onUnmounted(() => {
         >
           <i class="dot" :class="a.triggers.length ? 'on' : 'off'" />
           <span class="grow"><b>{{ tr(a.name) }}</b><span class="small mute">{{ a.triggers.length ? a.triggers.map((t) => tx(TRIGGERS[t] ?? t)).join(tx('、')) : tx('正常') }}</span></span>
-          <span class="right"><span class="num">{{ pct(a.return_1d) }}</span><span v-if="a.sigma !== null" class="small mute">{{ tx('{0} 倍波动', Math.abs(a.sigma).toFixed(1)) }}</span></span>
+          <span class="right"><span class="num" :class="trend(a.return_1d)">{{ pct(a.return_1d) }}</span><span v-if="a.sigma !== null" class="small mute">{{ tx('{0} 倍波动', Math.abs(a.sigma).toFixed(1)) }}</span></span>
         </button>
       </section>
       <section>
