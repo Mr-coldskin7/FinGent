@@ -43,7 +43,7 @@ FinGent 希望解决普通投资者常见的三个问题：
 |------|------|
 | **多 Agent 协同投票** | 4 类分析师并行分析，加权汇总，避免单一视角偏差 |
 | **可解释推理链** | 每个 Agent 的思维链、工具调用、原始数据全部可视化 |
-| **内置回测引擎** | 基于 Backtrader，支持同步回测与 SSE 流式回测 |
+| **内置回测引擎** | 代码策略 / Agent 两种模式，拦截未来数据，次日开盘成交，对比买入持有与指数（[说明](docs/BACKTEST.md)） |
 | **记忆与自进化** | Redis 对话记忆 + SQLite 长期记忆；用户反馈动态调整 Agent 权重 |
 | **财报 RAG** | SEC 10-K 原文（业务 / 风险因素 / MD&A）→ LlamaIndex 切分 → 本地 Ollama bge-m3 嵌入 → Chroma；元数据与时间点过滤、混合检索、带 [E#] 编号的证据输出，配确定性检索评测 |
 | **A 股 / 美股 / 港股** | 自动识别市场类型，akshare / Yahoo / FMP / Tiingo 多源适配；港股支持行情与基础信息，暂无财报 |
@@ -75,7 +75,7 @@ FinGent 采用六层架构，层间通过明确的数据契约交互：
 │  ⑤ 数据服务层 (Data Service)                             │
 │     职责: 市场识别、路由、获取、标准化、缓存              │
 ├─────────────────────────────────────────────────────────┤
-│  ⑥ 回测引擎层 (Backtrader)                               │
+│  ⑥ 回测引擎层 (代码策略 / Agent)                          │
 │     职责: 历史模拟、绩效评估、审计日志、流式推送          │
 └─────────────────────────────────────────────────────────┘
     │
@@ -120,9 +120,8 @@ FinGent 采用六层架构，层间通过明确的数据契约交互：
 # 后端依赖（Python 3.12，由 uv 自动管理）
 uv sync
 
-# 可选依赖组：财报 RAG（llama-index/chromadb，嵌入走本地 Ollama）、回测（backtrader）、开发测试
+# 可选依赖组：财报 RAG（llama-index/chromadb，嵌入走本地 Ollama）、开发测试
 uv sync --group rag
-uv sync --group backtest
 uv sync --group dev
 
 # 前端依赖
@@ -247,8 +246,12 @@ FinGent/
 │   └── retriever.py           # 过滤 + 向量/混合检索 → Evidence
 │
 ├── Trade/                     # 回测引擎层
-│   ├── runner.py
-│   ├── adapter.py
+│   ├── runner.py              # 入口：两种模式、分段与指标汇总
+│   ├── engine.py              # 逐日循环：次日开盘成交、成本、绩效
+│   ├── market_data.py         # 日线与拆股还原，只给出截至当天的数据
+│   ├── strategies.py          # 代码策略
+│   ├── agent_mode.py          # Agent 决策、缓存、调用上限
+│   ├── pit_guard.py           # 工具白名单与未来数据检查
 │   └── visualizer.py
 │
 ├── Eval/                      # 可靠性评测
@@ -297,6 +300,7 @@ FinGent/
 | POST | `/api/v1/backtest-stream` | SSE 流式回测 |
 | POST | `/api/v1/backtest-cancel` | 取消回测 |
 | GET  | `/api/v1/backtest-chart` | 回测图表数据 |
+| GET  | `/api/v1/backtest-options` | 内置策略、可回测角色与模型截止日 |
 | POST | `/api/v1/review` | 历史决策复盘（投票拆解 / 结果验证 / 反转提醒） |
 | GET/PUT | `/api/v1/agents[/{name}]` | Agent 角色管理（描述可编辑，热重载） |
 | GET  | `/api/v1/eval/runs[/{id}[/trace|/log|/report-md]]` | 可靠性评测产物（只读） |

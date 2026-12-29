@@ -1,405 +1,254 @@
 <script setup lang="ts">
 import { API_BASE, apiFetch } from '../utils/api';
-import { ref, reactive, computed, watch } from 'vue';
-import type { BacktestRequest, BacktestResult, DailyUpdate } from '../types/backtest';
+import { agentLabel } from '../utils/agents';
+import { ref, reactive, computed, onMounted } from 'vue';
+import type {
+  BacktestMetrics,
+  BacktestMode,
+  BacktestOptions,
+  BacktestRequest,
+  BacktestResult,
+  CallEstimate,
+  DailyUpdate,
+} from '../types/backtest';
 import { DEFAULT_BACKTEST_CONFIG } from '../types/backtest';
 import BacktestCandleChart from './BacktestCandleChart.vue';
 
-
-
-const loading = ref(false);
-const streaming = ref(false);
-
-// 调试：监控状态变化
-watch(loading, (v) => console.log('[Debug] loading changed:', v));
-watch(streaming, (v) => console.log('[Debug] streaming changed:', v));
-
-const config = reactive<BacktestRequest>({ ...DEFAULT_BACKTEST_CONFIG });
+const running = ref(false);
+const config = reactive<BacktestRequest>({ ...DEFAULT_BACKTEST_CONFIG, params: {}, agents: [] });
+const options = ref<BacktestOptions | null>(null);
+const optionsError = ref('');
 const result = ref<BacktestResult | null>(null);
+const estimate = ref<CallEstimate | null>(null);
 const dailyUpdates = ref<DailyUpdate[]>([]);
-const error = ref<string>('');
-const tradeSignals = ref<any[]>([]);
-const sessionId = ref<string | null>(null);  // 回测会话 ID，用于并发隔离和取消
-
-// 图表数据 - 从回测实时数据构建
+const statusText = ref('');
+const error = ref('');
+const sessionId = ref('');
 const chartData = ref<any>(null);
-const chartLoading = ref(false);
-
-// 回测进度
 const progress = ref({ current: 0, total: 0 });
 
-// AbortController 用于取消回测
-let streamAbortController: AbortController | null = null;
+let abortController: AbortController | null = null;
 
-// 格式化百分比
-const formatPercent = (num: number | undefined, decimals = 2) => {
-  if (num === undefined || num === null) return '-';
-  return (num > 0 ? '+' : '') + num.toFixed(decimals) + '%';
+const strategy = computed(() => options.value?.strategies.find((s) => s.name === config.strategy));
+
+const setDefaultParams = () => {
+  config.params = Object.fromEntries((strategy.value?.params ?? []).map((p) => [p.name, p.default]));
 };
 
-// 从回测数据构建图表数据
-const buildChartDataFromBacktest = () => {
-  console.log('[Chart] 构建图表数据，dailyUpdates:', dailyUpdates.value.length);
-  
-  if (!dailyUpdates.value.length) {
-    console.log('[Chart] 没有回测数据，无法构建图表');
-    return null;
-  }
+const daysAgo = (days: number) => new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
 
-  // 构建K线数据 - 使用OHLC数据
-  const candles = dailyUpdates.value.map((update: any) => ({
-    time: update.date,
-    open: update.open_price || update.close_price,
-    high: update.high_price || update.close_price,
-    low: update.low_price || update.close_price,
-    close: update.close_price,
-    volume: update.volume || 0
-  }));
-
-  // 构建交易标记 - 只显示实际的买入/卖出信号，HOLD不显示
-  console.log('[Chart] 构建交易标记, tradeSignals:', tradeSignals.value.length);
-  const trade_markers = tradeSignals.value
-    .filter((signal: any) => signal.signal === 'BUY' || signal.signal === 'SELL')
-    .map((signal: any) => ({
-      time: signal.date,
-      type: signal.signal === 'BUY' ? 'buy' : 'sell',
-      price: signal.price,
-      size: 100, // 默认数量
-      reason: signal.reason // 保留原因用于tooltip
-    }));
-  console.log('[Chart] 交易标记:', trade_markers);
-
-  // 计算统计信息
-  const initial_value = config.initial_cash;
-  const final_value = dailyUpdates.value[dailyUpdates.value.length - 1]?.portfolio_value || initial_value;
-  const return_pct = ((final_value / initial_value) - 1) * 100;
-
-  const data = {
-    symbol: config.symbol,
-    candles,
-    trade_markers,
-    statistics: {
-      initial_value,
-      final_value,
-      return_pct: Math.round(return_pct * 100) / 100,
-      total_trades: trade_markers.length,
-      buy_count: trade_markers.filter((m: any) => m.type === 'buy').length,
-      sell_count: trade_markers.filter((m: any) => m.type === 'sell').length
-    }
-  };
-
-  console.log('[Chart] 图表数据构建完成:', data.candles.length, '根K线');
-  return data;
+const setMode = (mode: BacktestMode) => {
+  if (running.value || config.mode === mode) return;
+  config.mode = mode;
+  // Agent 回测按模型调用计费：默认只跑最近一个季度、每周决策一次
+  config.interval = mode === 'agent' ? 'weekly' : 'daily';
+  config.start = mode === 'agent' ? daysAgo(90) : DEFAULT_BACKTEST_CONFIG.start;
 };
 
-const runStreamingBacktest = async (retryCount = 0) => {
-  console.log('[Backtest] 点击流式回测按钮, 重试次数:', retryCount);
-  if (retryCount === 0) {
-    streaming.value = true;
-    loading.value = true;
-    error.value = '';
-    result.value = null;
-    dailyUpdates.value = [];
-    tradeSignals.value = [];
-    chartData.value = null;
-    progress.value = { current: 0, total: 0 };
-  }
-  
-  // 创建新的 AbortController
-  streamAbortController = new AbortController();
-  
-  // 用于累积不完整的 SSE 数据
-  let buffer = '';
-  // 存储当前解析的事件
-  let currentEvent: { event?: string; data?: string } = {};
-  
+const toggleAgent = (name: string) => {
+  config.agents = config.agents.includes(name)
+    ? config.agents.filter((n) => n !== name)
+    : [...config.agents, name];
+};
+
+const resetConfig = () => {
+  const mode = config.mode;
+  Object.assign(config, DEFAULT_BACKTEST_CONFIG, {
+    params: {},
+    agents: [...(options.value?.default_agents ?? [])],
+  });
+  setDefaultParams();
+  setMode(mode);
+};
+
+onMounted(async () => {
   try {
-    // 生成或复用 session_id
-    if (!sessionId.value) {
-      sessionId.value = `bt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    }
+    const res = await apiFetch(`${API_BASE}/api/v1/backtest-options`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    options.value = (await res.json()) as BacktestOptions;
+    config.agents = [...options.value.default_agents];
+    setDefaultParams();
+  } catch {
+    optionsError.value = '策略与角色列表加载失败，将使用默认策略和默认角色';
+  }
+});
 
+// ── 展示 ──
+const pct = (value: number | null | undefined, decimals = 2) =>
+  value === null || value === undefined ? '-' : `${value > 0 ? '+' : ''}${value.toFixed(decimals)}%`;
+const ratio = (value: number | null | undefined) => pct(value === null || value === undefined ? null : value * 100);
+/** 不带正号：波动、仓位、占比 */
+const share = (value: number | null | undefined) => ratio(value).replace('+', '');
+const num = (value: number | null | undefined) => (value === null || value === undefined ? '-' : value.toFixed(2));
+
+const METRIC_ROWS: { label: string; show: (m: BacktestMetrics) => string }[] = [
+  { label: '总收益', show: (m) => ratio(m.total_return) },
+  { label: '年化收益', show: (m) => ratio(m.ann_return) },
+  { label: '年化波动', show: (m) => share(m.ann_vol) },
+  { label: '夏普比率', show: (m) => num(m.sharpe) },
+  { label: '最大回撤', show: (m) => ratio(m.max_drawdown) },
+  { label: '平均仓位', show: (m) => share(m.exposure) },
+  { label: '年换手（倍）', show: (m) => num(m.annual_turnover) },
+  { label: '成交次数', show: (m) => String(m.trade_count ?? '-') },
+];
+
+/** 分段在前（更值得看），全区间在后 */
+const tables = computed(() => {
+  if (!result.value) return [];
+  const { segments, metrics, benchmarks } = result.value;
+  return [...segments, { key: 'all', label: '全区间', metrics, benchmarks }].map((block) => ({
+    key: block.key,
+    label: block.label,
+    period: `${block.metrics.start ?? '-'} ~ ${block.metrics.end ?? '-'}`,
+    columns: [
+      { label: result.value!.mode === 'agent' ? 'Agent' : '策略', metrics: block.metrics },
+      ...Object.values(block.benchmarks),
+    ],
+  }));
+});
+
+const buildChart = () => {
+  if (!dailyUpdates.value.length) return null;
+  const first = dailyUpdates.value[0]!;
+  const last = dailyUpdates.value[dailyUpdates.value.length - 1]!;
+  const trades = result.value?.trades ?? [];
+  const initial = result.value?.start_value ?? first.portfolio_value;
+  return {
+    symbol: result.value?.symbol ?? config.symbol,
+    candles: dailyUpdates.value.map((u) => ({
+      time: u.date,
+      open: u.open_price ?? u.close_price,
+      high: u.high_price ?? u.close_price,
+      low: u.low_price ?? u.close_price,
+      close: u.close_price,
+      volume: u.volume ?? 0,
+    })),
+    // 标记的是真实成交（次日开盘），不是信号日
+    trade_markers: trades.map((t) => ({
+      time: t.date,
+      type: t.side,
+      price: t.price,
+      size: t.shares,
+      reason: t.reason,
+    })),
+    statistics: {
+      initial_value: initial,
+      final_value: last.portfolio_value,
+      return_pct: (last.portfolio_value / initial - 1) * 100,
+      total_trades: trades.length,
+      buy_count: trades.filter((t) => t.side === 'buy').length,
+      sell_count: trades.filter((t) => t.side === 'sell').length,
+    },
+  };
+};
+
+const curve = computed(() => {
+  const values = dailyUpdates.value.map((u) => u.portfolio_value);
+  const low = Math.min(...values);
+  const span = Math.max(...values) - low || 1;
+  const steps = Math.max(values.length - 1, 1);
+  return values.map((v, i) => `${((i / steps) * 100).toFixed(2)},${(100 - ((v - low) / span) * 100).toFixed(2)}`).join(' ');
+});
+
+// ── 运行 ──
+/** 处理一个 SSE 事件；返回 true 表示回测已结束 */
+const handleEvent = (event: string, raw: string): boolean => {
+  const data = JSON.parse(raw);
+  switch (event) {
+    case 'start':
+      progress.value.total = data.total_days || 0;
+      estimate.value = data.estimate;
+      return false;
+    case 'progress':
+      statusText.value = data.message;
+      return false;
+    case 'daily_update':
+      dailyUpdates.value.push(data as DailyUpdate);
+      progress.value.current = data.day_number;
+      return false;
+    case 'final_result':
+      result.value = data as BacktestResult;
+      return true;
+    case 'cancelled':
+      error.value = '回测已取消';
+      return true;
+    case 'error':
+      error.value = data.error || '回测出错';
+      return true;
+    default:
+      return false; // ping
+  }
+};
+
+const readStream = async (body: ReadableStream<Uint8Array>) => {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let event = '';
+  let data = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) throw new Error('连接中断，回测没有完成');
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() ?? '';
+    for (const line of lines.map((l) => l.trim())) {
+      if (line.startsWith('event:')) event = line.slice(6).trim();
+      else if (line.startsWith('data:')) data += line.slice(5).trim();
+      else if (!line) {
+        if (event && data && handleEvent(event, data)) return;
+        event = data = '';
+      }
+    }
+  }
+};
+
+const runBacktest = async () => {
+  running.value = true;
+  error.value = '';
+  statusText.value = '';
+  result.value = null;
+  estimate.value = null;
+  dailyUpdates.value = [];
+  chartData.value = null;
+  progress.value = { current: 0, total: 0 };
+  sessionId.value = `bt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  abortController = new AbortController();
+  try {
     const response = await apiFetch(`${API_BASE}/api/v1/backtest-stream`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         ...config,
         end: config.end || undefined,
+        oos_start: config.oos_start || undefined,
+        split: config.mode === 'strategy' ? config.split : 'none',
+        agents: config.agents.length ? config.agents : undefined,
         session_id: sessionId.value,
       }),
-      signal: streamAbortController.signal,
+      signal: abortController.signal,
     });
-    
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    
-    const reader = response.body?.getReader();
-    const decoder = new TextDecoder();
-    
-    if (!reader) {
-      error.value = '无法读取流数据';
-      streaming.value = false;
-      loading.value = false;
-      return;
-    }
-    
-    console.log('[Stream] 开始读取流数据...');
-    
-    while (true) {
-      // 检查是否被取消
-      if (streamAbortController.signal.aborted) {
-        console.log('[Stream] 回测已被取消');
-        break;
-      }
-      
-      const { done, value } = await reader.read();
-      if (done) {
-        console.log('[Stream] 读取完成');
-        break;
-      }
-      
-      // 解码并追加到缓冲区
-      buffer += decoder.decode(value, { stream: true });
-      
-      // 按行分割处理
-      const lines = buffer.split('\n');
-      // 保留最后一行（可能不完整）到缓冲区
-      buffer = lines.pop() || '';
-      
-      let shouldBreak = false;
-      for (const line of lines) {
-        const trimmedLine = line.trim();
-        
-        // SSE 格式: 空行表示一个事件结束
-        if (!trimmedLine) {
-          if (currentEvent.event || currentEvent.data) {
-            // 处理完整的事件
-            const shouldStop = handleSSEEvent(currentEvent);
-            currentEvent = {};
-            // 如果收到取消事件，停止读取
-            if (shouldStop) {
-              console.log('[Stream] 收到停止信号，中断读取');
-              shouldBreak = true;
-              break;
-            }
-          }
-          continue;
-        }
-        
-        // 解析 SSE 字段
-        if (trimmedLine.startsWith('event:')) {
-          currentEvent.event = trimmedLine.slice(6).trim();
-        } else if (trimmedLine.startsWith('data:')) {
-          // data 字段可能有多行，需要累积
-          const dataLine = trimmedLine.slice(5).trim();
-          currentEvent.data = currentEvent.data ? currentEvent.data + '\n' + dataLine : dataLine;
-        } else if (trimmedLine.startsWith('id:')) {
-          // 忽略 id 字段
-        } else if (trimmedLine.startsWith('retry:')) {
-          // 忽略 retry 字段
-        }
-      }
-      
-      // 检查是否需要停止
-      if (shouldBreak || streamAbortController.signal.aborted) {
-        break;
-      }
-    }
-    
-    // 处理缓冲区中剩余的数据
-    if (buffer.trim() && !streamAbortController.signal.aborted) {
-      console.log('[Stream] 处理剩余缓冲区:', buffer);
-      const trimmedLine = buffer.trim();
-      if (trimmedLine.startsWith('event:')) {
-        currentEvent.event = trimmedLine.slice(6).trim();
-      } else if (trimmedLine.startsWith('data:')) {
-        currentEvent.data = trimmedLine.slice(5).trim();
-      }
-      if (currentEvent.event || currentEvent.data) {
-        handleSSEEvent(currentEvent);
-      }
-    }
-    
+    if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+    await readStream(response.body);
   } catch (err: any) {
-    if (err.name === 'AbortError') {
-      console.log('[Stream] 请求已取消');
-      error.value = '回测已取消';
-      streaming.value = false;
-    } else if (err.message?.includes('timeout') || err.message?.includes('网络')) {
-      // 超时或网络错误，尝试重连
-      if (retryCount < 3) {
-        console.log(`[Stream] 连接中断，${5 * (retryCount + 1)}秒后重试 (${retryCount + 1}/3)...`);
-        error.value = `连接中断，${5 * (retryCount + 1)}秒后重试...`;
-        await new Promise(resolve => setTimeout(resolve, 5000 * (retryCount + 1)));
-        // 重新启动流式回测，保留已有数据
-        return runStreamingBacktest(retryCount + 1);
-      } else {
-        console.error('[Stream] 重试次数用尽');
-        error.value = '回测连接失败，请稍后重试';
-        streaming.value = false;
-      }
-    } else {
-      console.error('[Stream] 流式回测错误:', err);
-      error.value = '流式回测错误: ' + err.message;
-      streaming.value = false;
-    }
+    error.value = err.name === 'AbortError' ? '回测已取消' : `回测失败：${err.message}`;
   } finally {
-    if (!streaming.value) {
-      loading.value = false;
-    }
-    console.log('[Stream] 流式回测结束，共接收', dailyUpdates.value.length, '天数据');
-    
-    // 流式回测结束后构建图表数据
-    chartData.value = buildChartDataFromBacktest();
+    running.value = false;
+    chartData.value = buildChart();
   }
 };
 
-// 取消回测
 const cancelBacktest = async () => {
-  console.log('[Backtest] 用户点击取消按钮');
-  
-  // 1. 中止 fetch 请求
-  if (streamAbortController) {
-    streamAbortController.abort();
-    console.log('[Backtest] 已中止 fetch 请求');
-  }
-  
-  // 2. 发送取消请求到后端
+  abortController?.abort();
   try {
-    const res = await apiFetch(`${API_BASE}/api/v1/backtest-cancel`, {
+    await apiFetch(`${API_BASE}/api/v1/backtest-cancel`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ session_id: sessionId.value }),
     });
-    const data = await res.json();
-    console.log('[Backtest] 取消请求响应:', data);
-  } catch (err) {
-    console.error('[Backtest] 发送取消请求失败:', err);
+  } catch {
+    // 断开连接后，后端同样会停止这次回测
   }
-  
-  // 3. 重置前端状态
-  streaming.value = false;
-  loading.value = false;
-  error.value = '回测已取消';
-};
-
-// 处理单个 SSE 事件
-// 返回 true 表示应该停止读取
-const handleSSEEvent = (event: { event?: string; data?: string }): boolean => {
-  if (!event.event || !event.data) return false;
-  
-  console.log(`[Stream] 收到事件: ${event.event}`);
-  
-  try {
-    switch (event.event) {
-      case 'start': {
-        const data = JSON.parse(event.data);
-        console.log('[Stream] 回测开始:', data);
-        progress.value.total = data.total_days || 0;
-        break;
-      }
-      case 'daily_update': {
-        const update = JSON.parse(event.data) as DailyUpdate;
-        console.log('[Stream] 日更新:', update.date, update.portfolio_value);
-        dailyUpdates.value.push(update);
-        
-        // 如果有交易信号，则添加到交易信号数组中
-        if (update.signal) {
-          const signalPoint = {
-            date: update.date,
-            price: update.close_price,
-            signal: update.signal.vote,
-            confidence: update.signal.confidence,
-            reason: update.signal.reason || ''
-          };
-          tradeSignals.value.push(signalPoint);
-          
-          // 实时更新图表数据
-          chartData.value = buildChartDataFromBacktest();
-        }
-        
-        progress.value.current = update.day_number || dailyUpdates.value.length;
-        break;
-      }
-      case 'final_result': {
-        const finalData = JSON.parse(event.data);
-        console.log('[Stream] 最终结果:', finalData);
-        result.value = finalData;
-        streaming.value = false;
-        loading.value = false;
-        return true; // 停止读取
-      }
-      case 'cancelled': {
-        const cancelledData = JSON.parse(event.data);
-        console.log('[Stream] 回测已取消:', cancelledData);
-        error.value = '回测已取消';
-        streaming.value = false;
-        loading.value = false;
-        return true;
-      }
-      case 'error': {
-        const errData = JSON.parse(event.data);
-        console.error('[Stream] 错误:', errData);
-        error.value = errData.error || '回测出错';
-        streaming.value = false;
-        loading.value = false;
-        return true; // 停止读取
-      }
-      case 'ping': {
-        // 心跳包，可以显示等待状态
-        const pingData = JSON.parse(event.data);
-        if (pingData.status === 'waiting') {
-          console.log(`[Stream] 等待数据中... ${pingData.elapsed?.toFixed(0)}秒`);
-        }
-        break;
-      }
-      default:
-        console.log('[Stream] 未知事件类型:', event.event);
-    }
-  } catch (e: any) {
-    console.error('[Stream] 解析 JSON 失败:', e.message);
-  }
-  return false;
-};
-
-// 计算权益曲线数据
-const equityCurveData = computed(() => {
-  if (!config.initial_cash) return [];
-  
-  const data = [
-    { date: '开始', value: config.initial_cash },
-    ...dailyUpdates.value.map(u => ({
-      date: u.date.slice(5),
-      value: u.portfolio_value,
-    })),
-  ];
-  
-  if (result.value) {
-    data.push({
-      date: '结束',
-      value: result.value.end_value,
-    });
-  }
-  
-  return data;
-});
-
-// 重置配置
-const resetConfig = () => {
-  Object.assign(config, DEFAULT_BACKTEST_CONFIG);
-};
-
-// 快速设置常用参数
-const quickConfigs = [
-  { name: '保守型', min_confidence: 0.7, rebalance_threshold: 0.05 },
-  { name: '平衡型', min_confidence: 0.5, rebalance_threshold: 0.02 },
-  { name: '激进型', min_confidence: 0.3, rebalance_threshold: 0.01 },
-];
-
-const applyQuickConfig = (cfg: typeof quickConfigs[0]) => {
-  config.min_confidence = cfg.min_confidence;
-  config.rebalance_threshold = cfg.rebalance_threshold;
 };
 </script>
 
@@ -407,276 +256,310 @@ const applyQuickConfig = (cfg: typeof quickConfigs[0]) => {
   <div class="backtest-panel">
     <div class="panel-header">
       <h2 class="panel-title">策略回测</h2>
-      <p class="panel-desc">基于历史数据验证双 Agent 投票策略的有效性</p>
+      <p class="panel-desc">收盘后决策，次日开盘成交；决策时只能看到当天及以前的数据</p>
     </div>
-    
+
     <div class="panel-content">
-      <!-- 配置区域 -->
       <div class="config-section">
-        <h3 class="section-title">回测参数</h3>
-        
-        <!-- 快速配置 -->
-        <div class="quick-configs">
-          <span class="quick-label">快速配置:</span>
+        <div class="mode-switch" role="tablist" aria-label="回测模式">
           <button
-            v-for="cfg in quickConfigs"
-            :key="cfg.name"
-            class="quick-btn"
-            @click="applyQuickConfig(cfg)"
+            type="button" role="tab" class="mode-btn" :class="{ active: config.mode === 'strategy' }"
+            :aria-selected="config.mode === 'strategy'" :disabled="running" @click="setMode('strategy')"
           >
-            {{ cfg.name }}
+            代码策略
           </button>
-          <button class="quick-btn reset" @click="resetConfig">重置</button>
+          <button
+            type="button" role="tab" class="mode-btn" :class="{ active: config.mode === 'agent' }"
+            :aria-selected="config.mode === 'agent'" :disabled="running" @click="setMode('agent')"
+          >
+            Agent
+          </button>
+          <button type="button" class="quick-btn reset" :disabled="running" @click="resetConfig">重置</button>
         </div>
-        
+        <p v-if="config.mode === 'strategy'" class="hint">
+          {{ strategy?.description || '固定规则，不调用模型，结果可复现' }}
+        </p>
+        <p v-else class="hint warn" data-test="contamination-hint">
+          会调用模型并产生费用。
+          <template v-if="options?.model_cutoff">
+            {{ options.model }} 的知识截止日是 {{ options.model_cutoff }}，此前的行情模型可能见过，那一段成绩不能证明预测能力。
+          </template>
+          <template v-else>
+            模型知识截止日未配置（BACKTEST_MODEL_CUTOFFS），整段结果都会标为「模型可能已见过」。
+          </template>
+        </p>
+        <p v-if="optionsError" class="hint warn">{{ optionsError }}</p>
+
         <div class="form-grid">
           <div class="form-group">
             <label>股票代码</label>
-            <input 
-              v-model="config.symbol" 
-              type="text" 
-              placeholder="如: AAPL, NVDA"
-              class="form-input"
-            />
-          </div>
-          
-          <div class="form-group">
-            <label>初始资金 ($)</label>
-            <input 
-              v-model.number="config.initial_cash" 
-              type="number" 
-              class="form-input"
-            />
-          </div>
-          
-          <div class="form-group">
-            <label>开始日期</label>
-            <input 
-              v-model="config.start" 
-              type="date" 
-              class="form-input"
-            />
-          </div>
-          
-          <div class="form-group">
-            <label>结束日期 (可选)</label>
-            <input
-              v-model="config.end"
-              type="date"
-              class="form-input"
-              placeholder="留空为至今"
-            />
+            <input v-model="config.symbol" type="text" placeholder="如: AAPL、0700.HK、600519" class="form-input" />
           </div>
 
           <div class="form-group">
-            <label>数据频率</label>
+            <label>初始资金（按标的所在市场的货币）</label>
+            <input v-model.number="config.initial_cash" type="number" class="form-input" />
+          </div>
+
+          <div class="form-group">
+            <label>开始日期</label>
+            <input v-model="config.start" type="date" class="form-input" />
+          </div>
+
+          <div class="form-group">
+            <label>结束日期 (可选)</label>
+            <input v-model="config.end" type="date" class="form-input" />
+          </div>
+
+          <div class="form-group">
+            <label>决策频率</label>
             <select v-model="config.interval" class="form-input">
-              <option value="daily">日线 (Daily)</option>
-              <option value="weekly">周线 (Weekly)</option>
-              <option value="monthly">月线 (Monthly)</option>
-              <option value="annually">年线 (Annually)</option>
+              <option value="daily">每个交易日</option>
+              <option value="weekly">每周</option>
+              <option value="monthly">每月</option>
+              <option value="annually">每年</option>
             </select>
           </div>
 
+          <template v-if="config.mode === 'strategy'">
+            <div class="form-group">
+              <label>策略</label>
+              <select v-model="config.strategy" class="form-input" data-test="strategy" @change="setDefaultParams">
+                <option v-for="s in options?.strategies ?? []" :key="s.name" :value="s.name">{{ s.label }}</option>
+                <option v-if="!options" :value="config.strategy">{{ config.strategy }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>样本切分</label>
+              <select v-model="config.split" class="form-input" data-test="split">
+                <option value="none">不切分</option>
+                <option value="holdout">样本内 / 样本外</option>
+                <option value="walk_forward">滚动窗口（自动选参）</option>
+              </select>
+            </div>
+            <div v-if="config.split === 'holdout'" class="form-group">
+              <label>样本外起始日（留空取后 30%）</label>
+              <input v-model="config.oos_start" type="date" class="form-input" />
+            </div>
+            <div v-if="config.split === 'walk_forward'" class="form-group">
+              <label>滚动窗口段数</label>
+              <input v-model.number="config.folds" type="number" min="2" max="10" class="form-input" />
+            </div>
+            <template v-else>
+              <div v-for="p in strategy?.params ?? []" :key="p.name" class="form-group">
+                <label>{{ p.label }}（{{ p.min }} ~ {{ p.max }}）</label>
+                <input
+                  v-model.number="config.params[p.name]" type="number" class="form-input" data-test="param"
+                  :min="p.min" :max="p.max" :step="p.integer ? 1 : 'any'"
+                />
+              </div>
+            </template>
+          </template>
+
+          <template v-else>
+            <div class="form-group">
+              <label>重复次数（看模型输出的波动）</label>
+              <input v-model.number="config.repeats" type="number" min="1" max="5" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label>模型调用上限</label>
+              <input
+                v-model.number="config.max_model_calls" type="number" min="1"
+                :max="options?.max_model_calls_limit" class="form-input"
+              />
+            </div>
+            <div class="form-group">
+              <label>参与角色</label>
+              <div class="chips">
+                <button
+                  v-for="a in options?.agents ?? []" :key="a.name" type="button" class="chip" data-test="role"
+                  :class="{ active: config.agents.includes(a.name) }" :title="a.description" @click="toggleAgent(a.name)"
+                >
+                  {{ agentLabel(a.name) }}
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>匿名模式</label>
+              <label class="check">
+                <input v-model="config.anonymize" type="checkbox" />
+                隐藏代码、日期和价格水平
+              </label>
+            </div>
+            <div class="form-group">
+              <label>最小置信度 ({{ config.min_confidence.toFixed(1) }})</label>
+              <input v-model.number="config.min_confidence" type="range" min="0" max="1" step="0.1" class="form-range" />
+            </div>
+          </template>
+
           <div class="form-group">
-            <label>手续费率 ({{ (config.commission * 100).toFixed(2) }}%)</label>
-            <input 
-              v-model.number="config.commission" 
-              type="range" 
-              min="0" 
-              max="0.005" 
-              step="0.0001"
-              class="form-range"
-            />
+            <label>手续费率 ({{ (config.commission * 100).toFixed(2) + '%' }})</label>
+            <input v-model.number="config.commission" type="range" min="0" max="0.005" step="0.0001" class="form-range" />
           </div>
-          
+
           <div class="form-group">
-            <label>滑点 ({{ (config.slippage * 100).toFixed(2) }}%)</label>
-            <input 
-              v-model.number="config.slippage" 
-              type="range" 
-              min="0" 
-              max="0.002" 
-              step="0.0001"
-              class="form-range"
-            />
+            <label>滑点 ({{ (config.slippage * 100).toFixed(2) + '%' }})</label>
+            <input v-model.number="config.slippage" type="range" min="0" max="0.002" step="0.0001" class="form-range" />
           </div>
-          
+
           <div class="form-group">
-            <label>最小置信度 ({{ config.min_confidence.toFixed(1) }})</label>
-            <input 
-              v-model.number="config.min_confidence" 
-              type="range" 
-              min="0" 
-              max="1" 
-              step="0.1"
-              class="form-range"
-            />
+            <label>仓位上限 ({{ (config.position_cap * 100).toFixed(0) + '%' }})</label>
+            <input v-model.number="config.position_cap" type="range" min="0" max="1" step="0.05" class="form-range" />
           </div>
-          
+
           <div class="form-group">
-            <label>再平衡阈值 ({{ (config.rebalance_threshold * 100).toFixed(1) }}%)</label>
-            <input 
-              v-model.number="config.rebalance_threshold" 
-              type="range" 
-              min="0" 
-              max="0.1" 
-              step="0.01"
-              class="form-range"
-            />
+            <label>再平衡阈值 ({{ (config.rebalance_threshold * 100).toFixed(1) + '%' }})</label>
+            <input v-model.number="config.rebalance_threshold" type="range" min="0" max="0.1" step="0.01" class="form-range" />
           </div>
         </div>
-        
-        <!-- 流式进度显示 -->
-        <div v-if="streaming" class="streaming-progress">
+
+        <div v-if="running" class="streaming-progress">
           <div class="progress-header">
-            <span class="progress-text">正在回测: 第 {{ progress.current }} 天</span>
-            <span v-if="dailyUpdates.length > 0" class="progress-value">
-              资金: ${{ dailyUpdates[dailyUpdates.length - 1]?.portfolio_value?.toFixed(0) || 0 }}
+            <span class="progress-text">{{ statusText || `正在回测: ${progress.current} / ${progress.total} 天` }}</span>
+            <span v-if="dailyUpdates.length" class="progress-value">
+              资金: {{ dailyUpdates[dailyUpdates.length - 1]!.portfolio_value.toFixed(0) }}
             </span>
           </div>
           <div class="progress-bar">
-            <div 
-              class="progress-fill" 
-              :style="{ width: progress.total > 0 ? (progress.current / progress.total * 100) + '%' : '0%' }"
+            <div
+              class="progress-fill"
+              :style="{ width: progress.total ? `${(progress.current / progress.total) * 100}%` : '0%' }"
             />
           </div>
         </div>
-        
+        <p v-if="estimate" class="hint" data-test="estimate">
+          {{ estimate.decision_dates }} 个决策日 × {{ estimate.roles }} 个角色 × {{ estimate.repeats }} 次，预计约
+          {{ estimate.estimated_calls }} 次模型调用（上限 {{ estimate.limit }}，已缓存 {{ estimate.cached_decisions }} 个决策）
+        </p>
+
         <div class="action-buttons">
-          <button 
-            class="btn btn-primary" 
-            @click="() => runStreamingBacktest()"
-            :disabled="loading"
-          >
-            <span v-if="streaming">实时流式回测中…</span>
-            <span v-else>运行回测</span>
+          <button class="btn btn-primary" :disabled="running" data-test="run" @click="runBacktest">
+            {{ running ? '回测中…' : '运行回测' }}
           </button>
-          
-          <!-- 取消按钮 - 只在回测进行中显示 -->
-          <button 
-            v-if="streaming || loading"
-            class="btn btn-cancel" 
-            @click="cancelBacktest"
-          >
-            取消回测
-          </button>
+          <button v-if="running" class="btn btn-cancel" @click="cancelBacktest">取消回测</button>
         </div>
-        
-        <div v-if="error" class="error-message">
-          {{ error }}
-        </div>
+
+        <div v-if="error" class="error-message">{{ error }}</div>
       </div>
-      
-      <!-- K线图区域 - 使用实时构建的数据 -->
-      <BacktestCandleChart 
-        :data="chartData" 
-        :loading="chartLoading" 
-      />
-      
+
+      <ul v-if="result?.notices.length" class="notices">
+        <li v-for="n in result.notices" :key="n.text" class="notice" :class="n.level">{{ n.text }}</li>
+      </ul>
+
+      <BacktestCandleChart :data="chartData" :loading="false" />
+
       <div v-if="result" class="results-section">
         <h3 class="section-title">回测结果</h3>
-        
-        <!-- 概览卡片 -->
+
         <div class="summary-cards">
           <div class="summary-card profit">
             <div class="card-label">总收益</div>
             <div class="card-value" :class="result.total_return_pct > 0 ? 'positive' : 'negative'">
-              {{ formatPercent(result.total_return_pct) }}
+              {{ pct(result.total_return_pct) }}
             </div>
-            <div class="card-sub">{{ result.pnl?.toFixed(0) || 0 }} USD</div>
+            <div class="card-sub">{{ result.pnl.toFixed(0) }} {{ result.currency }}</div>
           </div>
-          
           <div class="summary-card">
             <div class="card-label">年化收益</div>
-            <div class="card-value" :class="(result.annual_return_pct || 0) > 0 ? 'positive' : 'negative'">
-              {{ formatPercent(result.annual_return_pct) }}
+            <div class="card-value" :class="(result.annual_return_pct ?? 0) > 0 ? 'positive' : 'negative'">
+              {{ pct(result.annual_return_pct) }}
             </div>
           </div>
-          
           <div class="summary-card">
             <div class="card-label">最大回撤</div>
-            <div class="card-value negative">
-              {{ formatPercent(result.max_drawdown_pct) }}
-            </div>
+            <div class="card-value negative">{{ pct(result.max_drawdown_pct) }}</div>
           </div>
-          
           <div class="summary-card">
             <div class="card-label">夏普比率</div>
-            <div class="card-value" :class="(result.sharpe_ratio || 0) > 1 ? 'positive' : ''">
-              {{ result.sharpe_ratio?.toFixed(3) || '-' }}
-            </div>
+            <div class="card-value">{{ num(result.sharpe_ratio) }}</div>
           </div>
-          
           <div class="summary-card">
-            <div class="card-label">总交易次数</div>
-            <div class="card-value">{{ result.total_trades || 0 }}</div>
-            <div class="card-sub">胜率 {{ formatPercent(result.win_rate_pct) }}</div>
+            <div class="card-label">成交次数</div>
+            <div class="card-value">{{ result.total_trades }}</div>
+            <div class="card-sub">卖出盈利占比 {{ share(result.metrics.hit_rate) }}</div>
           </div>
-          
           <div class="summary-card">
             <div class="card-label">最终资金</div>
-            <div class="card-value">${{ result.end_value?.toFixed(0) || 0 }}</div>
-            <div class="card-sub">初始 ${{ result.start_value?.toFixed(0) || 0 }}</div>
+            <div class="card-value">{{ result.end_value.toFixed(0) }}</div>
+            <div class="card-sub">初始 {{ result.start_value.toFixed(0) }}</div>
           </div>
         </div>
-        
-        <!-- 最后信号 -->
+
+        <div v-for="t in tables" :key="t.key" class="compare" :class="t.key" data-test="segment">
+          <h4 class="curve-title">{{ t.label }}（{{ t.period }}）</h4>
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th v-for="c in t.columns" :key="c.label">{{ c.label }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in METRIC_ROWS" :key="row.label">
+                <th>{{ row.label }}</th>
+                <td v-for="c in t.columns" :key="c.label">{{ row.show(c.metrics) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="result.walk_forward" class="compare">
+          <h4 class="curve-title">滚动窗口（每段从 {{ result.walk_forward.trials }} 组参数中选训练夏普最高的）</h4>
+          <table class="compare-table">
+            <thead>
+              <tr><th>测试区间</th><th>选中参数</th><th>训练夏普</th><th>测试夏普</th><th>测试收益</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="f in result.walk_forward.folds" :key="f.test.start">
+                <th>{{ f.test.start }} ~ {{ f.test.end }}</th>
+                <td>{{ Object.entries(f.params).map(([k, v]) => `${k}=${v}`).join(', ') }}</td>
+                <td>{{ num(f.train_sharpe) }}</td>
+                <td>{{ num(f.test_sharpe) }}</td>
+                <td>{{ ratio(f.test_return) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p v-if="result.agent" class="hint">
+          实际调用模型 {{ result.agent.model_calls }} 次，命中缓存 {{ result.agent.cache_hits }} 次。
+          <template v-if="result.variance">
+            重复 {{ result.variance.runs }} 次：平均收益 {{ ratio(result.variance.mean) }}，标准差
+            {{ share(result.variance.stdev) }}，投票一致率 {{ share(result.variance.vote_agreement) }}。
+          </template>
+        </p>
+
         <div v-if="result.last_signal" class="signal-card">
           <div class="signal-header">最后交易信号</div>
           <div class="signal-content">
-            <span class="signal-vote" :class="result.last_signal.vote.toLowerCase()">
-              {{ result.last_signal.vote }}
-            </span>
-            <span class="signal-confidence">
+            <span class="signal-vote" :class="result.last_signal.vote.toLowerCase()">{{ result.last_signal.vote }}</span>
+            <span v-if="result.mode === 'agent'" class="signal-confidence">
               置信度: {{ (result.last_signal.confidence * 100).toFixed(0) }}%
             </span>
-            <span class="signal-position">
-              目标仓位: {{ (result.last_signal.target_position_pct * 100).toFixed(0) }}%
-            </span>
+            <span class="signal-position">目标仓位: {{ (result.last_signal.target_position_pct * 100).toFixed(0) }}%</span>
           </div>
         </div>
-        
-        <!-- 权益曲线简化展示 -->
-        <div v-if="dailyUpdates.length > 0" class="equity-curve">
+
+        <div v-if="dailyUpdates.length" class="equity-curve">
           <h4 class="curve-title">权益曲线 ({{ dailyUpdates.length }}个交易日)</h4>
-          <div class="curve-chart">
-            <div class="curve-line">
-              <div
-                v-for="(point, idx) in equityCurveData"
-                :key="idx"
-                class="curve-point"
-                :style="{
-                  left: `${(idx / (equityCurveData.length - 1)) * 100}%`,
-                  bottom: `${((point.value - Math.min(...equityCurveData.map(d => d.value))) / 
-                    (Math.max(...equityCurveData.map(d => d.value)) - Math.min(...equityCurveData.map(d => d.value)) || 1)) * 100}%`
-                }"
-                :title="`${point.date}: $${point.value.toFixed(2)}`"
-              />
-            </div>
-            <div class="curve-labels">
-              <span>{{ equityCurveData[0]?.date }}</span>
-              <span>{{ equityCurveData[equityCurveData.length - 1]?.date }}</span>
-            </div>
+          <svg class="curve-svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="权益曲线">
+            <polyline :points="curve" fill="none" stroke="#f5a524" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+          </svg>
+          <div class="curve-labels">
+            <span>{{ dailyUpdates[0]!.date }}</span>
+            <span>{{ dailyUpdates[dailyUpdates.length - 1]!.date }}</span>
           </div>
         </div>
       </div>
-      
-      <!-- 实时更新列表 -->
-      <div v-if="dailyUpdates.length > 0" class="updates-section">
-        <h3 class="section-title">逐日交易记录 ({{ dailyUpdates.length }}天)</h3>
+
+      <div v-if="result?.trades.length" class="updates-section">
+        <h3 class="section-title">成交记录 ({{ result.trades.length }}笔)</h3>
         <div class="updates-scroll">
-          <div 
-            v-for="update in dailyUpdates" 
-            :key="update.date"
-            class="update-item"
-          >
-            <div class="update-date">{{ update.date }}</div>
-            <div class="update-price">${{ update.close_price.toFixed(2) }}</div>
-            <div class="update-value">${{ update.portfolio_value.toFixed(0) }}</div>
-            <div v-if="update.signal" class="update-signal" :class="update.signal.vote.toLowerCase()">
-              {{ update.signal.vote }}
-            </div>
+          <div v-for="(t, i) in result.trades" :key="i" class="update-item" :title="t.reason">
+            <div class="update-date">{{ t.date }}</div>
+            <div class="update-signal" :class="t.side">{{ t.side === 'buy' ? '买入' : '卖出' }}</div>
+            <div class="update-price">{{ t.shares }} 股 @ {{ t.price.toFixed(2) }}</div>
+            <div class="update-value">成本 {{ t.cost.toFixed(2) }}</div>
           </div>
         </div>
       </div>
@@ -727,19 +610,7 @@ const applyQuickConfig = (cfg: typeof quickConfigs[0]) => {
   margin-bottom: 1rem;
 }
 
-.quick-configs {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
-}
 
-.quick-label {
-  font-size: 0.8125rem;
-  color: rgba(255,255,255,0.5);
-}
 
 .quick-btn {
   padding: 0.375rem 0.75rem;
@@ -1031,35 +902,9 @@ const applyQuickConfig = (cfg: typeof quickConfigs[0]) => {
   margin-bottom: 0.75rem;
 }
 
-.curve-chart {
-  height: 120px;
-  background: rgba(255,255,255,0.02);
-  border: 1px solid rgba(255,255,255,0.05);
-  border-radius: 0.75rem;
-  padding: 1rem;
-  position: relative;
-}
 
-.curve-line {
-  position: relative;
-  height: 80px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-}
 
-.curve-point {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  background: #fbbf24;
-  border-radius: 50%;
-  transform: translate(-50%, 50%);
-  cursor: pointer;
-}
 
-.curve-point:hover {
-  background: #fcd34d;
-  box-shadow: 0 0 8px rgba(245,165,36,0.5);
-}
 
 .curve-labels {
   display: flex;
@@ -1127,5 +972,125 @@ const applyQuickConfig = (cfg: typeof quickConfigs[0]) => {
 .update-signal.hold {
   background: rgba(251, 191, 36, 0.15);
   color: #fbbf24;
+}
+
+.mode-switch {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.mode-btn,
+.chip {
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 0.5rem;
+  background: rgba(255,255,255,0.03);
+  color: rgba(255,255,255,0.6);
+  cursor: pointer;
+}
+
+.chip {
+  padding: 0.25rem 0.625rem;
+  font-size: 0.8125rem;
+}
+
+.mode-btn.active,
+.chip.active {
+  border-color: #f5a524;
+  background: rgba(245,165,36,0.15);
+  color: #f5a524;
+}
+
+.mode-switch .reset {
+  margin-left: auto;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hint {
+  margin-bottom: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.55);
+}
+
+.hint.warn {
+  color: #fbbf24;
+}
+
+.notices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notice {
+  padding: 0.625rem 0.875rem;
+  border-left: 3px solid rgba(255,255,255,0.25);
+  border-radius: 0.375rem;
+  background: rgba(255,255,255,0.03);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.7);
+}
+
+.notice.warning {
+  border-color: #fbbf24;
+}
+
+.notice.danger {
+  border-color: #ff4d4f;
+  background: rgba(255,77,79,0.08);
+  color: rgba(255,255,255,0.9);
+}
+
+.compare {
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  color: rgba(255,255,255,0.8);
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 0.375rem 0.625rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-table th {
+  font-weight: 500;
+  color: rgba(255,255,255,0.5);
+}
+
+.compare-table th:first-child {
+  text-align: left;
+}
+
+.curve-svg {
+  display: block;
+  width: 100%;
+  height: 160px;
 }
 </style>
