@@ -1,0 +1,47 @@
+name: Publish FinGent risk replay
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed:
+        description: "已核对回放、脱敏、展示标注和 Pages 站点覆盖范围"
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: inputs.reviewed && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test -- tests/unit/replay.test.ts
+      - run: node build-replay.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: Frontend/dist/replay
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish static replay
+        id: deployment
+        uses: actions/deploy-pages@v4
