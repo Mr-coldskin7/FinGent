@@ -31,7 +31,9 @@ from LLM.agentic.schemas import FinalReport
 from LLM.agentic.store import InMemoryMessageStore, MessageStore
 from LLM.agentic.timing import Timing, TimingSink, bind_sink
 from LLM.agentic.tools import tools_for
+from LLM.language import language_note
 from RAG.point_in_time import as_of_from_input, bind_as_of, reset_as_of
+from Risk.transcript import Recorder, bind_recorder
 
 ORCHESTRATOR_NAME = "fingent-orchestrator"
 # 主 agent 自己可直接用的工具：只给板块/大盘情绪，用于回答未指定个股的问题
@@ -169,9 +171,10 @@ class AgenticRunner:
                 self.tracer_provider,
                 **{tel.ATTR_THREAD_ID: thread_id, tel.ATTR_USER_ID: user_id},
             ) as span:
-                result = await self._run_impl(
-                    user_input, thread_id, user_id, agents, emit
-                )
+                with bind_recorder(Recorder()):
+                    result = await self._run_impl(
+                        user_input, thread_id, user_id, agents, emit
+                    )
                 tel.set_attrs(
                     span,
                     **{
@@ -244,6 +247,7 @@ class AgenticRunner:
                 run = self.agent.run(
                     user_input,
                     deps=deps,
+                    instructions=language_note() or None,
                     message_history=history or None,
                     conversation_id=thread_id,
                     usage_limits=UsageLimits(request_limit=self.request_limit),

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** 点状净值图：蓝点是策略，灰点是同期股价，都从 1 开始。悬停读数。 */
+import { tx } from '../utils/i18n';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { DailyUpdate } from '../types/backtest';
 import { sample } from '../utils/series';
@@ -71,12 +72,12 @@ watch([points, hover, theme], draw, { flush: 'post' });
 
 <template>
   <figure>
-    <canvas ref="canvas" role="img" aria-label="净值走势" @pointermove="point" @pointerleave="hover = null" />
+    <canvas ref="canvas" role="img" :aria-label="tx('净值走势')" @pointermove="point" @pointerleave="hover = null" />
     <figcaption class="flex small">
-      <span class="key"><i style="background: var(--blue-dot)" />{{ agent ? 'Agent' : '策略' }}</span>
-      <span class="key"><i style="background: var(--off)" />同期股价</span>
-      <span class="mute">虚线是本金</span>
-      <span v-if="read" class="push"><span class="mute">{{ read.date }}</span> {{ agent ? 'Agent' : '策略' }} <span class="num">{{ read.mine.toFixed(3) }}</span> 股价 <span class="num">{{ read.stock.toFixed(3) }}</span></span>
+      <span class="key"><i style="background: var(--blue-dot)" />{{ agent ? 'Agent' : tx('策略') }}</span>
+      <span class="key"><i style="background: var(--off)" />{{ tx('同期股价') }}</span>
+      <span class="mute">{{ tx('虚线是本金') }}</span>
+      <span v-if="read" class="push"><span class="mute">{{ read.date }}</span> {{ agent ? 'Agent' : tx('策略') }} <span class="num">{{ read.mine.toFixed(3) }}</span> {{ tx('股价') }} <span class="num">{{ read.stock.toFixed(3) }}</span></span>
     </figcaption>
   </figure>
 </template>

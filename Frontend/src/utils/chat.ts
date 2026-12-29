@@ -1,8 +1,9 @@
 /** Turns chat responses into what the conversation view shows, and reads the SSE stream. */
+import { tr, tx } from './i18n';
 import type { AgentToolChain, ChatResponse, Decision, Message, ToolCall, VoteType } from '../types/index';
 import { agentLabel } from './agents';
 import { describeFilingsCall, describeToolResultTitle, type CitationReport } from './citations';
-import { VOTES } from './risk';
+import { VOTES, applyActivity, type Activity } from './risk';
 
 /** One line of the "how it got there" list under an answer. */
 export interface TraceStep {
@@ -12,13 +13,19 @@ export interface TraceStep {
   agent?: string;
 }
 
-export interface ChatProgress {
+export interface ChatProgress extends Activity {
   stage: string;
-  agents: { name: string; status: 'running' | 'done' | 'error'; vote?: string }[];
   startedAt: number;
+  /** Last real progress, and last sign of life (the backend pings every 15 s) */
+  activeAt: number;
+  heardAt: number;
 }
+export const newProgress = (): ChatProgress => {
+  const now = Date.now();
+  return { stage: 'start', seats: [], log: [], thoughts: {}, startedAt: now, activeAt: now, heardAt: now };
+};
 
-export const voteLabel = (vote: string | undefined): string => VOTES[vote ?? ''] ?? vote ?? '';
+export const voteLabel = (vote: string | undefined): string => tx(VOTES[vote ?? ''] ?? vote ?? '');
 
 const TOOL_NAMES: Record<string, string> = {
   get_stock_price: '获取股价',
@@ -36,8 +43,8 @@ function toolSteps(steps: ToolCall[], agent?: string): TraceStep[] {
   return steps.flatMap((s): TraceStep[] => {
     if (s.type === 'tool_call') {
       const filings = describeFilingsCall(s.name ?? '', s.args);
-      const args = Object.entries(s.args ?? {}).map(([k, v]) => `${k}=${typeof v === 'string' ? v : JSON.stringify(v)}`).join('，');
-      return [{ title: filings?.title ?? TOOL_NAMES[s.name ?? ''] ?? s.name ?? '调用工具', text: filings?.content ?? args, agent }];
+      const args = Object.entries(s.args ?? {}).map(([k, v]) => `${k}=${typeof v === 'string' ? v : JSON.stringify(v)}`).join(tx('，'));
+      return [{ title: filings?.title ?? (tx(TOOL_NAMES[s.name ?? ''] ?? s.name ?? '') || tx('调用工具')), text: filings?.content ?? args, agent }];
     }
     if (s.type === 'tool_result') return [{ title: describeToolResultTitle(s.content ?? ''), text: '', detail: s.content, agent }];
     return [];
@@ -46,12 +53,12 @@ function toolSteps(steps: ToolCall[], agent?: string): TraceStep[] {
 
 export function buildTrace(data: ChatResponse): TraceStep[] {
   const out: TraceStep[] = [];
-  const symbols = data.parse_result?.entities?.symbols?.join('、');
-  if (symbols) out.push({ title: '识别股票', text: symbols });
+  const symbols = data.parse_result?.entities?.symbols?.join(tx('、'));
+  if (symbols) out.push({ title: tx('识别股票'), text: symbols });
   const route = data.route_info;
   if (route) {
-    const who = route.agents.map(agentLabel).join('、');
-    out.push({ title: ROUTES[route.mode] ?? `交给 ${who}`, text: route.reason });
+    const who = route.agents.map(agentLabel).join(tx('、'));
+    out.push({ title: ROUTES[route.mode] ? tx(ROUTES[route.mode]!) : tx('交给 {0}', who), text: route.reason });
   }
   if (data.all_tool_chains?.length) for (const c of data.all_tool_chains) out.push(...toolSteps(c.steps ?? [], c.agent));
   else out.push(...toolSteps(data.tool_chain ?? [], data.agent_name));
@@ -75,14 +82,14 @@ export function extractJson(text: string): any | null {
 const failure = (text: string): Message => ({ role: 'assistant', content: text, failed: true, timestamp: new Date() });
 
 export function toMessage(data: ChatResponse): Message {
-  if (!data.success) return failure(`请求失败：${data.error || '未知错误'}`);
+  if (!data.success) return failure(tx('请求失败：{0}', tr(data.error) || tx('未知错误')));
   const base = { role: 'assistant' as const, timestamp: new Date(), raw: data, agentName: data.agent_name, stock: data.stock, trace: buildTrace(data) };
 
   if (data.status === 'waiting_for_clarification' || data.parse_result?.status === 'clarification_needed') {
     const c = data.parse_result?.clarification;
     const text = typeof c === 'string' ? c : c?.message;
     const options = typeof c === 'object' ? c.options : undefined;
-    return { ...base, content: text || '请提供更多信息', isClarification: true, options };
+    return { ...base, content: text || tx('请提供更多信息'), isClarification: true, options };
   }
 
   // Multi-agent: citations hang on each decision.
@@ -100,7 +107,7 @@ export function toMessage(data: ChatResponse): Message {
     const decisions = parsed.decisions?.map((d: Decision) => ({ ...d, citations: d.citations ?? citations }));
     return { ...base, content: '', data: { ...parsed, decisions }, citations };
   }
-  return { ...base, content: data.result || '没有得到分析结果', citations };
+  return { ...base, content: data.result || tx('没有得到分析结果'), citations };
 }
 
 /** The final verdict of a multi-agent answer, whichever field the backend put it in. */
@@ -112,27 +119,38 @@ export function verdictOf(m: Message): { vote: VoteType; confidence: number; pos
   return null;
 }
 
+/** What the backend keeps for each question. */
+export interface ChatItem { created_at: string; question: string; response?: ChatResponse; error?: string; thoughts?: Record<string, string> }
+
+export const restoreChat = (saved: { items: ChatItem[] }): Message[] =>
+  saved.items.flatMap((i): Message[] => {
+    const timestamp = new Date(i.created_at);
+    const answer = i.response ? toMessage(i.response) : failure(tx('请求失败：{0}', tr(i.error) || tx('未知错误')));
+    return [{ role: 'user', content: i.question, timestamp }, { ...answer, thoughts: i.thoughts, timestamp }];
+  });
+
 export function applyProgress(p: ChatProgress, evt: { stage: string; agent?: string; error?: boolean; vote?: string }): void {
   if (evt.stage === 'agent_start' && evt.agent) {
     p.stage = 'agents';
-    const seat = p.agents.find((a) => a.name === evt.agent);
+    const seat = p.seats.find((a) => a.name === evt.agent);
     if (seat) seat.status = 'running';
-    else p.agents.push({ name: evt.agent, status: 'running' });
+    else p.seats.push({ name: evt.agent, status: 'running', doing: tx('阅读材料') });
   } else if (evt.stage === 'agent_done') {
-    const seat = p.agents.find((a) => a.name === evt.agent);
-    if (seat) Object.assign(seat, { status: evt.error ? 'error' : 'done', vote: evt.vote });
+    const seat = p.seats.find((a) => a.name === evt.agent);
+    if (seat) Object.assign(seat, { status: evt.error ? 'error' : 'done', vote: evt.vote, doing: '' });
   } else if (evt.stage === 'sector') p.stage = 'chat';
-  else p.stage = evt.stage;
+  else if (!evt.agent) p.stage = evt.stage; // e.g. "citations" is about one role, not the run
 }
 
 /** Reads the stream until a result or an error arrives. Throws when it ends without either. */
-export async function readChatStream(body: ReadableStream<Uint8Array>, onProgress: (evt: any) => void): Promise<Message> {
+export async function readChatStream(body: ReadableStream<Uint8Array>, live: ChatProgress): Promise<Message> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
   try {
     for (;;) {
       const { done, value } = await reader.read();
+      live.heardAt = Date.now();
       buffer += decoder.decode(value, { stream: !done });
       const blocks = buffer.replace(/\r\n/g, '\n').split('\n\n');
       buffer = done ? '' : blocks.pop() ?? '';
@@ -146,11 +164,15 @@ export async function readChatStream(body: ReadableStream<Uint8Array>, onProgres
         } catch {
           continue; // ping or comment
         }
-        if (event === 'progress') onProgress(payload);
+        if (event === 'progress' || event === 'step') {
+          live.activeAt = Date.now();
+          if (event === 'step') applyActivity(live, payload);
+          else applyProgress(live, payload);
+        }
         else if (event === 'result') return toMessage(payload as ChatResponse);
-        else if (event === 'error') return failure(`请求失败：${payload.error || '未知错误'}`);
+        else if (event === 'error') return failure(tx('请求失败：{0}', tr(payload.error) || tx('未知错误')));
       }
-      if (done) throw new Error('连接中断，没有收到结论，请重试');
+      if (done) throw new Error(tx('连接中断，没有收到结论，请重试'));
     }
   } finally {
     void reader.cancel().catch(() => {});

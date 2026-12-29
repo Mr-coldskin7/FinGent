@@ -1,10 +1,11 @@
 /** 把上传的图片居中裁成 192×192，避免把原图存进资料文件；同时去掉拍摄信息。 */
+import { tx } from './i18n';
 export async function shrinkImage(file: File, size = 192): Promise<string> {
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file);
   } catch {
-    throw new Error('无法读取这张图片，请换一张 PNG、JPEG 或 WebP');
+    throw new Error(tx('无法读取这张图片，请换一张 PNG、JPEG 或 WebP'));
   }
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;

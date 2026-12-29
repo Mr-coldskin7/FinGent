@@ -25,6 +25,7 @@ const SOURCE_LABEL: Record<string, string> = { tiingo: 'Tiingo', yahoo: 'Yahoo F
 </script>
 
 <script setup lang="ts">
+import { tx } from '../utils/i18n';
 import { API_BASE, apiFetch } from '../utils/api';
 import { friendlyError } from '../utils/errors';
 import { ref, onMounted, watch } from 'vue';
@@ -76,12 +77,12 @@ async function fetchMarketData(force = false) {
     const data = await res.json();
     if (activeTab.value !== key) return; // 用户已切换市场，丢弃过期结果
     if (data.success) {
-      const source = SOURCE_LABEL[data.source] || (key === 'zh' ? 'AKShare' : data.source || '');
+      const source = tx(SOURCE_LABEL[data.source] ?? '') || (key === 'zh' ? 'AKShare' : data.source || '');
       marketCache[key] = { data: data.stocks || [], timestamp: Date.now(), source };
       showCached(key);
       dataStale.value = !!data.stale;
     } else if (entry) dataStale.value = true;
-    else error.value = data.error || '获取数据失败';
+    else error.value = data.error || tx('获取数据失败');
   } catch (e: any) {
     if (activeTab.value !== key) return;
     if (entry) dataStale.value = true;
@@ -93,9 +94,9 @@ async function fetchMarketData(force = false) {
 }
 
 function formatNumber(num: number): string {
-  if (num >= 1e12) return `${(num / 1e12).toFixed(2)} 万亿`;
-  if (num >= 1e8) return `${(num / 1e8).toFixed(2)} 亿`;
-  if (num >= 1e4) return `${(num / 1e4).toFixed(2)} 万`;
+  if (num >= 1e12) return tx('{0} 万亿', (num / 1e12).toFixed(2));
+  if (num >= 1e8) return tx('{0} 亿', (num / 1e8).toFixed(2));
+  if (num >= 1e4) return tx('{0} 万', (num / 1e4).toFixed(2));
   return num.toLocaleString('zh-CN');
 }
 /** 涨跌只用正负号表示，不用红绿 */
@@ -117,21 +118,21 @@ onMounted(() => {
   <div class="view">
     <div class="pad">
       <div class="flex">
-        <div class="tabs" role="tablist" aria-label="市场">
-          <button v-for="[id, label] in MARKETS" :key="id" type="button" role="tab" :aria-selected="activeTab === id" @click="activeTab = id"><i class="dot" />{{ label }}</button>
+        <div class="tabs" role="tablist" :aria-label="tx('市场')">
+          <button v-for="[id, label] in MARKETS" :key="id" type="button" role="tab" :aria-selected="activeTab === id" @click="activeTab = id"><i class="dot" />{{ tx(label) }}</button>
         </div>
-        <span v-if="lastUpdated" class="push small mute">{{ lastUpdated }} 更新<template v-if="dataSource">，来自 {{ dataSource }}</template><template v-if="dataStale">，数据源暂时不可用，这是上一次的数据</template></span>
-        <button type="button" class="btn slim" :class="{ push: !lastUpdated }" :disabled="loading || refreshing" @click="fetchMarketData(true)">{{ loading || refreshing ? '更新中' : '刷新' }}</button>
+        <span v-if="lastUpdated" class="push small mute">{{ tx('{0} 更新', lastUpdated) }}<template v-if="dataSource">{{ tx('，来自 {0}', dataSource) }}</template><template v-if="dataStale">{{ tx('，数据源暂时不可用，这是上一次的数据') }}</template></span>
+        <button type="button" class="btn slim" :class="{ push: !lastUpdated }" :disabled="loading || refreshing" @click="fetchMarketData(true)">{{ loading || refreshing ? tx('更新中') : tx('刷新') }}</button>
       </div>
 
       <p v-if="error" class="fault" role="alert">{{ error }}</p>
-      <p v-else-if="loading && !stocks.length" class="flex mute" role="status"><i class="dot run" />正在取行情</p>
-      <p v-else-if="!stocks.length" class="mute">暂时没有行情数据。</p>
+      <p v-else-if="loading && !stocks.length" class="flex mute" role="status"><i class="dot run" />{{ tx('正在取行情') }}</p>
+      <p v-else-if="!stocks.length" class="mute">{{ tx('暂时没有行情数据。') }}</p>
 
       <div v-else class="scroll-x">
         <table class="grid-table">
           <thead>
-            <tr><th>名称</th><th class="r">现价</th><th class="r">涨跌额</th><th class="r">涨跌幅</th><th class="r">成交量</th><th v-if="activeTab === 'zh'" class="r">成交额</th><th v-if="activeTab === 'us'" class="r">市值</th><th /></tr>
+            <tr><th>{{ tx('名称') }}</th><th class="r">{{ tx('现价') }}</th><th class="r">{{ tx('涨跌额') }}</th><th class="r">{{ tx('涨跌幅') }}</th><th class="r">{{ tx('成交量') }}</th><th v-if="activeTab === 'zh'" class="r">{{ tx('成交额') }}</th><th v-if="activeTab === 'us'" class="r">{{ tx('市值') }}</th><th /></tr>
           </thead>
           <tbody>
             <tr v-for="stock in stocks" :key="stock.symbol">
@@ -139,10 +140,10 @@ onMounted(() => {
               <td class="r num">{{ stock.price.toFixed(2) }}</td>
               <td class="r num">{{ signed(stock.change) }}</td>
               <td class="r num">{{ signed(stock.changePercent, '%') }}</td>
-              <td class="r">{{ stock.volume ? formatNumber(stock.volume) : '无' }}</td>
-              <td v-if="activeTab === 'zh'" class="r">{{ stock.turnover ? formatNumber(stock.turnover) : '无' }}</td>
-              <td v-if="activeTab === 'us'" class="r">{{ stock.marketCap ? formatNumber(stock.marketCap) : '无' }}</td>
-              <td class="r"><button type="button" class="quiet" :aria-label="`分析${stock.name}`" @click="emit('analyze', stock.symbol, stock.name)">分析</button></td>
+              <td class="r">{{ stock.volume ? formatNumber(stock.volume) : tx('无') }}</td>
+              <td v-if="activeTab === 'zh'" class="r">{{ stock.turnover ? formatNumber(stock.turnover) : tx('无') }}</td>
+              <td v-if="activeTab === 'us'" class="r">{{ stock.marketCap ? formatNumber(stock.marketCap) : tx('无') }}</td>
+              <td class="r"><button type="button" class="quiet" :aria-label="tx('分析{0}', stock.name)" @click="emit('analyze', stock.symbol, stock.name)">{{ tx('分析') }}</button></td>
             </tr>
           </tbody>
         </table>

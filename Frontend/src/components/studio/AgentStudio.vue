@@ -1,9 +1,11 @@
 <script setup lang="ts">
 /** Agent 编排：在画布上连出有向无环图，管理角色，直接运行并看到每个节点的进度。 */
+import { tx } from '../../utils/i18n';
 import { computed, nextTick, onActivated, onMounted, ref, watch } from 'vue';
 import { VueFlow, useVueFlow, type Connection } from '@vue-flow/core';
 import '@vue-flow/core/dist/style.css';
 import { agentLabel } from '../../utils/agents';
+import type { ChatProgress } from '../../utils/chat';
 import { friendlyError } from '../../utils/errors';
 import { agents, call, loadAgents, loadWorkflows, workflows } from '../../utils/studio';
 import { MAX_NODES, arrange, connectError, type Edge, type FlowNode, type Workflow } from '../../utils/workflow';
@@ -11,11 +13,7 @@ import AgentAvatar from './AgentAvatar.vue';
 import AgentEditor from './AgentEditor.vue';
 import AgentNode, { type NodeRun } from './AgentNode.vue';
 
-interface Progress {
-  stage: string;
-  agents: { name: string; status: 'running' | 'done' | 'error'; vote?: string }[];
-}
-const props = defineProps<{ loading: boolean; progress: Progress | null }>();
+const props = defineProps<{ loading: boolean; progress: ChatProgress | null }>();
 const emit = defineEmits<{
   run: [question: string, flow: { nodes: string[]; edges: Edge[] }];
   'open-chat': [];
@@ -101,8 +99,8 @@ function request(target: string) {
 }
 
 function add(agent: string, at?: { x: number; y: number }) {
-  if (names.value.includes(agent)) return say(`${agentLabel(agent)}已经在画布上了`);
-  if (nodes.value.length >= MAX_NODES) return say(`最多 ${MAX_NODES} 个角色`, true);
+  if (names.value.includes(agent)) return say(tx('{0}已经在画布上了', agentLabel(agent)));
+  if (nodes.value.length >= MAX_NODES) return say(tx('最多 {0} 个角色', MAX_NODES), true);
   const last = nodes.value[nodes.value.length - 1];
   nodes.value.push({ agent, ...(at ?? { x: last?.x ?? 0, y: last ? last.y + 110 : 0 }) });
   say('');
@@ -146,7 +144,7 @@ const save = (copy = false) =>
   attempt(async () => {
     const target = copy ? '' : id.value;
     const body = {
-      name: copy ? `${name.value.trim()} 副本`.slice(0, 30) : name.value.trim(),
+      name: copy ? tx('{0} 副本', name.value.trim()).slice(0, 30) : name.value.trim(),
       nodes: nodes.value,
       edges: edges.value,
     };
@@ -157,14 +155,14 @@ const save = (copy = false) =>
     name.value = workflow.name;
     savedState.value = state.value;
     await loadWorkflows();
-    say('已保存');
+    say(tx('已保存'));
   });
 const remove = () =>
   attempt(async () => {
     await call(`/studio/workflows/${id.value}`, 'DELETE');
     await loadWorkflows();
     open(workflows.value[0]);
-    say('已删除');
+    say(tx('已删除'));
   });
 
 async function agentSaved(agent: string) {
@@ -190,7 +188,7 @@ watch(
   () => props.progress,
   (p) => {
     if (!mine.value || !p) return;
-    for (const a of p.agents) runs.value[a.name] = { status: a.status, vote: a.vote };
+    for (const a of p.seats) runs.value[a.name] = { status: a.status, vote: a.vote, doing: a.doing };
   },
   { deep: true },
 );
@@ -221,44 +219,44 @@ onActivated(refit);
 <template>
   <div class="studio">
     <aside class="palette">
-      <div class="title"><h3>角色</h3><button type="button" class="quiet small" @click="editing = { name: null }">新建</button></div>
-      <p class="small mute">拖到画布，或点击加入</p>
+      <div class="title"><h3>{{ tx('角色') }}</h3><button type="button" class="quiet small" @click="editing = { name: null }">{{ tx('新建') }}</button></div>
+      <p class="small mute">{{ tx('拖到画布，或点击加入') }}</p>
       <div v-for="a in agents" :key="a.name" class="item" :class="{ used: names.includes(a.name) }">
         <button
           type="button" class="pick" draggable="true" :title="a.description" :disabled="loading" @click="add(a.name)"
           @dragstart="$event.dataTransfer?.setData('application/fingent-agent', a.name)"
         ><AgentAvatar :name="a.name" :size="46" /><span>{{ agentLabel(a.name) }}</span></button>
-        <button type="button" class="quiet small" :aria-label="`编辑 ${agentLabel(a.name)}`" @click="editing = { name: a.name }">编辑</button>
+        <button type="button" class="quiet small" :aria-label="tx('编辑 {0}', agentLabel(a.name))" @click="editing = { name: a.name }">{{ tx('编辑') }}</button>
       </div>
     </aside>
 
     <section class="work">
       <div class="flex tools">
-        <select class="field" :value="id" aria-label="选择工作流" :disabled="loading" @change="request(($event.target as HTMLSelectElement).value)">
-          <option value="">新工作流</option>
+        <select class="field" :value="id" :aria-label="tx('选择工作流')" :disabled="loading" @change="request(($event.target as HTMLSelectElement).value)">
+          <option value="">{{ tx('新工作流') }}</option>
           <option v-for="w in workflows" :key="w.id" :value="w.id">{{ w.name }}</option>
         </select>
-        <input v-model="name" class="field" maxlength="30" placeholder="给工作流起个名字" aria-label="工作流名称" />
-        <button type="button" class="btn" :disabled="busy || !name.trim() || !nodes.length || !dirty" @click="save()">保存</button>
-        <span v-if="dirty && nodes.length" class="small mute">{{ name.trim() ? '未保存' : '起个名字就能保存' }}</span>
+        <input v-model="name" class="field" maxlength="30" :placeholder="tx('给工作流起个名字')" :aria-label="tx('工作流名称')" />
+        <button type="button" class="btn" :disabled="busy || !name.trim() || !nodes.length || !dirty" @click="save()">{{ tx('保存') }}</button>
+        <span v-if="dirty && nodes.length" class="small mute">{{ name.trim() ? tx('未保存') : tx('起个名字就能保存') }}</span>
         <span class="flex push">
-          <button v-if="picked.node || picked.edge" type="button" class="btn slim" :disabled="loading" @click="removePicked">移除{{ picked.node ? '角色' : '连线' }}</button>
-          <button type="button" class="quiet small" :disabled="!nodes.length || loading" @click="tidy">自动排列</button>
-          <button v-if="id" type="button" class="quiet small" :disabled="busy" @click="save(true)">另存为</button>
-          <button v-if="id" type="button" class="quiet small" :disabled="busy || loading" @click="confirming = 'delete'">删除</button>
+          <button v-if="picked.node || picked.edge" type="button" class="btn slim" :disabled="loading" @click="removePicked">{{ tx('移除{0}', picked.node ? tx('角色') : tx('连线')) }}</button>
+          <button type="button" class="quiet small" :disabled="!nodes.length || loading" @click="tidy">{{ tx('自动排列') }}</button>
+          <button v-if="id" type="button" class="quiet small" :disabled="busy" @click="save(true)">{{ tx('另存为') }}</button>
+          <button v-if="id" type="button" class="quiet small" :disabled="busy || loading" @click="confirming = 'delete'">{{ tx('删除') }}</button>
         </span>
       </div>
       <div v-if="confirming" class="flex ask" role="alert">
-        <span>{{ confirming === 'delete' ? `删除工作流“${name}”？` : '当前修改还没保存，要放弃吗？' }}</span>
-        <button v-if="confirming === 'delete'" type="button" class="btn slim" @click="remove">删除</button>
-        <button v-else type="button" class="btn slim" @click="open(workflows.find((w) => w.id === pending))">放弃修改</button>
-        <button type="button" class="quiet small" @click="confirming = ''">取消</button>
+        <span>{{ confirming === 'delete' ? tx('删除工作流“{0}”？', name) : tx('当前修改还没保存，要放弃吗？') }}</span>
+        <button v-if="confirming === 'delete'" type="button" class="btn slim" @click="remove">{{ tx('删除') }}</button>
+        <button v-else type="button" class="btn slim" @click="open(workflows.find((w) => w.id === pending))">{{ tx('放弃修改') }}</button>
+        <button type="button" class="quiet small" @click="confirming = ''">{{ tx('取消') }}</button>
       </div>
       <p v-if="notice || missing.length" class="notice" :class="{ fault: failed || missing.length }" role="status">
-        {{ notice || `有角色已不存在，运行前请移除：${missing.join('、')}` }}
+        {{ notice || tx('有角色已不存在，运行前请移除：{0}', missing.join(tx('、'))) }}
       </p>
 
-      <div class="canvas" tabindex="0" aria-label="工作流画布" :style="grid" @drop.prevent="drop" @dragover.prevent @keydown="onKey">
+      <div class="canvas" tabindex="0" :aria-label="tx('工作流画布')" :style="grid" @drop.prevent="drop" @dragover.prevent @keydown="onKey">
         <VueFlow
           id="agent-studio" :nodes="flowNodes" :edges="flowEdges" :nodes-draggable="!loading" :nodes-connectable="!loading"
           :delete-key-code="null" :min-zoom="0.3" :max-zoom="1.6" :connection-radius="35"
@@ -269,15 +267,15 @@ onActivated(refit);
             <AgentNode :id="agent" :selected="picked.node === agent" :run="runs[agent]" :missing="agents.length > 0 && !known.has(agent)" />
           </template>
         </VueFlow>
-        <p v-if="!nodes.length" class="empty mute">把左边的角色拖进来，再从右侧的圆点拉线到下一个角色</p>
-        <p v-else class="legend small mute">连线表示后一个角色等前一个完成，并能看到它的结论。没有连线的同时进行，最后一起投票。</p>
+        <p v-if="!nodes.length" class="empty mute">{{ tx('把左边的角色拖进来，再从右侧的圆点拉线到下一个角色') }}</p>
+        <p v-else class="legend small mute">{{ tx('连线表示后一个角色等前一个完成，并能看到它的结论。没有连线的同时进行，最后一起投票。') }}</p>
       </div>
 
       <form class="run" @submit.prevent="run">
         <div class="askbar">
-          <input v-model="question" placeholder="输入问题，例如：英伟达现在风险大吗" aria-label="要分析的问题" />
-          <button v-if="finished" type="button" class="btn" @click="emit('open-chat')">查看结论</button>
-          <button type="submit" class="btn main" :disabled="loading || !question.trim() || !nodes.length || missing.length > 0">{{ loading ? '运行中' : '运行' }}</button>
+          <input v-model="question" :placeholder="tx('输入问题，例如：英伟达现在风险大吗')" :aria-label="tx('要分析的问题')" />
+          <button v-if="finished" type="button" class="btn" @click="emit('open-chat')">{{ tx('查看结论') }}</button>
+          <button type="submit" class="btn main" :disabled="loading || !question.trim() || !nodes.length || missing.length > 0">{{ loading ? tx('运行中') : tx('运行') }}</button>
         </div>
       </form>
     </section>

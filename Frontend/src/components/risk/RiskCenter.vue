@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** 风险指挥中心：默认是现场会诊；历史事件回放是另一个标签，只在打开时加载。 */
+import { tx } from '../../utils/i18n';
 import { defineAsyncComponent, onActivated, onDeactivated, ref } from 'vue';
 import LiveDesk from './LiveDesk.vue';
 
@@ -12,9 +13,9 @@ onDeactivated(() => (visible.value = false));
 
 <template>
   <div class="center">
-    <nav class="tabs" role="tablist" aria-label="风险指挥中心">
-      <button type="button" role="tab" :aria-selected="tab === 'live'" @click="tab = 'live'"><i class="dot" />现场会诊</button>
-      <button type="button" role="tab" :aria-selected="tab === 'replay'" @click="tab = 'replay'"><i class="dot" />历史回放</button>
+    <nav class="tabs" role="tablist" :aria-label="tx('风险指挥中心')">
+      <button type="button" role="tab" :aria-selected="tab === 'live'" @click="tab = 'live'"><i class="dot" />{{ tx('现场会诊') }}</button>
+      <button type="button" role="tab" :aria-selected="tab === 'replay'" @click="tab = 'replay'"><i class="dot" />{{ tx('历史回放') }}</button>
     </nav>
     <LiveDesk v-show="tab === 'live'" />
     <Replay v-if="tab === 'replay' && visible" embedded />

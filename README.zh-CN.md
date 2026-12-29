@@ -131,7 +131,7 @@ uv run python -m RAG.build_index    # 建立索引
 
 ## 配置
 
-在 `.env` 中设置。下面是常用项，完整列表见 [`.env.example`](.env.example)。
+在网页的「设置」页修改，或直接编辑 `.env`。设置页会写回 `.env`，密钥只能写入、不能读出。下面是常用项，完整列表见 [`.env.example`](.env.example)。
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
@@ -144,6 +144,7 @@ uv run python -m RAG.build_index    # 建立索引
 | `FINGENT_RISK_PANEL` | 见示例文件 | 个股会诊的角色名单 |
 | `FINGENT_ENGINE` | `langgraph` | 对话引擎，可选 `agentic` |
 | `FINGENT_CHECKPOINTER` | `memory` | 对话记忆，可选 `redis` |
+| `FINGENT_DATABASE_URL` | 本机 SQLite，`memory/history.db` | 对话和回测的历史记录。接 MySQL 先运行 `uv sync --group mysql`，地址写成 `mysql+pymysql://user@host:3306/fingent?charset=utf8mb4`，密码写在用户名后面、用冒号隔开 |
 | `FINGENT_API_TOKEN` | 无 | 访问令牌；不设置时，受保护的接口只允许本机访问 |
 
 ## 分析角色

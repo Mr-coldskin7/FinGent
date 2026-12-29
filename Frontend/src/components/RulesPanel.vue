@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tx } from '../utils/i18n';
 import { API_BASE, apiFetch } from '../utils/api';
 /**
  * 规则管理：列出当前用户的纠正规则，可启用/禁用/删除。
@@ -30,7 +31,7 @@ const SOURCE_LABEL: Record<string, string> = {
 
 const activeCount = computed(() => rules.value.filter((r) => r.active).length);
 const FILTERS = computed(() => [
-  ['all', '全部', rules.value.length], ['active', '启用', activeCount.value], ['inactive', '停用', rules.value.length - activeCount.value],
+  ['all', tx('全部'), rules.value.length], ['active', tx('启用'), activeCount.value], ['inactive', tx('停用'), rules.value.length - activeCount.value],
 ] as const);
 const visibleRules = computed(() => {
   if (filter.value === 'active') return rules.value.filter((r) => r.active);
@@ -39,7 +40,7 @@ const visibleRules = computed(() => {
 });
 
 function agentLabel(name: string): string {
-  return name === 'ALL' ? '全部角色' : agentShortLabel(name);
+  return name === 'ALL' ? tx('全部角色') : agentShortLabel(name);
 }
 
 function formatTime(ts: string): string {
@@ -54,10 +55,10 @@ async function load() {
       `${API_BASE}/api/v1/memory/rules?user_id=${encodeURIComponent(props.userId)}&include_inactive=true`,
     );
     const data = await res.json();
-    if (!data.success) throw new Error(data.error || '加载失败');
+    if (!data.success) throw new Error(data.error || tx('加载失败'));
     rules.value = data.rules || [];
   } catch (e) {
-    error.value = `加载规则失败：${friendlyError(e)}`;
+    error.value = tx('加载规则失败：{0}', friendlyError(e));
   } finally {
     loading.value = false;
   }
@@ -73,11 +74,11 @@ async function toggle(rule: MemoryRule) {
       body: JSON.stringify({ user_id: props.userId, active: !rule.active }),
     });
     const data = await res.json();
-    if (!data.success) throw new Error(data.error || '操作失败');
+    if (!data.success) throw new Error(data.error || tx('操作失败'));
     rule.active = !rule.active;
-    notice.value = rule.active ? '已启用，下次分析起生效' : '已停用，下次分析起不再生效';
+    notice.value = rule.active ? tx('已启用，下次分析起生效') : tx('已停用，下次分析起不再生效');
   } catch (e) {
-    notice.value = `操作失败：${friendlyError(e)}`;
+    notice.value = tx('操作失败：{0}', friendlyError(e));
   } finally {
     busyId.value = null;
   }
@@ -92,11 +93,11 @@ async function remove(rule: MemoryRule) {
       { method: 'DELETE' },
     );
     const data = await res.json();
-    if (!data.success) throw new Error(data.error || '删除失败');
+    if (!data.success) throw new Error(data.error || tx('删除失败'));
     rules.value = rules.value.filter((r) => r.id !== rule.id);
-    notice.value = '已删除';
+    notice.value = tx('已删除');
   } catch (e) {
-    notice.value = `删除失败：${friendlyError(e)}`;
+    notice.value = tx('删除失败：{0}', friendlyError(e));
   } finally {
     busyId.value = null;
     confirmId.value = null;
@@ -110,28 +111,28 @@ onMounted(load);
 <template>
   <div class="view">
     <div class="pad">
-      <p class="mute intro">在分析结果下点“纠正”会生成规则。启用的规则会写进对应角色的提示词，下次分析起生效。</p>
+      <p class="mute intro">{{ tx('在分析结果下点“纠正”会生成规则。启用的规则会写进对应角色的提示词，下次分析起生效。') }}</p>
       <div class="flex">
-        <div class="tabs" role="tablist" aria-label="筛选">
+        <div class="tabs" role="tablist" :aria-label="tx('筛选')">
           <button v-for="[id, label, n] in FILTERS" :key="id" type="button" role="tab" :aria-selected="filter === id" @click="filter = id"><i class="dot" />{{ label }} {{ n }}</button>
         </div>
         <span v-if="notice" class="small mute push" role="status">{{ notice }}</span>
-        <button type="button" class="btn slim" :class="{ push: !notice }" :disabled="loading" @click="load">{{ loading ? '更新中' : '刷新' }}</button>
+        <button type="button" class="btn slim" :class="{ push: !notice }" :disabled="loading" @click="load">{{ loading ? tx('更新中') : tx('刷新') }}</button>
       </div>
 
       <p v-if="error" class="fault" role="alert">{{ error }}</p>
-      <p v-else-if="loading && !rules.length" class="flex mute"><i class="dot run" />正在读取</p>
-      <p v-else-if="!visibleRules.length" class="mute">{{ rules.length ? '这个筛选下没有规则。' : '还没有规则。' }}</p>
+      <p v-else-if="loading && !rules.length" class="flex mute"><i class="dot run" />{{ tx('正在读取') }}</p>
+      <p v-else-if="!visibleRules.length" class="mute">{{ rules.length ? tx('这个筛选下没有规则。') : tx('还没有规则。') }}</p>
 
       <ul v-else>
         <li v-for="r in visibleRules" :key="r.id" :class="{ off: !r.active }">
-          <label class="tick"><input type="checkbox" :checked="r.active" :disabled="busyId === r.id" :aria-label="r.active ? '停用规则' : '启用规则'" @click.prevent="toggle(r)" /></label>
+          <label class="tick"><input type="checkbox" :checked="r.active" :disabled="busyId === r.id" :aria-label="r.active ? tx('停用规则') : tx('启用规则')" @click.prevent="toggle(r)" /></label>
           <div>
             <p>{{ r.rule_text }}</p>
-            <p class="small mute">{{ agentLabel(r.agent_name) }}，{{ SOURCE_LABEL[r.source] || r.source }}，触发 {{ r.trigger_count }} 次<template v-if="r.active && r.trigger_count >= STRONG_THRESHOLD">（强规则）</template>，{{ formatTime(r.created_at) }}</p>
+            <p class="small mute">{{ tx('{0}，{1}，触发 {2} 次', agentLabel(r.agent_name), tx(SOURCE_LABEL[r.source] || r.source), r.trigger_count) }}<template v-if="r.active && r.trigger_count >= STRONG_THRESHOLD">{{ tx('（强规则）') }}</template>，{{ formatTime(r.created_at) }}</p>
           </div>
-          <span v-if="confirmId === r.id" class="flex"><button type="button" class="btn slim" :disabled="busyId === r.id" @click="remove(r)">确认删除</button><button type="button" class="quiet" @click="confirmId = null">取消</button></span>
-          <button v-else type="button" class="quiet" @click="confirmId = r.id">删除</button>
+          <span v-if="confirmId === r.id" class="flex"><button type="button" class="btn slim" :disabled="busyId === r.id" @click="remove(r)">{{ tx('确认删除') }}</button><button type="button" class="quiet" @click="confirmId = null">{{ tx('取消') }}</button></span>
+          <button v-else type="button" class="quiet" @click="confirmId = r.id">{{ tx('删除') }}</button>
         </li>
       </ul>
     </div>

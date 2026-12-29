@@ -1,8 +1,10 @@
 <script setup lang="ts">
 /** 一条预警的完整内容，以及写回预警库的人工确认。 */
+import { tr, tx } from '../../utils/i18n';
 import { computed, ref } from 'vue';
 import { friendlyError } from '../../utils/errors';
-import { VOTES, type Alert } from '../../utils/risk';
+import { voteLabel } from '../../utils/chat';
+import { brief, type Alert } from '../../utils/risk';
 import { call } from '../../utils/studio';
 import HundredDots from '../dots/HundredDots.vue';
 import RiskDots from '../dots/RiskDots.vue';
@@ -56,65 +58,65 @@ async function decide(action: 'confirm' | 'ignore') {
     <h2>{{ alert.title }}</h2>
     <div class="flex">
       <RiskDots :level="alert.risk_level" text />
-      <span class="mute">{{ STATUS[alert.status] }}，{{ alert.created_at.slice(0, 16).replace('T', ' ') }}<template v-if="alert.risk_score !== undefined">，风险分 {{ alert.risk_score }}</template></span>
+      <span class="mute">{{ tx(STATUS[alert.status]) }}{{ tx('，') }}{{ alert.created_at.slice(0, 16).replace('T', ' ') }}<template v-if="alert.risk_score !== undefined">{{ tx('，风险分 {0}', alert.risk_score) }}</template></span>
     </div>
 
-    <section><h3>影响分析</h3><p>{{ alert.impact_analysis }}</p></section>
-    <section v-if="alert.risk_drivers?.length"><h3>定级依据</h3><ul><li v-for="d in alert.risk_drivers" :key="d">{{ d }}</li></ul></section>
+    <section><h3>{{ tx('影响分析') }}</h3><p>{{ tr(alert.impact_analysis) }}</p></section>
+    <section v-if="alert.risk_drivers?.length"><h3>{{ tx('定级依据') }}</h3><ul><li v-for="d in alert.risk_drivers" :key="d">{{ tr(d) }}</li></ul></section>
 
-    <section v-if="rows.length"><h3>各角色意见</h3>
+    <section v-if="rows.length"><h3>{{ tx('各角色意见') }}</h3>
       <VoteGrid :rows="rows">
         <template #default="{ index }">
-          <details><summary>{{ alert.agent_votes[index]!.degraded ? '未完成，按观望计' : `${VOTES[alert.agent_votes[index]!.vote] ?? alert.agent_votes[index]!.vote}，看理由` }}</summary><p>{{ alert.agent_votes[index]!.summary }}</p></details>
+          <details><summary>{{ alert.agent_votes[index]!.degraded ? tx('未完成，按观望计') : tx('{0}，看理由', voteLabel(alert.agent_votes[index]!.vote)) }}</summary><p>{{ alert.agent_votes[index]!.summary }}</p></details>
         </template>
       </VoteGrid>
     </section>
 
-    <section><h3>受影响的仓位</h3>
-      <p v-if="!exposure.length" class="mute">样例组合没有直接或间接持有。</p>
+    <section><h3>{{ tx('受影响的仓位') }}</h3>
+      <p v-if="!exposure.length" class="mute">{{ tx('样例组合没有直接或间接持有。') }}</p>
       <div v-for="p in exposure" :key="p.name" class="expo">
         <HundredDots :direct="p.direct" :indirect="p.indirect" />
         <div>
-          <p>{{ p.name }}</p>
-          <p class="key"><i class="dot on" />直接持有 <span class="num">{{ pct(p.direct) }}</span></p>
-          <p class="key"><i class="dot" />间接关联 <span class="num">{{ pct(p.indirect) }}</span></p>
+          <p>{{ tr(p.name) }}</p>
+          <p class="key"><i class="dot on" />{{ tx('直接持有') }} <span class="num">{{ pct(p.direct) }}</span></p>
+          <p class="key"><i class="dot" />{{ tx('间接关联') }} <span class="num">{{ pct(p.indirect) }}</span></p>
         </div>
-        <details class="small"><summary class="mute">涉及 {{ p.items.length }} 只持仓</summary>
-          <p v-for="h in p.items" :key="h.symbol">{{ h.symbol }}，{{ h.relation === 'direct' ? '直接' : '间接' }} {{ pct(h.weight) }} <span class="mute">{{ h.impact_note }}</span></p>
+        <details class="small"><summary class="mute">{{ tx('涉及 {0} 只持仓', p.items.length) }}</summary>
+          <p v-for="h in p.items" :key="h.symbol">{{ h.symbol }}{{ tx('，') }}{{ h.relation === 'direct' ? tx('直接') : tx('间接') }} {{ pct(h.weight) }} <span class="mute">{{ tr(h.impact_note) }}</span></p>
         </details>
       </div>
-      <p v-if="exposure.length" class="small mute">每个圆点代表组合的 1%。</p>
+      <p v-if="exposure.length" class="small mute">{{ tx('每个圆点代表组合的 1%。') }}</p>
     </section>
 
-    <section v-if="alert.stress_tests?.length"><h3>压力测试</h3>
+    <section v-if="alert.stress_tests?.length"><h3>{{ tx('压力测试') }}</h3>
       <div v-for="s in alert.stress_tests" :key="s.portfolio_name + s.scenario" class="stress">
-        <span>{{ s.portfolio_name }}：{{ s.scenario }}<small v-if="s.impacts.length && s.not_counted.length" class="mute">未计入 {{ s.not_counted.join('、') }}</small></span>
-        <span class="num">{{ s.impacts.length ? `${s.portfolio_impact_pct < 0 ? '−' : ''}${Math.abs(s.portfolio_impact_pct * 100).toFixed(1)}%` : '数据不足' }}</span>
+        <span>{{ tx('{0}：{1}', tr(s.portfolio_name), tr(s.scenario)) }}<small v-if="s.impacts.length && s.not_counted.length" class="mute">{{ tx('未计入 {0}', s.not_counted.join(tx('、'))) }}</small></span>
+        <span class="num">{{ s.impacts.length ? `${s.portfolio_impact_pct < 0 ? '−' : ''}${Math.abs(s.portfolio_impact_pct * 100).toFixed(1)}%` : tx('数据不足') }}</span>
       </div>
     </section>
 
-    <section v-if="alert.action_recommendations.length"><h3>建议动作</h3><ul><li v-for="a in alert.action_recommendations" :key="a">{{ a }}</li></ul></section>
+    <section v-if="alert.action_recommendations.length"><h3>{{ tx('建议动作') }}</h3><ul><li v-for="a in alert.action_recommendations" :key="a">{{ tr(a) }}</li></ul></section>
 
-    <section v-if="alert.evidence.length"><h3>证据</h3>
-      <details v-for="e in alert.evidence" :key="e.id" class="fold"><summary>[{{ e.id }}] {{ e.title || e.source_type }}</summary><p class="mute">{{ e.excerpt }}</p><a v-if="safe(e.url)" :href="e.url" target="_blank" rel="noopener noreferrer">查看来源</a></details>
+    <section v-if="alert.evidence.length"><h3>{{ tx('证据') }}</h3>
+      <details v-for="e in alert.evidence" :key="e.id" class="fold"><summary>[{{ e.id }}] {{ tr(e.title) || e.source_type }}</summary><p class="mute">{{ e.excerpt }}</p><a v-if="safe(e.url)" :href="e.url" target="_blank" rel="noopener noreferrer">{{ tx('查看来源') }}</a></details>
     </section>
 
-    <section v-if="withSteps && alert.consultation_steps.length"><details class="fold"><summary>会诊过程，{{ alert.consultation_steps.length }} 步</summary>
-      <p v-for="(s, i) in alert.consultation_steps" :key="i" class="small"><time class="mute">{{ s.timestamp.slice(11, 19) }}</time> {{ s.agent_label }}，{{ s.title }} <span class="mute">{{ s.detail }}</span></p></details>
+    <section v-if="withSteps && alert.consultation_steps.length"><details class="fold"><summary>{{ tx('会诊过程，{0} 步', alert.consultation_steps.length) }}</summary>
+      <p v-for="(s, i) in alert.consultation_steps" :key="i" class="small"><time class="mute">{{ s.timestamp.slice(11, 19) }}</time> {{ tr(s.agent_label) }}{{ tx('，') }}{{ brief(s).title }} <span class="mute">{{ tr(s.detail) }}</span></p></details>
     </section>
 
-    <section class="review"><h3>人工确认</h3>
-      <label v-for="i in alert.human_confirm_items" :key="i.id" class="tick"><input v-model="checked" type="checkbox" :value="i.id" :disabled="alert.status !== 'pending'" />{{ i.text }}</label>
+    <section class="review"><h3>{{ tx('人工确认') }}</h3>
+      <label v-for="i in alert.human_confirm_items" :key="i.id" class="tick"><input v-model="checked" type="checkbox" :value="i.id" :disabled="alert.status !== 'pending'" />{{ tr(i.text) }}</label>
       <template v-if="alert.status === 'pending'">
-        <input v-model="note" class="field note" maxlength="500" placeholder="备注（可选）" aria-label="备注" />
+        <input v-model="note" class="field note" maxlength="500" :placeholder="tx('备注（可选）')" :aria-label="tx('备注')" />
         <p v-if="error" class="fault" role="alert">{{ error }}</p>
         <div class="flex">
-          <button type="button" class="btn main" :disabled="busy || !ready" @click="decide('confirm')">确认预警</button>
-          <button type="button" class="btn" :disabled="busy" @click="decide('ignore')">忽略</button>
-          <span v-if="!ready" class="small mute">逐条核对后才能确认</span>
+          <button type="button" class="btn main" :disabled="busy || !ready" @click="decide('confirm')">{{ tx('确认预警') }}</button>
+          <button type="button" class="btn" :disabled="busy" @click="decide('ignore')">{{ tx('忽略') }}</button>
+          <span v-if="!ready" class="small mute">{{ tx('逐条核对后才能确认') }}</span>
         </div>
       </template>
-      <p v-else class="mute">{{ STATUS[alert.status] }}<template v-if="alert.resolution">，{{ alert.resolution.resolved_at.slice(0, 16).replace('T', ' ') }} {{ alert.resolution.note || alert.resolution.reason }}</template></p>
+      <p v-else class="mute">{{ tx(STATUS[alert.status]) }}<template v-if="alert.resolution">{{ tx('，') }}{{ alert.resolution.resolved_at.slice(0, 16).replace('T', ' ') }} {{ alert.resolution.note || alert.resolution.reason }}</template></p>
     </section>
   </article>
 </template>

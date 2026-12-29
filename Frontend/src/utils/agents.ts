@@ -7,6 +7,7 @@
  */
 
 import { reactive } from 'vue';
+import { tr } from './i18n';
 
 export interface AgentMeta {
   /** 短标签：卡片、规则面板等空间有限的位置 */
@@ -65,11 +66,11 @@ export function agentMeta(name: string | null | undefined): AgentMeta | undefine
 }
 
 export function agentLabel(name: string | null | undefined): string {
-  return profileOf(name)?.display_name || agentMeta(name)?.label || name || '';
+  return tr(profileOf(name)?.display_name || agentMeta(name)?.label || name || '');
 }
 
 export function agentFullName(name: string | null | undefined): string {
-  return profileOf(name)?.display_name || agentMeta(name)?.fullName || name || '';
+  return tr(profileOf(name)?.display_name || agentMeta(name)?.fullName || name || '');
 }
 
 export function agentColor(name: string | null | undefined): string {

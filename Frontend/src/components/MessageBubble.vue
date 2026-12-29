@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ThoughtBox from './dots/ThoughtBox.vue';
+import { tx } from '../utils/i18n';
 import { computed } from 'vue';
 import type { Decision, Message } from '../types/index';
 import { verdictOf, voteLabel } from '../utils/chat';
@@ -15,7 +17,7 @@ const emit = defineEmits<{ answer: [text: string] }>();
 
 const verdict = computed(() => verdictOf(props.message));
 const decisions = computed<Decision[]>(() => props.message.data?.decisions ?? []);
-const rows = computed<VoteRow[]>(() => decisions.value.map((d, i) => ({ name: d.agent || `角色 ${i + 1}`, vote: d.vote, status: 'done' as const })));
+const rows = computed<VoteRow[]>(() => decisions.value.map((d, i) => ({ name: d.agent || tx('角色 {0}', i + 1), vote: d.vote, status: 'done' as const })));
 const pct = (v: number | undefined) => `${Math.round((v ?? 0) * 100)}%`;
 const mood = computed(() => (props.message.failed ? 'sad' : 'idle'));
 </script>
@@ -37,22 +39,22 @@ const mood = computed(() => (props.message.failed ? 'sad' : 'idle'));
 
       <template v-else-if="message.multi && decisions.length">
         <template v-if="verdict">
-          <p class="mute">{{ message.stock ? `${message.stock}，` : '' }}{{ decisions.length }} 个角色投票</p>
+          <p class="mute">{{ tx('{0}{1} 个角色投票', message.stock ? `${message.stock}${tx('，')}` : '', decisions.length) }}</p>
           <h2>{{ voteLabel(verdict.vote) }}</h2>
           <p class="reason">{{ verdict.reason }}</p>
           <div class="size">
             <HundredDots :direct="verdict.position" />
             <div>
-              <p>建议仓位 <span class="num">{{ pct(verdict.position) }}</span></p>
-              <p>置信度 <span class="num">{{ pct(verdict.confidence) }}</span></p>
-              <p class="small mute">每个圆点代表 1% 仓位</p>
+              <p>{{ tx('建议仓位') }} <span class="num">{{ pct(verdict.position) }}</span></p>
+              <p>{{ tx('置信度') }} <span class="num">{{ pct(verdict.confidence) }}</span></p>
+              <p class="small mute">{{ tx('每个圆点代表 1% 仓位') }}</p>
             </div>
           </div>
         </template>
         <VoteGrid :rows="rows">
           <template #default="{ index }">
             <details>
-              <summary>理由，仓位 {{ pct(decisions[index]!.target_position_pct) }}，置信度 {{ pct(decisions[index]!.confidence) }}</summary>
+              <summary>{{ tx('理由，仓位 {0}，置信度 {1}', pct(decisions[index]!.target_position_pct), pct(decisions[index]!.confidence)) }}</summary>
               <MarkdownRender :content="decisions[index]!.reason || ''" :citations="decisions[index]!.citations" />
               <CitationBox v-if="decisions[index]!.citations" :citations="decisions[index]!.citations!" />
             </details>
@@ -69,6 +71,7 @@ const mood = computed(() => (props.message.failed ? 'sad' : 'idle'));
       </template>
 
       <TraceList :steps="message.trace ?? []" />
+      <ThoughtBox v-if="message.thoughts" :thoughts="message.thoughts" />
       <slot />
     </div>
   </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** 智能对话：没有消息时是欢迎页，有消息后是对话。 */
+import { tx } from '../../utils/i18n';
 import { computed, nextTick, ref, watch } from 'vue';
 import type { Message } from '../../types/index';
 import { agentLabel } from '../../utils/agents';
@@ -25,13 +26,13 @@ const start = computed(() => !props.messages.length);
 const last = computed(() => props.messages[props.messages.length - 1]);
 const who = computed(() => {
   const flow = workflows.value.find((w) => w.id === workflow.value);
-  if (flow) return `工作流“${flow.name}”`;
-  return picked.value.length ? picked.value.map((n) => agentLabel(n).replace(/（.*）$/, '')).join('、') : '';
+  if (flow) return tx('工作流“{0}”', flow.name);
+  return picked.value.length ? picked.value.map((n) => agentLabel(n).replace(/ ?[（(].*[）)]$/, '')).join(tx('、')) : '';
 });
 const placeholder = computed(() => {
-  if (last.value?.isClarification) return '补充一下上面的问题';
-  if (start.value && picked.value.length === 1 && !workflow.value) return `问问${who.value}，例如：分析一下贵州茅台`;
-  return '输入股票名称、代码或问题';
+  if (last.value?.isClarification) return tx('补充一下上面的问题');
+  if (start.value && picked.value.length === 1 && !workflow.value) return tx('问问{0}，例如：分析一下贵州茅台', who.value);
+  return tx('输入股票名称、代码或问题');
 });
 
 function ask(q: string) {
@@ -52,13 +53,23 @@ watch(
     box.scrollTo?.({ top, behavior: 'smooth' });
   },
 );
+/** 过程越来越长时跟到底部，除非用户在往上翻 */
+watch(
+  () => [props.progress?.log.length, props.progress?.seats.length, Object.keys(props.progress?.thoughts ?? {}).length],
+  async () => {
+    const box = list.value;
+    if (!box || !props.progress || box.scrollHeight - box.scrollTop - box.clientHeight > 160) return;
+    await nextTick();
+    box.scrollTo?.({ top: box.scrollHeight });
+  },
+);
 </script>
 
 <template>
   <div class="chat" :class="{ start }">
     <div v-if="start" class="hello">
       <AgentAvatar :name="workflow || picked.length !== 1 ? '' : picked[0]" :size="280" follow />
-      <h1>想了解哪只股票？</h1>
+      <h1>{{ tx('想了解哪只股票？') }}</h1>
     </div>
     <div v-else ref="list" class="msgs" aria-live="polite">
       <div class="column">
@@ -72,9 +83,9 @@ watch(
     <div class="foot">
       <InputArea v-model="text" :loading="!!progress" :placeholder="placeholder" @send="emit('send')" @stop="emit('stop')" />
       <div v-if="start" class="ideas small">
-        <button v-for="q in IDEAS" :key="q" type="button" class="quiet" @click="ask(q)">{{ q.startsWith('你们') ? '让他们自己选一只' : q }}</button>
+        <button v-for="q in IDEAS" :key="q" type="button" class="quiet" @click="ask(tx(q))">{{ q.startsWith('你们') ? tx('让他们自己选一只') : tx(q) }}</button>
       </div>
-      <p v-else class="small mute who">{{ who ? `由${who}回答` : '自动选择角色回答' }} <button type="button" class="quiet" :disabled="!!progress" :aria-expanded="choosing" @click="choosing = !choosing">{{ choosing ? '收起' : '更换' }}</button></p>
+      <p v-else class="small mute who">{{ who ? tx('由{0}回答', who) : tx('自动选择角色回答') }} <button type="button" class="quiet" :disabled="!!progress" :aria-expanded="choosing" @click="choosing = !choosing">{{ choosing ? tx('收起') : tx('更换') }}</button></p>
       <AgentPicker v-if="start || choosing" v-model:selected="picked" v-model:workflow="workflow" :disabled="!!progress" @edit="emit('edit')" />
     </div>
   </div>

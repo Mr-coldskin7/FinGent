@@ -4,11 +4,25 @@ FinGent 统一配置管理
 支持运行时动态切换模型配置（ModelConfig）。
 """
 
+import os
 from datetime import date
+from pathlib import Path
 from typing import Optional
 from dataclasses import dataclass, asdict
 from pydantic_settings import BaseSettings
 from pydantic import Field
+
+
+# Tests and the offline demo point this somewhere else, so they never touch the real file.
+ENV_FILE = os.getenv("FINGENT_ENV_FILE") or str(
+    Path(__file__).resolve().parent / ".env"
+)
+DEFAULT_RISK_PANEL = (
+    "anomaly-attribution,technical-nerd,morefit,sentiment-analyzer,risk-manager"
+)
+DEFAULT_MACRO_PANEL = (
+    "macro-analyst,anomaly-attribution,sentiment-analyzer,risk-manager"
+)
 
 
 @dataclass
@@ -95,12 +109,12 @@ class Settings(BaseSettings):
     # Default roles for an event consultation, comma separated. Any registered role works,
     # including custom ones (LLM/skills/<name>/SKILL.md); a request's `agents` overrides it.
     risk_panel: str = Field(
-        default="anomaly-attribution,technical-nerd,morefit,sentiment-analyzer,risk-manager",
+        default=DEFAULT_RISK_PANEL,
         alias="FINGENT_RISK_PANEL",
     )
     # Roles for an event that names no stock (CPI, rate decision ...).
     macro_panel: str = Field(
-        default="macro-analyst,anomaly-attribution,sentiment-analyzer,risk-manager",
+        default=DEFAULT_MACRO_PANEL,
         alias="FINGENT_MACRO_PANEL",
     )
     # Bull / bear debate when the roles of an event consultation disagree (5 model calls).
@@ -158,7 +172,7 @@ class Settings(BaseSettings):
     backtest_timeout: int = Field(default=7200, alias="BACKTEST_TIMEOUT")
 
     model_config = {
-        "env_file": ".env",
+        "env_file": ENV_FILE,
         "env_file_encoding": "utf-8",
         "extra": "ignore",
         "populate_by_name": True,
@@ -183,6 +197,14 @@ def get_settings() -> Settings:
     if _settings is None:
         _settings = Settings()
     return _settings
+
+
+def reload_settings() -> Settings:
+    """Re-read the environment into the shared object: modules hold references to it."""
+    current, fresh = get_settings(), Settings()
+    for name in Settings.model_fields:
+        setattr(current, name, getattr(fresh, name))
+    return current
 
 
 def get_model_config() -> ModelConfig:
@@ -231,7 +253,7 @@ class BacktestSettings(BaseSettings):
     )
 
     model_config = {
-        "env_file": ".env",
+        "env_file": ENV_FILE,
         "env_file_encoding": "utf-8",
         "extra": "ignore",
         "populate_by_name": True,

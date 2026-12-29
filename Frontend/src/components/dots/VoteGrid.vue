@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** 投票点阵：一行一个角色，实心大点是它投的那一票；默认插槽放理由。 */
 import { agentLabel } from '../../utils/agents';
+import { tr, tx } from '../../utils/i18n';
 import { VOTES } from '../../utils/risk';
 import AgentAvatar from '../studio/AgentAvatar.vue';
 
@@ -21,10 +22,10 @@ const MOOD = { running: 'busy', done: 'idle', error: 'sad' } as const;
 
 <template>
   <div class="votes">
-    <div class="cells head" aria-hidden="true"><span /><span v-for="c in COLUMNS" :key="c">{{ VOTES[c] }}</span></div>
+    <div class="cells head" aria-hidden="true"><span /><span v-for="c in COLUMNS" :key="c">{{ tx(VOTES[c]!) }}</span></div>
     <div v-for="(row, i) in rows" :key="row.name" class="seat">
       <div class="cells">
-        <span class="who"><AgentAvatar :name="row.name" :size="44" :mood="MOOD[row.status]" /><span>{{ row.label || agentLabel(row.name) }}</span></span>
+        <span class="who"><AgentAvatar :name="row.name" :size="44" :mood="MOOD[row.status]" /><span>{{ row.label ? tr(row.label) : agentLabel(row.name) }}</span></span>
         <span v-for="c in COLUMNS" :key="c" class="cell" :class="{ hit: row.status === 'done' && row.vote === c }" aria-hidden="true"><i /></span>
       </div>
       <div class="why">
@@ -48,7 +49,8 @@ const MOOD = { running: 'busy', done: 'idle', error: 'sad' } as const;
 .why p { display: flex; align-items: center; gap: 8px; }
 @media (max-width: 720px) {
   .cells { grid-template-columns: minmax(96px, 1.6fr) repeat(6, 1fr); }
-  .who { gap: 6px; font-size: 13px; }
+  .who { gap: 6px; font-size: 12px; }
+  .who :deep(.avatar) { width: 26px !important; height: 26px !important; }
   .head { font-size: 11px; }
   .why { padding-left: 0; }
 }

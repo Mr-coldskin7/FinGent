@@ -18,7 +18,9 @@ from queue import Queue as _Queue
 import pandas as pd
 from dataclasses import dataclass, field
 
-load_dotenv()
+from config import ENV_FILE
+
+load_dotenv(ENV_FILE)
 
 # ========== 统一配置 ==========
 from config import (
@@ -35,16 +37,21 @@ from api_auth import decide, validate_token
 settings = get_settings()
 
 # ========== 初始化 Graph ==========
+import env_settings
 from LLM.graph import FinGraph, assemble_fin_graph
+from LLM.language import set_language
 from LLM.checkpointer import get_checkpointer
 from LLM.llm import create_chat_model
 from Data.memory import canonical_agent_name, get_memory_manager
 from LLM import studio as _studio
 from LLM.studio_api import build_router as build_studio_router
+from LLM.registry import all_agents
 from LLM.workflow import Workflow
 from Risk.consult import RiskRequest, analyze
 from Risk.desk import build_router as build_risk_router
+from Risk.desk import live_message
 from Risk.schemas import MarketEvent, Portfolio, RelationEdge
+from Risk.transcript import listen
 
 # Checkpointer 可插拔：FINGENT_CHECKPOINTER=memory(默认)|redis
 checkpointer, _cleanup_ckpt = get_checkpointer()
@@ -158,6 +165,11 @@ from routers.alerts import router as sentinel_alerts_router
 
 app.include_router(sentinel_alerts_router)
 
+from Data import history
+from routers.history import router as history_router
+
+app.include_router(history_router)
+
 # 鉴权：判定逻辑见 api_auth.py（默认拒绝；公开接口清单也在那里）
 validate_token(settings.api_token)  # token 过短则拒绝启动
 if not settings.api_token and settings.api_host not in (
@@ -185,6 +197,7 @@ async def api_access_control(request: Request, call_next):
             status_code=decision.status,
             headers={"WWW-Authenticate": "Bearer"} if decision.status == 401 else None,
         )
+    set_language(request.headers.get("accept-language"))
     return await call_next(request)
 
 
@@ -512,7 +525,16 @@ async def chat(req: ChatRequest):
         traceback.print_exc()
         return {"success": False, "thread_id": thread_id, "error": f"分析出错: {e}"}
 
-    return _build_chat_response(result, thread_id)
+    response = _build_chat_response(result, thread_id)
+    await _keep_chat(req, thread_id, {"response": response})
+    return response
+
+
+async def _keep_chat(req: ChatRequest, thread_id: str, outcome: dict) -> None:
+    question = req.user_input or (req.event.title if req.event else "")
+    body = {"question": question, **outcome}
+    user = req.user_id or ""
+    await asyncio.to_thread(history.save, "chat", thread_id, question, body, user)
 
 
 @app.post("/api/v1/chat-stream")
@@ -531,39 +553,51 @@ async def chat_stream(req: ChatRequest):
             {"event": "progress", "data": json.dumps(event, ensure_ascii=False)}
         )
 
+    thoughts: dict[str, str] = {}
+
+    def on_step(step: dict) -> None:
+        """What each role is doing right now: tool calls, results, thoughts."""
+        message = live_message(step)
+        if message and message["type"] == "reasoning":
+            who = message["agent"] or ""
+            thoughts[who] = thoughts.get(who, "") + message["text"]
+        if message and message["type"] != "stage":  # stages already go to progress_cb
+            data = json.dumps(message, ensure_ascii=False, default=str)
+            queue.put_nowait({"event": "step", "data": data})
+
     async def run_graph():
         try:
             current_graph = await pick_runner(resolve_chat_engine(req))
-            result = await asyncio.wait_for(
-                current_graph.run(
-                    req.user_input,
-                    thread_id,
-                    user_id=req.user_id,
-                    agents=req.agents,
-                    progress_cb=progress_cb,
-                    **req.risk_kwargs(),
-                ),
-                timeout=300,
-            )
+            with listen(on_step):
+                result = await asyncio.wait_for(
+                    current_graph.run(
+                        req.user_input,
+                        thread_id,
+                        user_id=req.user_id,
+                        agents=req.agents,
+                        progress_cb=progress_cb,
+                        **req.risk_kwargs(),
+                    ),
+                    timeout=300,
+                )
             if result.get("status") == "error":
+                error = result.get("result", "分析失败")
+                await _keep_chat(req, thread_id, {"error": error})
                 await queue.put(
                     {
                         "event": "error",
-                        "data": json.dumps(
-                            {"error": result.get("result", "分析失败")},
-                            ensure_ascii=False,
-                        ),
+                        "data": json.dumps({"error": error}, ensure_ascii=False),
                     }
                 )
             else:
+                response = _build_chat_response(result, thread_id)
+                await _keep_chat(
+                    req, thread_id, {"response": response, "thoughts": thoughts}
+                )
                 await queue.put(
                     {
                         "event": "result",
-                        "data": json.dumps(
-                            _build_chat_response(result, thread_id),
-                            ensure_ascii=False,
-                            default=str,
-                        ),
+                        "data": json.dumps(response, ensure_ascii=False, default=str),
                     }
                 )
         except asyncio.TimeoutError:
@@ -713,9 +747,16 @@ async def update_model_config_api(req: ModelConfigRequest):
 @app.post("/api/v1/model/test")
 async def test_model_connection(req: ModelTestRequest):
     """测试模型连接（发送一个简单请求验证 api_key + base_url）"""
+    current = get_model_config()
+    api_key = req.api_key
+    # The stored key only ever goes to the address it was saved with.
+    if not api_key and req.base_url == current.base_url:
+        api_key = current.api_key
+    if not api_key:
+        return {"success": False, "error": "请先填写这个接口地址的 API Key"}
     try:
         test_llm = create_chat_model(
-            api_key=req.api_key,
+            api_key=api_key,
             base_url=req.base_url,
             model_name=req.model_name,
             temperature=0.1,
@@ -750,6 +791,44 @@ async def reset_model_config_api():
         }
     except Exception as e:
         return {"success": False, "error": f"重置失败: {str(e)}"}
+
+
+class SettingsRequest(BaseModel):
+    values: dict[str, Optional[str]]  # null or "" restores the default
+
+
+@app.get("/api/v1/settings")
+async def get_settings_api():
+    """Every option of .env. Secrets only say whether they are set."""
+    return {
+        "success": True,
+        "fields": env_settings.describe(),
+        "agents": sorted(all_agents()),
+        "presets": MODEL_PRESETS,
+    }
+
+
+@app.put("/api/v1/settings")
+async def put_settings_api(req: SettingsRequest):
+    """Save options to .env. Model changes rebuild the graph; the reply lists what needs a restart."""
+    global fin_graph, _agentic_runner
+
+    try:
+        restart = await asyncio.to_thread(env_settings.save, req.values)
+    except env_settings.SettingsError as e:
+        return JSONResponse({"success": False, "error": str(e)}, status_code=400)
+    except OSError as e:
+        return JSONResponse(
+            {"success": False, "error": f"写入 .env 失败：{e.strerror}"},
+            status_code=500,
+        )
+    groups = {env_settings.BY_KEY[k].group for k in req.values}
+    async with _graph_lock:
+        if "model" in groups:
+            fin_graph = build_fin_graph(reset_model_config())
+        if groups & {"model", "engine", "risk"}:
+            _agentic_runner = None  # rebuilt with the new options on the next request
+    return {"success": True, "restart": restart, "fields": env_settings.describe()}
 
 
 # ========== 行情缓存（stale-while-revalidate） ==========
@@ -1297,12 +1376,23 @@ async def backtest_stream(req: BacktestRequest):
 
         return EventSourceResponse(rejected())
 
+    days: list[dict] = []
+
     def emit(event: str, data: dict) -> None:
+        if event == "daily_update":
+            days.append(data)
         session.data_queue.put((event, {"session_id": sid, **data}))
 
     def work() -> None:
         try:
             result = _execute_backtest(req, emit, lambda: session.cancelled)
+            config = req.model_dump(mode="json", exclude={"session_id"})
+            history.save(
+                "backtest",
+                sid,
+                f"{result['symbol']} {req.mode}",
+                {"config": config, "result": result, "days": days},
+            )
             emit("final_result", result)
         except Cancelled:
             emit("cancelled", {"message": "回测已取消"})

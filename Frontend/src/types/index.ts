@@ -65,6 +65,8 @@ export interface Message {
   stock?: string;
   /** 分析过程：识别、路由和工具调用 */
   trace?: TraceStep[];
+  /** 每个角色的模型推理原文 */
+  thoughts?: Record<string, string>;
   /** 多个角色投票得出的结论 */
   multi?: boolean;
   /** 请求失败或中断时的说明，不是分析结论 */

@@ -22,7 +22,7 @@ from LLM.workflow import Workflow
 from Risk.consult import RiskRequest, analyze
 from Risk.labels import TOOL_TITLES
 from Risk.schemas import BEIJING, MarketEvent, iso
-from Risk.transcript import _INTERNAL_TOOLS, consultation_steps, listen
+from Risk.transcript import _INTERNAL_TOOLS, _clean, consultation_steps, listen, redact
 from Sentinel.detector import (
     DetectorConfig,
     detect_symbol_anomaly,
@@ -118,7 +118,21 @@ def live_message(step: dict[str, Any]) -> dict[str, Any] | None:
         if step["tool"] in _INTERNAL_TOOLS:
             return None
         title = TOOL_TITLES.get(step["tool"]) or step["tool"]
-        return {**base, "type": "tool", "agent": step.get("agent"), "title": title}
+        return {
+            **base,
+            "type": "tool",
+            "agent": step.get("agent"),
+            "title": title,
+            "input": _clean(step.get("input"), 160),
+        }
+    if kind == "model_start":
+        return {**base, "type": "thinking", "agent": step.get("agent")}
+    if kind == "thought":
+        text = _clean(step["text"], 800)
+        return {**base, "type": "thought", "agent": step.get("agent"), "text": text}
+    if kind == "reasoning":
+        text = redact(step["text"])
+        return {**base, "type": "reasoning", "agent": step.get("agent"), "text": text}
     if shown := consultation_steps([step]):
         return {**base, "type": "steps", "steps": shown}
     return None

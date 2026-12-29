@@ -7,11 +7,14 @@ JSON schema）。这里解包底层函数、沿用原 args_schema，所以业务
 from __future__ import annotations
 
 import inspect
+import time
 from functools import lru_cache
 from typing import Any, Dict, Iterable, List
 
 from pydantic import BaseModel, ValidationError
 from pydantic_ai import ModelRetry, Tool
+
+from Risk.transcript import current_agent, record
 
 # 自创 agent 没声明工具时的默认最小工具集
 DEFAULT_TOOL_NAMES = ("get_stock_price", "get_stock_basic_info", "bocha_search")
@@ -44,8 +47,22 @@ def to_pydantic_tool(lc_tool: Any) -> Tool:
             parsed = schema(**kwargs)
         except ValidationError as e:
             raise ModelRetry(f"{name} 参数不合法: {e}") from e
-        result = fn(**{k: getattr(parsed, k) for k in schema.model_fields})
-        return await result if inspect.isawaitable(result) else result
+        started = time.perf_counter()
+        record("tool_start", agent=current_agent(), tool=name, input=str(kwargs)[:300])
+        try:
+            result = fn(**{k: getattr(parsed, k) for k in schema.model_fields})
+            result = await result if inspect.isawaitable(result) else result
+        except Exception as e:
+            record("tool_error", agent=current_agent(), tool=name, error=str(e)[:300])
+            raise
+        record(
+            "tool_end",
+            agent=current_agent(),
+            tool=name,
+            duration_ms=int((time.perf_counter() - started) * 1000),
+            output=str(result)[:600],
+        )
+        return result
 
     call.__name__ = name
     return Tool.from_schema(

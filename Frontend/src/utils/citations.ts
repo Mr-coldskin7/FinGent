@@ -7,6 +7,7 @@
  * 后端协议（RAG/citations.py::check_citations）：
  *   citations = { retrieved, cited, valid, invalid, valid_rate, used_evidence, evidence: { E#: {...} } }
  */
+import { tx } from './i18n';
 import { ref } from 'vue';
 
 export interface EvidenceDetail {
@@ -40,21 +41,21 @@ export function describeFilingsCall(name: string, args: any): { title: string; c
   const ticker = String(args?.ticker ?? '').toUpperCase() || '?';
   const sections: string[] = Array.isArray(args?.sections) && args.sections.length
     ? args.sections.map((s: string) => `Item ${s}`)
-    : ['全部章节'];
-  const asOf = args?.as_of ? ` · 截至 ${args.as_of}` : '';
+    : [tx('全部章节')];
+  const asOf = args?.as_of ? tx(' · 截至 {0}', args.as_of) : '';
   return {
-    title: `检索年报 · ${ticker}`,
-    content: `${sections.join(' / ')}${asOf} · 查询：${args?.query ?? ''}`,
+    title: tx('检索年报 · {0}', ticker),
+    content: tx('{0}{1} · 查询：{2}', sections.join(' / '), asOf, args?.query ?? ''),
   };
 }
 
 /** 工具返回的标题。search_filings 的结果以固定前缀开头，据此识别（内容在 tool_chain 中已截断到 80 字，前缀足够）。 */
 export function describeToolResultTitle(content: string): string {
   const hit = /^检索到 (\d+) 段/.exec(content || '');
-  if (hit) return `年报检索 · 命中 ${hit[1]} 段`;
-  if ((content || '').startsWith('[资料不足]')) return '年报检索 · 资料不足';
-  if ((content || '').startsWith('[检索不可用]')) return '年报检索 · 不可用';
-  return '工具返回结果';
+  if (hit) return tx('年报检索 · 命中 {0} 段', hit[1]);
+  if ((content || '').startsWith('[资料不足]')) return tx('年报检索 · 资料不足');
+  if ((content || '').startsWith('[检索不可用]')) return tx('年报检索 · 不可用');
+  return tx('工具返回结果');
 }
 
 // ── 回答中的引用标记 ───────────────────────────────────────────────
@@ -119,6 +120,6 @@ export function citationSummary(c?: CitationReport | null): { text: string; warn
   if (!c || !c.retrieved?.length) return null;
   const used = c.valid?.length ?? 0;
   const inv = c.invalid?.length ?? 0;
-  const rate = c.valid_rate == null ? '未引用' : `引用有效 ${used}/${used + inv}`;
-  return { text: `年报依据：检索 ${c.retrieved.length} 段 · ${rate}`, warn: inv > 0 || used === 0 };
+  const rate = c.valid_rate == null ? tx('未引用') : tx('引用有效 {0}/{1}', used, used + inv);
+  return { text: tx('年报依据：检索 {0} 段 · {1}', c.retrieved.length, rate), warn: inv > 0 || used === 0 };
 }
