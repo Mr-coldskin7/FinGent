@@ -16,6 +16,7 @@ from langgraph.checkpoint.memory import MemorySaver
 import LLM.graph as graph_mod
 from LLM.graph import FinGraph, event_prompt
 from LLM.unified_stock_tools import _compact_rows
+from LLM.workflow import Workflow
 from Risk.schemas import MarketEvent
 from Risk.transcript import save_consultation
 
@@ -367,27 +368,58 @@ async def test_debate_runs_only_on_disagreement(panel):
     assert calls == 0 and alert["debate"] is None
 
 
-async def test_plan_runs_in_steps_and_passes_reports_on(panel):
+async def test_a_role_sees_only_what_it_depends_on(panel):
     panel("unused")
-    agents = {
-        "morefit": ScriptedAgent("BUY"),
-        "technical-nerd": ScriptedAgent("SELL"),
-        "risk-manager": ScriptedAgent("REDUCE"),
-    }
-    out = await make(agents).run(
-        "", "t", event=EVENT, plan=[["morefit", "technical-nerd"], ["risk-manager"]]
+    names = ["morefit", "technical-nerd", "macro-analyst", "risk-manager"]
+    agents = {n: ScriptedAgent("BUY" if n == "morefit" else "HOLD") for n in names}
+    flow = Workflow(
+        nodes=names[::-1],  # listed backwards: order must come from the edges
+        edges=[("morefit", "macro-analyst"), ("macro-analyst", "risk-manager")],
     )
-    assert list(out["agent_results"]) == ["morefit", "technical-nerd", "risk-manager"]
-    assert "前面角色的结论" not in agents["technical-nerd"].prompts[0]
-    last = agents["risk-manager"].prompts[0]
-    assert "[morefit] 投票 BUY" in last and "[technical-nerd] 投票 SELL" in last
+    out = await make(agents).run("", "t", event=EVENT, workflow=flow)
+    assert set(out["agent_results"]) == set(names)
+    prompt = {n: a.prompts[0] for n, a in agents.items()}
+    assert "前面角色的结论" not in prompt["morefit"] + prompt["technical-nerd"]
+    assert "[morefit] 投票 BUY" in prompt["macro-analyst"]
+    assert "[macro-analyst]" in prompt["risk-manager"]
+    assert "[morefit]" not in prompt["risk-manager"]
 
 
-async def test_plan_does_not_pass_on_a_failed_report(panel):
+async def test_independent_branches_do_not_wait_for_each_other(panel):
+    panel("unused")
+    order = []
+
+    class Timed(ScriptedAgent):
+        def __init__(self, name, delay):
+            super().__init__()
+            self.name, self.delay = name, delay
+
+        async def achat(self, *a, **kw):
+            order.append(f"{self.name}+")
+            await asyncio.sleep(self.delay)
+            order.append(f"{self.name}-")
+            return await super().achat(*a, **kw)
+
+    agents = {
+        "morefit": Timed("slow", 0.2),
+        "technical-nerd": Timed("fast", 0.01),
+        "risk-manager": Timed("after-fast", 0.01),
+    }
+    flow = Workflow(nodes=list(agents), edges=[("technical-nerd", "risk-manager")])
+    await make(agents).run("", "t", event=EVENT, workflow=flow)
+    assert order.index("after-fast-") < order.index("slow-")
+
+
+async def test_a_failed_report_is_not_passed_on(panel):
     panel("unused")
     agents = {"morefit": ScriptedAgent(boom=True), "risk-manager": ScriptedAgent()}
     out = await make(agents).run(
-        "", "t", event=EVENT, plan=[["morefit"], ["risk-manager"]]
+        "",
+        "t",
+        event=EVENT,
+        workflow=Workflow(
+            nodes=["morefit", "risk-manager"], edges=[("morefit", "risk-manager")]
+        ),
     )
     assert out["agent_results"]["morefit"]["error"]
     assert "前面角色的结论" not in agents["risk-manager"].prompts[0]
@@ -440,7 +472,11 @@ async def test_agents_choose_then_consult(panel, monkeypatch):
 
     monkeypatch.setattr(Screener, "explore", fake_explore)
     agents = {"anomaly-attribution": ScriptedAgent(), "risk-manager": ScriptedAgent()}
-    out = await screening_graph(agents).run("你们自己选一只感兴趣的", "t")
+    flow = Workflow(nodes=list(agents), edges=[("anomaly-attribution", "risk-manager")])
+    out = await screening_graph(agents).run(
+        "你们自己选一只感兴趣的", "t", workflow=flow
+    )
+    assert "[anomaly-attribution]" in agents["risk-manager"].prompts[0]
     assert list(roles) == list(agents) and roles["risk-manager"][0] == "风控分析师"
     assert out["stock"] == "AAPL" and set(out["agent_results"]) == set(agents)
     assert out["result"].startswith("选中苹果")

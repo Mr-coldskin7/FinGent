@@ -1,12 +1,12 @@
 <script setup lang="ts">
 defineProps<{
-  currentView: 'chat' | 'backtest' | 'market' | 'settings' | 'eval' | 'rules' | 'risk';
+  currentView: 'chat' | 'backtest' | 'market' | 'settings' | 'eval' | 'rules' | 'risk' | 'studio';
 }>();
 
 const emit = defineEmits<{
   'new-chat': [];
   'quick-input': [text: string];
-  'switch-view': [view: 'chat' | 'backtest' | 'market' | 'settings' | 'eval' | 'rules' | 'risk'];
+  'switch-view': [view: 'chat' | 'backtest' | 'market' | 'settings' | 'eval' | 'rules' | 'risk' | 'studio'];
 }>();
 
 const quickActions = [
@@ -20,6 +20,7 @@ const quickActions = [
 const navItems = [
   { id: 'chat', icon: '', text: '智能对话' },
   { id: 'risk', icon: '', text: '风险指挥中心' },
+  { id: 'studio', icon: '', text: 'Agent 编排' },
   { id: 'market', icon: '', text: '行情中心' },
   { id: 'backtest', icon: '', text: '策略回测' },
   { id: 'eval', icon: '', text: '评测中心' },

@@ -7,11 +7,10 @@ contract are additions only; they are marked "extension" and consumers may ignor
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
-from typing import Annotated, Literal, Optional
+from typing import Literal, Optional
 from zoneinfo import ZoneInfo
 
 from pydantic import (
-    AfterValidator,
     BaseModel,
     ConfigDict,
     Field,
@@ -44,29 +43,6 @@ def normalize_symbol(symbol: str) -> str:
 def iso(dt: datetime) -> str:
     """Contract timestamp: ISO 8601, Beijing offset, whole seconds."""
     return dt.astimezone(BEIJING).isoformat(timespec="seconds")
-
-
-MAX_STEPS = 4
-MAX_ROLES = 8
-
-
-def check_plan(plan: Optional[list[list[str]]]) -> Optional[list[list[str]]]:
-    """Validate an execution plan: steps in order, the roles inside a step run in parallel."""
-    if plan is None:
-        return None
-    steps = [[n.strip() for n in step if n.strip()] for step in plan]
-    steps = [s for s in steps if s]
-    names = [n for s in steps for n in s]
-    if not names:
-        return None
-    if len(set(names)) != len(names):
-        raise ValueError("同一个角色在 plan 里只能出现一次")
-    if len(steps) > MAX_STEPS or len(names) > MAX_ROLES:
-        raise ValueError(f"plan 最多 {MAX_STEPS} 步、{MAX_ROLES} 个角色")
-    return steps
-
-
-Plan = Annotated[Optional[list[list[str]]], AfterValidator(check_plan)]
 
 
 class Holding(BaseModel):

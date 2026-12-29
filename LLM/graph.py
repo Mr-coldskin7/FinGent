@@ -33,6 +33,7 @@ import contextvars
 
 from RAG.point_in_time import as_of_from_input, bind_as_of, reset_as_of
 from Data.hk_symbols import resolve_hk
+from LLM.workflow import Workflow, remaining_depth
 from LLM.voting import MAX_SINGLE_POSITION, vote_thresholds, weighted_vote
 from Risk.assess import assess
 from Risk.attribution import check_causes
@@ -134,7 +135,7 @@ def loads_lenient(text: str) -> Any:
 
 
 def earlier_reports(reports: Dict[str, dict]) -> str:
-    """Prompt block that hands finished reports to the roles of the next step."""
+    """Prompt block that hands finished reports to the roles that depend on them."""
     lines = [
         f"[{name}] 投票 {r.get('vote')}，置信度 {r.get('confidence')}："
         f"{str(r.get('reason') or '')[:800]}"
@@ -224,8 +225,8 @@ class GraphStatus(TypedDict):
     portfolios: Optional[list]
     relations: Optional[list]
     alert_seq: Optional[int]
-    # 执行顺序：同一步并行，后一步能看到前面角色的结论。None = 全部并行
-    agent_plan: Optional[list]
+    # 有向无环图：连线 (a, b) 表示 b 等 a 完成并能看到 a 的结论。None = 全部并行
+    workflow: Optional[dict]
     risk_alert: Optional[dict]
     debate: Optional[dict]
     # 自主选股：筛选条件、候选名单和说明
@@ -1206,43 +1207,43 @@ class FinGraph:
             print("│  警告: 没有可用的 Agent")
             return {"agent_results": {}, "stock": stock, "status": "voting_ready"}
 
-        plan = [
-            [n for n in step if n in agent_names]
-            for step in state.get("agent_plan") or [agent_names]
-        ]
-        plan = [step for step in plan if step]
-        planned = {n for step in plan for n in step}
-        if rest := [n for n in agent_names if n not in planned]:
-            plan.append(rest)
+        wanted = state.get("workflow")
+        flow = Workflow.model_validate(wanted).only(agent_names) if wanted else None
+        edges = flow.edges if flow else []
+        depth = remaining_depth(agent_names, edges)
+        if edges:
+            record("workflow", nodes=agent_names, edges=[list(e) for e in edges])
 
         agent_results: Dict[str, dict] = {}
-        outcomes: list[tuple[str, Any]] = []
-        for i, step in enumerate(plan):
-            # Split what is left of the run evenly, so an early step cannot starve a later one.
+        tasks: Dict[str, asyncio.Task] = {}
+
+        async def run_node(name: str) -> dict:
+            upstream = [a for a, b in edges if b == name]
+            if upstream:
+                await asyncio.wait([tasks[a] for a in upstream])
             share = None
-            if len(plan) > 1:
+            if edges:
+                # Leave time for the longest chain still behind this role.
                 left = RUN_BUDGET_S - STRESS_CAP_S - DEBATE_MIN_S - elapsed_s()
-                share = max(STAGE_MIN_S, left / (len(plan) - i))
-                record("plan_step", step=i + 1, agents=step)
-            # return_exceptions=True：单个 Agent 异常不拖垮整体（配合底层兜底双保险）
-            done = await asyncio.gather(
-                *(
-                    self._run_single_agent_async(
-                        name,
-                        stock,
-                        state,
-                        user_id=state.get("user_id", "anonymous"),
-                        context=earlier_reports(agent_results),
-                        max_seconds=share,
-                    )
-                    for name in step
-                ),
-                return_exceptions=True,
+                share = max(STAGE_MIN_S, left / depth[name])
+            seen = {a: agent_results[a] for a in upstream if a in agent_results}
+            out = await self._run_single_agent_async(
+                name,
+                stock,
+                state,
+                user_id=state.get("user_id", "anonymous"),
+                context=earlier_reports(seen),
+                max_seconds=share,
             )
-            outcomes += zip(step, done)
-            agent_results.update(
-                {n: r for n, r in zip(step, done) if isinstance(r, dict)}
-            )
+            agent_results[name] = out
+            return out
+
+        for n in agent_names:
+            tasks[n] = asyncio.create_task(run_node(n))
+        # return_exceptions=True：单个 Agent 异常不拖垮整体（配合底层兜底双保险）
+        done = await asyncio.gather(*tasks.values(), return_exceptions=True)
+        outcomes = list(zip(agent_names, done))
+        agent_results = {}
 
         for name, r in outcomes:
             if isinstance(r, BaseException):
@@ -1530,12 +1531,12 @@ class FinGraph:
         portfolios: Optional[Sequence[Portfolio | dict]] = None,
         relations: Optional[Sequence[RelationEdge | dict]] = None,
         alert_seq: int = 1,
-        plan: Optional[Sequence[Sequence[str]]] = None,
+        workflow: Optional[Workflow] = None,
     ) -> dict:
         """Graph 入口。progress_cb: 可选回调 async/sync fn(event: dict)，
         用于 SSE 实时推送执行阶段（preprocess/agent_start/agent_done/voting/chat…）。
 
-        plan：分步执行，如 [["technical-nerd", "morefit"], ["risk-manager"]]，优先于 agents。
+        workflow：角色组成的有向无环图（见 LLM/workflow.py），优先于 agents。
         event / portfolios / relations：风险会诊入参，可直接传外部数据，不限数据源。
         返回值里 risk_alert 是风险提示，transcript 是会诊全过程。"""
         ev = MarketEvent.model_validate(event) if event is not None else None
@@ -1550,10 +1551,10 @@ class FinGraph:
                 for r in relations or []
             ],
             "alert_seq": alert_seq,
-            "agent_plan": [list(step) for step in plan] if plan else None,
+            "workflow": workflow.model_dump(mode="json") if workflow else None,
         }
-        if plan:
-            agents = [name for step in plan for name in step]
+        if workflow:
+            agents = list(workflow.nodes)
         as_of = as_of_from_input(user_input)
         if ev:
             if as_of is None and (day := ev.day()):

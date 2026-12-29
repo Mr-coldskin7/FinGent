@@ -45,3 +45,7 @@ Reports/
 
 # bombadil traces
 Frontend/bombadil/out/
+
+# 角色资料与工作流（用户数据，不入库）
+memory/studio/
+LLM/skills/custom-*/

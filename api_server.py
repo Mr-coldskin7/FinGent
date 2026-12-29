@@ -39,8 +39,11 @@ from LLM.graph import FinGraph, assemble_fin_graph
 from LLM.checkpointer import get_checkpointer, get_checkpointer_async
 from LLM.llm import create_chat_model
 from Data.memory import canonical_agent_name, get_memory_manager
+from LLM import studio as _studio
+from LLM.studio_api import build_router as build_studio_router
+from LLM.workflow import Workflow
 from Risk.consult import RiskRequest, analyze
-from Risk.schemas import MarketEvent, Plan, Portfolio, RelationEdge
+from Risk.schemas import MarketEvent, Portfolio, RelationEdge
 
 # Checkpointer 可插拔：FINGENT_CHECKPOINTER=memory(默认)|redis
 checkpointer, _cleanup_ckpt = get_checkpointer()
@@ -103,7 +106,7 @@ def resolve_chat_engine(req: "ChatRequest") -> Optional[str]:
         return req.engine
     if req.engine and resolve_engine(req.engine) != "langgraph":
         raise ValueError(
-            "event / portfolios / relations / plan 目前只支持 langgraph 引擎"
+            "event / portfolios / relations / workflow 目前只支持 langgraph 引擎"
         )
     return "langgraph"
 
@@ -191,8 +194,8 @@ class ChatRequest(BaseModel):
     event: Optional[MarketEvent] = None
     portfolios: Optional[List[Portfolio]] = None
     relations: Optional[List[RelationEdge]] = None
-    # 分步执行（仅 langgraph 引擎）：同一步并行，后一步能看到前面角色的结论
-    plan: Plan = None
+    # 角色组成的有向无环图（仅 langgraph 引擎）：连线 (a, b) 表示 b 能看到 a 的结论
+    workflow: Optional[Workflow] = None
 
     @model_validator(mode="after")
     def _require_input(self):
@@ -206,7 +209,7 @@ class ChatRequest(BaseModel):
             "event": self.event,
             "portfolios": self.portfolios,
             "relations": self.relations,
-            "plan": self.plan,
+            "workflow": self.workflow,
         }
         return {k: v for k, v in out.items() if v is not None}
 
@@ -1685,6 +1688,11 @@ def _parse_frontmatter(text: str) -> dict:
 async def list_agents():
     """列出全部已注册 agent（名字/描述/工具/技能文件状态）"""
     agents = []
+    try:
+        profiles = _studio.profiles()
+    except _studio.StudioError as e:
+        print(f"⚠️ 角色资料读取失败: {e}")
+        profiles = {}
     for name, info in _agent_registry.all_agents().items():
         skill_path = _agent_registry.SKILLS_DIR / (info.skill_name or name) / "SKILL.md"
         agents.append(
@@ -1700,6 +1708,12 @@ async def list_agents():
                     "sentiment-analyzer",
                 ),
                 "editable": skill_path.is_file(),
+                "custom": _studio.is_custom(name),
+                "default_vote": info.default_vote,
+                "display_name": "",
+                "color": "",
+                "avatar": "",
+                **(profiles.get(name) or {}),
             }
         )
     return {"success": True, "agents": agents}
@@ -1797,6 +1811,18 @@ async def reload_agents():
         }
     except Exception as e:
         return {"success": False, "error": f"重载失败: {e}"}
+
+
+async def _rebuild_agents() -> None:
+    """Load changed roles into both engines; runs in progress keep the old ones."""
+    global fin_graph, _agentic_runner
+
+    async with _graph_lock:
+        fin_graph = build_fin_graph(get_model_config())
+        _agentic_runner = None
+
+
+app.include_router(build_studio_router(_rebuild_agents))
 
 
 # ========== 可靠性评测 API（只读） ==========

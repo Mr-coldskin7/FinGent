@@ -74,14 +74,24 @@ def test_risk_analyze_takes_the_contract_input(client):
 
 
 @pytest.mark.parametrize(
-    "plan", [[["a"], ["a"]], [["a"], ["b"], ["c"], ["d"], ["e"]], [list("abcdefghi")]]
+    "flow",
+    [
+        {"nodes": []},
+        {"nodes": ["a", "a"]},
+        {"nodes": ["a"], "edges": [["a", "b"]]},
+        {"nodes": ["a"], "edges": [["a", "a"]]},
+        {"nodes": ["a", "b", "c"], "edges": [["a", "b"], ["b", "c"], ["c", "a"]]},
+        {"nodes": list("abcdef"), "edges": [list(p) for p in zip("abcde", "bcdef")]},
+        {"nodes": list("abcdefghijk")},
+    ],
 )
-def test_bad_plan_is_rejected(client, plan):
+def test_bad_workflow_is_rejected(client, flow):
     c, _ = client
-    assert c.post("/api/v1/chat", json={**BODY, "plan": plan}).status_code == 422
+    assert c.post("/api/v1/chat", json={**BODY, "workflow": flow}).status_code == 422
 
 
-def test_plan_is_passed_through(client):
+def test_workflow_is_passed_through(client):
     c, stub = client
-    c.post("/api/v1/chat", json={"user_input": "x", "plan": [["a"], [" b ", ""]]})
-    assert stub.kwargs["plan"] == [["a"], ["b"]]
+    flow = {"nodes": ["a", "b"], "edges": [["a", "b"], ["a", "b"]]}
+    c.post("/api/v1/chat", json={"user_input": "x", "workflow": flow})
+    assert stub.kwargs["workflow"].edges == [("a", "b")]

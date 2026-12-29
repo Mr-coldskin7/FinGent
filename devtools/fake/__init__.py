@@ -44,7 +44,7 @@ def prepare_env(workdir: Optional[str] = None) -> Path:
 
 
 def _isolate_skills(base: Path) -> Path:
-    from LLM import registry
+    from LLM import registry, studio
 
     dst = base / "skills"
     if not dst.exists():
@@ -52,6 +52,7 @@ def _isolate_skills(base: Path) -> Path:
     registry.SKILLS_DIR = dst
     registry._REGISTRY = {}
     registry.discover_skills()
+    studio.STUDIO_DIR = base / "studio"
     return dst
 
 
@@ -82,8 +83,8 @@ class FakeRunner:
         self.inner = inner
 
     async def run(self, *args: Any, **kwargs: Any) -> dict:
-        # The scripted runner has no step order; accept the field so the UI can be tested.
-        kwargs.pop("plan", None)
+        # The scripted runner has no dependencies; accept the field so the UI can be tested.
+        kwargs.pop("workflow", None)
         result = await self.inner.run(*args, **kwargs)
         result["engine"] = "fake"
         return result

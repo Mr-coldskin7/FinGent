@@ -36,4 +36,6 @@ TOOL_TITLES = {
 
 
 def agent_label(name: str) -> str:
-    return AGENT_LABELS.get(name, name)
+    from LLM.studio import display_name
+
+    return display_name(name) or AGENT_LABELS.get(name, name)

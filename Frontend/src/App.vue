@@ -9,8 +9,8 @@ import LoadingBubble from './components/LoadingBubble.vue';
 import EmptyState from './components/EmptyState.vue';
 import InputArea from './components/InputArea.vue';
 import AgentPicker from './components/AgentPicker.vue';
-import AgentPlan from './components/AgentPlan.vue';
-import { planPayload, type Plan } from './utils/plan';
+import type { Edge } from './utils/workflow';
+import { workflows } from './utils/studio';
 import ThinkingChain from './components/ThinkingChain.vue';
 import BacktestPanel from './components/BacktestPanel.vue';
 import MarketPanel from './components/MarketPanel.vue';
@@ -23,6 +23,7 @@ import { describeFilingsCall, describeToolResultTitle, type CitationReport } fro
 import EvidenceModal from './components/EvidenceModal.vue';
 
 const RiskCenter = defineAsyncComponent(() => import('./replay/Replay.vue'));
+const AgentStudio = defineAsyncComponent(() => import('./components/studio/AgentStudio.vue'));
 
 
 
@@ -32,7 +33,7 @@ const loading = ref(false);
 const threadId = ref<string | null>(null);
 const needsClarification = ref(false);
 const messagesEndRef = ref<HTMLElement | null>(null);
-const currentView = ref<'chat' | 'backtest' | 'market' | 'settings' | 'eval' | 'rules' | 'risk'>('chat');
+const currentView = ref<'chat' | 'backtest' | 'market' | 'settings' | 'eval' | 'rules' | 'risk' | 'studio'>('chat');
 
 const userId = ref(localStorage.getItem('fingent_user_id') || '');
 if (!userId.value) {
@@ -61,7 +62,18 @@ const selectedAgents = ref<string[]>([]);
 watch(lastAssistantMessage, () => { selectedAgents.value = []; });
 // 下一次提问要路由到哪些 Agent（AgentPicker）；与上面的反馈归因分开，且跨轮保留
 const pickedAgents = ref<string[]>([]);
-const agentPlan = ref<Plan>([]);
+// 聊天页选用的工作流（空 = 不使用）；编排页点“运行”时用画布上的图，只作用于那一次
+const workflowId = ref(localStorage.getItem('fingent.workflowId') || '');
+watch(workflowId, (v) => localStorage.setItem('fingent.workflowId', v));
+interface FlowGraph { nodes: string[]; edges: Edge[] }
+let studioGraph: FlowGraph | undefined;
+
+function runInStudio(question: string, graph: FlowGraph) {
+  if (loading.value) return;
+  studioGraph = graph;
+  userInput.value = question;
+  void sendMessage();
+}
 
 const feedbackEligible = computed(() => {
   const msg = lastAssistantMessage.value;
@@ -474,6 +486,13 @@ const sendMessage = async () => {
   if (!userInput.value.trim() || loading.value) return;
 
   const input = userInput.value.trim();
+  const chosen = workflows.value.find((w) => w.id === workflowId.value);
+  const graph = studioGraph
+    ?? (chosen ? { nodes: chosen.nodes.map((n) => n.agent), edges: chosen.edges } : undefined);
+  studioGraph = undefined;
+  const routing = graph
+    ? { workflow: graph }
+    : { agents: pickedAgents.value.length ? pickedAgents.value : undefined };
   messages.value.push({ role: 'user', content: input, timestamp: new Date() });
   userInput.value = '';
   loading.value = true;
@@ -538,8 +557,7 @@ const sendMessage = async () => {
           user_input: input,
           thread_id: threadId.value,
           user_id: userId.value,
-          agents: pickedAgents.value.length ? pickedAgents.value : undefined,
-          plan: planPayload(agentPlan.value),
+          ...routing,
         })
       });
     } catch {
@@ -609,8 +627,7 @@ const sendMessage = async () => {
           user_input: input,
           thread_id: threadId.value,
           user_id: userId.value,
-          agents: pickedAgents.value.length ? pickedAgents.value : undefined,
-          plan: planPayload(agentPlan.value),
+          ...routing,
         })
       });
       handleChatResponse(await res.json());
@@ -787,7 +804,7 @@ const quickInput = (text: string) => {
 
     <!-- Main Content -->
     <main class="main">
-      <Header v-if="currentView !== 'risk'" :thread-id="threadId" />
+      <Header v-if="currentView !== 'risk' && currentView !== 'studio'" :thread-id="threadId" />
 
       <!-- 聊天视图 -->
       <template v-if="currentView === 'chat'">
@@ -897,8 +914,12 @@ const quickInput = (text: string) => {
         </div>
 
         <!-- Input Area -->
-        <AgentPicker v-model:selected="pickedAgents" :disabled="loading" />
-        <AgentPlan v-model:selected="pickedAgents" v-model:plan="agentPlan" :disabled="loading" />
+        <AgentPicker
+          v-model:selected="pickedAgents"
+          v-model:workflow="workflowId"
+          :disabled="loading"
+          @edit="currentView = 'studio'"
+        />
         <InputArea
           v-model="userInput"
           :loading="loading"
@@ -911,6 +932,9 @@ const quickInput = (text: string) => {
       <template v-else-if="currentView === 'risk'">
         <RiskCenter embedded />
       </template>
+
+      <!-- 编排视图在下面的 KeepAlive 里，切走后画布和运行状态不丢 -->
+      <template v-else-if="currentView === 'studio'" />
 
       <template v-else-if="currentView === 'market'">
         <MarketPanel @analyze="quickAnalyze" />
@@ -938,6 +962,15 @@ const quickInput = (text: string) => {
           <BacktestPanel />
         </div>
       </template>
+      <KeepAlive>
+        <AgentStudio
+          v-if="currentView === 'studio'"
+          :loading="loading"
+          :progress="chatProgress"
+          @run="runInStudio"
+          @open-chat="currentView = 'chat'"
+        />
+      </KeepAlive>
     </main>
   </div>
 </template>

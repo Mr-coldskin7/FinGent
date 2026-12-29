@@ -6,6 +6,8 @@
  * 查找时统一按「忽略大小写与分隔符」归一化，因此都能命中同一条记录。
  */
 
+import { reactive } from 'vue';
+
 export interface AgentMeta {
   /** 短标签：卡片、规则面板等空间有限的位置 */
   label: string;
@@ -30,6 +32,26 @@ const AGENTS: Record<string, AgentMeta> = {
 
 const DEFAULT_COLOR = '#6b7280';
 
+/** 用户在编排页自定义的名称、颜色和头像，优先于上面的默认值。 */
+interface AgentProfile {
+  display_name?: string;
+  color?: string;
+  avatar?: string;
+}
+const profiles = reactive<Record<string, AgentProfile>>({});
+
+export function setAgentProfiles(list: (AgentProfile & { name: string })[]): void {
+  for (const key of Object.keys(profiles)) delete profiles[key];
+  for (const a of list) profiles[a.name] = a;
+}
+
+const profileOf = (name: string | null | undefined): AgentProfile | undefined =>
+  profiles[canonicalAgentKey(name)];
+
+export function agentAvatar(name: string | null | undefined): string {
+  return profileOf(name)?.avatar || '';
+}
+
 const normalize = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** 把任意写法（TECHNICAL_NERD / Morefit / technical-nerd）映射到标准名；未知名字原样返回。 */
@@ -45,15 +67,15 @@ export function agentMeta(name: string | null | undefined): AgentMeta | undefine
 }
 
 export function agentLabel(name: string | null | undefined): string {
-  return agentMeta(name)?.label ?? (name || '');
+  return profileOf(name)?.display_name || agentMeta(name)?.label || name || '';
 }
 
 export function agentFullName(name: string | null | undefined): string {
-  return agentMeta(name)?.fullName ?? (name || '');
+  return profileOf(name)?.display_name || agentMeta(name)?.fullName || name || '';
 }
 
 export function agentColor(name: string | null | undefined): string {
-  return agentMeta(name)?.color ?? DEFAULT_COLOR;
+  return profileOf(name)?.color || agentMeta(name)?.color || DEFAULT_COLOR;
 }
 
 export function agentCssClass(name: string | null | undefined): string {
