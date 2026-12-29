@@ -6,7 +6,7 @@
   代价是偏保守：决策日盘中的那段走势不计入。
 - 出场价 = 入场日起第 horizon 个交易日的收盘价。
 - 用超额收益判定（个股收益 - 基准收益），避免大牛市里"乱买都对"。
-  美股基准 ^GSPC；A 股基准 沪深300（000300.SS / 000300.SZ）；港股基准 恒生指数 ^HSI。
+  美股基准 ^GSPC；A 股基准 沪深300 ETF（510300.SS）；港股基准 恒生指数 ^HSI。
 - 判定规则：BUY/STRONG_BUY 超额 > +阈值 为对；SELL/STRONG_SELL/REDUCE 超额 < -阈值 为对；
   HOLD 在 ±阈值内为对。阈值 OUTCOME_THRESHOLD（默认 2%）。
 - 数据不足（还没到期、或数据源失败）记为"待验证"，下次再试，不会误判。
@@ -63,7 +63,8 @@ def benchmark_for(symbol: str) -> str:
         return HSI
     s = symbol.strip().upper()
     if _is_a_share_code(s):
-        return "000300.SS" if s.startswith("6") else "000300.SZ"
+        # Yahoo no longer serves history for 000300.SS; the ETF stands in for the index.
+        return "510300.SS"
     return "^GSPC"
 
 

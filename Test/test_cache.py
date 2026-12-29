@@ -111,3 +111,22 @@ class TestCacheStats:
         stats = cache_manager.get_stats()
         assert stats["total_entries"] == 2
         assert stats["memory_size"] > 0
+
+
+async def test_date_ranges_do_not_share_a_cache_entry(monkeypatch):
+    from Data.models import DataType
+    from Data.service import InfoService
+
+    calls = []
+
+    async def fake(_symbol, _types, start, end):
+        calls.append((start, end))
+        return {"start": start}
+
+    service = InfoService()
+    monkeypatch.setattr(service, "_fetch_us", fake)
+    types = [DataType.PRICE_DATA]
+    for start in ("2026-12-01", "2026-01-01", "2026-12-01"):
+        got = await service.fetch("AAPL", types, start_date=start)
+        assert got == {"start": start}
+    assert len(calls) == 2  # the third request is a cache hit

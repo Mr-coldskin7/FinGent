@@ -87,7 +87,7 @@ def render_report(c: Mapping[str, Any]) -> str:
                 [
                     s.get("portfolio_name") or s["portfolio_id"],
                     s["scenario"],
-                    f"{s['portfolio_impact_pct']:.1%}",
+                    f"{s['portfolio_impact_pct']:.1%}" if s["impacts"] else "数据不足",
                     "、".join(
                         f"{i['symbol']} {i['impact_pct']:.1%}" for i in s["impacts"][:3]
                     ),

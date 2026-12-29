@@ -66,9 +66,11 @@ class CacheManager:
                 logger.info(f"CacheManager 未连接 L2 Redis（{e}），使用 L1 内存缓存")
                 self._redis = None
 
-    def _make_key(self, symbol: str, data_types: Tuple[str, ...]) -> str:
+    def _make_key(
+        self, symbol: str, data_types: Tuple[str, ...], period: str = ""
+    ) -> str:
         """生成缓存键"""
-        key_data = f"{symbol}:{','.join(sorted(data_types))}"
+        key_data = f"{symbol}:{','.join(sorted(data_types))}:{period}"
         return hashlib.md5(key_data.encode()).hexdigest()[:16]
 
     def _safe_call(self, method, *args, **kwargs):
@@ -91,9 +93,9 @@ class CacheManager:
             logger.debug(f"Redis 调用失败: {e}")
             return None
 
-    def get(self, symbol: str, data_types: list) -> Optional[Any]:
-        """获取缓存（L1 → L2）"""
-        key = self._make_key(symbol, tuple(dt.value for dt in data_types))
+    def get(self, symbol: str, data_types: list, period: str = "") -> Optional[Any]:
+        """获取缓存（L1 → L2）。period：请求的日期范围，不同范围分开缓存"""
+        key = self._make_key(symbol, tuple(dt.value for dt in data_types), period)
 
         # L1 查找
         entry = self._memory.get(key)
@@ -120,9 +122,16 @@ class CacheManager:
 
         return None
 
-    def set(self, symbol: str, data_types: list, data: Any, ttl: Optional[int] = None):
+    def set(
+        self,
+        symbol: str,
+        data_types: list,
+        data: Any,
+        ttl: Optional[int] = None,
+        period: str = "",
+    ):
         """设置缓存（L1 + L2）"""
-        key = self._make_key(symbol, tuple(dt.value for dt in data_types))
+        key = self._make_key(symbol, tuple(dt.value for dt in data_types), period)
         effective_ttl = ttl or self._default_ttl
 
         # L1 写入

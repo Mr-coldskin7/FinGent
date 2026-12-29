@@ -27,7 +27,7 @@ def test_outcome_uses_us_listing_and_sp500_benchmark_for_hynix():
 
 def test_a_share_still_a_share():
     assert O.yahoo_symbol("600519") == "600519.SS"
-    assert O.benchmark_for("600519") == "000300.SS"
+    assert O.benchmark_for("600519") == "510300.SS"
 
 
 def test_us_stock_lookup_resolves_hynix_aliases():

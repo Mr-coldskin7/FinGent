@@ -28,7 +28,7 @@ export interface Alert {
   /** 只有风控大脑会诊过的预警才有下面几项 */
   risk_score?: number;
   risk_drivers?: string[];
-  stress_tests?: { portfolio_name: string; scenario: string; portfolio_impact_pct: number }[];
+  stress_tests?: { portfolio_name: string; scenario: string; portfolio_impact_pct: number; impacts: unknown[]; not_counted: string[] }[];
 }
 export interface Holding {
   symbol: string;

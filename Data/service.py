@@ -97,9 +97,10 @@ class InfoService:
         # 1. 解析市场类型和标准化代码
         market, symbol = self._resolve(identifier)
 
-        # 2. 检查缓存
+        # 2. 检查缓存（日期范围不同的行情不能互相顶替）
+        period = f"{start_date or ''}~{end_date or ''}"
         if use_cache and not force_refresh:
-            cached = self.cache.get(symbol, data_types)
+            cached = self.cache.get(symbol, data_types, period)
             if cached:
                 return cached
 
@@ -115,7 +116,7 @@ class InfoService:
 
         # 4. 写入缓存
         if use_cache:
-            self.cache.set(symbol, data_types, data)
+            self.cache.set(symbol, data_types, data, period=period)
 
         return data
 
