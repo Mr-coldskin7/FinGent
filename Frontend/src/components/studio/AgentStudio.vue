@@ -2,7 +2,6 @@
 /** Agent 编排：在画布上连出有向无环图，管理角色，直接运行并看到每个节点的进度。 */
 import { computed, nextTick, onActivated, onMounted, ref, watch } from 'vue';
 import { VueFlow, useVueFlow, type Connection } from '@vue-flow/core';
-import { Background } from '@vue-flow/background';
 import '@vue-flow/core/dist/style.css';
 import { agentLabel } from '../../utils/agents';
 import { friendlyError } from '../../utils/errors';
@@ -22,7 +21,12 @@ const emit = defineEmits<{
   'open-chat': [];
 }>();
 
-const { fitView, screenToFlowCoordinate, onPaneReady } = useVueFlow('agent-studio');
+const { fitView, screenToFlowCoordinate, onPaneReady, viewport } = useVueFlow('agent-studio');
+/** 画布背景的圆点跟着缩放和平移走 */
+const grid = computed(() => {
+  const { x, y, zoom } = viewport.value;
+  return { backgroundSize: `${22 * zoom}px ${22 * zoom}px`, backgroundPosition: `${x}px ${y}px` };
+});
 
 const id = ref('');
 const name = ref('');
@@ -56,9 +60,7 @@ const flowEdges = computed(() =>
     id: edgeId(e),
     source: e[0],
     target: e[1],
-    markerEnd: 'arrowclosed',
-    animated: runs.value[e[1]]?.status === 'running',
-    class: picked.value.edge === edgeId(e) ? 'picked' : '',
+    class: { picked: picked.value.edge === edgeId(e), running: runs.value[e[1]]?.status === 'running' },
   })),
 );
 
@@ -110,7 +112,7 @@ function drop(e: DragEvent) {
   const agent = e.dataTransfer?.getData('application/fingent-agent');
   if (!agent) return;
   const p = screenToFlowCoordinate({ x: e.clientX, y: e.clientY });
-  add(agent, { x: p.x - 100, y: p.y - 31 });
+  add(agent, { x: p.x - 100, y: p.y - 39 });
 }
 function connect(c: Connection) {
   const problem = connectError(names.value, edges.value, c.source, c.target);
@@ -219,117 +221,109 @@ onActivated(refit);
 <template>
   <div class="studio">
     <aside class="palette">
-      <div class="title"><strong>角色</strong><button type="button" @click="editing = { name: null }">新建</button></div>
-      <p class="hint">拖到画布，或点击加入</p>
+      <div class="title"><h3>角色</h3><button type="button" class="quiet small" @click="editing = { name: null }">新建</button></div>
+      <p class="small mute">拖到画布，或点击加入</p>
       <div v-for="a in agents" :key="a.name" class="item" :class="{ used: names.includes(a.name) }">
         <button
-          type="button"
-          class="plain pick"
-          draggable="true"
-          :title="a.description"
-          :disabled="loading"
-          @click="add(a.name)"
+          type="button" class="pick" draggable="true" :title="a.description" :disabled="loading" @click="add(a.name)"
           @dragstart="$event.dataTransfer?.setData('application/fingent-agent', a.name)"
-        >
-          <AgentAvatar :name="a.name" :size="36" /><span>{{ agentLabel(a.name) }}</span>
-        </button>
-        <button type="button" class="plain" :aria-label="`编辑 ${agentLabel(a.name)}`" @click="editing = { name: a.name }">编辑</button>
+        ><AgentAvatar :name="a.name" :size="46" /><span>{{ agentLabel(a.name) }}</span></button>
+        <button type="button" class="quiet small" :aria-label="`编辑 ${agentLabel(a.name)}`" @click="editing = { name: a.name }">编辑</button>
       </div>
     </aside>
 
     <section class="work">
-      <div class="bar">
-        <select :value="id" aria-label="选择工作流" :disabled="loading" @change="request(($event.target as HTMLSelectElement).value)">
+      <div class="flex tools">
+        <select class="field" :value="id" aria-label="选择工作流" :disabled="loading" @change="request(($event.target as HTMLSelectElement).value)">
           <option value="">新工作流</option>
           <option v-for="w in workflows" :key="w.id" :value="w.id">{{ w.name }}</option>
         </select>
-        <input v-model="name" maxlength="30" placeholder="工作流名称" aria-label="工作流名称" />
-        <button type="button" class="primary" :disabled="busy || !name.trim() || !nodes.length || !dirty" @click="save()">保存</button>
-        <button v-if="id" type="button" :disabled="busy" @click="save(true)">另存为</button>
-        <button type="button" :disabled="!nodes.length || loading" @click="tidy">自动排列</button>
-        <button v-if="picked.node || picked.edge" type="button" :disabled="loading" @click="removePicked">移除{{ picked.node ? '角色' : '连线' }}</button>
-        <button v-if="id" type="button" :disabled="busy || loading" @click="confirming = 'delete'">删除</button>
-        <span v-if="dirty && nodes.length" class="hint">未保存</span>
+        <input v-model="name" class="field" maxlength="30" placeholder="给工作流起个名字" aria-label="工作流名称" />
+        <button type="button" class="btn" :disabled="busy || !name.trim() || !nodes.length || !dirty" @click="save()">保存</button>
+        <span v-if="dirty && nodes.length" class="small mute">{{ name.trim() ? '未保存' : '起个名字就能保存' }}</span>
+        <span class="flex push">
+          <button v-if="picked.node || picked.edge" type="button" class="btn slim" :disabled="loading" @click="removePicked">移除{{ picked.node ? '角色' : '连线' }}</button>
+          <button type="button" class="quiet small" :disabled="!nodes.length || loading" @click="tidy">自动排列</button>
+          <button v-if="id" type="button" class="quiet small" :disabled="busy" @click="save(true)">另存为</button>
+          <button v-if="id" type="button" class="quiet small" :disabled="busy || loading" @click="confirming = 'delete'">删除</button>
+        </span>
       </div>
-      <div v-if="confirming" class="bar ask" role="alert">
+      <div v-if="confirming" class="flex ask" role="alert">
         <span>{{ confirming === 'delete' ? `删除工作流“${name}”？` : '当前修改还没保存，要放弃吗？' }}</span>
-        <button v-if="confirming === 'delete'" type="button" class="danger" @click="remove">删除</button>
-        <button v-else type="button" class="danger" @click="open(workflows.find((w) => w.id === pending))">放弃修改</button>
-        <button type="button" @click="confirming = ''">取消</button>
+        <button v-if="confirming === 'delete'" type="button" class="btn slim" @click="remove">删除</button>
+        <button v-else type="button" class="btn slim" @click="open(workflows.find((w) => w.id === pending))">放弃修改</button>
+        <button type="button" class="quiet small" @click="confirming = ''">取消</button>
       </div>
-      <p v-if="notice || missing.length" class="notice" :class="{ bad: failed || missing.length }" role="status">
+      <p v-if="notice || missing.length" class="notice" :class="{ fault: failed || missing.length }" role="status">
         {{ notice || `有角色已不存在，运行前请移除：${missing.join('、')}` }}
       </p>
 
-      <div class="canvas" tabindex="0" aria-label="工作流画布" @drop.prevent="drop" @dragover.prevent @keydown="onKey">
+      <div class="canvas" tabindex="0" aria-label="工作流画布" :style="grid" @drop.prevent="drop" @dragover.prevent @keydown="onKey">
         <VueFlow
-          id="agent-studio"
-          :nodes="flowNodes"
-          :edges="flowEdges"
-          :nodes-draggable="!loading"
-          :nodes-connectable="!loading"
-          :delete-key-code="null"
-          :min-zoom="0.3"
-          :max-zoom="1.6"
-          :connection-radius="35"
-          @connect="connect"
-          @node-drag-stop="moved"
-          @node-click="picked = { node: $event.node.id }"
-          @node-double-click="editing = { name: $event.node.id }"
-          @edge-click="picked = { edge: $event.edge.id }"
-          @pane-click="picked = {}"
+          id="agent-studio" :nodes="flowNodes" :edges="flowEdges" :nodes-draggable="!loading" :nodes-connectable="!loading"
+          :delete-key-code="null" :min-zoom="0.3" :max-zoom="1.6" :connection-radius="35"
+          @connect="connect" @node-drag-stop="moved" @node-click="picked = { node: $event.node.id }"
+          @node-double-click="editing = { name: $event.node.id }" @edge-click="picked = { edge: $event.edge.id }" @pane-click="picked = {}"
         >
-          <Background :gap="22" pattern-color="#34343a" />
           <template #node-agent="{ id: agent }">
             <AgentNode :id="agent" :selected="picked.node === agent" :run="runs[agent]" :missing="agents.length > 0 && !known.has(agent)" />
           </template>
         </VueFlow>
-        <p v-if="!nodes.length" class="empty">把左侧的角色拖进来，再从右边的圆点拉线到下一个角色</p>
+        <p v-if="!nodes.length" class="empty mute">把左边的角色拖进来，再从右侧的圆点拉线到下一个角色</p>
+        <p v-else class="legend small mute">连线表示后一个角色等前一个完成，并能看到它的结论。没有连线的同时进行，最后一起投票。</p>
       </div>
-      <p class="hint">连线表示“等它完成，并能看到它的结论”；没有连线的角色同时进行。所有角色都会参与最后的投票。</p>
 
-      <form class="bar" @submit.prevent="run">
-        <input v-model="question" class="ask-input" placeholder="输入问题，例如：英伟达现在风险大吗" aria-label="要分析的问题" />
-        <button type="submit" class="primary" :disabled="loading || !question.trim() || !nodes.length || missing.length > 0">{{ loading ? '运行中…' : '运行' }}</button>
-        <button v-if="finished" type="button" @click="emit('open-chat')">查看结论</button>
+      <form class="run" @submit.prevent="run">
+        <div class="askbar">
+          <input v-model="question" placeholder="输入问题，例如：英伟达现在风险大吗" aria-label="要分析的问题" />
+          <button v-if="finished" type="button" class="btn" @click="emit('open-chat')">查看结论</button>
+          <button type="submit" class="btn main" :disabled="loading || !question.trim() || !nodes.length || missing.length > 0">{{ loading ? '运行中' : '运行' }}</button>
+        </div>
       </form>
     </section>
 
-    <aside v-if="editing" class="side">
+    <aside v-if="editing" class="editor-side">
       <AgentEditor :key="editing.name ?? 'new'" :name="editing.name" @saved="agentSaved" @deleted="agentDeleted" @close="editing = null" />
     </aside>
   </div>
 </template>
 
 <style scoped>
-.studio { flex: 1; min-height: 0; display: flex; color: #e4e4e7; font-size: 0.86rem; }
-.palette { width: 230px; flex-shrink: 0; padding: 1rem 0.75rem; overflow: auto; border-right: 1px solid rgba(255, 255, 255, 0.08); }
-.side { width: 340px; flex-shrink: 0; overflow: auto; border-left: 1px solid rgba(255, 255, 255, 0.08); }
-.work { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.6rem; padding: 0.9rem; }
-.title, .bar, .item { display: flex; align-items: center; gap: 0.5rem; }
-.title { justify-content: space-between; }
-.bar { flex-wrap: wrap; }
-.item { padding: 0.15rem 0; }
-.pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.55rem; padding: 0.25rem; cursor: grab; text-align: left; }
-.pick span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.used .pick { opacity: 0.45; }
-.canvas { position: relative; flex: 1; min-height: 260px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; overflow: hidden; background: #151517; }
-.canvas:focus-visible { outline: 2px solid #fbbf24; }
-.empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; color: rgba(255, 255, 255, 0.45); }
-.hint { font-size: 0.76rem; color: rgba(255, 255, 255, 0.45); }
-.notice { color: rgba(255, 255, 255, 0.75); }
-.bad { color: #f87171; }
-.ask-input { flex: 1; min-width: 200px; }
-.bar input, select { padding: 0.45rem 0.65rem; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 7px; background: #1b1b1f; color: inherit; font: inherit; }
-.studio :deep(button) {
-  padding: 0.42rem 0.8rem; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 7px;
-  background: #1f1f24; color: inherit; font: inherit; cursor: pointer; white-space: nowrap;
+.studio { position: relative; flex: 1; min-height: 0; display: flex; }
+.palette { width: 232px; flex: none; padding: 18px 12px; overflow: auto; border-right: 1px solid var(--line); }
+.title { display: flex; justify-content: space-between; align-items: center; }
+.title, .palette > p { padding: 0 8px 4px; }
+.item { display: flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 10px; }
+.item:hover { background: var(--soft); }
+.item > .quiet { flex: none; opacity: 0; }
+.item:hover > .quiet, .item > .quiet:focus-visible { opacity: 1; }
+.pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 4px 0; cursor: grab; line-height: 1.35; }
+.used .pick { opacity: 0.4; }
+.work { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tools, .ask, .notice { padding: 10px 18px; }
+.tools { border-bottom: 1px solid var(--line); }
+.tools select { width: 170px; } .tools input { width: 190px; }
+.ask { background: var(--soft); }
+.notice { flex: none; }
+.canvas { position: relative; flex: 1; min-height: 240px; overflow: hidden; background-image: radial-gradient(var(--line) 1.2px, transparent 1.3px); }
+.canvas:focus-visible { outline-offset: -2px; }
+.empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; pointer-events: none; }
+.legend { position: absolute; left: 18px; right: 18px; bottom: 8px; text-align: center; pointer-events: none; }
+.run { padding: 6px 18px 18px; }
+.askbar { max-width: 760px; margin: 0 auto; }
+.editor-side { width: 380px; flex: none; overflow: auto; border-left: 1px solid var(--line); background: var(--bg); }
+.canvas :deep(.vue-flow__edge-path), .canvas :deep(.vue-flow__connection-path) { stroke: var(--mute); stroke-width: 3; stroke-dasharray: 0.1 8; stroke-linecap: round; fill: none; }
+.canvas :deep(.picked .vue-flow__edge-path) { stroke: var(--fg); stroke-width: 5; }
+.canvas :deep(.running .vue-flow__edge-path) { stroke: var(--blue-dot); animation: flow 0.5s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -8.1; } }
+@media (max-width: 1180px) { .editor-side { position: absolute; inset: 0 0 0 auto; z-index: 5; max-width: 100%; } }
+@media (max-width: 720px) {
+  .studio { flex-direction: column; overflow: auto; }
+  .palette { width: auto; border: 0; border-bottom: 1px solid var(--line); display: flex; gap: 4px; padding: 10px; }
+  .palette > p { display: none; }
+  .title, .item { flex: none; }
+  .pick span:last-child { font-size: 13px; }
+  .item > .quiet { opacity: 1; }
+  .work { flex: none; height: 640px; max-height: 90dvh; }
 }
-.studio :deep(button.plain) { border: 0; background: none; padding: 0.25rem 0.35rem; }
-.studio :deep(button.primary) { background: #fbbf24; border-color: #fbbf24; color: #1a1405; }
-.studio :deep(button.danger) { border-color: #f87171; color: #f87171; }
-.studio :deep(button:disabled) { opacity: 0.4; cursor: not-allowed; }
-.studio :deep(button:focus-visible) { outline: 2px solid #fbbf24; outline-offset: 1px; }
-.canvas :deep(.vue-flow__edge-path) { stroke: #71717a; stroke-width: 2; }
-.canvas :deep(.picked .vue-flow__edge-path), .canvas :deep(.animated .vue-flow__edge-path) { stroke: #fbbf24; }
 </style>

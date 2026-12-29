@@ -16,7 +16,7 @@ describe('DecisionCard', () => {
   it.each([
     ['STRONG_BUY', '强烈买入'],
     ['BUY', '买入'],
-    ['HOLD', '持有观望'],
+    ['HOLD', '观望'],
     ['REDUCE', '减仓'],
     ['SELL', '卖出'],
     ['STRONG_SELL', '强烈卖出'],
@@ -25,9 +25,9 @@ describe('DecisionCard', () => {
     expect(w.text()).toContain(label);
   });
 
-  it('REDUCE 不能被显示成持有', () => {
+  it('REDUCE 不能被显示成观望', () => {
     const w = mount(DecisionCard, { props: { decision: decision({ vote: 'REDUCE' }) } });
-    expect(w.text()).not.toContain('持有观望');
+    expect(w.text()).not.toContain('观望');
   });
 
   it('仓位与置信度按百分比显示，超过 1 的值封顶 100%', () => {

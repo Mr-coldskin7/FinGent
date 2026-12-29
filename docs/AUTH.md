@@ -78,7 +78,7 @@ CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 
 > 注意：`scripts/run_backend.sh` 读取的是**启动环境变量**中的 `API_HOST`，不读取 `.env`；uvicorn 本身也不读 `.env`，但 FinGent 的配置类会读取 `.env` 中的 `FINGENT_API_TOKEN` 与 `CORS_ORIGINS`。两处要分别确认。
 
-**前端**：打开「系统设置 → 访问令牌」，粘贴令牌，点击「验证令牌」。令牌只保存在本机浏览器的 `localStorage`（键名 `fingent.apiToken`）。
+**前端**：打开「设置 → 访问令牌」，粘贴令牌，点击「检查能否访问」。令牌只保存在本机浏览器的 `localStorage`（键名 `fingent.apiToken`）。
 
 **远程访问的前提**：
 

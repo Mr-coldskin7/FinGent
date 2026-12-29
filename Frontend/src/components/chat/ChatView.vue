@@ -1,0 +1,96 @@
+<script setup lang="ts">
+/** 智能对话：没有消息时是欢迎页，有消息后是对话。 */
+import { computed, nextTick, ref, watch } from 'vue';
+import type { Message } from '../../types/index';
+import { agentLabel } from '../../utils/agents';
+import type { ChatProgress } from '../../utils/chat';
+import { workflows } from '../../utils/studio';
+import AgentPicker from '../AgentPicker.vue';
+import InputArea from '../InputArea.vue';
+import MessageBubble from '../MessageBubble.vue';
+import AgentAvatar from '../studio/AgentAvatar.vue';
+import FeedbackPanel from './FeedbackPanel.vue';
+import ThinkingRow from './ThinkingRow.vue';
+
+const text = defineModel<string>('text', { required: true });
+const picked = defineModel<string[]>('picked', { required: true });
+const workflow = defineModel<string>('workflow', { required: true });
+const props = defineProps<{ messages: Message[]; progress: ChatProgress | null; threadId: string | null; userId: string }>();
+const emit = defineEmits<{ send: []; stop: []; edit: [] }>();
+
+const IDEAS = ['分析一下贵州茅台', 'NVDA 最近怎么样', '你们自己看看市场，选一只最感兴趣的股票来分析'];
+const list = ref<HTMLElement>();
+const choosing = ref(false);
+const start = computed(() => !props.messages.length);
+const last = computed(() => props.messages[props.messages.length - 1]);
+const who = computed(() => {
+  const flow = workflows.value.find((w) => w.id === workflow.value);
+  if (flow) return `工作流“${flow.name}”`;
+  return picked.value.length ? picked.value.map((n) => agentLabel(n).replace(/（.*）$/, '')).join('、') : '';
+});
+const placeholder = computed(() => {
+  if (last.value?.isClarification) return '补充一下上面的问题';
+  if (start.value && picked.value.length === 1 && !workflow.value) return `问问${who.value}，例如：分析一下贵州茅台`;
+  return '输入股票名称、代码或问题';
+});
+
+function ask(q: string) {
+  text.value = q;
+  emit('send');
+}
+
+/** 只滚动消息列表。提问后看到底部；答案出来时停在问题处，从头读起。 */
+watch(
+  () => [props.messages.length, !!props.progress],
+  async () => {
+    choosing.value = false;
+    await nextTick();
+    const box = list.value;
+    if (!box) return;
+    const asked = [...box.querySelectorAll<HTMLElement>('.me')].pop();
+    const top = props.progress || !asked ? box.scrollHeight : asked.offsetTop - 20;
+    box.scrollTo?.({ top, behavior: 'smooth' });
+  },
+);
+</script>
+
+<template>
+  <div class="chat" :class="{ start }">
+    <div v-if="start" class="hello">
+      <AgentAvatar :name="workflow || picked.length !== 1 ? '' : picked[0]" :size="280" follow />
+      <h1>想了解哪只股票？</h1>
+    </div>
+    <div v-else ref="list" class="msgs" aria-live="polite">
+      <div class="column">
+        <MessageBubble v-for="(m, i) in messages" :key="i" :message="m" @answer="ask">
+          <FeedbackPanel v-if="m === last && !progress && m.stock && !m.failed && !m.isClarification" :message="m" :thread-id="threadId" :user-id="userId" />
+        </MessageBubble>
+        <ThinkingRow v-if="progress" :progress="progress" />
+      </div>
+    </div>
+
+    <div class="foot">
+      <InputArea v-model="text" :loading="!!progress" :placeholder="placeholder" @send="emit('send')" @stop="emit('stop')" />
+      <div v-if="start" class="ideas small">
+        <button v-for="q in IDEAS" :key="q" type="button" class="quiet" @click="ask(q)">{{ q.startsWith('你们') ? '让他们自己选一只' : q }}</button>
+      </div>
+      <p v-else class="small mute who">{{ who ? `由${who}回答` : '自动选择角色回答' }} <button type="button" class="quiet" :disabled="!!progress" :aria-expanded="choosing" @click="choosing = !choosing">{{ choosing ? '收起' : '更换' }}</button></p>
+      <AgentPicker v-if="start || choosing" v-model:selected="picked" v-model:workflow="workflow" :disabled="!!progress" @edit="emit('edit')" />
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.chat { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.chat.start { overflow: auto; }
+.chat.start::before, .chat.start::after { content: ""; flex: 1; }
+.hello { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 24px 24px; }
+.msgs { position: relative; flex: 1; min-height: 0; overflow: auto; padding: 28px 24px; }
+.column { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+.foot { flex: none; width: 100%; max-width: 808px; margin: 0 auto; padding: 0 24px 20px; }
+.chat:not(.start) .foot { padding-top: 10px; }
+.ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin: 14px 0 18px; }
+.who { margin-top: 8px; text-align: center; }
+@media (max-width: 720px) { .msgs { padding: 20px 16px; } .foot { padding: 0 16px 16px; } .hello :deep(.avatar) { width: 200px !important; height: 200px !important; } }
+@media (max-height: 760px) { .hello :deep(.avatar) { width: 190px !important; height: 190px !important; } }
+</style>

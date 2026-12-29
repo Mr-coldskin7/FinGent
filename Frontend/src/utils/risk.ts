@@ -70,9 +70,12 @@ export const TRIGGERS: Record<string, string> = {
   volatility_2sigma: '波动异常', volume_spike: '放量', ma20_breakdown: '跌破 MA20', ma50_breakdown: '跌破 MA50',
 };
 const STAGES: Record<string, string> = {
-  preprocess: '识别事件', route: '召集角色', agent_start: '角色分析', agent_done: '角色分析',
+  preprocess: '识别事件', route: '识别事件', agent_start: '角色分析', agent_done: '角色分析',
   debate: '正反辩论', voting: '汇总投票', stress_test: '压力测试',
 };
+
+/** 进度条上的环节，最后一步由人完成 */
+export const STAGE_ORDER = ['识别事件', '角色分析', '正反辩论', '汇总投票', '压力测试', '人工确认'];
 
 export function applyMessage(run: LiveRun, m: Message): void {
   if (m.type === 'stage') {

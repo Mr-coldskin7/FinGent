@@ -53,110 +53,14 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.evidence-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  background: rgba(0, 0, 0, 0.7);
-}
-
-.evidence-dialog {
-  width: min(680px, 100%);
-  max-height: 85vh;
-  overflow: auto;
-  padding: 1.25rem 1.5rem;
-  border-radius: 12px;
-  border: 1px solid rgba(251, 191, 36, 0.35);
-  background: #0a0a0a;
-  color: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-}
-
-.evidence-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.75rem;
-}
-
-.evidence-id {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.85rem;
-  padding: 0.15rem 0.5rem;
-  border-radius: 6px;
-  color: #fbbf24;
-  background: rgba(251, 191, 36, 0.12);
-}
-
-.evidence-close {
-  background: none;
-  border: none;
-  color: rgba(255, 255, 255, 0.5);
-  cursor: pointer;
-  font-size: 1rem;
-}
-
-.evidence-close:hover {
-  color: #fff;
-}
-
-.evidence-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #e4e4e7;
-}
-
-.evidence-meta {
-  margin-top: 0.25rem;
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.45);
-}
-
-.evidence-text {
-  margin: 0.9rem 0;
-  padding: 0.75rem 1rem;
-  border-left: 3px solid #fbbf24;
-  background: rgba(255, 255, 255, 0.03);
-  white-space: pre-wrap;
-  line-height: 1.7;
-  font-size: 0.9rem;
-  max-height: 45vh;
-  overflow: auto;
-}
-
-.evidence-source {
-  display: inline-block;
-  color: #60a5fa;
-  font-size: 0.9rem;
-  text-decoration: none;
-}
-
-.evidence-source:hover {
-  text-decoration: underline;
-}
-
-.evidence-note {
-  margin-top: 0.9rem;
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.evidence-missing {
-  color: #f87171;
-  font-size: 0.9rem;
-}
-
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.15s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
+.evidence-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.7); }
+.evidence-dialog { width: min(680px, 100%); max-height: 85vh; overflow: auto; padding: 22px 26px; border-radius: 18px; border: 1px solid var(--line); background: var(--bg); }
+.evidence-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.evidence-id { font: 400 22px/1.3 var(--serif); }
+.evidence-close { width: 34px; height: 34px; border-radius: 50%; text-align: center; }
+.evidence-close:hover { background: var(--soft); }
+.evidence-meta, .evidence-note { margin-top: 6px; font-size: 13px; color: var(--mute); }
+.evidence-text { margin: 16px 0; padding-left: 16px; border-left: 2px dotted var(--mute); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 45vh; overflow: auto; }
+.fade-enter-active, .fade-leave-active { transition: opacity 0.15s ease; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
 </style>

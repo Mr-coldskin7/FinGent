@@ -34,50 +34,11 @@ const citedEvidence = computed(() =>
 </template>
 
 <style scoped>
-.evidence-box {
-  margin-top: 0.9rem;
-  padding: 0.6rem 0.8rem;
-  border-radius: 8px;
-  border: 1px solid rgba(251, 191, 36, 0.25);
-  background: rgba(251, 191, 36, 0.05);
-}
-
-.evidence-box.warn {
-  border-color: rgba(248, 113, 113, 0.35);
-  background: rgba(248, 113, 113, 0.05);
-}
-
-.evidence-summary {
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.evidence-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.5rem;
-}
-
-.evidence-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  border: 1px solid rgba(251, 191, 36, 0.3);
-  background: transparent;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 0.75rem;
-  cursor: pointer;
-}
-
-.evidence-chip:hover {
-  background: rgba(251, 191, 36, 0.12);
-}
-
-.chip-id {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: #fbbf24;
-}
+.evidence-box { margin-top: 12px; }
+.evidence-summary { font-size: 13px; color: var(--mute); }
+.warn .evidence-summary { color: var(--fg); border-left: 3px solid var(--fg); padding-left: 10px; }
+.evidence-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.evidence-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 14px; border-radius: 16px; border: 1px solid var(--line); font-size: 13px; }
+.evidence-chip:hover { border-color: var(--fg); }
+.chip-id { font-family: var(--serif); }
 </style>

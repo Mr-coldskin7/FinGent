@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** 新建或编辑一个角色。内置角色只能改名称、颜色和头像，可复制成新角色再改。 */
+/** 新建或编辑一个角色。内置角色在这里改名称和头像；想改分析方式，复制成新角色，或直接改它的 SKILL.md。 */
 import { computed, onMounted, ref } from 'vue';
 import { agentColor, agentLabel } from '../../utils/agents';
 import { call, type AgentSpec } from '../../utils/studio';
@@ -7,6 +7,7 @@ import { friendlyError } from '../../utils/errors';
 import { GAZES, SHAPES, botValue, defaultBot, parseBot } from '../../utils/bot';
 import { shrinkImage } from '../../utils/image';
 import AgentAvatar from './AgentAvatar.vue';
+import SkillFile from './SkillFile.vue';
 
 const props = defineProps<{ name: string | null }>();
 const emit = defineEmits<{ saved: [name: string]; deleted: [name: string]; close: [] }>();
@@ -94,78 +95,66 @@ const upload = (e: Event) =>
 <template>
   <form class="editor" aria-label="编辑角色" @submit.prevent="save">
     <div class="head">
-      <AgentAvatar :avatar="form.avatar" :color="form.color" :size="64" />
-      <strong>{{ id ? form.display_name : '新建角色' }}</strong>
-      <button type="button" class="plain" aria-label="关闭" @click="emit('close')">×</button>
+      <AgentAvatar :avatar="form.avatar" :size="96" follow />
+      <h2>{{ id ? form.display_name : '新建角色' }}</h2>
+      <button type="button" class="icon-btn" aria-label="关闭" @click="emit('close')"><svg class="glyph" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
     </div>
 
-    <label>名称<input v-model="form.display_name" maxlength="20" required /></label>
+    <label>名称<input v-model="form.display_name" class="field" maxlength="20" required /></label>
 
     <fieldset>
       <legend>头像</legend>
       <div class="bots">
         <button
-          v-for="(s, i) in SHAPES"
-          :key="s.name"
-          type="button"
-          class="plain"
-          :class="{ on: look?.shape === i }"
-          :aria-label="`使用头像：${s.name}`"
-          :title="s.name"
-          @click="form.avatar = botValue({ shape: i, gaze })"
-        ><AgentAvatar :avatar="botValue({ shape: i, gaze })" :color="form.color" :size="38" /></button>
+          v-for="(s, i) in SHAPES" :key="s.name" type="button" :class="{ on: look?.shape === i }"
+          :aria-label="`使用头像：${s.name}`" :title="s.name" @click="form.avatar = botValue({ shape: i, gaze })"
+        ><AgentAvatar :avatar="botValue({ shape: i, gaze })" :size="48" /></button>
       </div>
-      <div class="row">
-        <button type="button" @click="file?.click()">上传图片</button>
-        <button v-if="look" type="button" @click="form.avatar = botValue({ ...look, gaze: (gaze + 1) % GAZES.length })">换个神态</button>
-        <label class="inline">颜色<input v-model="form.color" type="color" /></label>
+      <div class="flex">
+        <button v-if="look" type="button" class="btn slim" @click="form.avatar = botValue({ ...look, gaze: (gaze + 1) % GAZES.length })">换个神态</button>
+        <button type="button" class="btn slim" @click="file?.click()">上传图片</button>
         <input ref="file" type="file" hidden accept="image/png,image/jpeg,image/webp" @change="upload" />
       </div>
     </fieldset>
 
     <template v-if="full">
-      <label>一句话说明<input v-model="form.description" maxlength="300" required placeholder="擅长什么，什么时候该用" /></label>
-      <label>工作方式<textarea v-model="form.instructions" rows="11" maxlength="20000" required /></label>
-      <p class="hint">投票格式会自动加上，不用写。</p>
+      <label>一句话说明<input v-model="form.description" class="field" maxlength="300" required placeholder="擅长什么，什么时候该用" /></label>
+      <label>工作方式<textarea v-model="form.instructions" class="field" rows="11" maxlength="20000" required /></label>
+      <p class="small mute">投票格式会自动加上，不用写。</p>
       <fieldset>
-        <legend>可用工具（{{ form.tools.length ? `已选 ${form.tools.length} 个` : '不选 = 全部可用' }}）</legend>
+        <legend>可用工具，{{ form.tools.length ? `已选 ${form.tools.length} 个` : '不选表示全部可用' }}</legend>
         <div class="tools">
-          <label v-for="t in tools" :key="t.name" class="inline" :title="t.description">
-            <input v-model="form.tools" type="checkbox" :value="t.name" />{{ t.name }}
-          </label>
+          <label v-for="t in tools" :key="t.name" class="tick" :title="t.description"><input v-model="form.tools" type="checkbox" :value="t.name" />{{ t.name }}</label>
         </div>
       </fieldset>
-      <label class="inline"><input v-model="form.default_vote" type="checkbox" />自动模式也可以选用</label>
+      <label class="tick"><input v-model="form.default_vote" type="checkbox" />自动模式也可以选用</label>
     </template>
-    <p v-else class="hint">内置角色只能改名称、颜色和头像。想改分析方式，可以复制成新角色。</p>
+    <p v-else class="small mute">这是内置角色。想要不同的分析方式，建议复制成新角色再改。</p>
 
-    <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <div class="row">
-      <button type="submit" class="primary" :disabled="busy">保存</button>
-      <button v-if="id" type="button" :disabled="busy" @click="duplicate">复制成新角色</button>
-      <button v-if="id && custom && !confirming" type="button" :disabled="busy" @click="confirming = true">删除</button>
-      <button v-if="confirming" type="button" class="danger" :disabled="busy" @click="remove">确认删除</button>
+    <p v-if="error" class="fault" role="alert">{{ error }}</p>
+    <div class="flex">
+      <button type="submit" class="btn main" :disabled="busy">保存</button>
+      <button v-if="id" type="button" class="btn" :disabled="busy" @click="duplicate">复制成新角色</button>
+      <button v-if="id && custom && !confirming" type="button" class="quiet push" :disabled="busy" @click="confirming = true">删除</button>
+      <button v-if="confirming" type="button" class="btn push" :disabled="busy" @click="remove">确认删除</button>
     </div>
+    <SkillFile v-if="id && !custom" :name="id" />
   </form>
 </template>
 
 <style scoped>
-.editor { display: flex; flex-direction: column; gap: 0.85rem; padding: 1rem; font-size: 0.84rem; }
-.head, .row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
-.head strong { flex: 1; font-size: 1rem; }
-label { display: flex; flex-direction: column; gap: 0.3rem; color: rgba(255, 255, 255, 0.65); }
-.inline { flex-direction: row; align-items: center; }
-fieldset { border: 0; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
-legend { color: rgba(255, 255, 255, 0.65); margin-bottom: 0.3rem; }
-.bots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.1rem; }
-.bots button.plain { padding: 0.2rem; border-radius: 10px; justify-self: center; line-height: 0; }
-.bots .on { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55); }
-.tools { max-height: 170px; overflow: auto; display: grid; gap: 0.35rem; }
-input:not([type='checkbox'], [type='color']), textarea {
-  width: 100%; padding: 0.45rem 0.6rem; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 7px;
-  background: #121214; color: #e4e4e7; font: inherit; line-height: 1.55; resize: vertical;
-}
-input[type='color'] { width: 34px; height: 26px; border: 0; background: none; }
-.hint { color: rgba(255, 255, 255, 0.45); font-size: 0.77rem; }
-.error { color: #f87171; }
+.editor { display: flex; flex-direction: column; gap: 18px; padding: 18px 20px 40px; }
+.head { display: flex; align-items: center; gap: 12px; }
+.head h2 { flex: 1; min-width: 0; font-size: 24px; }
+.head .icon-btn { align-self: flex-start; }
+.editor > label:not(.tick) { display: flex; flex-direction: column; gap: 6px; }
+.field { width: 100%; }
+fieldset { border: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+legend { margin-bottom: 6px; }
+.bots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.bots button { padding: 2px; border-radius: 12px; justify-self: center; line-height: 0; }
+.bots button:hover, .bots .on { background: var(--soft); }
+.bots .on { box-shadow: 0 0 0 1.5px var(--fg); }
+.tools { max-height: 190px; overflow: auto; font-size: 13px; }
+.tools .tick { padding: 3px 0; overflow-wrap: anywhere; }
 </style>

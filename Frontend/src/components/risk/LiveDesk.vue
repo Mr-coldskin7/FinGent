@@ -1,14 +1,14 @@
 <script setup lang="ts">
 /** 现场会诊：检查组合持仓的真实行情，选一只股票或粘贴消息，实时看到每个角色在做什么。 */
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
-import { agentLabel } from '../../utils/agents';
 import { friendlyError } from '../../utils/errors';
 import {
-  LEVELS, TRIGGERS, VOTES, applyMessage, brief, streamConsultation,
+  STAGE_ORDER, TRIGGERS, VOTES, applyMessage, brief, streamConsultation,
   type Alert, type Holding, type LiveRun,
 } from '../../utils/risk';
 import { call, loadWorkflows, workflows } from '../../utils/studio';
-import AgentAvatar from '../studio/AgentAvatar.vue';
+import RiskDots from '../dots/RiskDots.vue';
+import VoteGrid, { type VoteRow } from '../dots/VoteGrid.vue';
 import AlertReport from './AlertReport.vue';
 
 interface Scan { scanned_at: string; portfolios: string[]; holdings: Holding[]; failed: string[] }
@@ -28,8 +28,18 @@ const logBox = ref<HTMLElement>();
 let abort: AbortController | undefined;
 let timer: ReturnType<typeof setInterval> | undefined;
 
-const pct = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
+const pct = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v * 100).toFixed(1)}%`;
 const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+const IDEAS = ['美国 CPI 高于预期，科技股盘前走弱', '台积电下调明年资本开支', '英伟达最大客户宣布自研芯片'];
+const STATUS = { pending: '待确认', confirmed: '已确认', ignored: '已忽略' };
+/** 阶段只往前走：正反辩论等环节可能被跳过，回退的事件不影响进度条 */
+const stageAt = computed(() => Math.max(0, STAGE_ORDER.indexOf(run.value?.stage ?? '')));
+const seats = computed<VoteRow[]>(() =>
+  (run.value?.seats ?? []).map((s) => ({
+    name: s.name, vote: s.vote, status: s.status,
+    note: s.status === 'running' ? s.doing : s.status === 'error' ? '未完成，按观望计' : VOTES[s.vote ?? ''] ?? '已完成',
+  })),
+);
 const abnormal = computed(() => scan.value?.holdings.filter((h) => h.triggers.length).length ?? 0);
 
 async function loadScan(refresh = false) {
@@ -97,6 +107,11 @@ async function open(id: string) {
     error.value = friendlyError(e);
   }
 }
+function close() {
+  shown.value = null;
+  run.value = null;
+  error.value = '';
+}
 function reviewed(a: Alert) {
   shown.value = a;
   void loadHistory().catch(() => {});
@@ -114,109 +129,130 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="desk">
+  <div class="live">
     <aside>
       <section>
-        <div class="line">
-          <h3>组合持仓</h3>
-          <button type="button" class="ghost" :disabled="scanning" @click="loadScan(true)">重新扫描</button>
-        </div>
-        <p v-if="scanning" class="dim" role="status">正在检查最新行情…</p>
-        <p v-else-if="scanError" class="bad">{{ scanError }}</p>
-        <p v-else-if="scan" class="dim">
-          {{ scan.scanned_at.slice(11, 16) }} 检查 {{ scan.holdings.length }} 只，{{ abnormal ? `${abnormal} 只异动` : '没有异动' }}{{ scan.failed.length ? `，${scan.failed.length} 只取数失败` : '' }}
-        </p>
+        <div class="title"><h3>组合持仓</h3><button type="button" class="quiet small" :disabled="scanning" @click="loadScan(true)">重新扫描</button></div>
+        <p v-if="scanning" class="small mute hint" role="status"><i class="dot run" />正在检查最新行情</p>
+        <p v-else-if="scanError" class="fault small">{{ scanError }}</p>
+        <p v-else-if="scan" class="small mute hint">{{ scan.scanned_at.slice(11, 16) }} 检查 {{ scan.holdings.length }} 只，{{ abnormal ? `${abnormal} 只异动` : '没有异动' }}{{ scan.failed.length ? `，${scan.failed.length} 只取数失败` : '' }}</p>
         <button
-          v-for="a in scan?.holdings ?? []" :key="a.symbol" type="button" class="row" :disabled="running"
+          v-for="a in scan?.holdings ?? []" :key="a.symbol" type="button" class="item" :disabled="running"
           :title="`对${a.name}发起会诊`" @click="start(a.event, String(a.event.title))"
         >
-          <span class="grow"><b>{{ a.name }}</b><small>{{ a.as_of.slice(5) }}<template v-if="a.triggers.length"> · <span class="hot">{{ a.triggers.map((t) => TRIGGERS[t] ?? t).join('、') }}</span></template></small></span>
-          <span class="num"><b :class="a.return_1d < 0 ? 'down' : 'up'">{{ pct(a.return_1d) }}</b>
-            <small v-if="a.sigma !== null" :class="{ hot: Math.abs(a.sigma) >= 2 }">{{ Math.abs(a.sigma).toFixed(1) }} 倍波动</small></span>
+          <i class="dot" :class="a.triggers.length ? 'on' : 'off'" />
+          <span class="grow"><b>{{ a.name }}</b><span class="small mute">{{ a.triggers.length ? a.triggers.map((t) => TRIGGERS[t] ?? t).join('、') : '正常' }}</span></span>
+          <span class="right"><span class="num">{{ pct(a.return_1d) }}</span><span v-if="a.sigma !== null" class="small mute">{{ Math.abs(a.sigma).toFixed(1) }} 倍波动</span></span>
         </button>
       </section>
       <section>
-        <h3>预警记录</h3>
-        <p v-if="!past.length" class="dim">还没有记录</p>
-        <button v-for="h in past" :key="h.alert_id" type="button" class="row" :class="{ on: shown?.alert_id === h.alert_id }" :disabled="running" @click="open(h.alert_id)">
-          <span class="grow"><b>{{ h.title }}</b><small>{{ h.created_at.slice(5, 16).replace('T', ' ') }} · {{ { pending: '待确认', confirmed: '已确认', ignored: '已忽略' }[h.status] }}</small></span>
-          <span class="level" :class="h.risk_level">{{ LEVELS[h.risk_level] }}</span>
+        <div class="title"><h3>预警记录</h3></div>
+        <p v-if="!past.length" class="small mute hint">还没有记录</p>
+        <button v-for="h in past" :key="h.alert_id" type="button" class="item" :class="{ sel: shown?.alert_id === h.alert_id }" :disabled="running" @click="open(h.alert_id)">
+          <span class="grow"><b>{{ h.title }}</b><span class="small mute">{{ h.created_at.slice(5, 16).replace('T', ' ') }}，{{ STATUS[h.status] }}</span></span>
+          <RiskDots :level="h.risk_level" />
         </button>
       </section>
     </aside>
 
-    <main>
-      <form class="ask" @submit.prevent="start(text.trim(), text.trim().slice(0, 40))">
-        <input v-model="text" maxlength="2000" placeholder="粘贴一条新闻或公告，例如：台积电下调明年资本开支" aria-label="事件内容" />
-        <select v-model="flowId" aria-label="会诊阵容" :disabled="running">
-          <option value="">默认阵容</option>
-          <option v-for="w in workflows" :key="w.id" :value="w.id">{{ w.name }}</option>
-        </select>
-        <button v-if="!running" type="submit" class="primary" :disabled="!text.trim()">开始会诊</button>
-        <button v-else type="button" class="ghost" @click="abort?.abort()">停止</button>
-      </form>
-      <p v-if="error" class="bad" role="alert">{{ error }}</p>
-
-      <div v-if="!run && !shown" class="empty">
-        <p>从左边选一只股票，或粘贴一条消息，Agent 会现场取数、讨论并给出风险等级。</p>
-        <p v-if="scan" class="dim">对照的样例组合：{{ scan.portfolios.join('、') }}</p>
+    <div class="desk">
+      <div v-if="!run && !shown" class="idle">
+        <h1>今天有什么风险需要会诊？</h1>
+        <form @submit.prevent="start(text.trim(), text.trim().slice(0, 40))">
+          <div class="askbar">
+            <input v-model="text" maxlength="2000" placeholder="粘贴一条新闻或公告" aria-label="事件内容" />
+            <button type="submit" class="btn main" :disabled="!text.trim()">开始会诊</button>
+          </div>
+          <label v-if="workflows.length" class="small mute lineup">会诊阵容
+            <select v-model="flowId" class="field"><option value="">默认</option><option v-for="w in workflows" :key="w.id" :value="w.id">{{ w.name }}</option></select>
+          </label>
+        </form>
+        <p v-if="error" class="fault" role="alert">{{ error }}</p>
+        <div>
+          <button v-for="t in IDEAS" :key="t" type="button" class="item" @click="text = t"><i class="dot off" />{{ t }}</button>
+        </div>
+        <p v-if="scan" class="small mute">对照的样例组合：{{ scan.portfolios.join('、') }}。也可以直接点左边的股票。</p>
       </div>
 
-      <section v-if="run" class="live">
-        <div class="line"><h2>{{ run.title }}</h2><span class="dim" role="status">{{ running ? run.stage : shown ? '已完成' : '未完成' }} · {{ clock(seconds * 1000) }}</span></div>
-        <div class="seats">
-          <div v-for="s in run.seats" :key="s.name" class="seat">
-            <AgentAvatar :name="s.name" :size="52" :mood="s.status === 'running' ? 'busy' : s.status === 'done' ? 'happy' : 'sad'" />
-            <span><b>{{ agentLabel(s.name) }}</b>
-              <small>{{ s.status === 'running' ? s.doing : s.status === 'done' ? VOTES[s.vote ?? ''] ?? '已完成' : '未完成' }}</small></span>
+      <div v-else class="sheet">
+        <section v-if="run" class="run">
+          <h2>{{ run.title }}</h2>
+          <div class="flex">
+            <span class="mute" role="status">{{ running ? run.stage : shown ? '会诊完成' : '没有完成' }}，用时 {{ clock(seconds * 1000) }}</span>
+            <button v-if="running" type="button" class="btn slim push" @click="abort?.abort()">停止</button>
+            <button v-else type="button" class="btn slim push" @click="close">新会诊</button>
           </div>
-        </div>
-        <ol ref="logBox" class="log" aria-label="会诊过程">
-          <li v-for="(l, i) in run.log" :key="i">
-            <time>{{ clock(l.t_ms) }}</time>
-            <details><summary><b>{{ l.agent_label }}</b> {{ brief(l).title }}<span :class="brief(l).failed ? 'bad' : 'dim'">{{ brief(l).text }}</span></summary><p>{{ l.detail || '没有更多内容' }}</p></details>
-          </li>
-          <li v-if="running && !run.log.length" class="dim">等待第一条数据…</li>
-        </ol>
-      </section>
-
-      <AlertReport v-if="shown" :key="shown.alert_id + shown.status" :alert="shown" :with-steps="!run" @reviewed="reviewed" />
-    </main>
+          <p v-if="error" class="fault" role="alert">{{ error }}</p>
+          <ul class="flow">
+            <li v-for="(s, i) in STAGE_ORDER" :key="s" :class="{ did: shown ? i < STAGE_ORDER.length - 1 : i <= stageAt }">
+              <i class="dot" :class="shown ? (i < STAGE_ORDER.length - 1 || shown.status !== 'pending' ? 'on' : '') : i < stageAt ? 'on' : i === stageAt && running ? 'run' : 'off'" />{{ s }}
+            </li>
+          </ul>
+          <VoteGrid v-if="seats.length && !shown" :rows="seats" />
+          <details class="fold" :open="running">
+            <summary>会诊过程，{{ run.log.length }} 步</summary>
+            <ol ref="logBox" class="log" aria-label="会诊过程">
+              <li v-for="(l, i) in run.log" :key="i">
+                <time class="mute">{{ clock(l.t_ms) }}</time>
+                <details><summary>{{ l.agent_label }}，{{ brief(l).title }} <span class="mute">{{ brief(l).text }}</span></summary><p class="mute">{{ l.detail || '没有更多内容' }}</p></details>
+              </li>
+              <li v-if="running && !run.log.length" class="mute">等待第一条数据</li>
+            </ol>
+          </details>
+        </section>
+        <template v-else>
+          <button type="button" class="quiet small back" @click="close">返回</button>
+          <p v-if="error" class="fault" role="alert">{{ error }}</p>
+        </template>
+        <AlertReport v-if="shown" :key="shown.alert_id + shown.status" :alert="shown" :with-steps="!run" @reviewed="reviewed" />
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.desk { flex: 1; min-height: 0; display: flex; color: #e4e4e7; font-size: 0.87rem; }
-aside { width: 290px; flex-shrink: 0; overflow: auto; padding: 1rem; border-right: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 1.6rem; }
-main { flex: 1; min-width: 0; overflow: auto; padding: 1.1rem 1.5rem 2rem; display: flex; flex-direction: column; gap: 1.1rem; }
-h2 { font-size: 1.15rem; } h3 { font-size: 0.92rem; }
-.line { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-.dim, small { color: rgba(255, 255, 255, 0.5); }
-small { display: block; font-size: 0.75rem; font-weight: 400; margin-top: 0.15rem; }
-.bad { color: #f87171; }
-.row { width: 100%; display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.4rem; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.row:hover:not(:disabled), .row.on { background: rgba(255, 255, 255, 0.05); }
-.grow { flex: 1; min-width: 0; } .num { text-align: right; font-variant-numeric: tabular-nums; }
-.up { color: #34d399; } .down { color: #f87171; } .hot { color: #fbbf24; }
-.level { font-size: 0.75rem; white-space: nowrap; }
-.HIGH { color: #f87171; } .MEDIUM { color: #fbbf24; } .LOW { color: #34d399; }
-.ask { display: flex; gap: 0.6rem; }
-.ask input { flex: 1; min-width: 0; }
-.ask input, select { padding: 0.6rem 0.8rem; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px; background: #1b1b1f; color: inherit; font: inherit; }
-.primary, .ghost { padding: 0.5rem 0.95rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.18); background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
-.line .ghost { padding: 0.25rem 0.6rem; font-size: 0.78rem; }
-.primary { background: #fbbf24; border-color: #fbbf24; color: #1a1405; }
-button:disabled { opacity: 0.45; cursor: not-allowed; }
-button:focus-visible, summary:focus-visible { outline: 2px solid #fbbf24; }
-.empty { margin: auto; text-align: center; line-height: 2; }
-.live { display: flex; flex-direction: column; gap: 1rem; }
-.seats { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; }
-.seat { display: flex; align-items: center; gap: 0.65rem; min-width: 150px; }
-.log { max-height: 320px; overflow: auto; list-style: none; padding: 0.4rem 0.9rem; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; background: #151517; }
-.log li { display: flex; gap: 0.8rem; padding: 0.4rem 0; }
-.log time { color: rgba(255, 255, 255, 0.4); font-variant-numeric: tabular-nums; }
+.live { flex: 1; min-height: 0; display: flex; }
+aside { width: 280px; flex: none; border-right: 1px solid var(--line); overflow: auto; padding: 20px 12px; }
+aside section + section { margin-top: 28px; }
+.title { display: flex; align-items: center; justify-content: space-between; padding: 0 10px 4px; }
+.hint { padding: 0 10px 6px; }
+.item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border-radius: 10px; }
+.item:hover, .item.sel { background: var(--soft); }
+.grow { flex: 1; min-width: 0; }
+.item b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item b + span { display: block; }
+.right { text-align: right; white-space: nowrap; }
+.right .small { display: block; line-height: 1.3; }
+.desk { flex: 1; min-width: 0; overflow: auto; }
+.idle { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 24px; max-width: 680px; margin: auto; padding: 32px; }
+.lineup { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-left: 14px; }
+.lineup select { height: 34px; }
+.sheet { max-width: 800px; margin: 0 auto; padding: 30px 32px 60px; }
+.run { display: flex; flex-direction: column; gap: 14px; margin-bottom: 40px; }
+.back { margin-bottom: 14px; }
+.flow { display: flex; margin: 12px 0 10px; }
+.flow li { list-style: none; flex: 1; position: relative; font-size: 13px; color: var(--mute); }
+.flow li .dot { display: block; margin-bottom: 8px; }
+.flow li:not(:last-child)::after { content: ""; position: absolute; left: 17px; right: 8px; top: 3.5px; border-top: 2px dotted var(--off); }
+.flow li.did { color: var(--fg); }
+.flow li.did::after { border-color: var(--fg); }
+.log { list-style: none; max-height: 300px; overflow: auto; margin-top: 8px; font-size: 13px; }
+.log li { display: flex; gap: 14px; padding: 5px 0; }
+.log time { font-family: var(--serif); font-size: 15px; font-variant-numeric: tabular-nums; }
 .log details { flex: 1; min-width: 0; }
 .log summary { cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.log summary span { margin-left: 0.6rem; }
-.log details p { padding: 0.4rem 0; line-height: 1.6; color: rgba(255, 255, 255, 0.75); overflow-wrap: anywhere; }
+.log details p { padding: 4px 0 8px; overflow-wrap: anywhere; }
+@media (max-width: 1020px) {
+  .live { flex-direction: column; overflow: auto; }
+  .desk { order: -1; flex: none; overflow: visible; }
+  aside { width: auto; flex: none; border: 0; border-top: 1px solid var(--line); overflow: visible; }
+  .idle { min-height: 0; width: 100%; }
+}
+@media (max-width: 720px) {
+  .idle, .sheet { padding: 24px 18px 40px; }
+  .flow { flex-direction: column; gap: 10px; }
+  .flow li { display: flex; align-items: center; gap: 10px; }
+  .flow li .dot { margin: 0; }
+  .flow li::after { display: none; }
+}
 </style>
