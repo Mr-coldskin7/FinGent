@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** K 线与成交点。放得下时画蜡烛，太密时自动换成收盘价线，避免糊成一团。 */
+import { tx } from '../utils/i18n';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
   CandlestickSeries, ColorType, HistogramSeries, LineSeries, createChart, createSeriesMarkers,
@@ -112,15 +113,15 @@ onBeforeUnmount(() => {
   <figure>
     <p v-if="shown" class="flex small read">
       <span class="mute">{{ shown.time }}</span>
-      <span>开 <span class="num">{{ shown.open.toFixed(2) }}</span></span>
-      <span>高 <span class="num">{{ shown.high.toFixed(2) }}</span></span>
-      <span>低 <span class="num">{{ shown.low.toFixed(2) }}</span></span>
-      <span>收 <span class="num">{{ shown.close.toFixed(2) }}</span></span>
-      <span v-for="(t, i) in tradesToday" :key="i">{{ t.side === 'buy' ? '买入' : '卖出' }} {{ t.shares }} 股，成交价 <span class="num">{{ t.price.toFixed(2) }}</span></span>
+      <span>{{ tx('开') }} <span class="num">{{ shown.open.toFixed(2) }}</span></span>
+      <span>{{ tx('高') }} <span class="num">{{ shown.high.toFixed(2) }}</span></span>
+      <span>{{ tx('低') }} <span class="num">{{ shown.low.toFixed(2) }}</span></span>
+      <span>{{ tx('收') }} <span class="num">{{ shown.close.toFixed(2) }}</span></span>
+      <span v-for="(t, i) in tradesToday" :key="i">{{ tx('{0} {1} 股，成交价', t.side === 'buy' ? tx('买入') : tx('卖出'), t.shares) }} <span class="num">{{ t.price.toFixed(2) }}</span></span>
     </p>
     <div ref="box" class="box" />
     <figcaption class="small mute">
-      ↑ 买入，↓ 卖出，悬停看明细。{{ dense ? '日期太密，显示的是收盘价线，滚轮放大后变成 K 线。' : '空心是涨，实心是跌。' }}下方是成交量。图表由 <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a> 提供。
+      {{ tx('↑ 买入，↓ 卖出，悬停看明细。{0}下方是成交量。图表由', dense ? tx('日期太密，显示的是收盘价线，滚轮放大后变成 K 线。') : tx('空心是涨，实心是跌。')) }} <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a> {{ tx('提供。') }}
     </figcaption>
   </figure>
 </template>

@@ -133,7 +133,7 @@ uv run python -m RAG.build_index    # build the index
 
 ## Configuration
 
-Set these in `.env`. The table covers the common ones; see [`.env.example`](.env.example) for the full list.
+Set these on the Settings page or in `.env`. The page writes to `.env`; keys can be written there but not read back. The table covers the common ones; see [`.env.example`](.env.example) for the full list.
 
 | Variable | Default | Description |
 |---|---|---|
@@ -146,6 +146,7 @@ Set these in `.env`. The table covers the common ones; see [`.env.example`](.env
 | `FINGENT_RISK_PANEL` | See the example file | Agents used for single-stock consultations |
 | `FINGENT_ENGINE` | `langgraph` | Chat engine; `agentic` is the alternative |
 | `FINGENT_CHECKPOINTER` | `memory` | Conversation memory; `redis` is the alternative |
+| `FINGENT_DATABASE_URL` | Local SQLite, `memory/history.db` | Where chats and backtests are kept. For MySQL, run `uv sync --group mysql` and use `mysql+pymysql://user@host:3306/fingent?charset=utf8mb4`. A password goes after the user name, separated by a colon |
 | `FINGENT_API_TOKEN` | None | Access token. Without it, protected endpoints accept local requests only |
 
 ## Agents

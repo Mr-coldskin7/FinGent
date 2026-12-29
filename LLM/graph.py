@@ -33,6 +33,7 @@ import contextvars
 
 from RAG.point_in_time import as_of_from_input, bind_as_of, reset_as_of
 from Data.hk_symbols import resolve_hk
+from LLM.language import language, language_note
 from LLM.workflow import Workflow, remaining_depth
 from LLM.voting import MAX_SINGLE_POSITION, vote_thresholds, weighted_vote
 from Risk.assess import assess
@@ -339,7 +340,7 @@ class FinGraph:
             }
 
         system_prompt = (
-            "你是 FinGent，一个 AI 股票分析助手。用简洁、自然、口语化的中文回答。"
+            f"你是 FinGent，一个 AI 股票分析助手。用简洁、自然、口语化的{'英文' if language() == 'en' else '中文'}回答。"
             "正常陪用户聊天；介绍自己时可以提到你能做：个股技术面/基本面/风险/舆情分析、"
             "多 Agent 投票决策、策略回测。如果用户问到具体股票，引导他直接说股票名称或代码。"
             "回答控制在几句话以内。"
@@ -392,7 +393,7 @@ class FinGraph:
         )
         system_prompt = (
             "你是 FinGent，一个 AI 股票分析助手。用户在问板块或市场层面的问题，没有指定具体股票。"
-            "请用简洁、口语化的中文回答，不超过 8 行：\n"
+            f"请用简洁、口语化的{'英文' if language() == 'en' else '中文'}回答，不超过 8 行：\n"
             "1) 先给出判断框架：估值水平、业绩兑现、资金与情绪、利率与监管、仓位与风险承受能力；\n"
             "2) 结合下方实时背景说明当前可观察到的信号（只能引用背景中的数字）；单日涨跌只代表当天表现，不能据此断言资金流向或趋势；\n"
             "3) 明确说明'还能不能买'没有统一答案，取决于个人周期和风险承受能力，不构成投资建议；\n"
@@ -427,7 +428,9 @@ class FinGraph:
     _SCREEN_RE = re.compile(
         r"选股|荐股|筛股|(?:挑|选|推荐|筛|找)[^，。？?！!]{0,12}(?:股|[只支]|标的)|"
         r"(?:哪些|哪几[只支]|哪[只支]|什么)[^，。？?！!]{0,6}(?:股|标的)|"
-        r"(?:股票|股|标的)[^，。？?！!]{0,8}(?:哪些|哪几[只支])"
+        r"(?:股票|股|标的)[^，。？?！!]{0,8}(?:哪些|哪几[只支])|"
+        r"\b(?:pick|choose|recommend|find|screen|which|what)\b[^.?!]{0,40}\bstocks?\b",
+        re.IGNORECASE,
     )
     # The user hands the choice itself to the agents ("我自己选" is the user choosing).
     _EXPLORE_RE = re.compile(
@@ -435,10 +438,14 @@ class FinGraph:
         r"(?:你|agent|智能体|角色|系统)[^，。？?！!]{0,8}(?:感兴趣|想看|想研究)|"
         r"(?:你|agent|智能体|角色|系统)们?[^我，。？?！!]{0,4}(?:自己|自行|自主|自由|来决定|决定)"
         r"[^，。？?！!]{0,8}(?:挑|选|找|看|决定)|"
-        r"(?<!我)(?<!我想)(?<!我要)(?:自主|自行)(?:选股|挑选|选择)",
+        r"(?<!我)(?<!我想)(?<!我要)(?:自主|自行)(?:选股|挑选|选择)|"
+        r"\b(?:you|agents?)\b[^.?!]{0,60}\b(?:interest(?:s|ed|ing)?|yourselves|yourself)\b",
         re.IGNORECASE,
     )
-    _DEEP_RE = re.compile(r"分析|会诊|研究|评估|风险报告|深入")
+    _DEEP_RE = re.compile(
+        r"分析|会诊|研究|评估|风险报告|深入|\b(?:analy[sz]|research|assess)",
+        re.IGNORECASE,
+    )
 
     @staticmethod
     async def _explore(model: Any, question: str, names: list[str]) -> Any:
@@ -926,7 +933,7 @@ class FinGraph:
             prompt = agent.format_prompt(stock, state["input"])
         else:
             prompt = f"请分析股票：{stock}\n\n用户问题：{state['input']}"
-        prompt += context
+        prompt += context + language_note()
         agent_thread_id = f"{state['thread_id']}_{agent_name}_{id(state)}"
 
         emit_progress({"stage": "agent_start", "agent": agent_name})

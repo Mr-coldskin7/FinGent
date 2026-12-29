@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tx } from '../utils/i18n';
 import { computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { activeEvidence, closeEvidence, safeUrl } from '../utils/citations';
 
@@ -29,23 +30,23 @@ onBeforeUnmount(() => {
 <template>
   <Transition name="fade">
     <div v-if="activeEvidence" class="evidence-overlay" @click.self="closeEvidence">
-      <div class="evidence-dialog" role="dialog" aria-modal="true" :aria-label="`证据 ${activeEvidence.id}`">
+      <div class="evidence-dialog" role="dialog" aria-modal="true" :aria-label="tx('证据 {0}', activeEvidence.id)">
         <header class="evidence-head">
           <span class="evidence-id">{{ activeEvidence.id }}</span>
-          <button class="evidence-close" type="button" aria-label="关闭" @click="closeEvidence">✕</button>
+          <button class="evidence-close" type="button" :aria-label="tx('关闭')" @click="closeEvidence">✕</button>
         </header>
 
         <template v-if="detail">
           <h3 class="evidence-title">{{ detail.ticker }} 10-K · FY{{ detail.fiscal_year }} · Item {{ detail.section }} {{ detail.section_title }}</h3>
-          <p class="evidence-meta">披露日期 {{ detail.filed_at }}</p>
+          <p class="evidence-meta">{{ tx('披露日期 {0}', detail.filed_at) }}</p>
           <blockquote class="evidence-text">{{ detail.text }}</blockquote>
           <a v-if="link" class="evidence-source" :href="link" target="_blank" rel="noopener noreferrer">
-            在 SEC 打开原文 ↗
+            {{ tx('在 SEC 打开原文 ↗') }}
           </a>
-          <p class="evidence-note">原文段落来自本次检索结果。回答只能依据这段内容；若回答中的数字或结论在段落里找不到，请以原文为准。</p>
+          <p class="evidence-note">{{ tx('原文段落来自本次检索结果。回答只能依据这段内容；若回答中的数字或结论在段落里找不到，请以原文为准。') }}</p>
         </template>
         <p v-else class="evidence-missing">
-          未找到 {{ activeEvidence.id }} 的详情。它可能不在本次检索结果中，回答引用的编号需要与检索结果一致。
+          {{ tx('未找到 {0} 的详情。它可能不在本次检索结果中，回答引用的编号需要与检索结果一致。', activeEvidence.id) }}
         </p>
       </div>
     </div>

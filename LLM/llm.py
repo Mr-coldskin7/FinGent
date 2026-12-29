@@ -13,6 +13,8 @@ import os
 import uuid
 from typing import Any, Dict, Optional
 
+from langchain_core.messages import AIMessage
+from langchain_core.outputs import ChatGenerationChunk, ChatResult
 from langchain_openai import ChatOpenAI
 from pydantic import SecretStr
 
@@ -27,6 +29,55 @@ def _session_headers(base_url: str, api_key: str) -> Optional[Dict[str, str]]:
     if "opencode" in (base_url or "").lower():
         return {"x-opencode-session": _PROCESS_SESSION}
     return None
+
+
+def _reasoning(raw: Any) -> str:
+    """Reasoning text of a message or delta; providers use one of these two names."""
+    raw = raw or {}
+    return str(raw.get("reasoning_content") or raw.get("reasoning") or "")
+
+
+class ReasoningChatOpenAI(ChatOpenAI):
+    """ChatOpenAI that keeps the reasoning text, which the base class drops.
+
+    It lands in `additional_kwargs["reasoning_content"]` and is never sent back to the model.
+    Calls are streamed only when a callback asks for it, so evals and backtests stay unchanged.
+    """
+
+    def _should_stream(
+        self, *, async_api: bool, run_manager: Any = None, **kwargs: Any
+    ) -> bool:
+        handlers = getattr(run_manager, "handlers", None) or []
+        if (
+            async_api
+            and not self.disable_streaming
+            and "response_format" not in kwargs
+            and any(getattr(h, "wants_tokens", False) for h in handlers)
+        ):
+            return True
+        return super()._should_stream(
+            async_api=async_api, run_manager=run_manager, **kwargs
+        )
+
+    def _convert_chunk_to_generation_chunk(
+        self, chunk: dict, *args: Any, **kwargs: Any
+    ) -> Optional[ChatGenerationChunk]:
+        out = super()._convert_chunk_to_generation_chunk(chunk, *args, **kwargs)
+        choices = chunk.get("choices") or []
+        if out and choices and (text := _reasoning(choices[0].get("delta"))):
+            out.message.additional_kwargs["reasoning_content"] = text
+        return out
+
+    def _create_chat_result(
+        self, response: Any, *args: Any, **kwargs: Any
+    ) -> ChatResult:
+        result = super()._create_chat_result(response, *args, **kwargs)
+        raw = response if isinstance(response, dict) else response.model_dump()
+        for choice, gen in zip(raw.get("choices") or [], result.generations):
+            text = _reasoning(choice.get("message"))
+            if text and isinstance(gen.message, AIMessage):
+                gen.message.additional_kwargs["reasoning_content"] = text
+        return result
 
 
 def create_chat_model(
@@ -46,7 +97,7 @@ def create_chat_model(
     if headers:
         kwargs["default_headers"] = headers
 
-    return ChatOpenAI(
+    return ReasoningChatOpenAI(
         api_key=SecretStr(api_key) if api_key else None,
         base_url=base_url,
         model=model_name,

@@ -34,6 +34,8 @@ def prepare_env(workdir: Optional[str] = None) -> Path:
     base = Path(workdir) if workdir else Path(tempfile.mkdtemp(prefix="fingent_fake_"))
     base.mkdir(parents=True, exist_ok=True)
     os.environ["FINGENT_FAKE"] = "1"
+    os.environ["FINGENT_DATABASE_URL"] = f"sqlite:///{base / 'history.db'}"
+    os.environ["FINGENT_ENV_FILE"] = str(base / ".env")
     os.environ["FINGENT_MEMORY_DB"] = str(base / "l3_memory.db")
     os.environ["FINGENT_AGENTIC_DB"] = str(base / "agentic.db")
     os.environ["FINGENT_AGENTIC_PERSIST_SKILLS"] = "false"

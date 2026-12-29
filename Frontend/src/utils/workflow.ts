@@ -1,4 +1,5 @@
 /** 工作流 = 角色组成的有向无环图；连线 [a, b] 表示 b 等 a 完成，并能看到 a 的结论。 */
+import { tx } from './i18n';
 export type Edge = [string, string];
 export interface FlowNode {
   agent: string;
@@ -35,11 +36,11 @@ export function levels(names: string[], edges: Edge[]): Record<string, number> |
 
 /** 不能连线的原因；可以连则返回空串。 */
 export function connectError(names: string[], edges: Edge[], a: string, b: string): string {
-  if (a === b) return '不能连到自己';
-  if (edges.some(([x, y]) => x === a && y === b)) return '已经连过了';
+  if (a === b) return tx('不能连到自己');
+  if (edges.some(([x, y]) => x === a && y === b)) return tx('已经连过了');
   const next = levels(names, [...edges, [a, b]]);
-  if (!next) return '这样会形成循环，两个角色会互相等待';
-  if (Math.max(...Object.values(next)) >= MAX_DEPTH) return `一条链最多 ${MAX_DEPTH} 个角色`;
+  if (!next) return tx('这样会形成循环，两个角色会互相等待');
+  if (Math.max(...Object.values(next)) >= MAX_DEPTH) return tx('一条链最多 {0} 个角色', MAX_DEPTH);
   return '';
 }
 

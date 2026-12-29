@@ -9,7 +9,7 @@
 | # | 操作 | 说明 |
 |---|------|------|
 | 1 | `cp -n memory/l3_memory.db memory/backups/demo_$(date +%F).db` | 备份记忆库。演示中的反馈会写入真实库 |
-| 2 | 检查 `.env` 与启动环境 | 后端默认仅本机可达（`run_backend.sh` 默认 `127.0.0.1`，不要在会场设置 `API_HOST=0.0.0.0`）。`.env` 中 `CORS_ORIGINS` 建议改为 `http://localhost:5173,http://127.0.0.1:5173`。若只在本机演示，**无需配置令牌**；若需要在另一台设备上打开页面，必须设置 `FINGENT_API_TOKEN` 并在前端「设置 → 访问令牌」中填写（见 docs/AUTH.md） |
+| 2 | 检查 `.env` 与启动环境 | 后端默认仅本机可达（`run_backend.sh` 默认 `127.0.0.1`，不要在会场设置 `API_HOST=0.0.0.0`）。`.env` 中 `CORS_ORIGINS` 建议改为 `http://localhost:5173,http://127.0.0.1:5173`。若只在本机演示，**无需配置令牌**；若需要在另一台设备上打开页面，必须设置 `FINGENT_API_TOKEN` 并在前端「设置 → 语言与外观」中填写（见 docs/AUTH.md） |
 | 3 | 检查 `BOCHA_API_KEY` | **当前为空**。未配置时新闻搜索直接跳过，舆情与基本面的新闻背景缺失（见第四节） |
 | 4 | 跑一次完整自检 | `python3 scripts/demo_preflight.py --ask`（会发一次真实问答，消耗一次额度） |
 | 5 | 跑一次完整演示流程 | 按第三节走一遍，确认每一步的耗时和画面 |

@@ -29,6 +29,7 @@ dependencies = [
     "httpx==0.28.1",                       # web_search / Tiingo
     "requests==2.32.5",
     # ── 存储 / 记忆 ──────────────────────────────────────────────────
+    "sqlalchemy>=2.0,<3",                  # 历史记录：默认 SQLite，可换 MySQL 等
     "aiosqlite==0.22.1",                   # L3 长期记忆 (SQLite)
     "redis==6.4.0",                        # L1 对话记忆缓存（无 Redis 时自动降级）
     "deepagents>=0.3.3",
@@ -50,6 +51,10 @@ rag = [
     "lxml",
     "ragas>=0.3,<0.5",
 ]
+mysql = [
+    "pymysql>=1.1",                        # FINGENT_DATABASE_URL=mysql+pymysql://...
+    "cryptography",                        # MySQL 8 默认的登录方式需要
+]
 backtest = [
     "backtrader==1.9.78.123",
 ]
@@ -69,7 +74,7 @@ testpaths = ["Test"]
 
 [tool.ruff]
 # 代码质量基线：只强制"真问题"类规则（语法/未定义/未使用/明显缺陷），风格类不做硬性要求。
-extend-exclude = ["RAG/models", "Frontend", "Eval/runs"]
+extend-exclude = [".claude", "RAG/models", "Frontend", "Eval/runs"]
 
 [tool.ruff.lint]
 select = ["E9", "F", "B"]

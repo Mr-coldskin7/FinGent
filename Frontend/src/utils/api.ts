@@ -6,6 +6,8 @@
  * 鉴权规则见后端 api_auth.py 与 docs/AUTH.md。
  */
 
+import { lang } from './i18n';
+
 export const API_BASE: string = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 const TOKEN_KEY = 'fingent.apiToken';
@@ -34,6 +36,7 @@ export function setApiToken(token: string): void {
 /** 与 fetch 等价的调用；自动加上 Authorization 头（调用方已显式设置时不覆盖）。 */
 export function apiFetch(input: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers || {});
+  headers.set('Accept-Language', lang.value); // 角色用这种语言回答
   const token = getApiToken();
   if (token && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`);

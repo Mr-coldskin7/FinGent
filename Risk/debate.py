@@ -13,6 +13,7 @@ from typing import Any, Callable, Mapping
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from LLM.language import language_note
 from Risk.assess import BEARISH, BULLISH, is_degraded
 from Risk.schemas import Debate
 
@@ -61,7 +62,10 @@ async def run_debate(
 
     async def ask(system: str, extra: str = "") -> str:
         resp = await model.ainvoke(
-            [SystemMessage(content=system), HumanMessage(content=material + extra)]
+            [
+                SystemMessage(content=system + language_note()),
+                HumanMessage(content=material + extra),
+            ]
         )
         c = resp.content
         return (c if isinstance(c, str) else str(c)).strip()

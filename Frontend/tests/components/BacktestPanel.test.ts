@@ -57,10 +57,10 @@ async function setup(stream = '', options: Response = new Response(JSON.stringif
   vi.stubGlobal('fetch', fetchMock);
   const w = mount(BacktestPanel, { global: { stubs: { BacktestCandleChart: true, EquityDots: true } } });
   await flushPromises();
-  const run = async () => {
-    await w.get('form').trigger('submit');
+  const run = async (mode = 'strategy') => {
+    await w.get(`[data-mode=${mode}] form`).trigger('submit');
     await flushPromises();
-    const call = fetchMock.mock.calls.find(([url]) => url.endsWith('/backtest-stream'))!;
+    const call = fetchMock.mock.calls.filter(([url]) => url.endsWith('/backtest-stream')).pop()!;
     return JSON.parse(call[1]!.body as string);
   };
   return { w, run };
@@ -92,7 +92,7 @@ describe('BacktestPanel', () => {
     await agentTab(w).trigger('click');
     expect(w.find('[data-test=contamination-hint]').text()).toContain('模型可能已见过');
     await w.findAll('[data-test=role]')[1]!.trigger('click');
-    const body = await run();
+    const body = await run('agent');
     expect(body).toMatchObject({ mode: 'agent', interval: 'weekly', agents: ['technical-nerd'], max_model_calls: 100 });
     expect(w.find('.error-message').text()).toBe('回测已取消');
   });
@@ -127,5 +127,43 @@ describe('BacktestPanel', () => {
     const body = await run();
     expect(body.strategy).toBe('ma_cross');
     expect(body.agents).toBeUndefined();
+  });
+
+  it('一种模式卡住时，另一种照常可用，切回来内容还在', async () => {
+    const { w } = await setup();
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      const mode = init?.body ? JSON.parse(init.body as string).mode : '';
+      if (url.endsWith('/backtest-stream') && mode === 'agent') return new Promise<Response>(() => {});
+      return Promise.resolve(new Response(sse([['final_result', { ...RESULT, mode }]])));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    await agentTab(w).trigger('click');
+    await w.get('[data-mode=agent] form').trigger('submit');
+    await flushPromises();
+    expect(w.get('[data-mode=agent] [data-test=run]').attributes('disabled')).toBeDefined();
+
+    await w.findAll('.mode-btn')[0]!.trigger('click');
+    expect(w.get('[data-mode=strategy]').isVisible()).toBe(true);
+    await w.get('[data-mode=strategy] form').trigger('submit');
+    await flushPromises();
+    expect(w.findAll('[data-mode=strategy] [data-test=segment]').length).toBeGreaterThan(0);
+    expect(agentTab(w).text()).toContain('回测中');
+  });
+
+  it('后端不接受请求时明确报错，不会一直等', async () => {
+    const { w } = await setup();
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', (_: string, init?: RequestInit) =>
+      new Promise((_ok, fail) => init?.signal?.addEventListener('abort', () => fail(new DOMException('x', 'AbortError')))));
+    await w.get('[data-mode=strategy] form').trigger('submit');
+    await vi.advanceTimersByTimeAsync(21_000);
+    vi.useRealTimers();
+    expect(w.find('.error-message').text()).toContain('20 秒内没有接受请求');
+    expect(w.find('[data-test=run]').attributes('disabled')).toBeUndefined();
+  });
+
+  it('旧版后端没有回测接口时提示重启', async () => {
+    const { w } = await setup('', new Response('{"detail":"Not Found"}', { status: 404 }));
+    expect(w.text()).toContain('旧版本');
   });
 });

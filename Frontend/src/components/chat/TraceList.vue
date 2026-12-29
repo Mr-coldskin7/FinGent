@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** 分析过程：默认收起，展开后逐条看查了什么、拿到什么。 */
+import { tr, tx } from '../../utils/i18n';
 import { agentLabel } from '../../utils/agents';
 import type { TraceStep } from '../../utils/chat';
 
@@ -8,14 +9,14 @@ defineProps<{ steps: TraceStep[] }>();
 
 <template>
   <details v-if="steps.length" class="trace">
-    <summary class="mute small">分析过程，{{ steps.length }} 步</summary>
+    <summary class="mute small">{{ tx('分析过程，{0} 步', steps.length) }}</summary>
     <ol>
       <li v-for="(s, i) in steps" :key="i">
         <i class="dot on" />
         <div>
-          <p><span v-if="s.agent" class="mute">{{ agentLabel(s.agent) }}，</span>{{ s.title }}</p>
-          <p v-if="s.text" class="mute">{{ s.text }}</p>
-          <pre v-if="s.detail">{{ s.detail }}</pre>
+          <p><span v-if="s.agent" class="mute">{{ agentLabel(s.agent) }}{{ tx('，') }}</span>{{ tr(s.title) }}</p>
+          <p v-if="s.text" class="mute">{{ tr(s.text) }}</p>
+          <pre v-if="s.detail">{{ tr(s.detail) }}</pre>
         </div>
       </li>
     </ol>

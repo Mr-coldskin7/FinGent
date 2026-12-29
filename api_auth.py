@@ -83,7 +83,7 @@ def decide(
             False,
             401,
             "unauthorized",
-            "需要有效的 API 访问令牌：请在「系统设置 → 访问令牌」中填写",
+            "需要有效的 API 访问令牌：请在「设置 → 语言与外观」中填写",
         )
 
     if client_host in LOOPBACK_HOSTS:

@@ -19,7 +19,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
-from pydantic_ai import ModelRetry, RunContext
+from pydantic_ai import CallToolsNode, ModelRequestNode, ModelRetry, RunContext
 from pydantic_ai.capabilities import AbstractCapability
 from pydantic_ai.messages import (
     ModelRequest,
@@ -50,7 +50,9 @@ from LLM.agentic.tools import (
     known_tool_names,
     tools_for,
 )
+from LLM.language import language_note
 from LLM.voting import vote_thresholds, weighted_vote
+from Risk.transcript import agent_scope, tell
 
 FILINGS_TOOL_NAME = "search_filings"
 MAX_REASON_CHARS = 1500
@@ -281,7 +283,7 @@ async def build_task_prompt(
                 parts.append(f"【相关记忆背景】\n{ctx}")
         except Exception as e:
             print(f"⚠️ Memory injection failed: {e}")
-    return "\n\n".join(parts)
+    return "\n\n".join(parts) + language_note()
 
 
 def partial_evidence(messages: List[Any], limit: int = PARTIAL_EVIDENCE_CHARS) -> str:
@@ -304,6 +306,18 @@ def partial_evidence(messages: List[Any], limit: int = PARTIAL_EVIDENCE_CHARS) -
     return "\n".join(lines)
 
 
+def _show(node: Any) -> None:
+    """Pass what the model is doing on to a page that watches the run."""
+    if isinstance(node, ModelRequestNode):
+        tell("model_start")
+    elif isinstance(node, CallToolsNode):
+        parts = node.model_response.parts
+        for kind, part_type in (("reasoning", ThinkingPart), ("thought", TextPart)):
+            text = "\n".join(p.content for p in parts if isinstance(p, part_type))
+            if text.strip():
+                tell(kind, text=text.strip() + "\n\n")
+
+
 async def _run_subagent(
     ctx: RunContext[OrchestratorDeps],
     sub: SubAgent,
@@ -321,8 +335,8 @@ async def _run_subagent(
             capabilities=ctx.deps.run_capabilities or None,
         ) as run:
             seen.append(run)
-            async for _node in run:
-                pass
+            async for node in run:
+                _show(node)
         return run.result
 
     return await (asyncio.wait_for(_go(), timeout) if timeout else _go())
@@ -332,7 +346,7 @@ async def execute_task(
     ctx: RunContext[OrchestratorDeps], task: TaskSpec, upstream: Dict[str, TaskResult]
 ) -> Dict[str, Any]:
     """跑一个子 agent 任务。从不抛异常：失败一律折叠成带 error 标记的 HOLD 结果。"""
-    with timing_label(task.agent, task.id):
+    with timing_label(task.agent, task.id), agent_scope(task.agent):
         return await _execute_task(ctx, task, upstream)
 
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** 直接编辑内置角色的 SKILL.md（身份、分析协议、输出格式）。后端保存前会备份原文件。 */
+import { tx } from '../../utils/i18n';
 import { ref } from 'vue';
 import { call } from '../../utils/studio';
 import { friendlyError } from '../../utils/errors';
@@ -27,7 +28,7 @@ async function attempt(work: () => Promise<string>) {
 type Reply = { success: boolean; content?: string; message?: string; error?: string };
 async function fetchFile() {
   const r = await call<Reply>(`/agents/${props.name}`);
-  if (!r.success) throw new Error(r.error || '读取失败');
+  if (!r.success) throw new Error(r.error || tx('读取失败'));
   content.value = original.value = r.content ?? '';
   loaded.value = true;
   return '';
@@ -38,28 +39,28 @@ const open = (e: Event) => {
 const save = () =>
   attempt(async () => {
     const r = await call<Reply>(`/agents/${props.name}`, 'PUT', { content: content.value });
-    if (!r.success) throw new Error(r.error || '保存失败');
+    if (!r.success) throw new Error(r.error || tx('保存失败'));
     original.value = content.value;
-    return r.message || '已保存，新对话生效';
+    return r.message || tx('已保存，新对话生效');
   });
 const reload = () =>
   attempt(async () => {
     const r = await call<Reply>('/agents/reload', 'POST');
-    if (!r.success) throw new Error(r.error || '重新读取失败');
+    if (!r.success) throw new Error(r.error || tx('重新读取失败'));
     await fetchFile();
-    return '已从磁盘重新读取';
+    return tx('已从磁盘重新读取');
   });
 </script>
 
 <template>
   <details class="fold" @toggle="open">
-    <summary>高级：直接修改分析方式</summary>
-    <p class="small mute">这里是内置角色的 SKILL.md 原文，包括投票格式。改错格式会让角色投不了票，保存时会自动备份。</p>
+    <summary>{{ tx('高级：直接修改分析方式') }}</summary>
+    <p class="small mute">{{ tx('这里是内置角色的 SKILL.md 原文，包括投票格式。改错格式会让角色投不了票，保存时会自动备份。') }}</p>
     <template v-if="loaded">
     <textarea v-model="content" class="field" rows="14" spellcheck="false" aria-label="SKILL.md" :disabled="busy" />
     <div class="flex">
-      <button type="button" class="btn slim" :disabled="busy || content === original" @click="save">保存原文</button>
-      <button type="button" class="quiet small" :disabled="busy || content !== original" @click="reload">从磁盘重新读取</button>
+      <button type="button" class="btn slim" :disabled="busy || content === original" @click="save">{{ tx('保存原文') }}</button>
+      <button type="button" class="quiet small" :disabled="busy || content !== original" @click="reload">{{ tx('从磁盘重新读取') }}</button>
     </div>
     </template>
     <p v-if="note" :class="bad ? 'fault' : 'small mute'" role="status">{{ note }}</p>

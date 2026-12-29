@@ -1,6 +1,8 @@
 /** 角色与工作流的共享状态：聊天页和编排页看到的是同一份。 */
 import { ref } from 'vue';
 import { API_BASE, apiFetch } from './api';
+import { httpError } from './errors';
+import { tx } from './i18n';
 import { setAgentProfiles } from './agents';
 import type { Workflow } from './workflow';
 
@@ -41,9 +43,9 @@ export async function call<T = Record<string, unknown>>(path: string, method = '
   if (!res.ok || !data) {
     const detail = data?.detail;
     const text = Array.isArray(detail)
-      ? detail.map((d: { msg?: string }) => (d.msg ?? '').replace(/^Value error, /, '')).join('；')
+      ? detail.map((d: { msg?: string }) => (d.msg ?? '').replace(/^Value error, /, '')).join(tx('；'))
       : (detail ?? data?.error);
-    throw new Error(text || `请求失败（HTTP ${res.status}）`);
+    throw httpError(res.status, text);
   }
   return data as T;
 }

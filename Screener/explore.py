@@ -17,6 +17,7 @@ from typing import Any, Callable, Mapping
 from pydantic import BaseModel, Field
 
 from Data.providers.yahoo_us import fetch_daily_bars
+from LLM.language import language_note
 from Live.collect import Fetcher
 from Screener.criteria import FEATURES, Feature, Preset, ScreenCriteria, format_value
 from Screener.engine import DISCLAIMER, Pool, load_pool, rank
@@ -171,6 +172,7 @@ def _json(raw: str) -> dict[str, Any]:
 
 async def _ask(model: Any, prompt: str) -> dict[str, Any]:
     """One corrective retry when the reply is not JSON; call failures are not retried."""
+    prompt += language_note()
     resp = await asyncio.wait_for(model.ainvoke(prompt), CALL_TIMEOUT)
     try:
         return _json(_text(resp.content))

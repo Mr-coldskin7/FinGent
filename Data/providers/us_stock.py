@@ -11,8 +11,13 @@ from dotenv import load_dotenv
 # use FMP to get US stock info
 # ===============================================================================
 load_dotenv()
-fmp_api_key = os.getenv("FMP_API_KEY")
-tiingo_api_key = os.getenv("TIINGO_API_KEY")
+
+
+def _key(name: str) -> str:
+    """Read on use: the settings page can change it while the server runs."""
+    return os.getenv(name, "")
+
+
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 _HEADERS = {"User-Agent": "hw2258@bath.ac.uk"}
 
@@ -107,7 +112,7 @@ async def get_basic_info_by_symbol(symbol: str):
     'symbol', 'name', 'currency', 'exchangeFullName', 'exchange'
     """
     symbol = input2Symbol(symbol) or symbol
-    url = f"https://financialmodelingprep.com/stable/search-symbol?query={symbol}&apikey={fmp_api_key}"
+    url = f"https://financialmodelingprep.com/stable/search-symbol?query={symbol}&apikey={_key('FMP_API_KEY')}"
     response = await _async_client.get(url)
     data = response.json()
     return data
@@ -121,7 +126,7 @@ async def get_basic_info_by_name(name: str):
     'symbol', 'name', 'currency', 'exchangeFullName', 'exchange'
     """
     name = input2Name(name) or name
-    url = f"https://financialmodelingprep.com/stable/search-name?query={name}&apikey={fmp_api_key}"
+    url = f"https://financialmodelingprep.com/stable/search-name?query={name}&apikey={_key('FMP_API_KEY')}"
     response = await _async_client.get(url)
     data = response.json()
     return data
@@ -150,7 +155,7 @@ async def get_historical_stock_price_by_symbol(
         endDate = datetime.now().strftime(datetime_format)
     if startDate > endDate:
         raise ValueError("startDate must be before endDate")
-    url = f"https://api.tiingo.com/tiingo/daily/{symbol}/prices?startDate={startDate}&endDate={endDate}&token={tiingo_api_key}&resampleFreq={resampleFreq}"
+    url = f"https://api.tiingo.com/tiingo/daily/{symbol}/prices?startDate={startDate}&endDate={endDate}&token={_key('TIINGO_API_KEY')}&resampleFreq={resampleFreq}"
     response = await _async_client.get(url)
     return response.json()
 
@@ -162,7 +167,7 @@ async def get_description(symbol: str = "AAPL"):
     :return: description DataFrame
     """
     symbol = input2Symbol(symbol) or symbol
-    url = f"https://api.tiingo.com/tiingo/daily/{symbol}?token={tiingo_api_key}"
+    url = f"https://api.tiingo.com/tiingo/daily/{symbol}?token={_key('TIINGO_API_KEY')}"
     response = await _async_client.get(url)
     return response.json()
 
@@ -173,7 +178,7 @@ async def get_description(symbol: str = "AAPL"):
 #     :param symbol: stock name exp: 'AAPL'
 #     :return: news DataFrame
 #     """
-#     requestResponse = requests.get(f"https://api.tiingo.com/tiingo/news?tickers={symbol}&token={tiingo_api_key}", headers=_HEADERS)
+#     requestResponse = requests.get(f"https://api.tiingo.com/tiingo/news?tickers={symbol}&token={_key('TIINGO_API_KEY')}", headers=_HEADERS)
 #     return pd.DataFrame([requestResponse.json()])
 
 # def get_relative_news_by_tag(symbol: str="election"):
@@ -182,7 +187,7 @@ async def get_description(symbol: str = "AAPL"):
 #     :param symbol: stock tag exp: 'election'
 #     :return: news DataFrame
 #     """
-#     requestResponse = requests.get(f"https://api.tiingo.com/tiingo/news?tag={symbol}&token={tiingo_api_key}", headers=_HEADERS)
+#     requestResponse = requests.get(f"https://api.tiingo.com/tiingo/news?tag={symbol}&token={_key('TIINGO_API_KEY')}", headers=_HEADERS)
 #     return pd.DataFrame([requestResponse.json()])
 
 
@@ -246,7 +251,7 @@ async def fuzzy_search_symbols(symbol: str = "AAPL"):
     The endpoint first searches for ticker matches and then expands to matches in the name of the asset.
     This endpoint is useful for looking up existing assets
     """
-    url = f"https://api.tiingo.com/tiingo/utilities/search?query={symbol}&token={tiingo_api_key}"
+    url = f"https://api.tiingo.com/tiingo/utilities/search?query={symbol}&token={_key('TIINGO_API_KEY')}"
     response = await _async_client.get(url)
     data = response.json()
     return data

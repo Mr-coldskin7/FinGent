@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tx } from '../utils/i18n';
 import { nextTick, ref, watch } from 'vue';
 
 const text = defineModel<string>({ required: true });
@@ -26,9 +27,9 @@ defineExpose({ focus: () => box.value?.focus() });
 
 <template>
   <form class="askbar" @submit.prevent="send">
-    <textarea ref="box" v-model="text" rows="1" aria-label="提问" :placeholder="placeholder" @keydown.enter="onEnter" />
-    <button v-if="loading" type="button" class="btn" @click="emit('stop')">停止</button>
-    <button v-else type="submit" class="btn main" :disabled="!text.trim()">发送</button>
+    <textarea ref="box" v-model="text" rows="1" :aria-label="tx('提问')" :placeholder="placeholder" @keydown.enter="onEnter" />
+    <button v-if="loading" type="button" class="btn" @click="emit('stop')">{{ tx('停止') }}</button>
+    <button v-else type="submit" class="btn main" :disabled="!text.trim()">{{ tx('发送') }}</button>
   </form>
 </template>
 

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { ChatResponse } from '../../src/types/index';
-import { applyProgress, buildTrace, readChatStream, toMessage, verdictOf, type ChatProgress } from '../../src/utils/chat';
+import { buildTrace, newProgress, readChatStream, toMessage, verdictOf } from '../../src/utils/chat';
 
 const reply = (over: Partial<ChatResponse>): ChatResponse => ({ success: true, thread_id: 't', ...over });
 const stream = (text: string, cut = text.length) => {
@@ -59,15 +59,15 @@ it('分析过程包含路由和工具调用', () => {
 });
 
 it('流式读取：汉字被切成两半也能读出结果，进度逐条回调', async () => {
-  const text = 'event: progress\r\ndata: {"stage":"agent_start","agent":"morefit"}\r\n\r\n: ping\r\n\r\n'
+  const text = 'event: progress\r\ndata: {"stage":"agent_start","agent":"morefit"}\r\n\r\nevent: step\r\ndata: {"type":"tool","t_ms":5,"agent":"morefit","title":"检索行情","input":"{\\"symbol\\": \\"NVDA\\"}"}\r\n\r\nevent: step\r\ndata: {"type":"thought","t_ms":9,"agent":"morefit","text":"先看价格"}\r\n\r\n: ping\r\n\r\n'
     + `event: result\r\ndata: ${JSON.stringify(reply({ result: '结论' }))}\r\n\r\n`;
-  const p: ChatProgress = { stage: 'start', agents: [], startedAt: 0 };
+  const p = newProgress();
   const cut = new TextEncoder().encode(text.slice(0, text.indexOf('结'))).length + 1;
-  const m = await readChatStream(stream(text, cut), (e) => applyProgress(p, e));
+  const m = await readChatStream(stream(text, cut), p);
   expect(m.content).toBe('结论');
-  expect(p).toMatchObject({ stage: 'agents', agents: [{ name: 'morefit', status: 'running' }] });
+  expect(p).toMatchObject({ stage: 'agents', seats: [{ name: 'morefit', status: 'running', doing: '检索行情：NVDA' }], log: [{ title: '思考', detail: '先看价格' }] });
 });
 
 it('连接断了却没有结果时要报错，不能什么都不显示', async () => {
-  await expect(readChatStream(stream('event: progress\ndata: {"stage":"preprocess"}\n\n'), () => {})).rejects.toThrow('连接中断');
+  await expect(readChatStream(stream('event: progress\ndata: {"stage":"preprocess"}\n\n'), newProgress())).rejects.toThrow('连接中断');
 });

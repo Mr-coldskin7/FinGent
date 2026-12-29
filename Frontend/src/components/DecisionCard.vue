@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** 一条结论：大字投票、置信度，仓位用 100 个圆点表示。 */
+import { tx } from '../utils/i18n';
 import { computed } from 'vue';
 import type { Decision } from '../types/index';
 import { voteLabel } from '../utils/chat';
@@ -21,9 +22,9 @@ const position = computed(() => props.decision.target_position_pct);
     <div class="size">
       <HundredDots v-if="position != null" :direct="position" />
       <div>
-        <p v-if="position != null">建议仓位 <span class="num">{{ pct(position) }}%</span></p>
-        <p v-if="decision.confidence != null">置信度 <span class="num">{{ pct(decision.confidence) }}%</span></p>
-        <p v-if="position != null" class="small mute">每个圆点代表 1% 仓位</p>
+        <p v-if="position != null">{{ tx('建议仓位') }} <span class="num">{{ pct(position) }}%</span></p>
+        <p v-if="decision.confidence != null">{{ tx('置信度') }} <span class="num">{{ pct(decision.confidence) }}%</span></p>
+        <p v-if="position != null" class="small mute">{{ tx('每个圆点代表 1% 仓位') }}</p>
       </div>
     </div>
   </article>

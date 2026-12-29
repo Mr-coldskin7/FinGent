@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { tx } from './utils/i18n';
 import { computed, defineAsyncComponent, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import type { Message } from './types/index';
 import { API_BASE, apiFetch } from './utils/api';
-import { applyProgress, failure, readChatStream, toMessage, type ChatProgress } from './utils/chat';
-import { friendlyError } from './utils/errors';
+import { failure, newProgress, readChatStream, restoreChat, toMessage, type ChatItem, type ChatProgress } from './utils/chat';
+import { friendlyError, httpError } from './utils/errors';
+import { getSaved, listSaved, removeSaved, type Saved } from './utils/history';
 import { workflows } from './utils/studio';
 import { VIEWS, type View } from './utils/views';
 import type { Edge } from './utils/workflow';
@@ -13,7 +15,7 @@ import TopBar from './components/TopBar.vue';
 import ChatView from './components/chat/ChatView.vue';
 import MarketPanel from './components/MarketPanel.vue';
 import RulesPanel from './components/RulesPanel.vue';
-import SettingsPanel from './components/SettingsPanel.vue';
+import SettingsPanel from './components/settings/SettingsPanel.vue';
 
 const RiskCenter = defineAsyncComponent(() => import('./components/risk/RiskCenter.vue'));
 const AgentStudio = defineAsyncComponent(() => import('./components/studio/AgentStudio.vue'));
@@ -32,6 +34,8 @@ localStorage.setItem('fingent_user_id', userId);
 
 const text = ref('');
 const messages = ref<Message[]>([]);
+/** 对话页的标题就是第一个问题 */
+const title = computed(() => (view.value === 'chat' ? messages.value[0]?.content ?? '' : tx(VIEWS[view.value])));
 const threadId = ref<string | null>(null);
 const progress = ref<ChatProgress | null>(null);
 const loading = computed(() => !!progress.value);
@@ -62,29 +66,30 @@ async function send(graph?: Graph) {
 
   text.value = '';
   messages.value.push({ role: 'user', content: question, timestamp: new Date() });
-  const live: ChatProgress = reactive({ stage: 'start', agents: [], startedAt: Date.now() });
+  const live: ChatProgress = reactive(newProgress());
   progress.value = live;
   const mine = (abort = new AbortController());
 
   let answer: Message;
   try {
     const res = await apiFetch(`${API_BASE}/api/v1/chat-stream`, { ...request, signal: mine.signal });
-    if (res.ok && res.body) answer = await readChatStream(res.body, (e) => applyProgress(live, e));
+    if (res.ok && res.body) answer = await readChatStream(res.body, live);
     else if (res.status === 404) {
       // older backend without the streaming endpoint
       answer = toMessage(await (await apiFetch(`${API_BASE}/api/v1/chat`, { ...request, signal: mine.signal })).json());
     } else {
       const body = await res.json().catch(() => null);
-      const detail = body?.error ?? body?.detail;
-      answer = failure(typeof detail === 'string' ? detail : `请求失败（HTTP ${res.status}）`);
+      throw httpError(res.status, body?.error ?? body?.detail);
     }
   } catch (e) {
-    answer = failure(mine.signal.aborted ? '已停止' : friendlyError(e));
+    answer = failure(mine.signal.aborted ? tx('已停止') : friendlyError(e));
   }
+  answer.thoughts = { ...live.thoughts };
   if (abort !== mine) return; // a new conversation started meanwhile
   if (answer.raw?.thread_id) threadId.value = answer.raw.thread_id;
   messages.value.push(answer);
   progress.value = null;
+  void loadPast();
 }
 const stop = () => abort?.abort();
 
@@ -96,10 +101,38 @@ function newChat() {
   threadId.value = null;
   text.value = '';
 }
+
+// ── 历史对话：存在后端数据库里 ──
+const past = ref<Saved[]>([]);
+const loadPast = async () => {
+  past.value = await listSaved('chat', userId).catch(() => past.value);
+};
+onMounted(loadPast);
+
+async function openChat(id: string) {
+  go('chat');
+  if (id === threadId.value) return;
+  newChat();
+  try {
+    messages.value = restoreChat(await getSaved<ChatItem>('chat', id, userId));
+    threadId.value = id;
+  } catch (e) {
+    messages.value = [failure(friendlyError(e))];
+  }
+}
+async function removeChat(id: string) {
+  try {
+    await removeSaved('chat', id, userId);
+    if (id === threadId.value) newChat();
+  } catch {
+    // the list below shows what is really there
+  }
+  await loadPast();
+}
 function analyze(symbol: string, name: string) {
   go('chat');
   if (loading.value) return;
-  text.value = `分析一下${name}(${symbol})`;
+  text.value = tx('分析一下{0}({1})', name, symbol);
   void send();
 }
 function runInStudio(question: string, graph: Graph) {
@@ -117,10 +150,10 @@ onUnmounted(() => removeEventListener('keydown', onKey));
 
 <template>
   <div class="app">
-    <Sidebar :current="view" :open="menu" @go="go" @close="menu = false" />
+    <Sidebar :current="view" :open="menu" :chats="past" :chat="view === 'chat' ? threadId : null" @go="go" @open-chat="openChat" @remove-chat="removeChat" @close="menu = false" />
     <main>
-      <TopBar :title="VIEWS[view]" @menu="menu = true">
-        <button v-if="view === 'chat' && messages.length" type="button" class="btn slim" @click="newChat">新对话</button>
+      <TopBar :title="title" :bare="view === 'chat' && !messages.length" @menu="menu = true">
+        <button v-if="view === 'chat'" type="button" class="fresh" @click="newChat"><svg class="glyph" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>{{ tx('新对话') }}</button>
       </TopBar>
 
       <ChatView
@@ -146,5 +179,7 @@ onUnmounted(() => removeEventListener('keydown', onKey));
 
 <style scoped>
 .app { height: 100dvh; display: flex; }
+.fresh { flex: none; display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px 0 8px; border-radius: 19px; }
+.fresh:hover { background: var(--soft); }
 main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 </style>

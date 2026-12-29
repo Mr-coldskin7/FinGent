@@ -23,6 +23,7 @@ from Risk.labels import TOOL_TITLES, agent_label
 from Risk.schemas import ConsultationStep, iso
 
 MAX_TEXT = 600
+_PHRASE_END = re.compile(r"[\s，。；！？]")
 
 _recorder: contextvars.ContextVar[Optional["Recorder"]] = contextvars.ContextVar(
     "fingent_transcript", default=None
@@ -71,13 +72,61 @@ class Recorder:
         if self._notify:
             self._notify(self.steps[-1])
 
+    @property
+    def watched(self) -> bool:
+        return self._notify is not None
+
+    def tell(self, kind: str, **fields: Any) -> None:
+        """Show a passing state to whoever is watching, without keeping it in the record."""
+        if self._notify:
+            t_ms = int((time.perf_counter() - self._t0) * 1000)
+            self._notify({"t_ms": t_ms, "kind": kind, **fields})
+
 
 class ToolRecorder(AsyncCallbackHandler):
-    """Tool start / end / error -> transcript steps."""
+    """Tool start / end / error -> transcript steps; model calls -> passing states."""
 
     def __init__(self, recorder: Recorder) -> None:
         self._rec = recorder
         self._open: dict[UUID, tuple[str, Optional[str], float]] = {}
+        self._pending: dict[UUID, str] = {}  # reasoning not shown yet, per model call
+        self.wants_tokens = recorder.watched
+
+    async def on_chat_model_start(
+        self, serialized: Any, messages: Any, *, run_id: UUID, **kwargs: Any
+    ) -> None:
+        self._rec.tell("model_start", agent=_agent.get())
+
+    async def on_llm_end(self, response: Any, *, run_id: UUID, **kwargs: Any) -> None:
+        for batch in response.generations:
+            message = getattr(batch[0], "message", None) if batch else None
+            if message is None:
+                continue
+            extra = getattr(message, "additional_kwargs", None) or {}
+            rest = self._pending.pop(run_id, None)
+            if rest is None:  # the call was not streamed
+                rest = str(extra.get("reasoning_content") or "")
+            if rest:
+                self._rec.tell("reasoning", agent=_agent.get(), text=rest + "\n\n")
+            # Without tool calls the text is the answer itself, which is reported separately.
+            if getattr(message, "tool_calls", None) and message.text.strip():
+                self._rec.tell("thought", agent=_agent.get(), text=message.text.strip())
+
+    async def on_llm_new_token(
+        self, token: str, *, chunk: Any = None, run_id: UUID, **kwargs: Any
+    ) -> None:
+        extra = getattr(getattr(chunk, "message", None), "additional_kwargs", None)
+        text = (extra or {}).get("reasoning_content")
+        if not text:
+            return
+        text = self._pending.get(run_id, "") + text
+        # Send whole phrases only: a key or path cut in half could slip past the filter.
+        cut = max((m.end() for m in _PHRASE_END.finditer(text)), default=0)
+        if cut < 24:
+            cut = 0
+        if cut:
+            self._rec.tell("reasoning", agent=_agent.get(), text=text[:cut])
+        self._pending[run_id] = text[cut:]
 
     async def on_tool_start(
         self, serialized: Any, input_str: str, *, run_id: UUID, **kwargs: Any
@@ -132,10 +181,20 @@ def agent_scope(name: str) -> Iterator[None]:
         _agent.reset(token)
 
 
+def current_agent() -> Optional[str]:
+    return _agent.get()
+
+
 def elapsed_s() -> float:
     """Seconds since the current run started; 0 when nothing is being recorded."""
     rec = _recorder.get()
     return time.perf_counter() - rec._t0 if rec else 0.0
+
+
+def tell(kind: str, **fields: Any) -> None:
+    rec = _recorder.get()
+    if rec is not None:
+        rec.tell(kind, **{"agent": _agent.get(), **fields})
 
 
 def record(kind: str, **fields: Any) -> None:
@@ -150,6 +209,11 @@ _PRIVATE = re.compile(
 )
 _CITE = re.compile(r"\[(E\d{1,5})\]")
 _INTERNAL_TOOLS = {"read_file", "write_file", "edit_file", "ls", "grep", "glob", "task"}
+
+
+def redact(text: str) -> str:
+    """Hide local paths and keys, keep the layout."""
+    return _PRIVATE.sub("[已隐去]", text)
 
 
 def _clean(text: Any, limit: int = 300) -> str:

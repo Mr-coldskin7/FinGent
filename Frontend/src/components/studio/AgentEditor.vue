@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** 新建或编辑一个角色。内置角色在这里改名称和头像；想改分析方式，复制成新角色，或直接改它的 SKILL.md。 */
+import { tx } from '../../utils/i18n';
 import { computed, onMounted, ref } from 'vue';
 import { agentColor, agentLabel } from '../../utils/agents';
 import { call, type AgentSpec } from '../../utils/studio';
@@ -14,7 +15,7 @@ const emit = defineEmits<{ saved: [name: string]; deleted: [name: string]; close
 
 const blank = (): AgentSpec => ({
   display_name: '', color: '#60a5fa', avatar: defaultBot(String(Math.random())), description: '', tools: [], default_vote: false,
-  instructions: '## 身份\n你是……\n\n## 分析步骤\n1. 先用工具取得真实数据\n2. ……\n\n## 判断标准\n- 什么情况看多：\n- 什么情况看空：',
+  instructions: tx('## 身份\n你是……\n\n## 分析步骤\n1. 先用工具取得真实数据\n2. ……\n\n## 判断标准\n- 什么情况看多：\n- 什么情况看空：'),
 });
 
 const id = ref(props.name);
@@ -77,7 +78,7 @@ function duplicate() {
   custom.value = true;
   form.value = {
     ...form.value,
-    display_name: `${form.value.display_name}副本`.slice(0, 20),
+    display_name: tx('{0}副本', form.value.display_name).slice(0, 20),
     description: form.value.description.slice(0, 300),
     default_vote: false,
   };
@@ -93,50 +94,50 @@ const upload = (e: Event) =>
 </script>
 
 <template>
-  <form class="editor" aria-label="编辑角色" @submit.prevent="save">
+  <form class="editor" :aria-label="tx('编辑角色')" @submit.prevent="save">
     <div class="head">
       <AgentAvatar :avatar="form.avatar" :size="96" follow />
-      <h2>{{ id ? form.display_name : '新建角色' }}</h2>
-      <button type="button" class="icon-btn" aria-label="关闭" @click="emit('close')"><svg class="glyph" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      <h2>{{ id ? form.display_name : tx('新建角色') }}</h2>
+      <button type="button" class="icon-btn" :aria-label="tx('关闭')" @click="emit('close')"><svg class="glyph" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
     </div>
 
-    <label>名称<input v-model="form.display_name" class="field" maxlength="20" required /></label>
+    <label>{{ tx('名称') }}<input v-model="form.display_name" class="field" maxlength="20" required /></label>
 
     <fieldset>
-      <legend>头像</legend>
+      <legend>{{ tx('头像') }}</legend>
       <div class="bots">
         <button
           v-for="(s, i) in SHAPES" :key="s.name" type="button" :class="{ on: look?.shape === i }"
-          :aria-label="`使用头像：${s.name}`" :title="s.name" @click="form.avatar = botValue({ shape: i, gaze })"
+          :aria-label="tx('使用头像：{0}', s.name)" :title="s.name" @click="form.avatar = botValue({ shape: i, gaze })"
         ><AgentAvatar :avatar="botValue({ shape: i, gaze })" :size="48" /></button>
       </div>
       <div class="flex">
-        <button v-if="look" type="button" class="btn slim" @click="form.avatar = botValue({ ...look, gaze: (gaze + 1) % GAZES.length })">换个神态</button>
-        <button type="button" class="btn slim" @click="file?.click()">上传图片</button>
+        <button v-if="look" type="button" class="btn slim" @click="form.avatar = botValue({ ...look, gaze: (gaze + 1) % GAZES.length })">{{ tx('换个神态') }}</button>
+        <button type="button" class="btn slim" @click="file?.click()">{{ tx('上传图片') }}</button>
         <input ref="file" type="file" hidden accept="image/png,image/jpeg,image/webp" @change="upload" />
       </div>
     </fieldset>
 
     <template v-if="full">
-      <label>一句话说明<input v-model="form.description" class="field" maxlength="300" required placeholder="擅长什么，什么时候该用" /></label>
-      <label>工作方式<textarea v-model="form.instructions" class="field" rows="11" maxlength="20000" required /></label>
-      <p class="small mute">投票格式会自动加上，不用写。</p>
+      <label>{{ tx('一句话说明') }}<input v-model="form.description" class="field" maxlength="300" required :placeholder="tx('擅长什么，什么时候该用')" /></label>
+      <label>{{ tx('工作方式') }}<textarea v-model="form.instructions" class="field" rows="11" maxlength="20000" required /></label>
+      <p class="small mute">{{ tx('投票格式会自动加上，不用写。') }}</p>
       <fieldset>
-        <legend>可用工具，{{ form.tools.length ? `已选 ${form.tools.length} 个` : '不选表示全部可用' }}</legend>
+        <legend>{{ tx('可用工具，{0}', form.tools.length ? tx('已选 {0} 个', form.tools.length) : tx('不选表示全部可用')) }}</legend>
         <div class="tools">
           <label v-for="t in tools" :key="t.name" class="tick" :title="t.description"><input v-model="form.tools" type="checkbox" :value="t.name" />{{ t.name }}</label>
         </div>
       </fieldset>
-      <label class="tick"><input v-model="form.default_vote" type="checkbox" />自动模式也可以选用</label>
+      <label class="tick"><input v-model="form.default_vote" type="checkbox" />{{ tx('自动模式也可以选用') }}</label>
     </template>
-    <p v-else class="small mute">这是内置角色。想要不同的分析方式，建议复制成新角色再改。</p>
+    <p v-else class="small mute">{{ tx('这是内置角色。想要不同的分析方式，建议复制成新角色再改。') }}</p>
 
     <p v-if="error" class="fault" role="alert">{{ error }}</p>
     <div class="flex">
-      <button type="submit" class="btn main" :disabled="busy">保存</button>
-      <button v-if="id" type="button" class="btn" :disabled="busy" @click="duplicate">复制成新角色</button>
-      <button v-if="id && custom && !confirming" type="button" class="quiet push" :disabled="busy" @click="confirming = true">删除</button>
-      <button v-if="confirming" type="button" class="btn push" :disabled="busy" @click="remove">确认删除</button>
+      <button type="submit" class="btn main" :disabled="busy">{{ tx('保存') }}</button>
+      <button v-if="id" type="button" class="btn" :disabled="busy" @click="duplicate">{{ tx('复制成新角色') }}</button>
+      <button v-if="id && custom && !confirming" type="button" class="quiet push" :disabled="busy" @click="confirming = true">{{ tx('删除') }}</button>
+      <button v-if="confirming" type="button" class="btn push" :disabled="busy" @click="remove">{{ tx('确认删除') }}</button>
     </div>
     <SkillFile v-if="id && !custom" :name="id" />
   </form>
