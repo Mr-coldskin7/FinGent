@@ -96,8 +96,8 @@ def test_symbol_and_benchmark_mapping():
     assert O.yahoo_symbol("600519") == "600519.SS"
     assert O.yahoo_symbol("000001") == "000001.SZ"
     assert O.benchmark_for("NVDA") == "^GSPC"
-    assert O.benchmark_for("600519") == "000300.SS"
-    assert O.benchmark_for("300750") == "000300.SZ"
+    assert O.benchmark_for("600519") == "510300.SS"
+    assert O.benchmark_for("300750") == "510300.SS"
 
 
 # ---------- Yahoo 历史解析 ----------

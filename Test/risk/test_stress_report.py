@@ -134,3 +134,18 @@ async def test_report_renders_every_section():
     for heading in ("分级依据", "受影响持仓", "压力测试", "建议动作", "需人工确认"):
         assert f"## {heading}" in text
     assert "- [ ] " in text and "不构成投资建议" in text
+
+
+async def test_missing_benchmark_is_reported_not_shown_as_zero_loss():
+    async def no_index(symbol, start, end, timeout=15.0):
+        return [] if symbol.startswith("^") else await fake_fetch(symbol, start, end)
+
+    stress = await run_stress([PF], "AAA", no_index, NOW)
+    event = MarketEvent(event_id="e", symbol="AAA")
+    votes = {"risk-manager": {"vote": "HOLD", "confidence": 0.8, "reason": "r"}}
+    alert = assess(votes, "HOLD", "AAA", event, [PF], stress=stress, now=NOW)
+    asked = next(i for i in alert.human_confirm_items if "压力情景缺少行情" in i.text)
+    assert "^GSPC" in asked.text
+    dump = alert.model_dump(mode="json")
+    report = render_report({"risk_alert": dump, "event": event.model_dump(mode="json")})
+    assert "数据不足" in report

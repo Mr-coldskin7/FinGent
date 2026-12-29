@@ -92,4 +92,4 @@ async def test_deterministic_and_cached_but_failures_are_retried():
     first = len(fetch.calls)
     b = await screen(ScreenCriteria(), fetch, NOW)
     assert a == b
-    assert fetch.calls[first:] == ["NVDA"]
+    assert set(fetch.calls[first:]) == {"NVDA"}

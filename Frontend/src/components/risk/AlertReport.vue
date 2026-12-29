@@ -55,7 +55,7 @@ async function decide(action: 'confirm' | 'ignore') {
       <p v-if="!alert.affected_holdings.length" class="dim">当前样例组合没有直接或间接持有。</p>
       <p v-for="h in alert.affected_holdings" :key="h.portfolio_id + h.symbol"><b>{{ h.portfolio_name || h.portfolio_id }}</b> {{ h.relation === 'direct' ? '直接持有' : '间接关联' }} {{ h.symbol }}（{{ (h.weight * 100).toFixed(0) }}%）
         <small>{{ h.impact_note }}</small></p>
-      <p v-for="s in alert.stress_tests" :key="s.portfolio_name + s.scenario" class="stress"><span>{{ s.portfolio_name }}：{{ s.scenario }}</span><b>{{ (s.portfolio_impact_pct * 100).toFixed(1) }}%</b></p>
+      <p v-for="s in alert.stress_tests" :key="s.portfolio_name + s.scenario" class="stress"><span>{{ s.portfolio_name }}：{{ s.scenario }}<small v-if="s.impacts.length && s.not_counted.length">（未计入 {{ s.not_counted.join('、') }}）</small></span><b>{{ s.impacts.length ? `${(s.portfolio_impact_pct * 100).toFixed(1)}%` : '数据不足' }}</b></p>
     </section>
 
     <section v-if="alert.action_recommendations.length"><h3>建议动作</h3><ul><li v-for="a in alert.action_recommendations" :key="a">{{ a }}</li></ul></section>

@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from Live.collect import bars_to_frame, collect, drop_unfinished
 
@@ -44,3 +44,22 @@ async def test_failed_symbol_reported():
         fetch,
     )
     assert failed == ["BAD", "BOOM"] and list(frames) == ["AAA", "CCC"]
+
+
+async def test_one_dropped_request_is_retried(monkeypatch):
+    import Live.collect as mod
+
+    monkeypatch.setattr(mod, "_RETRY_WAIT_S", 0)
+    seen: list[str] = []
+
+    async def flaky(symbol, _start, end, _timeout=15.0):
+        seen.append(symbol)
+        if symbol == "GONE" or seen.count(symbol) == 1:
+            return []
+        day = end - timedelta(days=5)
+        return [dict(date=day, open=1, high=1, low=1, close=1, volume=1)]
+
+    now = datetime(2026, 12, 30, 12, tzinfo=timezone.utc)
+    frames, failed = await collect(["AAA", "GONE"], now, 30, flaky)
+    assert list(frames) == ["AAA"] and failed == ["GONE"]
+    assert seen.count("GONE") == 2

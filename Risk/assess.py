@@ -374,6 +374,13 @@ def confirm_items(
             "压力测试未完成，是否人工测算？",
             "行情数据不可用或超时",
         )
+    elif empty := [s.scenario for s in stress if not s.impacts]:
+        ask(
+            "STRESS_UNAVAILABLE",
+            "missing_data",
+            "部分压力情景缺少行情，是否人工测算？",
+            "；".join(dict.fromkeys(empty)),
+        )
     return items
 
 

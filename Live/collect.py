@@ -17,6 +17,7 @@ ET = ZoneInfo("America/New_York")
 SESSION_FINAL = time(16, 15)  # 美东 16:15 之前，当日 bar 视为未完成
 COLUMNS = ["open", "high", "low", "close", "volume"]
 _CONCURRENCY = 4
+_RETRY_WAIT_S = 0.5
 
 
 def bars_to_frame(bars: list[dict]) -> pd.DataFrame:
@@ -48,10 +49,16 @@ async def collect(
 
     async def one(sym: str) -> pd.DataFrame | None:
         async with sem:
-            try:
-                bars = await fetch(sym, start, end)
-            except Exception:
-                return None
+            bars = None
+            for attempt in range(2):  # Yahoo drops the odd request; one retry fixes it
+                if attempt:
+                    await asyncio.sleep(_RETRY_WAIT_S)
+                try:
+                    bars = await fetch(sym, start, end)
+                except Exception:
+                    bars = None
+                if bars:
+                    break
         if not bars:
             return None
         df = drop_unfinished(bars_to_frame(bars), now_utc)
