@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -42,6 +43,7 @@ from LLM.agentic.schemas import (
 )
 from LLM.agentic.skill_store import SkillStoreError, save_skill, validate_name
 from LLM.agentic.subagents import DEFAULT_TIMEOUT_S, adhoc_subagent, subagent_from_skill
+from LLM.agentic.timing import label as timing_label
 from LLM.agentic.tools import (
     DEFAULT_TOOL_NAMES,
     ToolAdapterError,
@@ -52,6 +54,15 @@ from LLM.voting import vote_thresholds, weighted_vote
 
 FILINGS_TOOL_NAME = "search_filings"
 MAX_REASON_CHARS = 1500
+
+# Time budget (see OrchestratorDeps.deadline):
+# - FINALIZE_RESERVE_S: kept back for the orchestrator to write its conclusion after the DAG;
+# - MIN_DISPATCH_S: a further task graph (retry / follow-up) needs at least this much left;
+# - MIN_TASK_S: below this a task is not started at all.
+FINALIZE_RESERVE_S = 25.0
+MIN_DISPATCH_S = 90.0
+MIN_TASK_S = 5.0
+PARTIAL_EVIDENCE_CHARS = 1500
 
 
 def _noop(_event: dict) -> None:
@@ -81,6 +92,9 @@ class OrchestratorDeps:
     max_graphs: int = 3
     max_created: int = 5
     task_timeout_s: Optional[float] = DEFAULT_TIMEOUT_S
+    deadline: Optional[float] = (
+        None  # time.perf_counter() value; None = no run-level budget
+    )
 
     # ── 运行中累积 ──
     roster: Dict[str, SubAgent] = field(default_factory=dict)
@@ -90,6 +104,21 @@ class OrchestratorDeps:
     weights: Dict[str, float] = field(default_factory=dict)
     reference: Optional[Dict[str, Any]] = None
     created_agents: List[Dict[str, Any]] = field(default_factory=list)
+
+
+def remaining_s(deps: OrchestratorDeps) -> Optional[float]:
+    """Seconds left in the run budget (None = unbounded)."""
+    return None if deps.deadline is None else deps.deadline - time.perf_counter()
+
+
+def task_timeout(deps: OrchestratorDeps, sub: Optional[SubAgent]) -> Optional[float]:
+    """Per-task timeout clamped to the run budget, keeping FINALIZE_RESERVE_S for the summary."""
+    base = (sub.timeout_seconds if sub else None) or deps.task_timeout_s
+    left = remaining_s(deps)
+    if left is None:
+        return base
+    budget = left - FINALIZE_RESERVE_S
+    return budget if base is None else min(base, budget)
 
 
 # ───────────────────────── 角色解析 ─────────────────────────
@@ -255,10 +284,61 @@ async def build_task_prompt(
     return "\n\n".join(parts)
 
 
+def partial_evidence(messages: List[Any], limit: int = PARTIAL_EVIDENCE_CHARS) -> str:
+    """Tool results a sub-agent already fetched before it was cut off (for a timed-out task)."""
+    lines: List[str] = []
+    used = 0
+    for msg in messages:
+        if not isinstance(msg, ModelRequest):
+            continue
+        for part in msg.parts:
+            if not isinstance(part, ToolReturnPart) or part.tool_name.startswith(
+                "final_result"
+            ):
+                continue
+            line = f"- {part.tool_name}: {_short(' '.join(str(part.content).split()), 300)}"
+            if used + len(line) > limit:
+                return "\n".join(lines + ["- ...（其余已截断）"])
+            lines.append(line)
+            used += len(line)
+    return "\n".join(lines)
+
+
+async def _run_subagent(
+    ctx: RunContext[OrchestratorDeps],
+    sub: SubAgent,
+    prompt: str,
+    timeout: Optional[float],
+    seen: List[Any],
+) -> Any:
+    """Run a sub-agent via iter() so the messages so far survive a timeout (`seen` gets the run)."""
+
+    async def _go() -> Any:
+        async with sub.agent.iter(
+            prompt,
+            usage=ctx.usage,
+            usage_limits=sub.usage_limits,
+            capabilities=ctx.deps.run_capabilities or None,
+        ) as run:
+            seen.append(run)
+            async for _node in run:
+                pass
+        return run.result
+
+    return await (asyncio.wait_for(_go(), timeout) if timeout else _go())
+
+
 async def execute_task(
     ctx: RunContext[OrchestratorDeps], task: TaskSpec, upstream: Dict[str, TaskResult]
 ) -> Dict[str, Any]:
     """跑一个子 agent 任务。从不抛异常：失败一律折叠成带 error 标记的 HOLD 结果。"""
+    with timing_label(task.agent, task.id):
+        return await _execute_task(ctx, task, upstream)
+
+
+async def _execute_task(
+    ctx: RunContext[OrchestratorDeps], task: TaskSpec, upstream: Dict[str, TaskResult]
+) -> Dict[str, Any]:
     deps = ctx.deps
     name = task.agent
     symbol = (task.symbol or "").strip() or UNKNOWN_STOCK
@@ -276,25 +356,36 @@ async def execute_task(
             tel.ATTR_THREAD_ID: deps.thread_id,
         },
     ) as span:
+        seen: List[Any] = []
+        timeout: Optional[float] = None
         try:
             if sub is None:
                 raise RuntimeError(f"{name} 未初始化")
+            timeout = task_timeout(deps, sub)
+            if timeout is not None and timeout < MIN_TASK_S:
+                raise TimeoutError("本次运行的时间预算已用完，未启动")
             prompt = await build_task_prompt(deps, task, symbol, upstream)
-            run = sub.agent.run(
-                prompt,
-                usage=ctx.usage,
-                usage_limits=sub.usage_limits,
-                capabilities=deps.run_capabilities or None,
-            )
-            timeout = sub.timeout_seconds or deps.task_timeout_s
-            result = await (asyncio.wait_for(run, timeout) if timeout else run)
+            result = await _run_subagent(ctx, sub, prompt, timeout, seen)
         except Exception as e:
-            detail = "超时" if isinstance(e, asyncio.TimeoutError) else str(e)[:80]
+            if isinstance(
+                e, asyncio.TimeoutError
+            ):  # TimeoutError is its alias on 3.11+
+                detail = str(e) or (f"超时（{timeout:.0f}s）" if timeout else "超时")
+            else:
+                detail = str(e)[:80]
             print(f"│  ❌ {name} 分析失败，已兜底为观望: {detail}")
-            parsed = hold_fallback(
-                symbol, name, f"{name} 分析暂时不可用（{detail}），暂持观望。"
-            )
+            messages = seen[0].all_messages() if seen else []
+            evidence = partial_evidence(messages)
+            reason = f"{name} 分析暂时不可用（{detail}），暂持观望。"
+            if evidence:
+                reason += (
+                    f"\n超时前已取得的数据（未经该角色分析，仅供参考）：\n{evidence}"
+                )
+            parsed = hold_fallback(symbol, name, reason)
             parsed["task_id"] = task.id
+            if evidence:
+                parsed["partial_evidence"] = evidence
+                parsed["tool_chain"] = extract_tool_chain(messages)
             tel.set_attrs(span, **{tel.ATTR_VOTE: "HOLD", tel.ATTR_DEGRADED: True})
             deps.emit(
                 {
@@ -503,6 +594,16 @@ async def run_task_graph(
         return {
             "error": f"本次运行已执行 {deps.max_graphs} 张任务图，不能再派发。请基于已有报告直接给出最终结论。"
         }
+    left = remaining_s(deps)
+    if deps.plans and left is not None and left < FINALIZE_RESERVE_S + MIN_DISPATCH_S:
+        deps.emit({"stage": "budget_exhausted", "remaining_s": round(left, 1)})
+        return {
+            "error": (
+                f"本次运行剩余时间约 {max(0, left):.0f}s，不足以再派发任务。"
+                "请基于已有报告直接给出最终结论；未完成的角色在 answer 里说明，结论标注为部分结果。"
+            ),
+            "remaining_s": round(max(0.0, left), 1),
+        }
     try:
         layers = topo_layers(tasks, deps.max_tasks)
     except DagError as e:
@@ -591,17 +692,26 @@ async def run_task_graph(
                 "confidence": r.get("confidence"),
                 "reason": _short(r.get("reason", ""), MAX_REASON_CHARS),
                 "degraded": degraded,
+                **(
+                    {"partial_evidence": r["partial_evidence"]}
+                    if r.get("partial_evidence")
+                    else {}
+                ),
             }
         )
 
     if len(deps.agent_results) > 1:
         deps.emit({"stage": "voting"})
     reference = await compute_reference(deps)
-    return {
+    out: Dict[str, Any] = {
         "reports": reports,
         "reference_vote": reference,
         "note": "reference_vote 是确定性加权投票的参考值；degraded=true 的报告是失败兜底，不代表真实观点。",
     }
+    left = remaining_s(deps)
+    if left is not None:
+        out["remaining_s"] = round(max(0.0, left), 1)
+    return out
 
 
 # ───────────────────────── Capability ─────────────────────────

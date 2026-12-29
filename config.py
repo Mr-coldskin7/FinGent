@@ -106,6 +106,12 @@ class Settings(BaseSettings):
     # 靠谱的重要依据。代价是慢——实测一次多 agent 分析约 2/3 的输出 token 是推理，耗时约翻倍；
     # 只想要速度（如演示）时可设为 false。关闭目前只对 deepseek 系列模型生效。
     agentic_thinking: bool = Field(default=True, alias="FINGENT_AGENTIC_THINKING")
+    # agentic: run-level time budget in seconds. Sub-agent timeouts are clamped to what is left
+    # and no re-dispatch happens when it runs low. Keep it below the callers' hard timeout
+    # (api_server / Eval use 300s) so the run can still return a partial conclusion.
+    agentic_time_budget_s: float = Field(
+        default=270.0, alias="FINGENT_AGENTIC_TIME_BUDGET_S"
+    )
 
     # ── 服务器 ───────────────────────────────────────────────────────
     api_host: str = Field(default="127.0.0.1", alias="API_HOST")

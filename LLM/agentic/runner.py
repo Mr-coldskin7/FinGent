@@ -29,6 +29,7 @@ from LLM.agentic.capability import (
 )
 from LLM.agentic.schemas import FinalReport
 from LLM.agentic.store import InMemoryMessageStore, MessageStore
+from LLM.agentic.timing import Timing, TimingSink, bind_sink
 from LLM.agentic.tools import tools_for
 from RAG.point_in_time import as_of_from_input, bind_as_of, reset_as_of
 
@@ -53,7 +54,8 @@ ORCHESTRATOR_INSTRUCTIONS = """你是 FinGent 的主分析师（orchestrator）�
 ## 约束
 - 不要编造数据或股价；你的结论只能基于子 agent 的报告。
 - reference_vote 是确定性加权投票的参考值；你的结论与它不同时，在 answer 里说明理由。
-- degraded=true 的报告是失败兜底，不代表真实观点，不要据此下结论。
+- degraded=true 的报告是失败兜底，不代表真实观点，不要据此下结论；带 partial_evidence 的是超时前已取得的原始数据，可作参考但要注明。
+- run_task_graph 的结果里 remaining_s 是本次运行剩余的秒数。重新派发（如重试失败的角色）前先看它：剩余不足约 2 分钟就不要再派发，直接基于已有报告汇总，并说明哪些角色未完成。
 - 用用户的语言回答。"""
 
 
@@ -100,6 +102,7 @@ class AgenticRunner:
         persist_skills: Optional[bool] = None,
         max_concurrency: Optional[int] = None,
         request_limit: int = 60,
+        time_budget_s: Optional[float] = None,
     ):
         self.model = model
         self.subagent_model = subagent_model or model
@@ -116,12 +119,18 @@ class AgenticRunner:
             getattr(config, "agentic_max_concurrency", 4)
         )
         self.request_limit = request_limit
+        budget = (
+            time_budget_s
+            if time_budget_s is not None
+            else getattr(config, "agentic_time_budget_s", None)
+        )
+        self.time_budget_s: Optional[float] = float(budget) if budget else None
 
         # 可观测性：显式 provider（测试）> 进程级 setup_telemetry()；都没有则不埋点
         self.tracer_provider = tracer_provider or tel.setup_telemetry("agentic")
-        self.run_capabilities: List[Any] = []
+        self.run_capabilities: List[Any] = [Timing()]
         if self.tracer_provider is not None:
-            self.run_capabilities = [
+            self.run_capabilities += [
                 Instrumentation(
                     settings=InstrumentationSettings(
                         tracer_provider=self.tracer_provider,
@@ -190,7 +199,7 @@ class AgenticRunner:
 
     # ───────────────────────── 实现 ─────────────────────────
     def _make_deps(
-        self, user_input, thread_id, user_id, agents, emit
+        self, user_input, thread_id, user_id, agents, emit, deadline=None
     ) -> OrchestratorDeps:
         return OrchestratorDeps(
             user_input=user_input,
@@ -206,6 +215,7 @@ class AgenticRunner:
             skills_dir=self.skills_dir,
             persist_skills=self.persist_skills,
             max_concurrency=self.max_concurrency,
+            deadline=deadline,
         )
 
     async def _run_impl(
@@ -213,7 +223,9 @@ class AgenticRunner:
     ) -> dict:
         print(f"\n{'=' * 60}\n🚀 [agentic] 开始运行 | 输入: '{user_input}'\n{'=' * 60}")
         emit({"stage": "preprocess"})
-        deps = self._make_deps(user_input, thread_id, user_id, agents, emit)
+        sink = TimingSink()
+        deadline = sink.t0 + self.time_budget_s if self.time_budget_s else None
+        deps = self._make_deps(user_input, thread_id, user_id, agents, emit, deadline)
         base = {
             "input": user_input,
             "thread_id": thread_id,
@@ -228,15 +240,23 @@ class AgenticRunner:
         orchestrator_error: Optional[str] = None
         try:
             history = await self.store.load(thread_id, scope=user_id)
-            run_result = await self.agent.run(
-                user_input,
-                deps=deps,
-                message_history=history or None,
-                conversation_id=thread_id,
-                usage_limits=UsageLimits(request_limit=self.request_limit),
-                capabilities=self.run_capabilities or None,
-                metadata={"thread_id": thread_id, "user_id": user_id},
-            )
+            with bind_sink(sink):
+                run = self.agent.run(
+                    user_input,
+                    deps=deps,
+                    message_history=history or None,
+                    conversation_id=thread_id,
+                    usage_limits=UsageLimits(request_limit=self.request_limit),
+                    capabilities=self.run_capabilities or None,
+                    metadata={"thread_id": thread_id, "user_id": user_id},
+                )
+                # Hard stop at the budget: whatever sub-agent reports exist are still
+                # assembled below (falling back to the weighted vote).
+                run_result = await (
+                    asyncio.wait_for(run, self.time_budget_s)
+                    if self.time_budget_s
+                    else run
+                )
             report = run_result.output
             thinking = extract_thinking(run_result.new_messages())
             u = run_result.usage
@@ -252,6 +272,11 @@ class AgenticRunner:
                 )
             except Exception as e:
                 print(f"│  ⚠️ 会话持久化失败: {e}")
+        except asyncio.TimeoutError:
+            orchestrator_error = (
+                f"timeout: 超出本次运行的时间预算（{self.time_budget_s:.0f}s）"
+            )
+            print(f"\n❌ [agentic] {orchestrator_error}")
         except Exception as e:
             traceback.print_exc()
             orchestrator_error = f"{type(e).__name__}: {str(e)[:200]}"
@@ -267,10 +292,12 @@ class AgenticRunner:
                 "agent_results": None,
                 "final_decision": None,
                 "error": orchestrator_error,
+                "timings": sink.records,
             }
 
         result = await self._assemble(base, deps, report, emit, orchestrator_error)
         result["usage"] = usage
+        result["timings"] = sink.records
         result["orchestrator_thinking"] = (
             thinking  # 主 agent 的推理过程（规划 / 汇总各一段）
         )

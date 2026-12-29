@@ -291,6 +291,11 @@ async def run_once(
             json.dumps({"run_id": run_id, "type": "event", **e}, ensure_ascii=False)
             + "\n"
         )
+    for tm in (result or {}).get("timings") or []:
+        trace_fp.write(
+            json.dumps({"run_id": run_id, "type": "timing", **tm}, ensure_ascii=False)
+            + "\n"
+        )
     trace_fp.write(
         json.dumps(
             {"run_id": run_id, "type": "end", **record}, ensure_ascii=False, default=str
@@ -313,6 +318,7 @@ def engine_extra(result: Dict[str, Any]) -> Dict[str, Any]:
         depth[key] = 1 + max(deps) if deps else 1
     usage = result.get("usage") or {}
     reference = fd.get("reference_vote") or {}
+    timings = result.get("timings")
     return {
         "engine": result.get("engine", "langgraph"),
         "decision_source": fd.get("source"),
@@ -326,7 +332,14 @@ def engine_extra(result: Dict[str, Any]) -> Dict[str, Any]:
         "llm_requests": usage.get("requests"),
         "input_tokens": usage.get("input_tokens"),
         "output_tokens": usage.get("output_tokens"),
+        "timing": _timing_summary(timings) if timings else None,
     }
+
+
+def _timing_summary(records: List[Dict[str, Any]]) -> Dict[str, Any]:
+    from LLM.agentic.timing import summarize
+
+    return summarize(records)
 
 
 def _agent_summary(agent_results: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
