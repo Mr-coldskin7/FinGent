@@ -22,6 +22,7 @@ from Data.providers.adapters import (
     adapt_cn_prices,
     adapt_cn_financial,
 )
+from RAG.point_in_time import active_guard
 
 
 class InfoService:
@@ -87,6 +88,11 @@ class InfoService:
         Returns:
             UnifiedStockData: 统一格式的股票数据
         """
+        # Agent backtest: the bound guard serves point-in-time data, never live data or the cache.
+        guard = active_guard()
+        if guard is not None:
+            return await guard.service_fetch(identifier, data_types)
+
         # 1. 解析市场类型和标准化代码
         market, symbol = self._resolve(identifier)
 

@@ -4,6 +4,7 @@ FinGent 统一配置管理
 支持运行时动态切换模型配置（ModelConfig）。
 """
 
+from datetime import date
 from typing import Optional
 from dataclasses import dataclass, asdict
 from pydantic_settings import BaseSettings
@@ -192,3 +193,32 @@ def reset_model_config() -> ModelConfig:
     global _runtime_model_config
     _runtime_model_config = None
     return get_model_config()
+
+
+# ── 回测 v2 ───────────────────────────────────────────────────────────
+class BacktestSettings(BaseSettings):
+    """Settings of Trade/ that the global Settings above does not cover."""
+
+    # Model name -> last day its training data may cover (YYYY-MM-DD), as JSON, e.g.
+    # {"some-model": "2025-06-30"}. A model that is not listed counts as contaminated everywhere.
+    model_cutoffs: dict[str, date] = Field(
+        default_factory=dict, alias="BACKTEST_MODEL_CUTOFFS"
+    )
+    # One JSON file per agent decision; .cache/ is git-ignored.
+    cache_dir: str = Field(default=".cache/backtest", alias="BACKTEST_CACHE_DIR")
+    # Hard cap on model calls per agent backtest: default, and the most a request may ask for.
+    max_model_calls: int = Field(default=800, alias="BACKTEST_MAX_MODEL_CALLS")
+    max_model_calls_limit: int = Field(
+        default=5000, alias="BACKTEST_MAX_MODEL_CALLS_LIMIT"
+    )
+
+    model_config = {
+        "env_file": ".env",
+        "env_file_encoding": "utf-8",
+        "extra": "ignore",
+        "populate_by_name": True,
+    }
+
+
+def get_backtest_settings() -> BacktestSettings:
+    return BacktestSettings()

@@ -1,436 +1,640 @@
+"""Backtest entry point for the API and the CLI: one config, two modes, one engine."""
+
 from __future__ import annotations
 
 import json
+import math
 import os
-from dataclasses import asdict
-from typing import Any, Dict, Optional
-
-import pandas as pd
-
-from Trade.adapter import build_graph_input, extract_graph_signal
-from typing import List
-
-try:
-    import backtrader as bt  # pyright: ignore[reportMissingImports]  # 可选依赖组 backtest
-except ImportError as exc:
-    bt = None
-    _BACKTRADER_IMPORT_ERROR = exc
-else:
-    _BACKTRADER_IMPORT_ERROR = None
+from dataclasses import asdict, dataclass, field
+from datetime import date, timedelta
+from pathlib import Path
+from statistics import mean, stdev
+from typing import Any, Callable, Optional, Sequence
 
 
-def _require_backtrader() -> Any:
-    """返回 backtrader 模块；未安装时抛出带安装提示的 ImportError。"""
-    if bt is None:
-        raise ImportError(
-            "backtrader is required. Install it with: pip install backtrader"
-        ) from _BACKTRADER_IMPORT_ERROR
-    return bt
+from Data.providers.sec_facts import fetch_company_facts
+from Trade.agent_mode import (
+    CLEAN,
+    CONTAMINATED,
+    PERIOD_LABELS,
+    AgentPanel,
+    DecisionCache,
+    ModelCallMeter,
+    ModelFactory,
+    estimate_calls,
+    period_label,
+    resolve_roles,
+    vote_agreement,
+)
+from Trade.engine import (
+    MIN_RELIABLE_DAYS,
+    Cancelled,
+    Context,
+    EngineConfig,
+    RunResult,
+    buy_and_hold,
+    daily_returns,
+    deflated_sharpe,
+    run_engine,
+    sharpe_per_period,
+    summarize,
+)
+from Trade.market_data import (
+    ChartFetcher,
+    PriceHistory,
+    SymbolInfo,
+    load_history,
+    resolve_symbol,
+)
+from Trade.pit_guard import FactsLoader, bars_fingerprint
+from Trade.strategies import Strategy, create_strategy, parameter_grid
+
+MODES = ("strategy", "agent")
+SPLITS = ("none", "holdout", "walk_forward")
+CADENCE_DAYS = {"daily": 1, "weekly": 5, "monthly": 21, "annually": 252}
+MAX_REPEATS = 5
+MIN_TRADES = 20
+AUDIT_DIR = Path(__file__).resolve().parent
+
+Emit = Callable[[str, dict[str, Any]], None]
 
 
-async def load_price_dataframe(
-    symbol: str,
-    start: Optional[str] = None,
-    end: Optional[str] = None,
-    resample_freq: str = "daily",
-) -> pd.DataFrame:
-    """加载价格数据，支持指定日期范围（异步）。
+@dataclass
+class BacktestConfig:
+    symbol: str
+    start: date
+    end: Optional[date] = None
+    mode: str = "strategy"
+    engine: EngineConfig = field(default_factory=EngineConfig)
+    # strategy mode
+    strategy: str = "ma_cross"
+    params: dict[str, float] = field(default_factory=dict)
+    split: str = "none"
+    oos_start: Optional[date] = None
+    folds: int = 4
+    # agent mode
+    roles: Optional[list[str]] = None
+    repeats: int = 1
+    anonymize: bool = False
+    min_confidence: float = 0.0
+    temperature: float = 0.0
+    max_model_calls: int = 800
+    model_name: str = ""
+    model_cutoff: Optional[date] = None
+    cache_dir: str = ".cache/backtest"
 
-    为了避免缓存数据不完整的问题，当指定了日期范围时，
-    直接调用底层 API 获取数据而不是使用 InfoService 的缓存。
+    def __post_init__(self) -> None:
+        if self.mode not in MODES:
+            raise ValueError(f"未知回测模式: {self.mode}（可选: {', '.join(MODES)}）")
+        if self.split not in SPLITS:
+            raise ValueError(f"未知样本切分: {self.split}（可选: {', '.join(SPLITS)}）")
+        if self.end is not None and self.end <= self.start:
+            raise ValueError("结束日期必须晚于开始日期")
+        if not 1 <= self.repeats <= MAX_REPEATS:
+            raise ValueError(f"重复次数必须在 1 ~ {MAX_REPEATS} 之间")
+        if not 2 <= self.folds <= 10:
+            raise ValueError("滚动窗口数必须在 2 ~ 10 之间")
+        if self.min_confidence > 1:  # older clients send 0..100
+            self.min_confidence /= 100
+
+
+@dataclass
+class Sources:
+    """Everything that touches the outside world; tests replace it."""
+
+    fetch_chart: Optional[ChartFetcher] = None
+    fetch_facts: FactsLoader = fetch_company_facts
+    make_model: Optional[ModelFactory] = None
+
+
+@dataclass
+class _Run:
+    """Loaded data and callbacks shared by the steps of one backtest."""
+
+    config: BacktestConfig
+    info: SymbolInfo
+    history: PriceHistory
+    benchmark: PriceHistory
+    end: date
+    emit: Emit
+    cancelled: Callable[[], bool]
+    notices: list[dict[str, str]] = field(default_factory=list)
+
+    @property
+    def days(self) -> list[date]:
+        index = self.history.bars.index
+        return [d for d in index if self.config.start <= d <= self.end]
+
+    def notice(self, level: str, text: str) -> None:
+        self.notices.append({"level": level, "text": text})
+
+    async def simulate(
+        self,
+        decide: Callable[[Context], Any],
+        start: Optional[date] = None,
+        end: Optional[date] = None,
+        stream: bool = False,
+    ) -> RunResult:
+        on_day = (lambda d: self.emit("daily_update", d)) if stream else None
+        return await run_engine(
+            self.history,
+            self.benchmark,
+            decide,
+            start or self.config.start,
+            end or self.end,
+            self.config.engine,
+            self.info.market,
+            on_day,
+            self.cancelled,
+        )
+
+
+def _ignore(event: str, data: dict[str, Any]) -> None:
+    return None
+
+
+async def run_backtest(
+    config: BacktestConfig,
+    emit: Emit = _ignore,
+    cancelled: Callable[[], bool] = lambda: False,
+    sources: Optional[Sources] = None,
+) -> dict[str, Any]:
+    """Run one backtest. Emits `start`, `daily_update` and `progress`; returns the full result."""
+    sources = sources or Sources()
+    info = resolve_symbol(config.symbol)
+    history = await load_history(info.symbol, config.start, sources.fetch_chart)
+    benchmark = await load_history(
+        info.market.benchmark, config.start, sources.fetch_chart
+    )
+    last_bar = history.bars.index[-1]
+    end = min(config.end, last_bar) if config.end else last_bar
+    run = _Run(config, info, history, benchmark, end, emit, cancelled)
+    if len(run.days) < 2:
+        raise ValueError(f"{info.symbol} 在 {config.start} ~ {end} 内不足 2 个交易日")
+    if run.days[0] - config.start > timedelta(days=10):
+        run.notice("warning", f"行情从 {run.days[0]} 开始，晚于所选的开始日期。")
+
+    body = (
+        await _strategy_mode(run)
+        if config.mode == "strategy"
+        else await _agent_mode(run, sources)
+    )
+    return {**body, "notices": _common_notices(run) + run.notices}
+
+
+# ───────────────────────── strategy mode ─────────────────────────
+async def _strategy_mode(run: _Run) -> dict[str, Any]:
+    cfg = run.config
+    strategy = create_strategy(cfg.strategy, cfg.params)
+    run.emit("start", _start_payload(run, None))
+    if cfg.split == "walk_forward":
+        return await _walk_forward(run)
+
+    result = await run.simulate(strategy.decide, stream=True)
+    segments = []
+    if cfg.split == "holdout":
+        days = run.days
+        cut = cfg.oos_start or days[int(len(days) * 0.7)]
+        if not days[1] < cut <= days[-1]:
+            raise ValueError("样本外起始日必须落在回测区间内")
+        segments = [
+            ("in_sample", "样本内", None, cut - timedelta(days=1)),
+            ("out_of_sample", "样本外", cut, None),
+        ]
+        run.notice(
+            "info",
+            f"样本外从 {cut} 开始。只有在看结果之前就定好参数，样本外表现才有意义。",
+        )
+    out = await _report(run, result, segments)
+    out["strategy"] = {
+        "name": strategy.name,
+        "label": strategy.label,
+        "params": strategy.values,
+    }
+    return out
+
+
+async def _walk_forward(run: _Run) -> dict[str, Any]:
+    """Pick parameters on the past, trade the next window with them, repeat.
+
+    The dates are cut into folds+1 blocks. Fold k trains on blocks 0..k and trades block k+1, so
+    every reported day was traded with parameters chosen before it.
     """
-    from Data.providers import us_stock, zh_stock
-    from Data.providers.adapters import adapt_us_prices, adapt_cn_prices
-    from Data.service import InfoService  # 用于市场识别
+    cfg = run.config
+    grid = parameter_grid(cfg.strategy)
+    if len(grid) < 2:
+        raise ValueError(f"策略 {cfg.strategy} 没有可选参数，不适用滚动窗口检验")
+    days = run.days
+    size = len(days) // (cfg.folds + 1)
+    if size < 21:
+        raise ValueError("区间太短：滚动窗口每段至少需要 21 个交易日")
+    run.notice("info", "滚动窗口检验会自动选参数，不使用手动填写的参数。")
 
-    # 使用 InfoService 解析市场类型
-    service = InfoService()
-    market, normalized_symbol = service._resolve(symbol)
-
-    # 根据市场类型调用对应的底层 API，传入日期范围
-    if market == "US":
-        raw = await us_stock.get_historical_stock_price_by_symbol(
-            symbol=normalized_symbol,
-            startDate=start,
-            endDate=end,
-            resampleFreq=resample_freq,
-        )
-        price_data = adapt_us_prices(raw, normalized_symbol)
-    elif market == "CN":
-        # A股数据获取（假设 zh_stock 也有类似的日期参数支持）
-        df = await zh_stock.get_historical_stock_price_by_symbol(normalized_symbol)
-        price_data = adapt_cn_prices(df, normalized_symbol)
-    else:
-        raise ValueError(f"不支持的市场类型: {market}")
-
-    # 转换为 DataFrame
-    rows = []
-    for p in price_data:
-        rows.append(
+    schedule: list[tuple[date, Strategy]] = []
+    folds: list[dict[str, Any]] = []
+    deflated: Optional[float] = None
+    for k in range(cfg.folds):
+        train_end = days[size * (k + 1) - 1]
+        test_start = days[size * (k + 1)]
+        test_end = days[-1] if k == cfg.folds - 1 else days[size * (k + 2) - 1]
+        scored: list[tuple[float, Strategy, Any]] = []
+        for candidate in grid:
+            trial = await run.simulate(candidate.decide, end=train_end)
+            returns = daily_returns(trial.equity)
+            sharpe = sharpe_per_period(returns)
+            # Never traded: no Sharpe. Ranks as zero skill, not as an error.
+            scored.append((sharpe or 0.0, candidate, returns))
+        best_sharpe, best, best_returns = max(scored, key=lambda s: s[0])
+        deflated = deflated_sharpe(best_returns, [s[0] for s in scored])
+        schedule.append((test_start, best))
+        folds.append(
             {
-                "datetime": pd.to_datetime(str(p.date)).tz_localize(None),
-                "open": float(p.open),
-                "high": float(p.high),
-                "low": float(p.low),
-                "close": float(p.close),
-                "volume": float(p.volume),
-                "openinterest": 0.0,
+                "train": {"start": days[0].isoformat(), "end": train_end.isoformat()},
+                "test": {"start": test_start.isoformat(), "end": test_end.isoformat()},
+                "params": best.values,
+                "train_sharpe": best_sharpe * math.sqrt(252),
             }
         )
+        run.emit("progress", {"message": f"已完成第 {k + 1}/{cfg.folds} 段选参"})
 
-    df = pd.DataFrame(rows).dropna(subset=["datetime"]).sort_values("datetime")
-    if start:
-        df = df[df["datetime"] >= pd.to_datetime(start)]
-    if end:
-        df = df[df["datetime"] <= pd.to_datetime(end)]
-    if df.empty:
+    def decide(ctx: Context) -> Optional[float]:
+        current = [s for begin, s in schedule if begin <= ctx.day][-1]
+        return current.decide(ctx)
+
+    result = await run.simulate(decide, start=schedule[0][0], stream=True)
+    out = await _report(run, result, [])
+    for fold in folds:
+        part = summarize(
+            result,
+            result.equity,
+            date.fromisoformat(fold["test"]["start"]),
+            date.fromisoformat(fold["test"]["end"]),
+        )
+        fold["test_sharpe"] = part["sharpe"]
+        fold["test_return"] = part["total_return"]
+    out["strategy"] = {"name": cfg.strategy, "label": grid[0].label, "params": None}
+    out["walk_forward"] = {
+        "folds": folds,
+        "trials": len(grid),
+        "deflated_sharpe_in_sample": deflated,
+    }
+    if deflated is not None and deflated < 0.95:
+        run.notice(
+            "warning",
+            f"最后一段训练里最优参数的 Deflated Sharpe 为 {deflated:.2f}（低于 0.95）："
+            f"在 {len(grid)} 组参数里挑出的好成绩，可能只是运气。",
+        )
+    return out
+
+
+# ───────────────────────── agent mode ─────────────────────────
+def _default_model(config: BacktestConfig) -> ModelFactory:
+    def make(meter: ModelCallMeter) -> Any:
+        from config import get_model_config
+        from LLM.llm import create_chat_model
+
+        mc = get_model_config()
+        return create_chat_model(
+            api_key=mc.api_key,
+            base_url=mc.base_url,
+            model_name=mc.model_name,
+            temperature=config.temperature,
+            callbacks=[meter],
+        )
+
+    return make
+
+
+async def _agent_mode(run: _Run, sources: Sources) -> dict[str, Any]:
+    cfg = run.config
+    if cfg.split != "none":
+        raise ValueError("样本切分只用于代码策略；Agent 回测按模型知识截止日分段")
+    roles = resolve_roles(cfg.roles)
+    loaded = {run.info.symbol: run.history, run.benchmark.symbol: run.benchmark}
+
+    async def history_of(symbol: str) -> PriceHistory:
+        if symbol not in loaded:
+            loaded[symbol] = await load_history(symbol, cfg.start, sources.fetch_chart)
+        return loaded[symbol]
+
+    meter = ModelCallMeter(cfg.max_model_calls)
+    panel = AgentPanel(
+        symbol=run.info.symbol,
+        roles=roles,
+        model_name=cfg.model_name,
+        temperature=cfg.temperature,
+        make_model=sources.make_model or _default_model(cfg),
+        meter=meter,
+        cache=DecisionCache(cfg.cache_dir),
+        load_history=history_of,
+        load_facts=sources.fetch_facts,
+        anonymize=cfg.anonymize,
+        min_confidence=cfg.min_confidence,
+    )
+
+    # The last day never decides (nothing could fill), same rule as the engine.
+    dates = run.days[:-1][:: cfg.engine.decide_every]
+    cached = sum(
+        panel.cache.get(
+            panel.cache_key(d, bars_fingerprint(run.history.view(d)), repeat)
+        )
+        is not None
+        for d in dates
+        for repeat in range(cfg.repeats)
+    )
+    estimate = estimate_calls(dates, len(roles), cfg.repeats, cached)
+    estimate["limit"] = cfg.max_model_calls
+    run.emit("start", _start_payload(run, estimate))
+    if estimate["minimum_calls"] > cfg.max_model_calls:
         raise ValueError(
-            f"No price data for {symbol} in selected period (start={start}, end={end}). "
-            f"Available range: {df.index.min()} to {df.index.max()}"
-            if len(df) > 0
-            else f"No price data for {symbol} in selected period (start={start}, end={end})."
+            f"预计至少需要 {estimate['minimum_calls']} 次模型调用"
+            f"（{len(dates)} 个决策日 × {len(roles)} 个角色 × {cfg.repeats} 次），"
+            f"超过上限 {cfg.max_model_calls}。请缩短区间、降低决策频率，或提高上限。"
         )
 
-    df = df.set_index("datetime")
-    return df
+    results: list[RunResult] = []
+    for repeat in range(cfg.repeats):
+        if repeat:
+            run.emit("progress", {"message": f"重复运行 {repeat + 1}/{cfg.repeats}"})
 
+        async def decide(ctx: Context, repeat: int = repeat):
+            return await panel.decide(ctx, repeat)
 
-if bt is not None:
+        results.append(await run.simulate(decide, stream=repeat == 0))
 
-    class GraphSignalStrategy(bt.Strategy):  # type: ignore[misc]
-        params = (
-            ("graph", None),
-            ("symbol", "AAPL"),
-            ("min_confidence", 0.0),
-            ("rebalance_threshold", 0.02),
-            ("thread_prefix", "bt"),
-            ("printlog", True),
-            ("audit_path", None),
-        )
-
-        def __init__(self):
-            if self.p.graph is None:
-                raise ValueError("graph instance is required")
-            self.order = None
-            self.last_signal: Optional[Dict[str, Any]] = None
-            self.daily_states: List[Dict[str, Any]] = []  # 记录每日状态，用于流式返回
-            # 创建事件循环用于异步操作
-            import asyncio
-
-            self._loop = asyncio.new_event_loop()
-            asyncio.set_event_loop(self._loop)
-
-        def log(self, txt: str) -> None:
-            if self.p.printlog:
-                dt = self.datas[0].datetime.date(0).isoformat()
-                print(f"[{dt}] {txt}")
-
-        def notify_order(self, order):
-            if order.status in [order.Submitted, order.Accepted]:
-                return
-            if order.status in [order.Completed]:
-                side = "BUY" if order.isbuy() else "SELL"
-                self.log(
-                    f"{side} EXECUTED price={order.executed.price:.2f} "
-                    f"size={order.executed.size:.0f} value={order.executed.value:.2f} "
-                    f"comm={order.executed.comm:.2f}"
-                )
-            elif order.status in [order.Canceled, order.Margin, order.Rejected]:
-                self.log(f"ORDER FAILED status={order.getstatusname()}")
-            self.order = None
-
-        def next(self):
-            import time
-
-            if self.order:
-                return
-
-            date_str = self.datas[0].datetime.date(0).isoformat()
-            # 获取完整的 OHLCV 数据
-            open_price = float(self.datas[0].open[0])
-            high_price = float(self.datas[0].high[0])
-            low_price = float(self.datas[0].low[0])
-            close_price = float(self.datas[0].close[0])
-            volume = float(self.datas[0].volume[0])
-            cash = float(self.broker.getcash())
-            portfolio_value = float(self.broker.getvalue())
-            position = self.getposition(self.datas[0])
-            position_size = int(position.size)
-            avg_cost = float(position.price) if position_size != 0 else 0.0
-            position_value = position_size * close_price
-            current_pct = (
-                (position_value / portfolio_value) if portfolio_value > 0 else 0.0
-            )
-
-            graph_input = build_graph_input(
-                symbol=self.p.symbol,
-                date_str=date_str,
-                close_price=close_price,
-                cash=cash,
-                portfolio_value=portfolio_value,
-                shares=position_size,
-                avg_cost=avg_cost,
-            )
-            self.log(
-                f"BAR state cash={cash:.2f} value={portfolio_value:.2f} "
-                f"shares={position_size} avg_cost={avg_cost:.2f} close={close_price:.2f}"
-            )
-
-            # 添加延迟避免API限流
-            time.sleep(0.5)
-
-            # 设置回测日期环境变量，确保 Agent 知道"今天"是哪一天
-            os.environ["FINGENT_SIMULATED_DATE"] = date_str
-
-            thread_id = f"{self.p.thread_prefix}_{self.p.symbol}_{date_str}"
-            # 使用事件循环运行异步方法
-            graph_result = self._loop.run_until_complete(
-                self.p.graph.run(graph_input, thread_id=thread_id)
-            )
-
-            signal = extract_graph_signal(
-                graph_result=graph_result,
-                current_position_pct=current_pct,
-                symbol_fallback=self.p.symbol,
-            )
-            self.last_signal = asdict(signal)
-            # 构建日志信息，包含策略原因
-            log_msg = f"SIGNAL vote={signal.vote} confidence={signal.confidence:.1f} target={signal.target_position_pct:.2f}"
-            if signal.reason:
-                # 限制原因长度，避免日志过长
-                reason_short = signal.reason[:100].replace("\n", " ")
-                log_msg += f" | reason={reason_short}"
-            self.log(log_msg)
-
-            # 记录每日状态（用于流式API）
-            daily_state = {
-                "date": date_str,
-                "cash": cash,
-                "portfolio_value": portfolio_value,
-                "position_size": position_size,
-                "avg_cost": avg_cost,
-                "open_price": open_price,
-                "high_price": high_price,
-                "low_price": low_price,
-                "close_price": close_price,
-                "volume": volume,
-                "signal": self.last_signal,
-            }
-            self.daily_states.append(daily_state)
-
-            # 如果有回调函数，调用它（用于流式API实时推送）
-            if hasattr(self, "on_daily_update") and callable(self.on_daily_update):
-                try:
-                    self.on_daily_update(daily_state)
-                except Exception as e:
-                    self.log(f"回调错误: {e}")
-
-            if self.p.audit_path:
-                os.makedirs(os.path.dirname(self.p.audit_path) or ".", exist_ok=True)
-                with open(self.p.audit_path, "a", encoding="utf-8") as f:
-                    f.write(
-                        json.dumps(
-                            {
-                                "date": date_str,
-                                "symbol": self.p.symbol,
-                                "state": {
-                                    "cash": cash,
-                                    "portfolio_value": portfolio_value,
-                                    "position_size": position_size,
-                                    "avg_cost": avg_cost,
-                                    "open_price": open_price,
-                                    "high_price": high_price,
-                                    "low_price": low_price,
-                                    "close_price": close_price,
-                                    "volume": volume,
-                                    "current_position_pct": current_pct,
-                                },
-                                "graph_input": graph_input,
-                                "graph_result": graph_result,
-                                "signal": self.last_signal,
-                            },
-                            ensure_ascii=False,
-                        )
-                        + "\n"
-                    )
-
-            if signal.confidence < float(self.p.min_confidence):
-                reason_short = (
-                    signal.reason[:80].replace("\n", " ") if signal.reason else ""
-                )
-                self.log(
-                    f"SKIP signal vote={signal.vote} confidence={signal.confidence:.1f} "
-                    f"target={signal.target_position_pct:.2f} (below min_confidence)"
-                    f" | reason={reason_short}"
-                )
-                return
-
-            target_pct = float(signal.target_position_pct)
-            diff = abs(target_pct - current_pct)
-            if diff < float(self.p.rebalance_threshold):
-                reason_short = (
-                    signal.reason[:80].replace("\n", " ") if signal.reason else ""
-                )
-                self.log(
-                    f"HOLD(no rebalance) vote={signal.vote} current={current_pct:.2f} "
-                    f"target={target_pct:.2f} diff={diff:.2f}"
-                    f" | reason={reason_short}"
-                )
-                return
-
-            reason_short = (
-                signal.reason[:80].replace("\n", " ") if signal.reason else ""
-            )
-            self.log(
-                f"REBALANCE vote={signal.vote} confidence={signal.confidence:.1f} "
-                f"current={current_pct:.2f} target={target_pct:.2f}"
-                f" | reason={reason_short}"
-            )
-            self.order = self.order_target_percent(
-                data=self.datas[0], target=target_pct
-            )
-
-else:
-
-    class GraphSignalStrategy:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
-            _require_backtrader()
-
-
-def run_backtest(
-    fin_graph,
-    data: pd.DataFrame,
-    symbol: str = "AAPL",
-    initial_cash: float = 10000.0,
-    commission: float = 0.001,
-    slippage_perc: float = 0.0005,
-    min_confidence: float = 0.0,
-    rebalance_threshold: float = 0.02,
-    printlog: bool = True,
-    audit_path: Optional[str] = None,
-) -> Dict[str, Any]:
-    bt = _require_backtrader()
-    if data.empty:
-        raise ValueError("Backtest data is empty.")
-
-    cerebro = bt.Cerebro()
-    cerebro.broker.setcash(initial_cash)
-    cerebro.broker.setcommission(commission=commission)
-    if slippage_perc > 0:
-        cerebro.broker.set_slippage_perc(slippage_perc)
-
-    feed = bt.feeds.PandasData(dataname=data)
-    cerebro.adddata(feed, name=symbol)
-    cerebro.addstrategy(
-        GraphSignalStrategy,
-        graph=fin_graph,
-        symbol=symbol,
-        min_confidence=min_confidence,
-        rebalance_threshold=rebalance_threshold,
-        printlog=printlog,
-        audit_path=audit_path,
-    )
-
-    cerebro.addanalyzer(bt.analyzers.DrawDown, _name="drawdown")
-    cerebro.addanalyzer(bt.analyzers.Returns, _name="returns")
-    cerebro.addanalyzer(bt.analyzers.SharpeRatio, _name="sharpe")
-    cerebro.addanalyzer(bt.analyzers.TradeAnalyzer, _name="trades")
-
-    start_value = float(cerebro.broker.getvalue())
-    result = cerebro.run()
-    strategy = result[0]
-    end_value = float(cerebro.broker.getvalue())
-
-    # 提取并格式化分析指标
-    def safe_float(val, default=0.0):
-        try:
-            return float(val) if val is not None else default
-        except (TypeError, ValueError):
-            return default
-
-    # 收益分析
-    returns_analysis = strategy.analyzers.returns.get_analysis()
-    # 回撤分析
-    drawdown_analysis = strategy.analyzers.drawdown.get_analysis()
-    # 夏普比率分析
-    sharpe_analysis = strategy.analyzers.sharpe.get_analysis()
-    # 交易分析
-    trades_analysis = strategy.analyzers.trades.get_analysis()
-
-    # 构建标准评估指标
-    metrics = {
-        "symbol": symbol,
-        "start_value": round(start_value, 2),
-        "end_value": round(end_value, 2),
-        "pnl": round(end_value - start_value, 2),
-        "total_return_pct": (
-            round(((end_value / start_value) - 1.0) * 100.0, 2) if start_value else 0.0
-        ),
-        "annual_return_pct": round(safe_float(returns_analysis.get("rnorm100")), 2),
-        "max_drawdown_pct": round(
-            safe_float(drawdown_analysis.get("max", {}).get("drawdown")), 2
-        ),
-        "sharpe_ratio": round(safe_float(sharpe_analysis.get("sharperatio")), 3),
-        "volatility_ann_pct": (
-            round(
-                safe_float(returns_analysis.get("rnorm100", 0))
-                / safe_float(sharpe_analysis.get("sharperatio", 1), 1),
-                2,
-            )
-            if safe_float(sharpe_analysis.get("sharperatio")) > 0
-            else None
-        ),
+    segments = _contamination_segments(run)
+    out = await _report(run, results[0], segments)
+    out["agent"] = {
+        "roles": [r.name for r in roles],
+        "model": cfg.model_name,
+        "model_cutoff": cfg.model_cutoff.isoformat() if cfg.model_cutoff else None,
+        "prompt_version": panel.version,
+        "anonymized": cfg.anonymize,
+        "estimate": estimate,
+        "model_calls": meter.calls,
+        "cache_hits": panel.cache_hits,
+        "role_failures": panel.failures,
     }
+    out["tool_audit"] = _tool_audit(panel.tool_log)
+    out["variance"] = _variance(results)
+    out["decisions"] = results[0].decisions
+    _agent_notices(run, out, panel)
+    return out
 
-    # 交易统计
-    total_trades = 0
-    win_trades = 0
-    loss_trades = 0
-    win_rate = 0.0
 
-    if (
-        trades_analysis
-        and "total" in trades_analysis
-        and "closed" in trades_analysis["total"]
-    ):
-        total_trades = int(trades_analysis["total"]["closed"])
-        if total_trades > 0:
-            if "won" in trades_analysis and "total" in trades_analysis["won"]:
-                win_trades = int(trades_analysis["won"]["total"])
-            if "lost" in trades_analysis and "total" in trades_analysis["lost"]:
-                loss_trades = int(trades_analysis["lost"]["total"])
-            win_rate = (
-                round((win_trades / total_trades) * 100.0, 2)
-                if total_trades > 0
-                else 0.0
-            )
+def _contamination_segments(run: _Run) -> list[tuple]:
+    cutoff = run.config.model_cutoff
+    if cutoff is None or cutoff >= run.days[-1]:
+        return [(CONTAMINATED, PERIOD_LABELS[CONTAMINATED], None, None)]
+    if period_label(run.days[0], cutoff) == CLEAN:
+        return [(CLEAN, PERIOD_LABELS[CLEAN], None, None)]
+    return [
+        (CONTAMINATED, PERIOD_LABELS[CONTAMINATED], None, cutoff),
+        (CLEAN, PERIOD_LABELS[CLEAN], cutoff + timedelta(days=1), None),
+    ]
 
-    metrics["total_trades"] = total_trades
-    metrics["win_trades"] = win_trades
-    metrics["loss_trades"] = loss_trades
-    metrics["win_rate_pct"] = win_rate
 
+def _tool_audit(log: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    by_tool: dict[str, dict[str, Any]] = {}
+    for call in log:
+        row = by_tool.setdefault(
+            call["tool"], {"ok": 0, "empty": 0, "blocked": 0, "min_lag_days": None}
+        )
+        row[call["status"]] += 1
+        if call["latest_data_date"]:
+            lag = (
+                date.fromisoformat(call["simulated_date"])
+                - date.fromisoformat(call["latest_data_date"])
+            ).days
+            known = row["min_lag_days"]
+            row["min_lag_days"] = lag if known is None else min(known, lag)
+    return {"total_calls": len(log), "violations": 0, "by_tool": by_tool}
+
+
+def _variance(results: Sequence[RunResult]) -> Optional[dict[str, Any]]:
+    if len(results) < 2:
+        return None
+    returns = [float(r.equity.iloc[-1] / r.equity.iloc[0] - 1) for r in results]
     return {
-        **metrics,
-        "last_signal": strategy.last_signal,
-        "_raw_analyzers": {
-            "drawdown": drawdown_analysis,
-            "returns": returns_analysis,
-            "sharpe": sharpe_analysis,
-            "trades": trades_analysis,
-        },
+        "runs": len(results),
+        "total_returns": returns,
+        "mean": mean(returns),
+        "stdev": stdev(returns),
+        "min": min(returns),
+        "max": max(returns),
+        "vote_agreement": vote_agreement([r.decisions for r in results]),
     }
 
 
-async def run_backtest_from_symbol(
-    fin_graph,
-    symbol: str = "AAPL",
-    start: Optional[str] = None,
-    end: Optional[str] = None,
-    resample_freq: str = "daily",
-    **kwargs,
-) -> Dict[str, Any]:
-    data = await load_price_dataframe(
-        symbol=symbol, start=start, end=end, resample_freq=resample_freq
+def _agent_notices(run: _Run, out: dict[str, Any], panel: AgentPanel) -> None:
+    cfg = run.config
+    keys = {s["key"] for s in out["segments"]}
+    if CONTAMINATED in keys:
+        why = (
+            f"模型 {cfg.model_name or '（未命名）'} 的知识截止日未配置，按已污染处理"
+            if cfg.model_cutoff is None
+            else f"模型知识截止日为 {cfg.model_cutoff}"
+        )
+        run.notice(
+            "danger",
+            f"{why}。「模型可能已见过」的区间不能作为预测能力的证据：模型训练时可能读过这段行情。",
+        )
+    if CLEAN in keys:
+        clean = next(s for s in out["segments"] if s["key"] == CLEAN)
+        if clean["metrics"].get("short_sample", True):
+            run.notice(
+                "warning",
+                f"「截止日之后」只有 {clean['metrics'].get('n_returns', 0)} 个交易日，"
+                "样本太少，结论不可靠。",
+            )
+    if cfg.repeats == 1:
+        run.notice(
+            "info", "只运行了 1 次，看不出模型输出的随机波动；建议重复 3 次以上。"
+        )
+    if cfg.anonymize:
+        run.notice(
+            "info",
+            "匿名模式：代码、日期和价格水平已隐藏，年报与财务工具停用。"
+            "这能减少但不能消除模型认出标的的可能。",
+        )
+    if panel.failures:
+        run.notice(
+            "warning",
+            f"{len(panel.failures)} 次角色判断失败，已从当次投票中剔除。",
+        )
+
+
+# ───────────────────────── shared reporting ─────────────────────────
+def _start_payload(run: _Run, estimate: Optional[dict[str, int]]) -> dict[str, Any]:
+    market = run.info.market
+    return {
+        "mode": run.config.mode,
+        "symbol": run.info.symbol,
+        "message": "回测开始",
+        "market": market.code,
+        "currency": market.currency,
+        "period": {"start": run.config.start.isoformat(), "end": run.end.isoformat()},
+        "total_days": len(run.days),
+        "estimate": estimate,
+    }
+
+
+async def _report(
+    run: _Run, result: RunResult, segments: Sequence[tuple]
+) -> dict[str, Any]:
+    cfg, market = run.config, run.info.market
+    first, last = result.equity.index[0], result.equity.index[-1]
+    held = await buy_and_hold(run.history, first, last, cfg.engine, market)
+    index = await buy_and_hold(
+        run.benchmark, first, last, cfg.engine, market, free=True
     )
-    return run_backtest(fin_graph=fin_graph, data=data, symbol=symbol, **kwargs)
+    index_equity = index.equity.reindex(result.equity.index).ffill().bfill()
+    index_result = RunResult(
+        index_equity,
+        index.position.reindex(result.equity.index).ffill().bfill(),
+        index.fills,
+        [],
+        [],
+    )
+    sides = {
+        "buy_and_hold": ("买入持有同一标的（含成本）", held),
+        "market": (f"{market.benchmark_label}（不含成本）", index_result),
+    }
+
+    def compare(since: Optional[date], until: Optional[date]) -> dict[str, Any]:
+        return {
+            "metrics": summarize(result, held.equity, since, until),
+            "benchmarks": {
+                key: {
+                    "label": label,
+                    "metrics": summarize(side, held.equity, since, until),
+                }
+                for key, (label, side) in sides.items()
+            },
+        }
+
+    whole = compare(None, None)
+    start_value = float(result.equity.iloc[0])
+    end_value = float(result.equity.iloc[-1])
+    metrics = whole["metrics"]
+
+    def pct(value: Optional[float]) -> Optional[float]:
+        return None if value is None else round(value * 100, 4)
+
+    wins, closed = metrics["winning_trades"], metrics["closed_trades"]
+    last_signal = next(
+        (d["signal"] for d in reversed(result.days) if d.get("signal")), None
+    )
+    if not result.fills and any(d["target"] for d in result.decisions):
+        run.notice(
+            "warning",
+            "有买入决定但没有成交：资金可能不足一手（A 股 100 股），或标的停牌。",
+        )
+    if cfg.strategy != "buy_and_hold" and 0 < metrics["trade_count"] < MIN_TRADES:
+        run.notice(
+            "warning",
+            f"全区间只有 {metrics['trade_count']} 笔成交，结果主要由少数几次进出决定，不足以说明策略有效。",
+        )
+    return {
+        "mode": cfg.mode,
+        "symbol": run.info.symbol,
+        "market": market.code,
+        "currency": market.currency,
+        "period": {"start": first.isoformat(), "end": last.isoformat()},
+        "total_days": len(result.equity),
+        **whole,
+        "segments": [
+            {"key": key, "label": label, **compare(since, until)}
+            for key, label, since, until in segments
+        ],
+        "trades": [asdict(f) for f in result.fills],
+        "equity_curve": [
+            {
+                "date": day.isoformat(),
+                "value": round(float(result.equity[day]), 2),
+                "buy_and_hold": round(float(held.equity[day]), 2),
+                "market": round(float(index_equity[day]), 2),
+            }
+            for day in result.equity.index
+        ],
+        "costs": {
+            "commission": cfg.engine.commission,
+            "slippage": cfg.engine.slippage,
+            "buy_tax": market.buy_tax,
+            "sell_tax": market.sell_tax,
+        },
+        "last_signal": last_signal,
+        "daily": result.days,
+        # Flat names used by the existing result cards.
+        "start_value": start_value,
+        "end_value": end_value,
+        "pnl": end_value - start_value,
+        "return_pct": pct(metrics["total_return"]),
+        "total_return_pct": pct(metrics["total_return"]),
+        "annual_return_pct": pct(metrics["ann_return"]),
+        "max_drawdown_pct": pct(metrics["max_drawdown"]),
+        "volatility_ann_pct": pct(metrics["ann_vol"]),
+        "sharpe_ratio": metrics["sharpe"],
+        "total_trades": metrics["trade_count"],
+        "win_trades": wins,
+        "loss_trades": closed - wins,
+        "win_rate_pct": pct(metrics["hit_rate"]),
+    }
+
+
+def _common_notices(run: _Run) -> list[dict[str, str]]:
+    out = [
+        {
+            "level": "info",
+            "text": "收盘后决策、次日开盘成交；收益不含分红；行情源不含已退市股票，"
+            "只挑今天还活着的公司回测会偏乐观。",
+        }
+    ]
+    if len(run.days) - 1 < MIN_RELIABLE_DAYS:
+        out.append(
+            {
+                "level": "warning",
+                "text": f"区间只有 {len(run.days)} 个交易日，年化收益和夏普比率波动很大，仅供参考。",
+            }
+        )
+    return out
+
+
+# ───────────────────────── audit file ─────────────────────────
+def audit_file(requested: str) -> Path:
+    """Resolve a client-supplied audit path; only .jsonl files directly in Trade/ are allowed."""
+    path = AUDIT_DIR / Path(requested).name
+    if path.suffix != ".jsonl" or Path(requested).parent not in (
+        Path("."),
+        Path("Trade"),
+    ):
+        raise ValueError("审计文件必须是 Trade/ 目录下的 .jsonl 文件")
+    return path
+
+
+def write_audit(path: Path, result: dict[str, Any]) -> None:
+    """One line per day, in the format Trade/visualizer.py reads. Replaces the previous run."""
+    decisions = {d["date"]: d for d in result.get("decisions", [])}
+    tmp = path.with_suffix(f".{os.getpid()}.tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        for day in result["daily"]:
+            state = {k: v for k, v in day.items() if k not in ("signal", "date")}
+            line = {
+                "date": day["date"],
+                "symbol": result["symbol"],
+                "state": state,
+                "signal": day.get("signal"),
+                "decision": decisions.get(day["date"]),
+            }
+            f.write(json.dumps(line, ensure_ascii=False, default=str) + "\n")
+    tmp.replace(path)
+
+
+__all__ = [
+    "BacktestConfig",
+    "Cancelled",
+    "Sources",
+    "audit_file",
+    "run_backtest",
+    "write_audit",
+]
