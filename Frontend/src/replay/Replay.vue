@@ -1,29 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, onUnmounted, nextTick } from 'vue'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  ChevronRight,
-  Play,
-  Pause,
-  Upload,
-  RotateCcw,
-  Download,
-  Radio,
-  Check,
-  FileText,
-  X,
-  Network,
-  ShieldCheck,
-  GitBranch,
-  Activity,
-  Bell,
-  Search,
-  Users,
-  Eye,
-} from 'lucide-vue-next'
 import { clock, initial, labels, parseReplay, published, type ReplayData, type Risk, type Status } from './model'
-import SignalGlobe from './SignalGlobe.vue'
+import RiskDots from '../components/dots/RiskDots.vue'
+import AgentAvatar from '../components/studio/AgentAvatar.vue'
+import { lang, tr, tx } from '../utils/i18n'
+import { theme, toggleTheme } from '../utils/theme'
 
 const scenes = ['开场', '指挥中心', '关联图谱', '会诊直播', '人工确认', '成绩单', '系统架构']
 // embedded: shown inside the FinGent app, which already carries the logo.
@@ -49,6 +30,17 @@ const results = computed(() => data.value.evaluation)
 const eventMap = computed(
   () => new Map([...data.value.events, ...(data.value.sources ?? [])].map((e) => [e.id, e])),
 )
+/** One dot per portfolio: direct first, then indirect, then untouched. */
+const portfolios = computed(() =>
+  Array.from({ length: data.value.total_portfolios }, (_, i) =>
+    i < direct.value.size ? 'on' : i < direct.value.size + indirect.value.size ? 'ring' : '',
+  ),
+)
+/** One dot per evaluated sample, in reading order: right calls, then mistakes. */
+const samples = computed(() => {
+  const r = results.value
+  return r ? [...Array(r.tp + r.tn).fill('on'), ...Array(r.fp + r.fn).fill('ring')] : []
+})
 const isEvent = (id: string) => data.value.events.some((e) => e.id === id)
 const stepDuration = computed(() => Math.min(45, Math.max(8, data.value.steps.length * 3)))
 const duration = computed(
@@ -128,7 +120,7 @@ function undo() {
 }
 function scrollDetail() {
   if (root.value && root.value.clientWidth <= 740)
-    nextTick(() => root.value?.querySelector('.alert-detail')?.scrollIntoView({ block: 'start' }))
+    nextTick(() => root.value?.querySelector('.alert-detail')?.scrollIntoView?.({ block: 'start' }))
 }
 function goto(n: number, auto = false) {
   chapter.value = n
@@ -222,386 +214,234 @@ async function load() {
     error.value =
       e instanceof Error && e.message.startsWith('请检查')
         ? e.message
-        : '无法导入，请选择 5 MB 以内的 v1 回放 JSON。'
+        : tx('无法导入，请选择 5 MB 以内的回放文件（replay.json）。')
   } finally {
     if (file.value) file.value.value = ''
   }
 }
-const percent = (n: number, d: number) => (d ? ((100 * n) / d).toFixed(1) + '%' : '无样本')
+/** Real runs log raw tool output; say what came back instead of printing JSON. */
+const finding = (text: string) =>
+  !/^\s*[[{]/.test(text) ? tr(text) : /"status": ?"error"/.test(text) ? tx('没有取到数据') : tx('已取得数据')
+const percent = (n: number, d: number) => (d ? ((100 * n) / d).toFixed(1) + '%' : tx('无样本'))
 const arch = [
-  ['事件采集', '行情 · 公告 · 宏观日历'],
-  ['风险关联', '组合穿透 · 供应链关系'],
-  ['Agent 会诊', '证据检索 · 投票 · 压力测试'],
-  ['人工复核', '推送 · 确认 · 报告留痕'],
-  ['到期评测', '误报漏报 · 候选规则审批'],
+  ['事件采集', '行情、公告、宏观日历'],
+  ['风险关联', '组合穿透、供应链关系'],
+  ['Agent 会诊', '证据检索、投票、压力测试'],
+  ['人工复核', '推送、确认、报告留痕'],
+  ['到期评测', '误报漏报、候选规则审批'],
 ]
 </script>
 
 <template>
   <div ref="root" class="replay">
-   <div class="page">
-  <header>
-    <span v-if="embedded" class="page-title">风险指挥中心</span>
-    <template v-else>
-    <button class="brand" @click="goto(0)" aria-label="FinGent 首页">
-      <svg viewBox="0 0 36 36" width="33" height="33" fill="none">
-        <path stroke="currentColor" stroke-width="5.2" d="M5 30V7H31M13 30V15H25M21 30V23H29" /></svg
-      >FinGent
-    </button>
-    <span class="brand-sub">风险指挥中心</span>
-    </template>
-    <div class="grow"></div>
-    <span class="mode"><i />历史事件回放{{ sample ? ' · 模拟数据' : '' }}</span>
-    <button class="soft" @click="openFile" title="导入回放"><Upload /> <span>导入回放</span></button>
-    <input ref="file" type="file" hidden accept=".json,application/json" @change="load" />
-  </header>
-  <div v-if="error" role="alert" class="error">
-    {{ error }}<button @click="error = ''"><X /></button>
-  </div>
-  <div :key="chapter" class="stage">
-    <section v-if="chapter === 0" class="hero">
-      <div class="intro">
-        <div class="eyebrow"><Radio /> FINGENT &nbsp; / &nbsp; RISK INTELLIGENCE</div>
-        <h1>{{ data.title }}</h1>
-        <p>追踪通胀冲击与供应链风险，<br />找出需要优先复核的客户组合。</p>
-        <button class="primary start" @click="goto(1, true)">开始这一夜 <ArrowRight /></button>
-        <div class="caption">
-          <span v-if="!sample">{{ data.events[0]?.occurred_at.slice(0, 10) }}</span><span class="mono"
-            >{{ clock(time) }} &nbsp; UTC+8</span
-          >
-          <span>七幕交互回放</span>
-        </div>
-      </div>
-      <SignalGlobe :stamp="clock(time).slice(0, 5)" />
-    </section>
-    <section v-else>
-      <div class="top">
-        <div>
-          <div class="eyebrow">0{{ chapter + 1 }} &nbsp; / &nbsp; {{ data.title }}</div>
-          <h2>{{ scenes[chapter] }}</h2>
-        </div>
-        <div class="controls">
-          <span class="mono">{{ clock(time) }} <small>UTC+8</small></span>
-          <button v-if="chapter < 4" class="soft" @click="toggle">
-            <Pause v-if="playing" /><Play v-else />{{ playing ? '暂停' : progress === 1 ? '重播' : '继续' }}
-          </button>
-          <button
-            v-if="chapter < 4"
-            class="soft"
-            @click="speed = speed === 4 ? 1 : speed * 2"
-            aria-label="切换回放速度"
-          >
-            {{ speed }}×
-          </button>
-          <button v-if="chapter < 6" class="soft next" @click="goto(chapter + 1)">
-            {{ scenes[chapter + 1] }}<ChevronRight />
-          </button>
-          <button v-else class="soft" @click="reset"><RotateCcw />重新体验</button>
-        </div>
-      </div>
-      <div v-if="chapter < 4" class="progress"><div :style="{ width: progress * 100 + '%' }" /></div>
-
-      <div class="stats" v-if="chapter <= 2">
-        <div>
-          <span>扫描组合</span><b>{{ data.total_portfolios }}</b>
-        </div>
-        <div>
-          <span>直接影响</span><b class="orange">{{ direct.size }}</b>
-        </div>
-        <div>
-          <span>新增间接风险</span><b class="gold">{{ indirect.size }}</b>
-        </div>
-        <div>
-          <span>累计预警</span><b>{{ visible.length }}</b>
-        </div>
-      </div>
-      <div class="split" v-if="chapter === 1">
-        <article>
-          <h3>
-            <Bell />预警队列 <span class="sub">{{ visible.length }} / {{ data.alerts.length }}</span>
-          </h3>
-          <p v-if="!visible.length" class="waiting"><Radio />正在核对事件和持仓…</p>
-          <button
-            v-for="(a, i) in visible"
-            :key="a.id"
-            class="row"
-            :class="{ chosen: selected === i }"
-            @click="inspectAlert(i)"
-          >
-            <div class="line">
-              <span class="tag" :class="a.risk_level">{{ labels[a.risk_level] }}</span><small
-                class="mono"
-                >{{ clock(a.at) }}</small
-              ><small>{{ labels[status(a)] }}</small>
-            </div>
-            <strong>{{ a.title }}</strong><small>{{ a.affected_holdings.length }} 条关联持仓</small>
-          </button>
-        </article>
-        <article class="detail alert-detail" v-if="visible.length">
-          <div class="line">
-            <span class="tag" :class="current.risk_level">{{ labels[current.risk_level] }}</span><small
-              class="mono"
-              >{{ current.id }}</small
-            ><button class="text" @click="goto(4)">人工复核 <ArrowUpRight /></button>
-          </div>
-          <h3>{{ current.title }}</h3>
-          <p>{{ current.impact_analysis }}</p>
-          <h4>关联持仓</h4>
-          <div class="chips">
-            <span v-for="h in current.affected_holdings" :key="h.portfolio_id + h.symbol"
-              >{{ h.name ?? h.portfolio_id }} · {{ h.symbol }}</span
-            >
-          </div>
-          <h4>建议动作</h4>
-          <p v-for="a in current.action_recommendations" :key="a">→ {{ a }}</p>
-          <h4>证据来源</h4>
-          <button v-for="id in current.evidence" :key="id" class="source" @click="openSource(id)">
-            <FileText />{{ id }} {{ eventMap.get(id)?.title }}<ArrowUpRight />
-          </button>
-        </article>
-        <article v-else class="waiting"><Activity /> 等待首条预警</article>
-      </div>
-
-      <div v-if="chapter === 2" class="split wide">
-        <article class="detail">
-          <h3><Network />风险传导路径</h3>
-          <p>直接持有和间接关联分别统计，同一组合只计一次。</p>
-          <button
-            v-for="(path, i) in paths"
-            :key="i"
-            class="path"
-            :class="{ chosen: pathIndex === i }"
-            @click="inspectPath(i)"
-          >
-            <span v-for="(node, j) in path.nodes" :key="j"
-              ><ArrowRight v-if="j" /><b>{{ node }}</b></span
-            >
-          </button>
-          <p v-if="!paths.length">本次回放未提供关系路径。</p>
-          <div v-if="activePath" class="refs">
-            <button class="source" v-for="id in activePath.evidence" :key="id" @click="openSource(id)">
-              <FileText />{{ id }} · {{ eventMap.get(id)?.title }}
-            </button>
-          </div>
-        </article>
-        <article class="detail">
-          <h3><Users />关联组合</h3>
-          <p>{{ pathRisk?.impact_analysis ?? '按预警汇总直接与间接持仓。' }}</p>
-          <div class="chips">
-            <span v-for="(h, i) in pathRisk?.affected_holdings ?? allHolds" :key="i"
-              >{{ h.name ?? h.portfolio_id }} · {{ h.symbol }}</span
-            >
-          </div>
-          <button class="text link" v-if="pathRisk" @click="viewPathAlert">
-            查看预警详情 <ArrowRight />
-          </button>
-        </article>
-      </div>
-      <div v-if="chapter === 3" class="split wide">
-        <article class="detail investigation" tabindex="0" aria-label="调查记录">
-          <h3>
-            <Search />调查记录 <small>{{ steps.length }} / {{ data.steps.length }}</small>
-          </h3>
-          <p v-if="!steps.length">{{ data.steps.length ? '等待调查结果…' : '本次回放没有会诊记录。' }}</p>
-          <div v-for="(s, i) in steps" :key="i" class="step">
-            <div class="line">
-              <small class="mono">{{ clock(s.at) }}</small><strong>{{ s.agent }}</strong
-              ><small>{{ s.tool }}</small>
-            </div>
-            <p>{{ s.opinion }}</p>
-            <button v-for="id in s.evidence" :key="id" class="source" @click="openSource(id)">
-              {{ id }} <ArrowUpRight />
-            </button>
-          </div>
-        </article>
-        <article class="detail">
-          <h3><GitBranch />观点与投票</h3>
-          <div v-for="(s, i) in voted" :key="i" class="vote">
-            <span
-              >{{ s.agent }} <small>{{ s.alert_id }}</small></span
-            ><b>{{ s.vote }}</b>
-          </div>
-          <p v-if="!voted.length">暂无投票</p>
-        </article>
-      </div>
-
-      <div v-if="chapter === 4" class="split">
-        <article class="detail">
-          <h3><Bell />推送记录</h3>
-          <label class="select"
-            >当前预警<select
-              :value="selected"
-              @change="choose(+($event.target as HTMLSelectElement).value)"
-            >
-              <option v-for="(a, i) in data.alerts" :key="a.id" :value="i">
-                {{ a.id }} · {{ a.title }}
-              </option>
-            </select></label
-          >
-          <div v-for="p in records" :key="p.at" class="notification">
-            <small>{{ p.channel }} · {{ p.recipient }} &nbsp; {{ clock(p.at) }}</small>
-            <p class="message">{{ p.message }}</p>
-          </div>
-          <p v-if="!records.length">此预警没有推送记录。</p>
-          <p class="hint">此处仅回放推送记录。复核操作只保留在本页，不会发送消息或执行交易。</p>
-        </article>
-        <article class="detail">
-          <div class="line">
-            <span class="tag" :class="current.risk_level">{{ labels[current.risk_level] }}</span><small>{{
-              labels[status(current)]
-            }}</small>
-          </div>
-          <h3>{{ current.title }}</h3>
-          <p>{{ current.impact_analysis }}</p>
-          <h4>处置方案</h4>
-          <p v-for="a in current.action_recommendations" :key="a">→ {{ a }}</p>
-          <h4>人工确认 · {{ checks.length }} / {{ current.human_confirm_items.length }}</h4>
-          <label v-for="(item, i) in current.human_confirm_items" :key="i" class="check"
-            ><input
-              type="checkbox"
-              v-model="checks"
-              :value="i"
-              :disabled="status(current) !== 'PENDING'"
-            />{{ item }}</label
-          >
-          <div v-if="status(current) === 'PENDING'" class="actions">
-            <button
-              class="primary"
-              :disabled="checks.length !== current.human_confirm_items.length"
-              @click="decide('CONFIRMED')"
-            >
-              <Check />确认并生成报告
-            </button>
-            <button class="soft" @click="decide('IGNORED')">忽略此预警</button>
-          </div>
-          <div v-else class="report">
-            <h4>
-              <ShieldCheck />{{ status(current) === 'CONFIRMED' ? '复核报告已生成' : '已记录忽略决定' }}
-            </h4>
-            <p>
-              {{ data.run_id }} / {{ current.id }} ·
-              {{ decision ? new Date(decision.at).toLocaleString() : '原始回放记录' }}
-            </p>
-            <button class="primary" @click="download"><Download />导出 JSON 报告</button>
-            <button v-if="decision" class="text" @click="undo">撤回本地操作</button>
-          </div>
-        </article>
-      </div>
-
-      <template v-if="chapter === 5">
-        <template v-if="results">
-          <div class="stats">
-            <div>
-              <span>评测样本{{ sample ? '（示意）' : '' }}</span
-              ><b>{{ results.tp + results.tn + results.fp + results.fn }}</b>
-            </div>
-            <div>
-              <span>误报率 · FP / (FP + TN)</span
-              ><b class="orange">{{ percent(results.fp, results.fp + results.tn) }}</b>
-            </div>
-            <div>
-              <span>漏报率 · FN / (FN + TP)</span
-              ><b class="gold">{{ percent(results.fn, results.fn + results.tp) }}</b>
-            </div>
-            <div>
-              <span>正确预警 / 正确静默</span><b>{{ results.tp }} / {{ results.tn }}</b>
-            </div>
-          </div>
-          <div class="split wide">
-            <article class="detail">
-              <h3><Eye />典型错误 · 误报 {{ results.fp }} / 漏报 {{ results.fn }}</h3>
-              <div class="step" v-for="e in results.errors" :key="e.id">
-                <strong>{{ e.kind === 'FP' ? '误报' : '漏报' }} · {{ e.id }}</strong>
-                <p>{{ e.reason }}</p>
-              </div>
-              <p class="hint" v-if="sample">示意样本用于演示计算方法，未经过真实历史盲测。</p>
-            </article>
-            <article class="detail">
-              <h3><GitBranch />候选规则</h3>
-              <p>{{ results.candidate || '暂无候选规则' }}</p>
-              <button class="primary link" v-if="results.candidate" @click="rule = !rule">
-                {{ rule ? '已模拟批准 · 撤回' : '模拟批准规则' }}
-              </button>
-              <p class="hint">仅在本次演示中记录审批，不会写入生产规则。</p>
-            </article>
-          </div>
+    <header class="flex">
+      <button v-if="!embedded" type="button" class="brand" @click="goto(0)">FinGent</button>
+      <span class="mute small">{{ tx('历史事件回放') }}<template v-if="sample">{{ tx('，模拟数据') }}</template></span>
+      <div class="flex push small">
+        <template v-if="!embedded">
+          <button type="button" class="quiet" @click="lang = lang === 'zh' ? 'en' : 'zh'">{{ lang === 'zh' ? 'English' : '中文' }}</button>
+          <button type="button" class="quiet" @click="toggleTheme">{{ theme === 'dark' ? tx('白色') : tx('黑色') }}</button>
         </template>
-        <article class="detail" v-else>尚未导入评测结果，不展示推测数据。</article>
-      </template>
+        <button type="button" class="quiet" @click="openFile">{{ tx('导入回放') }}</button>
+        <input ref="file" type="file" hidden accept=".json,application/json" @change="load" />
+      </div>
+    </header>
 
-      <article v-if="chapter === 6" class="detail end">
-        <h3>从事件发现到复盘改进</h3>
-        <p>目标架构 · 本页按回放文件还原过程</p>
-        <div class="arch">
-          <div v-for="(a, i) in arch" :key="i">
-            <small>0{{ i + 1 }}</small
-            ><strong>{{ a[0] }}</strong>
-            <p>{{ a[1] }}</p>
-          </div>
-        </div>
-        <div class="actions">
-          <a
-            class="primary"
-            v-if="data.github_url"
-            :href="data.github_url"
-            target="_blank"
-            rel="noopener noreferrer"
-            >GitHub 仓库 <ArrowUpRight
-          /></a>
-          <a
-            class="soft"
-            v-if="data.video_url"
-            :href="data.video_url"
-            target="_blank"
-            rel="noopener noreferrer"
-            >演示视频 <Play /></a
-          ><small v-else>演示视频尚未提供</small>
-        </div>
-      </article>
-    </section>
-  </div>
-  <footer>
-    <nav aria-label="跳转到任一幕">
+    <nav class="scenes" :aria-label="tx('跳转到任一幕')">
       <button
-        v-for="(name, i) in scenes"
-        :key="name"
-        :class="{ active: i === chapter }"
-        :aria-current="i === chapter ? 'step' : undefined"
-        @click="goto(i)"
+        v-for="(name, i) in scenes" :key="name" type="button" :class="{ did: i <= chapter }"
+        :aria-current="i === chapter ? 'step' : undefined" @click="goto(i)"
       >
-        <span class="mono">0{{ i + 1 }}</span
-        >{{ name }}
+        <i class="dot" :class="i < chapter ? 'on' : i > chapter ? 'off' : playing ? 'run' : 'now'" /><span>{{ tx(name) }}</span>
       </button>
     </nav>
-    <p class="hint disclaimer">
-      {{ data.disclaimer ?? '历史事件回放，仅作技术演示，不构成任何投资建议。' }}
-    </p>
-  </footer>
-  <dialog ref="dialog" @click.self="dialog?.close()">
-    <div class="detail" v-if="evidence">
-      <div class="line">
-        <span class="eyebrow">证据 {{ evidence.id }}</span
-        ><button class="soft" @click="dialog?.close()" aria-label="关闭证据"><X /></button>
+
+    <main>
+      <p v-if="error" class="fault flex" role="alert">{{ tr(error) }}<button type="button" class="quiet push" @click="error = ''">{{ tx('关闭') }}</button></p>
+
+      <section v-if="chapter === 0" class="hero">
+        <div>
+          <p class="mute"><template v-if="!sample">{{ data.events[0]?.occurred_at.slice(0, 10) }}{{ ' ' }}</template><span class="num">{{ clock(time) }}</span> {{ tx('北京时间') }}</p>
+          <h1>{{ tr(data.title) }}</h1>
+          <p class="lead">{{ tx('一条消息出来以后，{0} 个客户组合里，哪几个要先看？', data.total_portfolios) }}</p>
+          <button type="button" class="btn main start" @click="goto(1, true)">{{ tx('开始回放') }}</button>
+        </div>
+        <div class="field-dots big" :class="{ many: portfolios.length > 60 }" role="img" :aria-label="tx('{0} 个组合', data.total_portfolios)"><i v-for="(_, i) in portfolios" :key="i" /></div>
+      </section>
+
+      <template v-else>
+        <div class="top flex">
+          <h2>{{ tx(scenes[chapter]!) }}</h2>
+          <span class="mute"><span class="num">{{ clock(time) }}</span> {{ tx('北京时间') }}</span>
+          <div class="flex push">
+            <template v-if="chapter < 4">
+              <button type="button" class="btn slim" @click="toggle">{{ playing ? tx('暂停') : progress === 1 ? tx('重播') : tx('继续') }}</button>
+              <button type="button" class="btn slim" :aria-label="tx('切换回放速度')" @click="speed = speed === 4 ? 1 : speed * 2">{{ speed }}×</button>
+            </template>
+            <button v-if="chapter < 6" type="button" class="btn slim" @click="goto(chapter + 1)">{{ tx('下一幕：{0}', tx(scenes[chapter + 1]!)) }}</button>
+            <button v-else type="button" class="btn slim" @click="reset">{{ tx('从头再看') }}</button>
+          </div>
+        </div>
+        <div v-if="chapter < 4" class="bar" aria-hidden="true"><i v-for="n in 60" :key="n" :class="{ on: n <= progress * 60 }" /></div>
+
+        <section v-if="chapter <= 2" class="scan">
+          <div class="field-dots" :class="{ many: portfolios.length > 60 }" aria-hidden="true"><i v-for="(p, i) in portfolios" :key="i" :class="p" /></div>
+          <div class="flex legend">
+            <span><b class="num">{{ data.total_portfolios }}</b> {{ tx('个组合') }}</span>
+            <span><i class="dot on" /><b class="num">{{ direct.size }}</b> {{ tx('直接受影响') }}</span>
+            <span><i class="dot" /><b class="num">{{ indirect.size }}</b> {{ tx('间接受影响') }}</span>
+            <span><b class="num">{{ visible.length }}</b> {{ tx('条预警') }}</span>
+          </div>
+        </section>
+
+        <div v-if="chapter === 1" class="split list">
+          <section>
+            <h3>{{ tx('收到的预警') }} <span class="mute small">{{ visible.length }} / {{ data.alerts.length }}</span></h3>
+            <p v-if="!visible.length" class="mute flex"><i class="dot run" />{{ tx('正在核对事件和持仓') }}</p>
+            <button v-for="(a, i) in visible" :key="a.id" type="button" class="item row" :class="{ sel: selected === i }" @click="inspectAlert(i)">
+              <span class="grow"><b>{{ tr(a.title) }}</b><span class="small mute">{{ clock(a.at) }}{{ tx('，') }}{{ tx('{0} 条持仓', a.affected_holdings.length) }}{{ tx('，') }}{{ tx(labels[status(a)]) }}</span></span>
+              <RiskDots :level="a.risk_level" />
+            </button>
+          </section>
+          <section v-if="visible.length" class="alert-detail">
+            <h2>{{ tr(current.title) }}</h2>
+            <RiskDots :level="current.risk_level" text />
+            <p>{{ tr(current.impact_analysis) }}</p>
+            <h3>{{ tx('关联持仓') }}</h3>
+            <p class="names"><span v-for="h in current.affected_holdings" :key="h.portfolio_id + h.symbol"><i class="dot" :class="{ on: h.kind === 'direct' }" />{{ tr(h.name) || h.portfolio_id }} <span class="mute">{{ h.symbol }}</span></span></p>
+            <h3>{{ tx('建议动作') }}</h3>
+            <ul><li v-for="a in current.action_recommendations" :key="a">{{ tr(a) }}</li></ul>
+            <h3>{{ tx('证据') }}</h3>
+            <button v-for="id in current.evidence" :key="id" type="button" class="quiet source" @click="openSource(id)">{{ tr(eventMap.get(id)?.title) }}</button>
+            <button type="button" class="btn" @click="goto(4)">{{ tx('人工复核') }}</button>
+          </section>
+        </div>
+
+        <div v-if="chapter === 2" class="split">
+          <section>
+            <h3>{{ tx('风险怎么传过来') }}</h3>
+            <p v-if="!paths.length" class="mute">{{ tx('这次回放没有关系路径。') }}</p>
+            <button v-for="(path, i) in paths" :key="i" type="button" class="path" :class="{ sel: pathIndex === i }" @click="inspectPath(i)">
+              <span v-for="(node, j) in path.nodes" :key="j"><i class="dot" :class="pathIndex === i ? 'on' : 'off'" />{{ tr(node) }}</span>
+            </button>
+          </section>
+          <section>
+            <h3>{{ tx('涉及的组合') }}</h3>
+            <p>{{ tr(pathRisk?.impact_analysis) || tx('按预警汇总直接与间接持仓。') }}</p>
+            <p class="names"><span v-for="(h, i) in pathRisk?.affected_holdings ?? allHolds" :key="i"><i class="dot" :class="{ on: h.kind === 'direct' }" />{{ tr(h.name) || h.portfolio_id }} <span class="mute">{{ h.symbol }}</span></span></p>
+            <template v-if="activePath">
+              <h3>{{ tx('证据') }}</h3>
+              <button v-for="id in activePath.evidence" :key="id" type="button" class="quiet source" @click="openSource(id)">{{ tr(eventMap.get(id)?.title) }}</button>
+            </template>
+            <button v-if="pathRisk" type="button" class="btn" @click="viewPathAlert">{{ tx('查看这条预警') }}</button>
+          </section>
+        </div>
+
+        <div v-if="chapter === 3" class="split">
+          <section class="investigation" tabindex="0" :aria-label="tx('会诊过程')">
+            <h3>{{ tx('会诊过程') }} <span class="mute small">{{ steps.length }} / {{ data.steps.length }}</span></h3>
+            <p v-if="!steps.length" class="mute">{{ data.steps.length ? tx('等待第一条数据') : tx('这次回放没有会诊记录。') }}</p>
+            <div v-for="(s, i) in steps" :key="i" class="step">
+              <AgentAvatar :name="s.agent" :size="40" />
+              <div>
+                <p><b>{{ tr(s.agent) }}</b> <span class="small mute">{{ clock(s.at) }}{{ tx('，') }}{{ tr(s.tool) }}</span></p>
+                <p>{{ finding(s.opinion) }}</p>
+                <button v-for="id in s.evidence" :key="id" type="button" class="quiet small source" @click="openSource(id)">{{ tr(eventMap.get(id)?.title) }}</button>
+              </div>
+            </div>
+          </section>
+          <section>
+            <h3>{{ tx('投票') }}</h3>
+            <p v-if="!voted.length" class="mute">{{ tx('还没有人投票') }}</p>
+            <div v-for="(s, i) in voted" :key="i" class="vote flex"><i class="dot on" />{{ tr(s.agent) }}<b class="push">{{ tr(s.vote) }}</b></div>
+          </section>
+        </div>
+
+        <div v-if="chapter === 4" class="split">
+          <section>
+            <select v-if="data.alerts.length > 1" class="field" :aria-label="tx('当前预警')" :value="selected" @change="choose(+($event.target as HTMLSelectElement).value)">
+              <option v-for="(a, i) in data.alerts" :key="a.id" :value="i">{{ tr(a.title) }}</option>
+            </select>
+            <h2>{{ tr(current.title) }}</h2>
+            <div class="flex"><RiskDots :level="current.risk_level" text /><span class="mute">{{ tx(labels[status(current)]) }}</span></div>
+            <p>{{ tr(current.impact_analysis) }}</p>
+            <h3>{{ tx('建议动作') }}</h3>
+            <ul><li v-for="a in current.action_recommendations" :key="a">{{ tr(a) }}</li></ul>
+            <h3>{{ tx('推送记录') }}</h3>
+            <p v-if="!records.length" class="mute">{{ tx('这条预警没有推送。') }}</p>
+            <div v-for="p in records" :key="p.at" class="message"><span class="small mute">{{ clock(p.at) }}{{ tx('，') }}{{ tr(p.channel) }}{{ tx('，') }}{{ tr(p.recipient) }}</span><p>{{ tr(p.message) }}</p></div>
+          </section>
+          <section>
+            <h3>{{ tx('人工确认') }} <span class="mute small">{{ checks.length }} / {{ current.human_confirm_items.length }}</span></h3>
+            <label v-for="(item, i) in current.human_confirm_items" :key="i" class="tick"><input v-model="checks" type="checkbox" :value="i" :disabled="status(current) !== 'PENDING'" />{{ tr(item) }}</label>
+            <div v-if="status(current) === 'PENDING'" class="actions flex">
+              <button type="button" class="btn main" :disabled="checks.length !== current.human_confirm_items.length" @click="decide('CONFIRMED')">{{ tx('确认并生成报告') }}</button>
+              <button type="button" class="btn ignore" @click="decide('IGNORED')">{{ tx('忽略') }}</button>
+            </div>
+            <div v-else class="report">
+              <p><b>{{ status(current) === 'CONFIRMED' ? tx('复核报告已生成') : tx('已记录忽略决定') }}</b></p>
+              <p class="small mute">{{ decision ? new Date(decision.at).toLocaleString() : tx('原始回放记录') }}</p>
+              <div class="flex">
+                <button type="button" class="btn main" @click="download">{{ tx('下载报告（JSON）') }}</button>
+                <button v-if="decision" type="button" class="quiet" @click="undo">{{ tx('撤回') }}</button>
+              </div>
+            </div>
+            <p class="small mute">{{ tx('这里的操作只留在本页，不会发送消息，也不会交易。') }}</p>
+          </section>
+        </div>
+
+        <template v-if="chapter === 5">
+          <p v-if="!results" class="mute">{{ tx('这次回放没有评测结果。') }}</p>
+          <template v-else>
+            <section class="scan">
+              <div class="field-dots" :class="{ many: samples.length > 60 }" aria-hidden="true"><i v-for="(x, i) in samples" :key="i" :class="x" /></div>
+              <div class="flex legend">
+                <span><b class="num">{{ samples.length }}</b> {{ sample ? tx('个示意样本') : tx('个样本') }}</span>
+                <span><i class="dot on" /><b class="num">{{ results.tp + results.tn }}</b> {{ tx('判断正确') }}</span>
+                <span><i class="dot" /><b class="num">{{ results.fp + results.fn }}</b> {{ tx('判断错误') }}</span>
+              </div>
+            </section>
+            <div class="split">
+              <section>
+                <div class="rate"><span>{{ tx('误报率') }}<small class="mute">{{ tx('没有风险的 {0} 个里，{1} 个报了警', results.fp + results.tn, results.fp) }}</small></span><b class="num">{{ percent(results.fp, results.fp + results.tn) }}</b></div>
+                <div class="rate"><span>{{ tx('漏报率') }}<small class="mute">{{ tx('有风险的 {0} 个里，{1} 个没报', results.fn + results.tp, results.fn) }}</small></span><b class="num">{{ percent(results.fn, results.fn + results.tp) }}</b></div>
+                <p v-if="sample" class="small mute">{{ tx('示意样本只用来演示算法，没有做过真实历史盲测。') }}</p>
+              </section>
+              <section>
+                <h3>{{ tx('错在哪里') }}</h3>
+                <p v-for="e in results.errors" :key="e.id">{{ e.kind === 'FP' ? tx('误报') : tx('漏报') }} {{ e.id }} <span class="mute">{{ tr(e.reason) }}</span></p>
+                <h3>{{ tx('候选规则') }}</h3>
+                <p>{{ tr(results.candidate) || tx('暂无候选规则') }}</p>
+                <button v-if="results.candidate" type="button" class="btn" @click="rule = !rule">{{ rule ? tx('已模拟批准，撤回') : tx('模拟批准') }}</button>
+                <p class="small mute">{{ tx('只在本次演示中记录，不会写入正式规则。') }}</p>
+              </section>
+            </div>
+          </template>
+        </template>
+
+        <section v-if="chapter === 6">
+          <ol class="arch"><li v-for="a in arch" :key="a[0]"><i class="dot on" /><b>{{ tx(a[0]!) }}</b><span class="mute">{{ tx(a[1]!) }}</span></li></ol>
+          <div class="flex">
+            <a v-if="data.github_url" class="btn main" :href="data.github_url" target="_blank" rel="noopener noreferrer">{{ tx('GitHub 仓库') }}</a>
+            <a v-if="data.video_url" class="btn" :href="data.video_url" target="_blank" rel="noopener noreferrer">{{ tx('演示视频') }}</a>
+          </div>
+        </section>
+      </template>
+    </main>
+
+    <p class="small mute disclaimer">{{ tr(data.disclaimer ?? '历史事件回放，仅作技术演示，不构成任何投资建议。') }}</p>
+
+    <dialog ref="dialog" :aria-label="tx('证据')" @click.self="dialog?.close()">
+      <div v-if="evidence" class="evidence">
+        <div class="flex"><span class="small mute">{{ tr(evidence.source) }}</span><button type="button" class="quiet push" @click="dialog?.close()">{{ tx('关闭') }}</button></div>
+        <h2>{{ tr(evidence.title) }}</h2>
+        <p v-if="isEvent(evidence.id)" class="small mute">{{ tx('发生 {0}，发现 {1}', clock(evidence.occurred_at), clock(evidence.detected_at)) }}</p>
+        <p v-else-if="evidence.occurred_at" class="small mute">{{ tx('发布于 {0}', evidence.occurred_at.slice(0, 10)) }}</p>
+        <dl><template v-for="(v, k) in evidence.raw_data" :key="k"><dt class="mute">{{ tr(String(k)) }}</dt><dd>{{ typeof v === 'string' ? tr(v) : typeof v === 'object' ? JSON.stringify(v) : v }}</dd></template></dl>
+        <a v-if="evidence.source_url" :href="evidence.source_url" target="_blank" rel="noopener noreferrer">{{ tx('查看来源') }}</a>
+        <p v-else class="small mute">{{ sample ? tx('模拟证据，没有外部原文') : tx('这条记录没有外部链接') }}</p>
       </div>
-      <h3>{{ evidence.title }}</h3>
-      <p>{{ evidence.source }}</p>
-      <p v-if="isEvent(evidence.id)">
-        发生时间 {{ evidence.occurred_at }}<br />发现时间 {{ evidence.detected_at }}
-      </p>
-      <p v-else>发布日期 {{ evidence.occurred_at || '未记录' }}</p>
-      <pre>{{ JSON.stringify(evidence.raw_data, null, 2) }}</pre>
-      <a
-        v-if="evidence.source_url"
-        class="text"
-        :href="evidence.source_url"
-        target="_blank"
-        rel="noopener noreferrer"
-        >打开原始来源 <ArrowUpRight
-      /></a>
-      <small v-else>{{ sample ? '模拟证据，无外部原文' : '本条记录未提供外部链接' }}</small>
-    </div>
-  </dialog>
-   </div>
+    </dialog>
   </div>
 </template>
 

@@ -35,7 +35,7 @@ describe('CPI replay', () => {
     const app = mount(Replay, { props: { run: initial } })
     try {
       await app.findAll('nav button')[4]!.trigger('click')
-      const submit = app.get('.actions .primary')
+      const submit = app.get('.actions .main')
       expect(submit.attributes('disabled')).toBeDefined()
       for (const box of app.findAll('input[type=checkbox]')) await box.setValue(true)
       expect(submit.attributes('disabled')).toBeUndefined()
@@ -44,7 +44,7 @@ describe('CPI replay', () => {
       expect(initial.alerts[0]!.status).toBe('PENDING')
       await app.get('select').setValue('1')
       expect(app.find('.report').exists()).toBe(false)
-      await app.get('.actions .soft').trigger('click')
+      await app.get('.actions .ignore').trigger('click')
       expect(app.text()).toContain('已记录忽略决定')
     } finally {
       app.unmount()

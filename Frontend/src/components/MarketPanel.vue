@@ -28,6 +28,7 @@ const SOURCE_LABEL: Record<string, string> = { tiingo: 'Tiingo', yahoo: 'Yahoo F
 import { tx } from '../utils/i18n';
 import { API_BASE, apiFetch } from '../utils/api';
 import { friendlyError } from '../utils/errors';
+import { trend } from '../utils/theme';
 import { ref, onMounted, watch } from 'vue';
 
 const emit = defineEmits<{
@@ -99,7 +100,6 @@ function formatNumber(num: number): string {
   if (num >= 1e4) return tx('{0} 万', (num / 1e4).toFixed(2));
   return num.toLocaleString('zh-CN');
 }
-/** 涨跌只用正负号表示，不用红绿 */
 const signed = (n: number, unit = '') => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(2)}${unit}`;
 const code = (symbol: string) => symbol.replace(/^(sh|sz|bj)(?=\d{6}$)/i, '');
 
@@ -138,8 +138,8 @@ onMounted(() => {
             <tr v-for="stock in stocks" :key="stock.symbol">
               <td class="who">{{ stock.name }}<span class="small mute">{{ code(stock.symbol) }}</span></td>
               <td class="r num">{{ stock.price.toFixed(2) }}</td>
-              <td class="r num">{{ signed(stock.change) }}</td>
-              <td class="r num">{{ signed(stock.changePercent, '%') }}</td>
+              <td class="r num" :class="trend(stock.change)">{{ signed(stock.change) }}</td>
+              <td class="r num" :class="trend(stock.changePercent)">{{ signed(stock.changePercent, '%') }}</td>
               <td class="r">{{ stock.volume ? formatNumber(stock.volume) : tx('无') }}</td>
               <td v-if="activeTab === 'zh'" class="r">{{ stock.turnover ? formatNumber(stock.turnover) : tx('无') }}</td>
               <td v-if="activeTab === 'us'" class="r">{{ stock.marketCap ? formatNumber(stock.marketCap) : tx('无') }}</td>

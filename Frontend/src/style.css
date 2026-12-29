@@ -1,20 +1,25 @@
 /*
  * FinGent visual language: black, white and grey only. Blue is reserved for the primary
- * button and "in progress". Dots carry status: solid = done/hit, hollow = waiting, blinking = running.
- * Base element rules skip .replay (the standalone replay page brings its own look).
+ * button, "in progress" and rising prices. Red and green appear only if the user picks them for prices. Dots carry status: solid = done/hit, hollow = waiting, blinking = running.
  */
 :root {
   --bg: #fff; --fg: #000; --mute: #666; --line: #dedede; --soft: #f4f4f4; --off: #cfcfcf;
   --blue: #1237b5; --blue-hover: #0c2788; --blue-dot: #1237b5;
   --serif: "Times New Roman", Times, "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
   --sans: "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --green: #0a7a3d; --red: #c62828;
+  --flat: #767676;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
   --bg: #000; --fg: #fff; --mute: #999; --line: #2a2a2a; --soft: #141414; --off: #444;
   --blue: #1f45d1; --blue-hover: #365ce6; --blue-dot: #7f9bff;
+  --green: #35c26b; --red: #ff6464; --flat: #8c8c8c;
   color-scheme: dark;
 }
+[data-prices="blue"] { --up: var(--blue-dot); --down: var(--flat); }
+[data-prices="green-up"] { --up: var(--green); --down: var(--red); }
+[data-prices="red-up"] { --up: var(--red); --down: var(--green); }
 
 *, *::before, *::after { box-sizing: border-box; }
 :where(*) { margin: 0; padding: 0; }
@@ -22,18 +27,20 @@
 /* clip, not hidden: a hidden box can still be scrolled by scripts, which used to push the sidebar off screen */
 html, body, #app { height: 100%; overflow: clip; }
 body { background: var(--bg); color: var(--fg); font: 15px/1.65 var(--sans); }
-:where(button, input, select, textarea):where(:not(.replay *)) { font: inherit; color: inherit; }
-:where(button):where(:not(.replay *)) { cursor: pointer; background: none; border: 0; text-align: left; }
-:where(button:disabled):where(:not(.replay *)) { cursor: not-allowed; opacity: 0.4; }
-:where(h1):where(:not(.replay *)) { font: 400 44px/1.2 var(--serif); }
-:where(h2):where(:not(.replay *)) { font: 400 28px/1.3 var(--serif); overflow-wrap: anywhere; }
-:where(h3):where(:not(.replay *)) { font-size: 15px; font-weight: 600; }
-:where(a):where(:not(.replay *)) { color: inherit; text-underline-offset: 3px; }
+:where(button, input, select, textarea) { font: inherit; color: inherit; }
+:where(button) { cursor: pointer; background: none; border: 0; text-align: left; }
+:where(button:disabled) { cursor: not-allowed; opacity: 0.4; }
+:where(h1) { font: 400 44px/1.2 var(--serif); }
+:where(h2) { font: 400 28px/1.3 var(--serif); overflow-wrap: anywhere; }
+:where(h3) { font-size: 15px; font-weight: 600; }
+:where(a) { color: inherit; text-underline-offset: 3px; }
 :where(svg.glyph) { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 :where(:focus-visible) { outline: 2px solid var(--blue-dot); outline-offset: 2px; }
 ::selection { background: var(--fg); color: var(--bg); }
 
 .mute { color: var(--mute); }
+.up { color: var(--up); }
+.down { color: var(--down); }
 .small { font-size: 13px; }
 .num { font-family: var(--serif); font-size: 18px; font-variant-numeric: tabular-nums; }
 .flex { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -94,8 +101,8 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bo
 .grid-table .r { text-align: right; }
 
 @media (max-width: 720px) {
-  :where(h1):where(:not(.replay *)) { font-size: 34px; }
-  :where(h2):where(:not(.replay *)) { font-size: 24px; }
+  :where(h1) { font-size: 34px; }
+  :where(h2) { font-size: 24px; }
   .pad { padding: 24px 18px 40px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
