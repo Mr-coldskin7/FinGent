@@ -19,7 +19,7 @@ def _key(name: str) -> str:
 
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
-_HEADERS = {"User-Agent": "hw2258@bath.ac.uk"}
+_HEADERS = {"User-Agent": "FinGent Research contact@example.com"}
 
 # 代理配置（从环境变量读取）
 _PROXY = os.getenv("HTTPS_PROXY") or os.getenv("HTTP_PROXY") or None

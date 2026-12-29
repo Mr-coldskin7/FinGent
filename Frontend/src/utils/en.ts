@@ -1,5 +1,8 @@
 /** 英文词典：key 是中文原文。前半是界面文字，末尾是后端固定用语。 */
+import { EN_REPLAY } from './enReplay';
+
 export const EN: Record<string, string> = {
+  ...EN_REPLAY,
   "已停止": "Stopped",
   "分析一下{0}({1})": "Analyze {0} ({1})",
   "新对话": "New chat",
@@ -774,6 +777,13 @@ export const EN: Record<string, string> = {
   "始终持有，仓位 = 目标波动率 / 近期年化波动率，上限 100%。": "Always invested; position = target volatility / recent annual volatility, at most 100%.",
   "模型的思考过程": "What the model is thinking",
   "理解问题": "Understanding the question",
+  "涨跌颜色": "Price colors",
+  "用在行情、持仓、回测收益和 K 线上。": "Used for quotes, holdings, backtest returns and candles.",
+  "蓝涨灰跌": "Blue up, grey down",
+  "绿涨红跌": "Green up, red down",
+  "红涨绿跌": "Red up, green down",
+  "美股、港股习惯": "US and Hong Kong",
+  "A 股习惯": "Mainland China",
   "历史对话": "Past chats",
   "删除“{0}”": "Delete \"{0}\"",
   "以前的回测，{0} 次": "Past backtests, {0}",

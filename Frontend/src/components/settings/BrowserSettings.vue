@@ -5,9 +5,15 @@ import { ref } from 'vue';
 import { API_BASE, apiFetch, getApiToken, setApiToken } from '../../utils/api';
 import { friendlyError, httpError } from '../../utils/errors';
 import { lang } from '../../utils/i18n';
-import { theme } from '../../utils/theme';
+import { PRICE_COLORS, priceColors, theme, type PriceColors } from '../../utils/theme';
 
 const emit = defineEmits<{ studio: [] }>();
+
+const COLORS: Record<PriceColors, [string, string]> = {
+  blue: ['蓝涨灰跌', '默认'],
+  'green-up': ['绿涨红跌', '美股、港股习惯'],
+  'red-up': ['红涨绿跌', 'A 股习惯'],
+};
 
 const token = ref('');
 const hasToken = ref(!!getApiToken());
@@ -55,6 +61,17 @@ async function check() {
     </fieldset>
   </section>
   <section>
+    <h2>{{ tx('涨跌颜色') }}</h2>
+    <p class="mute">{{ tx('用在行情、持仓、回测收益和 K 线上。') }}</p>
+    <fieldset class="seg prices" :aria-label="tx('涨跌颜色')">
+      <label v-for="c in PRICE_COLORS" :key="c" :data-prices="c">
+        <input v-model="priceColors" type="radio" :value="c" />
+        <span class="name">{{ tx(COLORS[c][0]) }} <span class="small mute">{{ tx(COLORS[c][1]) }}</span></span>
+        <span class="num up">+1.25%</span><span class="num down">−1.25%</span>
+      </label>
+    </fieldset>
+  </section>
+  <section>
     <h2>{{ tx('这个浏览器的访问令牌') }}</h2>
     <p class="mute">{{ tx('后端设置了访问令牌时才需要，从其他设备打开页面时在这里填写。') }}</p>
     <form @submit.prevent="saveToken">
@@ -73,5 +90,7 @@ async function check() {
 
 <style scoped>
 section { display: flex; flex-direction: column; gap: 16px; margin-bottom: 44px; }
+.prices { flex-direction: column; }
+.prices .name { width: 220px; }
 form { display: flex; flex-direction: column; gap: 16px; }
 </style>

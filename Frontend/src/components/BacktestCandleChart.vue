@@ -8,7 +8,7 @@ import {
 } from 'lightweight-charts';
 import type { BacktestTrade } from '../types/backtest';
 import type { Bar } from '../utils/series';
-import { cssVar, theme } from '../utils/theme';
+import { cssVar, priceColors, theme } from '../utils/theme';
 
 const props = defineProps<{ bars: Bar[]; trades: BacktestTrade[] }>();
 
@@ -31,7 +31,7 @@ const tradesToday = computed(() => props.trades.filter((t) => t.date.slice(0, 10
 
 function paint() {
   if (!chart) return;
-  const [bg, fg, mute, grid, off] = ['--bg', '--fg', '--mute', '--line', '--off'].map(cssVar) as [string, string, string, string, string];
+  const [bg, fg, mute, grid, off, up, down] = ['--bg', '--fg', '--mute', '--line', '--off', '--up', '--down'].map(cssVar) as [string, string, string, string, string, string, string];
   chart.applyOptions({
     layout: { background: { type: ColorType.Solid, color: bg }, textColor: mute, attributionLogo: false, fontFamily: cssVar('--serif'), fontSize: 13 },
     grid: { vertLines: { visible: false }, horzLines: { color: grid, style: 1 } },
@@ -40,7 +40,7 @@ function paint() {
     crosshair: { vertLine: { color: mute, labelBackgroundColor: mute }, horzLine: { color: mute, labelBackgroundColor: mute } },
   });
   // hollow = up day, solid = down day
-  candles.applyOptions({ upColor: bg, downColor: fg, borderUpColor: fg, borderDownColor: fg, wickUpColor: fg, wickDownColor: fg });
+  candles.applyOptions({ upColor: bg, downColor: down, borderUpColor: up, borderDownColor: down, wickUpColor: up, wickDownColor: down });
   line.applyOptions({ color: fg });
   volume.applyOptions({ color: off });
 }
@@ -54,7 +54,7 @@ function fill() {
   chart.timeScale().fitContent();
 }
 function mark() {
-  const color = cssVar('--blue-dot');
+  const color = cssVar('--fg');
   const list = props.trades.map((t): SeriesMarker<Time> =>
     t.side === 'buy'
       ? { time: t.date.slice(0, 10), position: 'belowBar', shape: 'arrowUp', color }
@@ -98,7 +98,7 @@ onMounted(() => {
   resized.observe(box.value!);
 });
 watch(() => [props.bars, props.trades], fill);
-watch(theme, () => {
+watch([theme, priceColors], () => {
   paint();
   mark();
 });

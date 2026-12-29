@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** 一条预警的完整内容，以及写回预警库的人工确认。 */
+import { trend } from '../../utils/theme';
 import { tr, tx } from '../../utils/i18n';
 import { computed, ref } from 'vue';
 import { friendlyError } from '../../utils/errors';
@@ -91,7 +92,7 @@ async function decide(action: 'confirm' | 'ignore') {
     <section v-if="alert.stress_tests?.length"><h3>{{ tx('压力测试') }}</h3>
       <div v-for="s in alert.stress_tests" :key="s.portfolio_name + s.scenario" class="stress">
         <span>{{ tx('{0}：{1}', tr(s.portfolio_name), tr(s.scenario)) }}<small v-if="s.impacts.length && s.not_counted.length" class="mute">{{ tx('未计入 {0}', s.not_counted.join(tx('、'))) }}</small></span>
-        <span class="num">{{ s.impacts.length ? `${s.portfolio_impact_pct < 0 ? '−' : ''}${Math.abs(s.portfolio_impact_pct * 100).toFixed(1)}%` : tx('数据不足') }}</span>
+        <span class="num" :class="s.impacts.length ? trend(s.portfolio_impact_pct) : ''">{{ s.impacts.length ? `${s.portfolio_impact_pct < 0 ? '−' : ''}${Math.abs(s.portfolio_impact_pct * 100).toFixed(1)}%` : tx('数据不足') }}</span>
       </div>
     </section>
 
