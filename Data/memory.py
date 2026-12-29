@@ -110,7 +110,7 @@ def _utc_cutoff(days: int) -> str:
 
 
 def _canonicalize_legacy_names(conn: sqlite3.Connection) -> None:
-    """把历史 agent_votes / agent_outcomes / agent_stats / analysis_history.agent_votes 改写为标准名。"""
+    """把各表里的历史 Agent 名改写为标准名。"""
     for table in ("agent_votes", "agent_outcomes"):
         names = [
             r[0]
@@ -126,6 +126,35 @@ def _canonicalize_legacy_names(conn: sqlite3.Connection) -> None:
                 conn.execute(
                     f"DELETE FROM {table} WHERE agent_name = ?", (old,)
                 )  # 与已有标准名冲突的残留
+    for old, user, *counts in conn.execute(
+        "SELECT agent_name, user_id, total_calls, agrees, disagrees, self_corrections "
+        "FROM agent_stats"
+    ).fetchall():
+        new = canonical_agent_name(old)
+        if new == old:
+            continue
+        renamed = conn.execute(
+            "UPDATE OR IGNORE agent_stats SET agent_name = ? WHERE agent_name = ? AND user_id = ?",
+            (new, old, user),
+        )
+        if (
+            renamed.rowcount == 0
+        ):  # the canonical row is newer: keep its weight, add counts
+            conn.execute(
+                "UPDATE agent_stats SET total_calls = total_calls + ?, agrees = agrees + ?, "
+                "disagrees = disagrees + ?, self_corrections = self_corrections + ? "
+                "WHERE agent_name = ? AND user_id = ?",
+                (*counts, new, user),
+            )
+            conn.execute(
+                "DELETE FROM agent_stats WHERE agent_name = ? AND user_id = ?",
+                (old, user),
+            )
+    for (old,) in conn.execute("SELECT DISTINCT agent_name FROM user_rules").fetchall():
+        conn.execute(
+            "UPDATE user_rules SET agent_name = ? WHERE agent_name = ?",
+            (canonical_agent_name(old), old),
+        )
     for rid, raw in conn.execute(
         "SELECT id, agent_votes FROM analysis_history WHERE agent_votes IS NOT NULL"
     ).fetchall():
@@ -304,7 +333,7 @@ class MemoryManager:
             conn.execute("PRAGMA user_version = 2")
         if version < 3:
             _canonicalize_legacy_names(conn)
-            conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+            conn.execute("PRAGMA user_version = 3")
         if version < 4:
             # 验证尝试计数：防止永久无法验证的记录（退市/格式异常/数据源长期失败）
             # 在 oldest-拉取中无限占据名额，阻塞新记录（review P2 已修）
@@ -316,7 +345,7 @@ class MemoryManager:
                 conn.execute(
                     "ALTER TABLE analysis_history ADD COLUMN verify_attempts INTEGER NOT NULL DEFAULT 0"
                 )
-            conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+            conn.execute("PRAGMA user_version = 4")
 
     def _sync_conn(self):
         """用完即关的同步连接（给 asyncio.to_thread 调用的内部方法使用）。"""
@@ -452,7 +481,7 @@ class MemoryManager:
                     """
                     SELECT * FROM analysis_history
                     WHERE session_id = ? AND stock_symbol = ?
-                    ORDER BY created_at DESC LIMIT 1
+                    ORDER BY created_at DESC, id DESC LIMIT 1
                     """,
                     (session_id, stock_symbol.upper()),
                 )
@@ -461,7 +490,7 @@ class MemoryManager:
                     """
                     SELECT * FROM analysis_history
                     WHERE session_id = ?
-                    ORDER BY created_at DESC LIMIT 1
+                    ORDER BY created_at DESC, id DESC LIMIT 1
                     """,
                     (session_id,),
                 )
@@ -480,7 +509,7 @@ class MemoryManager:
                     """
                     SELECT * FROM analysis_history
                     WHERE session_id = ? AND stock_symbol = ?
-                    ORDER BY created_at DESC LIMIT 1
+                    ORDER BY created_at DESC, id DESC LIMIT 1
                     """,
                     (session_id, stock_symbol.upper()),
                 )
@@ -489,7 +518,7 @@ class MemoryManager:
                     """
                     SELECT * FROM analysis_history
                     WHERE session_id = ?
-                    ORDER BY created_at DESC LIMIT 1
+                    ORDER BY created_at DESC, id DESC LIMIT 1
                     """,
                     (session_id,),
                 )
@@ -525,7 +554,7 @@ class MemoryManager:
                     """
                     SELECT * FROM analysis_history
                     WHERE user_id = ? AND stock_symbol = ?
-                    ORDER BY created_at DESC
+                    ORDER BY created_at DESC, id DESC
                     LIMIT ?
                     """,
                     (user_id, stock_symbol.upper(), limit),
@@ -535,7 +564,7 @@ class MemoryManager:
                     """
                     SELECT * FROM analysis_history
                     WHERE user_id = ?
-                    ORDER BY created_at DESC
+                    ORDER BY created_at DESC, id DESC
                     LIMIT ?
                     """,
                     (user_id, limit),
@@ -553,7 +582,7 @@ class MemoryManager:
                     """
                     SELECT * FROM analysis_history
                     WHERE user_id = ? AND stock_symbol = ?
-                    ORDER BY created_at DESC LIMIT ?
+                    ORDER BY created_at DESC, id DESC LIMIT ?
                     """,
                     (user_id, stock_symbol.upper(), limit),
                 )
@@ -562,7 +591,7 @@ class MemoryManager:
                     """
                     SELECT * FROM analysis_history
                     WHERE user_id = ?
-                    ORDER BY created_at DESC LIMIT ?
+                    ORDER BY created_at DESC, id DESC LIMIT ?
                     """,
                     (user_id, limit),
                 )
@@ -856,7 +885,8 @@ class MemoryManager:
             return self._sync_add_or_update_rule(rule_text, agent_name, user_id, source)
         async with self._aconnection() as conn:
             conn.row_factory = sqlite3.Row
-            # Check for existing identical active rule
+            # Lock before reading, or two writers both insert and the count never reaches the limit
+            await conn.execute("BEGIN IMMEDIATE")
             cursor = await conn.execute(
                 """
                 SELECT id, trigger_count FROM user_rules
@@ -909,6 +939,7 @@ class MemoryManager:
     ) -> UserRule:
         with self._connection() as conn:
             conn.row_factory = sqlite3.Row
+            conn.execute("BEGIN IMMEDIATE")
             cursor = conn.execute(
                 """
                 SELECT id, trigger_count FROM user_rules
@@ -1152,7 +1183,7 @@ class MemoryManager:
                 """
                 SELECT * FROM analysis_history
                 WHERE user_id = ? AND stock_symbol = ? AND created_at > ?
-                ORDER BY created_at DESC LIMIT 1
+                ORDER BY created_at DESC, id DESC LIMIT 1
                 """,
                 (user_id, stock_symbol.upper(), cutoff),
             )
@@ -1168,7 +1199,7 @@ class MemoryManager:
                 """
                 SELECT * FROM analysis_history
                 WHERE user_id = ? AND stock_symbol = ? AND created_at > ?
-                ORDER BY created_at DESC LIMIT 1
+                ORDER BY created_at DESC, id DESC LIMIT 1
                 """,
                 (user_id, stock_symbol.upper(), cutoff),
             )

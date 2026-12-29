@@ -1,0 +1,75 @@
+{
+  "note": "Fixed tool results. All figures are made up for testing and are not market data.",
+  "aliases": {
+    "英伟达": "NVDA", "辉达": "NVDA", "NVIDIA": "NVDA", "NVIDIA CORPORATION": "NVDA",
+    "特斯拉": "TSLA", "TESLA": "TSLA", "超威半导体": "AMD", "超威": "AMD",
+    "奈飞": "NFLX", "网飞": "NFLX", "NETFLIX": "NFLX",
+    "贵州茅台": "600519", "茅台": "600519", "600519.SH": "600519", "SH600519": "600519", "600519.SS": "600519",
+    "腾讯": "0700.HK", "腾讯控股": "0700.HK", "00700": "0700.HK", "00700.HK": "0700.HK", "700.HK": "0700.HK"
+  },
+  "prices": {
+    "NVDA": {"market": "US", "currency": "USD", "closes": [118.2, 119.6, 121.1, 120.4, 123.0, 124.8, 124.1, 126.5, 127.9, 129.3]},
+    "TSLA": {"market": "US", "currency": "USD", "closes": [262.4, 258.9, 255.0, 256.7, 251.2, 247.8, 249.5, 244.1, 241.6, 238.9]},
+    "AMD": {"market": "US", "currency": "USD", "closes": [140.2, 141.0, 139.4, 138.8, 139.9, 141.7, 142.3, 141.5, 140.6, 141.2]},
+    "NFLX": {"market": "US", "currency": "USD", "closes": [690.5, 694.2, 688.1, 701.3, 705.9, 699.4, 710.2, 713.8, 709.6, 715.1]},
+    "600519": {"market": "CN", "currency": "CNY", "closes": [1502.0, 1498.5, 1511.2, 1520.8, 1516.3, 1509.9, 1523.4, 1530.1, 1527.7, 1535.0]},
+    "0700.HK": {"market": "HK", "currency": "HKD", "closes": [402.2, 405.8, 401.4, 398.6, 404.0, 409.2, 407.4, 411.6, 413.0, 410.8]}
+  },
+  "tools": {
+    "get_stock_basic_info": {
+      "NVDA": {"symbol": "NVDA", "name": "NVIDIA Corporation", "exchange": "NASDAQ", "currency": "USD", "market_type": "US"},
+      "TSLA": {"symbol": "TSLA", "name": "Tesla, Inc.", "exchange": "NASDAQ", "currency": "USD", "market_type": "US"},
+      "AMD": {"symbol": "AMD", "name": "Advanced Micro Devices, Inc.", "exchange": "NASDAQ", "currency": "USD", "market_type": "US"},
+      "NFLX": {"symbol": "NFLX", "name": "Netflix, Inc.", "exchange": "NASDAQ", "currency": "USD", "market_type": "US"},
+      "600519": {"symbol": "600519", "name": "贵州茅台", "exchange": "SSE", "currency": "CNY", "market_type": "CN"},
+      "0700.HK": {"symbol": "0700.HK", "name": "腾讯控股", "exchange": "HKEX", "currency": "HKD", "market_type": "HK"},
+      "*": "错误：无法获取该股票的基础信息"
+    },
+    "get_stock_company_info": {
+      "NVDA": {"symbol": "NVDA", "market_type": "US", "name": "NVIDIA Corporation", "description": "Designs GPUs and data center computing platforms."},
+      "TSLA": {"symbol": "TSLA", "market_type": "US", "name": "Tesla, Inc.", "description": "Makes electric vehicles and energy storage products."},
+      "NFLX": {"symbol": "NFLX", "market_type": "US", "name": "Netflix, Inc.", "description": "Runs a subscription streaming service."},
+      "0700.HK": {"symbol": "0700.HK", "market_type": "HK", "supported": false, "message": "港股暂不支持公司描述、财报链接和财务报表，目前仅有行情与基础信息。请不要编造财务数字。"},
+      "*": "错误：无法获取该公司的信息"
+    },
+    "get_stock_financial_statements": {
+      "NVDA": {"symbol": "NVDA", "market_type": "US", "source": "SEC 10-Q Filing", "reports": {"Income_Statement": ["Revenue | 30,040", "Gross profit | 22,574", "Net income | 16,599"], "Cash_Flow_Statement": ["Net cash provided by operating activities | 14,489", "Purchases of property and equipment | (977)"]}, "note": "单位：百万美元"},
+      "600519": {"symbol": "600519", "market_type": "CN", "source": "新浪财经", "data": [{"报告期": "2024-06-30", "营业总收入(亿元)": 834.5, "归母净利润(亿元)": 417.0}]},
+      "0700.HK": {"symbol": "0700.HK", "market_type": "HK", "supported": false, "message": "港股暂不支持公司描述、财报链接和财务报表，目前仅有行情与基础信息。请不要编造财务数字。"},
+      "*": "无法提取该股票的财务数据，可能是SEC网站访问限制或报告格式问题。"
+    },
+    "get_stock_financial_report_links": {
+      "0700.HK": {"symbol": "0700.HK", "market_type": "HK", "supported": false, "message": "港股暂不支持财报链接。"},
+      "*": "错误：无法获取财报链接"
+    },
+    "search_stock_news": {
+      "600519": {"symbol": "600519", "status": "success", "total": 2, "news": [{"title": "贵州茅台公布中期分红方案", "summary": "公司拟每股派发现金红利，市场反应平稳。", "source": "测试新闻"}, {"title": "白酒批价小幅回落", "summary": "经销商反馈批价较上周略有下降。", "source": "测试新闻"}]},
+      "NVDA": {"symbol": "NVDA", "status": "success", "total": 1, "news": [{"title": "NVIDIA ships new data center platform", "summary": "Customers begin receiving the new systems.", "source": "Test News"}]},
+      "*": {"status": "empty", "message": "未找到近期新闻", "news": []}
+    },
+    "analyze_news_sentiment": {"*": {"overall": "neutral", "score": 0.05, "positive": 1, "negative": 1}},
+    "get_market_sentiment": {"*": {"status": "success", "overall": "neutral", "score": 0.02, "news": [{"title": "指数窄幅震荡", "summary": "成交量与上周持平。"}]}},
+    "get_sector_sentiment": {"*": {"status": "success", "overall": "positive", "score": 0.2, "news": [{"title": "半导体设备订单回升", "summary": "多家厂商上调资本开支。"}]}},
+    "bocha_search": {"*": {"code": 200, "data": {"webPages": {"value": [{"name": "测试搜索结果", "snippet": "没有与问题直接相关的内容。", "url": "https://example.com/"}]}}}},
+    "calculate_var": {"*": {"var_pct": 0.0412, "confidence_level": 0.95, "lookback_days": 252, "method": "historical_simulation"}},
+    "calculate_position_size": {"*": {"recommended_position_pct": 0.12, "method": "kelly", "win_rate": 0.54}},
+    "calculate_portfolio_risk_metrics": {"*": {"annual_volatility": 0.48, "max_drawdown": -0.31, "sharpe_ratio": 1.1, "beta": 1.7}},
+    "calculate_correlation_matrix": {"*": {"note": "只有一只股票，无法计算相关性"}},
+    "assess_liquidity_risk": {"*": {"liquidity_level": "high", "days_to_liquidate": 0.01}},
+    "fuzzy_search_us_symbols": {"*": "[]"},
+    "*": {"*": "错误：该工具在评测环境中不可用"}
+  },
+  "filings": {
+    "NVDA": [
+      {
+        "id": "E101", "fiscal_year": 2025, "section": "1A", "section_title": "Risk Factors", "filed_at": "2025-02-26",
+        "text": "Test excerpt. Export controls restrict sales of certain data center products to China and other regions. License requirements may delay or prevent shipments and could reduce revenue."
+      },
+      {
+        "id": "E102", "fiscal_year": 2025, "section": "7", "section_title": "Management's Discussion and Analysis", "filed_at": "2025-02-26",
+        "text": "Test excerpt. Data center revenue grew because of demand for accelerated computing. The company does not provide multi-year revenue guidance in this report."
+      }
+    ]
+  },
+  "sector_context": "美股科技篮子（3 只，测试数据）：上涨 2 只，下跌 1 只，平均日涨跌 +0.40%。"
+}

@@ -71,7 +71,7 @@ class Evidence:
     section_title: str
     filed_at: str  # YYYY-MM-DD
     source_url: str
-    score: float  # 排序分：向量模式 = cosine；混合模式 = RRF 融合分（仅有相对意义）
+    score: float  # 排序分：向量模式 = exp(-余弦距离)，完全无关约为 0.37；混合模式 = RRF 融合分（仅有相对意义）
     text: str
     vector_score: float | None = None  # 向量相似度；混合模式下仅 BM25 命中的段落为 None
     start_char: int | None = None

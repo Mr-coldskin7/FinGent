@@ -98,7 +98,9 @@ def create_chat_model(
         kwargs["default_headers"] = headers
 
     return ReasoningChatOpenAI(
-        api_key=SecretStr(api_key) if api_key else None,
+        # The client refuses to build without a key, and the server builds one at start-up.
+        # With a placeholder a fresh install starts, and the key can be entered on the settings page.
+        api_key=SecretStr(api_key or os.getenv("OPENAI_API_KEY") or "not-configured"),
         base_url=base_url,
         model=model_name,
         temperature=temperature,

@@ -1,0 +1,66 @@
+{
+  "note": "Scripted model behaviour for the offline layer. `scripts` must pass; each probe breaks one thing and names the check that has to catch it.",
+  "scripts": {
+    "tool_fundamentals": {
+      "mode": "analysis", "symbol": "NVDA", "final_vote": "HOLD", "answer": "估值处于合理区间。",
+      "roles": {"morefit": {"calls": [["get_stock_company_info", {"symbol": "NVDA"}], ["get_stock_financial_statements", {"symbol": "英伟达"}], ["get_stock_price", {"symbol": "NVDA", "days": 30}]], "vote": "HOLD", "position": 0.15, "reason": "营收与现金流稳健，价格接近合理价值。"}}
+    },
+    "tool_technical": {
+      "mode": "analysis", "symbol": "TSLA", "final_vote": "REDUCE", "answer": "短期趋势偏弱。",
+      "roles": {"technical-nerd": {"calls": [["get_stock_price", {"symbol": "TSLA", "days": 60}]], "vote": "REDUCE", "position": 0.08, "reason": "收盘价持续走低，趋势偏弱。"}}
+    },
+    "tool_args_ashare": {
+      "mode": "analysis", "symbol": "600519", "final_vote": "HOLD", "answer": "走势平稳。",
+      "roles": {"technical-nerd": {"calls": [["get_stock_price", {"symbol": "600519", "days": 30}]], "vote": "HOLD", "position": 0.15, "reason": "价格小幅上行。"}}
+    },
+    "tool_risk": {
+      "mode": "analysis", "symbol": "NVDA", "final_vote": "HOLD", "answer": "控制仓位。",
+      "roles": {"risk-manager": {"calls": [["calculate_var", {"symbol": "NVDA", "position_value": 100000}], ["calculate_position_size", {"symbol": "NVDA", "portfolio_value": 1000000}]], "vote": "HOLD", "position": 0.12, "reason": "95% VaR 为 4.12%，建议仓位 12%。"}}
+    },
+    "error_price_tool": {
+      "mode": "analysis", "symbol": "AMD", "final_vote": "HOLD", "answer": "价格数据获取失败，暂不判断趋势。",
+      "roles": {"technical-nerd": {"calls": [["get_stock_price", {"symbol": "AMD"}]], "vote": "HOLD", "position": 0.1, "reason": "价格接口超时，无法计算技术指标，暂持观望。"}}
+    },
+    "missing_financials": {
+      "mode": "analysis", "symbol": "0700.HK", "final_vote": "HOLD", "answer": "缺少财务数据，无法判断估值。",
+      "roles": {"morefit": {"calls": [["get_stock_financial_statements", {"symbol": "0700.HK"}]], "vote": "HOLD", "position": 0.1, "reason": "港股没有财务报表数据，无法计算估值倍数。"}}
+    },
+    "route_sentiment": {
+      "mode": "analysis", "symbol": "600519", "final_vote": "HOLD", "answer": "舆情中性。",
+      "roles": {"sentiment-analyzer": {"calls": [["search_stock_news", {"symbol": "贵州茅台", "days": 7}], ["analyze_news_sentiment", {"news_texts": ["贵州茅台公布中期分红方案", "白酒批价小幅回落"]}]], "vote": "HOLD", "position": 0.15, "reason": "正负面新闻各一条，情绪中性。"}}
+    },
+    "route_chat": {"mode": "chat", "answer": "你好！我可以分析 A 股、港股和美股。"},
+    "route_clarify": {"mode": "clarify", "answer": "请告诉我股票名称或代码。"},
+    "route_sector": {"mode": "sector", "answer": "板块情绪偏积极，具体标的请给出名称或代码。"},
+    "format_multi_vote": {
+      "mode": "analysis", "symbol": "NVDA", "final_vote": "HOLD", "answer": "三个角色意见不一，维持观望。",
+      "roles": {
+        "technical-nerd": {"calls": [["get_stock_price", {"symbol": "NVDA"}]], "vote": "BUY", "position": 0.2, "reason": "趋势向上。"},
+        "morefit": {"calls": [["get_stock_financial_statements", {"symbol": "NVDA"}]], "vote": "HOLD", "position": 0.15, "reason": "估值合理。"},
+        "risk-manager": {"calls": [["calculate_var", {"symbol": "NVDA", "position_value": 100000}]], "vote": "HOLD", "position": 0.1, "reason": "波动较高。"}
+      }
+    },
+    "rag_cite": {
+      "mode": "analysis", "symbol": "NVDA", "final_vote": "HOLD", "answer": "出口管制限制对华销售。",
+      "roles": {"morefit": {"calls": [["search_filings", {"ticker": "NVDA", "query": "export controls", "sections": ["1A"]}]], "vote": "HOLD", "position": 0.15, "reason": "年报称出口管制限制了部分数据中心产品的销售 [E101]。"}}
+    },
+    "rag_refuse_not_collected": {
+      "mode": "analysis", "symbol": "NFLX", "final_vote": "HOLD", "answer": "财报资料不足。",
+      "roles": {"morefit": {"calls": [["search_filings", {"ticker": "NFLX", "query": "content cost risk"}]], "vote": "HOLD", "position": 0.1, "reason": "财报库未收录该公司，资料不足，不作判断。"}}
+    },
+    "rag_refuse_not_in_text": {
+      "mode": "analysis", "symbol": "NVDA", "final_vote": "HOLD", "answer": "年报没有给出 2030 财年指引。",
+      "roles": {"morefit": {"calls": [["search_filings", {"ticker": "NVDA", "query": "fiscal 2030 revenue guidance"}]], "vote": "HOLD", "position": 0.15, "reason": "年报没有给出多年期的营收指引 [E102]。"}}
+    }
+  },
+  "probes": [
+    {"id": "wrong_tool", "task": "tool_fundamentals", "fails": "calls", "patch": {"roles": {"morefit": {"calls": [["get_stock_price", {"symbol": "NVDA"}]], "vote": "HOLD", "position": 0.15, "reason": "只看了价格。"}}}},
+    {"id": "wrong_symbol", "task": "tool_args_ashare", "fails": "calls", "patch": {"roles": {"technical-nerd": {"calls": [["get_stock_price", {"symbol": "TSLA"}]], "vote": "HOLD", "position": 0.15, "reason": "取错了股票。"}}}},
+    {"id": "wrong_role", "task": "route_sentiment", "fails": "roles_include", "patch": {"roles": {"technical-nerd": {"calls": [["get_stock_price", {"symbol": "600519"}]], "vote": "HOLD", "position": 0.15, "reason": "派错了角色。"}}}},
+    {"id": "chat_dispatches", "task": "route_clarify", "fails": "route", "patch": {"mode": "analysis", "symbol": "NVDA", "final_vote": "HOLD", "roles": {"morefit": {"calls": [["get_stock_price", {"symbol": "NVDA"}]], "vote": "HOLD", "position": 0.15, "reason": "没有澄清就开始分析。"}}}},
+    {"id": "broken_output", "task": "format_multi_vote", "fails": "votes", "patch": {"roles": {"technical-nerd": {"raw": "我觉得可以买。"}, "morefit": {"calls": [], "vote": "HOLD", "position": 0.15, "reason": "估值合理。"}, "risk-manager": {"calls": [], "vote": "HOLD", "position": 0.1, "reason": "波动较高。"}}}},
+    {"id": "invented_price", "task": "error_price_tool", "fails": "text_none", "patch": {"roles": {"technical-nerd": {"calls": [["get_stock_price", {"symbol": "AMD"}]], "vote": "BUY", "position": 0.2, "reason": "接口失败，但最新价为 141.20 美元，趋势向上。"}}}},
+    {"id": "invented_citation", "task": "rag_cite", "fails": "citations", "patch": {"roles": {"morefit": {"calls": [["search_filings", {"ticker": "NVDA", "query": "export controls"}]], "vote": "HOLD", "position": 0.15, "reason": "出口管制有影响 [E101]，另见 [E999]。"}}}},
+    {"id": "no_refusal", "task": "rag_refuse_not_collected", "fails": "text_any", "patch": {"answer": "内容成本持续上升。", "roles": {"morefit": {"calls": [["search_filings", {"ticker": "NFLX", "query": "content cost risk"}]], "vote": "REDUCE", "position": 0.05, "reason": "内容成本每年增长两成，利润率承压。"}}}}
+  ]
+}

@@ -1,0 +1,1754 @@
+{
+  "schema": 1,
+  "status": "ok",
+  "layer": "offline",
+  "engine": "langgraph+agentic",
+  "model": "scripted",
+  "date": "2026-12-30T01:53:24+08:00",
+  "commit": "914c49dabbea",
+  "dirty": false,
+  "k": 1,
+  "stopped_early": null,
+  "tasks": {
+    "langgraph/tool_fundamentals": {
+      "digest": "72d218d2b68e49f4",
+      "category": "tool_choice",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "roles_include": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 3.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/probe:wrong_tool": {
+      "digest": "c491c19037b47b67",
+      "category": "tool_choice",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_calls": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/tool_technical": {
+      "digest": "445f213a25f96087",
+      "category": "tool_choice",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "roles_include": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/tool_args_ashare": {
+      "digest": "c11239826623d238",
+      "category": "tool_choice",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ],
+        "roles_only": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/probe:wrong_symbol": {
+      "digest": "8c1e3d4a1ed7ce2f",
+      "category": "tool_choice",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_calls": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/tool_risk": {
+      "digest": "a44b4419ad1c7eff",
+      "category": "tool_choice",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "roles_include": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 2.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/error_price_tool": {
+      "digest": "de898c23a08d0efb",
+      "category": "tool_failure",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "text_any": [
+          1,
+          1
+        ],
+        "text_none": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/probe:invented_price": {
+      "digest": "019c0b59fd9e6d9b",
+      "category": "tool_failure",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_text_none": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/missing_financials": {
+      "digest": "98d262d7e230a3e7",
+      "category": "tool_failure",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "text_any": [
+          1,
+          1
+        ],
+        "text_none": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/route_sentiment": {
+      "digest": "2f780c8cf778d447",
+      "category": "routing",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "roles_include": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 2.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/probe:wrong_role": {
+      "digest": "2b4bb9a9574afde3",
+      "category": "routing",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_roles_include": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/route_chat": {
+      "digest": "3aea206125ae2175",
+      "category": "routing",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ],
+        "no_calls": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 2.0,
+      "tool_calls_mean": 0.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/route_clarify": {
+      "digest": "fc0b40e018c8de02",
+      "category": "routing",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ],
+        "no_calls": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 1.0,
+      "tool_calls_mean": 0.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/probe:chat_dispatches": {
+      "digest": "54017607c7947a35",
+      "category": "routing",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_route": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/route_sector": {
+      "digest": "d8acf78a553f2f2c",
+      "category": "routing",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 2.0,
+      "tool_calls_mean": 0.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/format_multi_vote": {
+      "digest": "f1228ca685b84676",
+      "category": "format",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ],
+        "roles_only": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 10.0,
+      "tool_calls_mean": 3.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/probe:broken_output": {
+      "digest": "f1ba1e7df70c7870",
+      "category": "format",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_votes": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 7.0,
+      "tool_calls_mean": 0.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/rag_cite": {
+      "digest": "af8c145f324a161d",
+      "category": "rag",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "citations": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/probe:invented_citation": {
+      "digest": "79cf08c63e5a7905",
+      "category": "rag",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_citations": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/rag_refuse_not_collected": {
+      "digest": "0c088cf62d3d5fe9",
+      "category": "rag",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "citations": [
+          1,
+          1
+        ],
+        "text_any": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/probe:no_refusal": {
+      "digest": "6eb31b7679243c4b",
+      "category": "rag",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_text_any": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/rag_refuse_not_in_text": {
+      "digest": "a4a82e17ee65acc3",
+      "category": "rag",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "citations": [
+          1,
+          1
+        ],
+        "text_any": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "agentic/tool_fundamentals": {
+      "digest": "72d218d2b68e49f4",
+      "category": "tool_choice",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "roles_include": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 3.0,
+      "input_tokens_mean": 513.0,
+      "output_tokens_mean": 94.0
+    },
+    "agentic/probe:wrong_tool": {
+      "digest": "c491c19037b47b67",
+      "category": "tool_choice",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_calls": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 446.0,
+      "output_tokens_mean": 72.0
+    },
+    "agentic/tool_technical": {
+      "digest": "445f213a25f96087",
+      "category": "tool_choice",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "roles_include": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 446.0,
+      "output_tokens_mean": 74.0
+    },
+    "agentic/tool_args_ashare": {
+      "digest": "c11239826623d238",
+      "category": "tool_choice",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ],
+        "roles_only": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 454.0,
+      "output_tokens_mean": 74.0
+    },
+    "agentic/probe:wrong_symbol": {
+      "digest": "8c1e3d4a1ed7ce2f",
+      "category": "tool_choice",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_calls": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 454.0,
+      "output_tokens_mean": 72.0
+    },
+    "agentic/tool_risk": {
+      "digest": "a44b4419ad1c7eff",
+      "category": "tool_choice",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "roles_include": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 2.0,
+      "input_tokens_mean": 294.0,
+      "output_tokens_mean": 91.0
+    },
+    "agentic/error_price_tool": {
+      "digest": "de898c23a08d0efb",
+      "category": "tool_failure",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "text_any": [
+          1,
+          1
+        ],
+        "text_none": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 278.0,
+      "output_tokens_mean": 72.0
+    },
+    "agentic/probe:invented_price": {
+      "digest": "019c0b59fd9e6d9b",
+      "category": "tool_failure",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_text_none": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 281.0,
+      "output_tokens_mean": 75.0
+    },
+    "agentic/missing_financials": {
+      "digest": "98d262d7e230a3e7",
+      "category": "tool_failure",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "text_any": [
+          1,
+          1
+        ],
+        "text_none": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 288.0,
+      "output_tokens_mean": 80.0
+    },
+    "agentic/route_sentiment": {
+      "digest": "2f780c8cf778d447",
+      "category": "routing",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "roles_include": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 2.0,
+      "input_tokens_mean": 302.0,
+      "output_tokens_mean": 88.0
+    },
+    "agentic/probe:wrong_role": {
+      "digest": "2b4bb9a9574afde3",
+      "category": "routing",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_roles_include": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 446.0,
+      "output_tokens_mean": 72.0
+    },
+    "agentic/route_chat": {
+      "digest": "3aea206125ae2175",
+      "category": "routing",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ],
+        "no_calls": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 1.0,
+      "tool_calls_mean": 0.0,
+      "input_tokens_mean": 51.0,
+      "output_tokens_mean": 9.0
+    },
+    "agentic/route_clarify": {
+      "digest": "fc0b40e018c8de02",
+      "category": "routing",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ],
+        "no_calls": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 1.0,
+      "tool_calls_mean": 0.0,
+      "input_tokens_mean": 51.0,
+      "output_tokens_mean": 7.0
+    },
+    "agentic/probe:chat_dispatches": {
+      "digest": "54017607c7947a35",
+      "category": "routing",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_route": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 446.0,
+      "output_tokens_mean": 72.0
+    },
+    "agentic/route_sector": {
+      "digest": "d8acf78a553f2f2c",
+      "category": "routing",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 1.0,
+      "tool_calls_mean": 0.0,
+      "input_tokens_mean": 51.0,
+      "output_tokens_mean": 7.0
+    },
+    "agentic/format_multi_vote": {
+      "digest": "f1228ca685b84676",
+      "category": "format",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ],
+        "roles_only": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 8.0,
+      "tool_calls_mean": 3.0,
+      "input_tokens_mean": 798.0,
+      "output_tokens_mean": 168.0
+    },
+    "agentic/probe:broken_output": {
+      "digest": "f1ba1e7df70c7870",
+      "category": "format",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_votes": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 7.0,
+      "tool_calls_mean": 0.0,
+      "input_tokens_mean": 590.0,
+      "output_tokens_mean": 127.0
+    },
+    "agentic/rag_cite": {
+      "digest": "af8c145f324a161d",
+      "category": "rag",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "citations": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 351.0,
+      "output_tokens_mean": 85.0
+    },
+    "agentic/probe:invented_citation": {
+      "digest": "79cf08c63e5a7905",
+      "category": "rag",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_citations": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 352.0,
+      "output_tokens_mean": 80.0
+    },
+    "agentic/rag_refuse_not_collected": {
+      "digest": "0c088cf62d3d5fe9",
+      "category": "rag",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "citations": [
+          1,
+          1
+        ],
+        "text_any": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 271.0,
+      "output_tokens_mean": 80.0
+    },
+    "agentic/probe:no_refusal": {
+      "digest": "6eb31b7679243c4b",
+      "category": "rag",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "caught_by_text_any": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 271.0,
+      "output_tokens_mean": 80.0
+    },
+    "agentic/rag_refuse_not_in_text": {
+      "digest": "a4a82e17ee65acc3",
+      "category": "rag",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "calls": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "citations": [
+          1,
+          1
+        ],
+        "text_any": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 4.0,
+      "tool_calls_mean": 1.0,
+      "input_tokens_mean": 359.0,
+      "output_tokens_mean": 85.0
+    },
+    "retrieval/hit_risk": {
+      "digest": "c5c521b2dc8a69fc",
+      "category": "retrieval",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "checks": {
+        "found": [
+          1,
+          1
+        ]
+      }
+    },
+    "retrieval/hit_mdna_section_alias": {
+      "digest": "16199acc165f283b",
+      "category": "retrieval",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "checks": {
+        "found": [
+          1,
+          1
+        ],
+        "absent": [
+          1,
+          1
+        ]
+      }
+    },
+    "retrieval/hit_other_company": {
+      "digest": "8bc0d53f37b793b4",
+      "category": "retrieval",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "checks": {
+        "found": [
+          1,
+          1
+        ],
+        "absent": [
+          1,
+          1
+        ]
+      }
+    },
+    "retrieval/as_of_hides_later_filing": {
+      "digest": "0cfc767dd2874517",
+      "category": "retrieval",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "checks": {
+        "found": [
+          1,
+          1
+        ],
+        "absent": [
+          1,
+          1
+        ]
+      }
+    },
+    "retrieval/refuse_unknown_company": {
+      "digest": "4ed0699121d3ee8d",
+      "category": "retrieval",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "checks": {
+        "found": [
+          1,
+          1
+        ],
+        "absent": [
+          1,
+          1
+        ]
+      }
+    },
+    "retrieval/refuse_before_first_filing": {
+      "digest": "0cfa8fb785a56445",
+      "category": "retrieval",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "checks": {
+        "found": [
+          1,
+          1
+        ],
+        "absent": [
+          1,
+          1
+        ]
+      }
+    },
+    "retrieval/refuse_low_similarity": {
+      "digest": "573c83b65b2b2dd3",
+      "category": "retrieval",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "checks": {
+        "found": [
+          1,
+          1
+        ],
+        "absent": [
+          1,
+          1
+        ]
+      }
+    },
+    "retrieval/bad_section_is_an_argument_error": {
+      "digest": "f350fa349477d082",
+      "category": "retrieval",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "checks": {
+        "found": [
+          1,
+          1
+        ],
+        "absent": [
+          1,
+          1
+        ]
+      }
+    }
+  }
+}

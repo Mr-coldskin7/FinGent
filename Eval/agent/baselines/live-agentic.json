@@ -1,0 +1,6 @@
+{
+  "status": "not_established",
+  "note": "尚未建立：还没有用真实模型跑过。建立方法见 docs/TESTING.md。",
+  "layer": "live",
+  "engine": "agentic"
+}

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Protocol, Sequence, Tuple
 
 import aiosqlite
+from pydantic import ValidationError
 from pydantic_ai.messages import ModelMessage, ModelMessagesTypeAdapter
 
 DEFAULT_MAX_RUNS = 6
@@ -107,7 +108,11 @@ class SqliteMessageStore:
             rows = await cur.fetchall()
         out: List[ModelMessage] = []
         for (blob,) in reversed(list(rows)):
-            out.extend(ModelMessagesTypeAdapter.validate_json(blob))
+            try:
+                out.extend(ModelMessagesTypeAdapter.validate_json(blob))
+            except ValidationError:
+                # Written by another library version; losing one old turn beats failing every new one.
+                print(f"│  ⚠️ 会话 {thread_id} 有一轮历史读不出来，已跳过")
         return out
 
     async def append(
