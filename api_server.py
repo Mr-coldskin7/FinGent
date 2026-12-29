@@ -152,6 +152,11 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
+# 全天候哨兵预警路由（独立 router，避免与核心对话接口耦合）
+from routers.alerts import router as sentinel_alerts_router
+
+app.include_router(sentinel_alerts_router)
+
 # 鉴权：判定逻辑见 api_auth.py（默认拒绝；公开接口清单也在那里）
 validate_token(settings.api_token)  # token 过短则拒绝启动
 if not settings.api_token and settings.api_host not in (

@@ -17,6 +17,7 @@ if PROJECT_ROOT not in sys.path:
 # 不隔离的话测试数据会写进真实的 memory/l3_memory.db（历史上的测试污染来源）。
 _TEST_MEMORY_DIR = tempfile.mkdtemp(prefix="fingent_test_memory_")
 os.environ["FINGENT_MEMORY_DB"] = os.path.join(_TEST_MEMORY_DIR, "test_l3.db")
+os.environ["FINGENT_SENTINEL_DB"] = os.path.join(_TEST_MEMORY_DIR, "test_sentinel.db")
 
 # ── Mock unavailable imports ─────────────────────────────────────────
 # 1. langchain.agents.create_agent doesn't exist in the installed version.
