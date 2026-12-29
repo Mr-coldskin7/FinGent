@@ -21,6 +21,7 @@ project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if project_root not in sys.path:
     sys.path.insert(0, project_root)
 
+from Data.hk_symbols import HSI, resolve_hk
 from Data.service import InfoService
 from Data.models import DataType
 
@@ -78,8 +79,10 @@ class AssessLiquidityRiskArgs(BaseModel):
 
 
 def _resolve_market(symbol: str) -> str:
-    """解析市场类型（US / CN）"""
+    """解析市场类型（US / CN / HK）"""
     identifier = symbol.strip()
+    if resolve_hk(identifier):
+        return "HK"
     import re
 
     if re.search(r"[一-鿿]", identifier):
@@ -194,6 +197,8 @@ async def _fetch_benchmark_returns(
     try:
         if market_type == "US":
             benchmark_symbol = "SPY"
+        elif market_type == "HK":
+            benchmark_symbol = HSI
         else:
             # A股使用沪深300，通过 akshare 或直接获取
             benchmark_symbol = "000300"  # 沪深300
@@ -439,7 +444,7 @@ async def calculate_portfolio_risk_metrics(
         if benchmark_returns is not None and len(benchmark_returns) > 0:
             beta = _calculate_beta(returns, benchmark_returns)
 
-        benchmark_name = "SPY" if market_type == "US" else "沪深300"
+        benchmark_name = {"US": "SPY", "HK": "恒生指数"}.get(market_type, "沪深300")
 
         return json.dumps(
             {

@@ -90,6 +90,24 @@ class Settings(BaseSettings):
     vote_majority_threshold: float = Field(default=0.4, alias="VOTE_MAJORITY_THRESHOLD")
     vote_reduce_threshold: float = Field(default=0.4, alias="VOTE_REDUCE_THRESHOLD")
 
+    # ── 风险会诊 ─────────────────────────────────────────────────────
+    # Default roles for an event consultation, comma separated. Any registered role works,
+    # including custom ones (LLM/skills/<name>/SKILL.md); a request's `agents` overrides it.
+    risk_panel: str = Field(
+        default="anomaly-attribution,technical-nerd,morefit,sentiment-analyzer,risk-manager",
+        alias="FINGENT_RISK_PANEL",
+    )
+    # Roles for an event that names no stock (CPI, rate decision ...).
+    macro_panel: str = Field(
+        default="macro-analyst,anomaly-attribution,sentiment-analyzer,risk-manager",
+        alias="FINGENT_MACRO_PANEL",
+    )
+    # Bull / bear debate when the roles of an event consultation disagree (5 model calls).
+    risk_debate: bool = Field(default=True, alias="FINGENT_RISK_DEBATE")
+    # LangGraph: per-role timeout. Below the callers' 300s limit, so one slow role degrades
+    # to HOLD instead of losing the whole run.
+    agent_timeout_s: float = Field(default=180.0, alias="FINGENT_AGENT_TIMEOUT_S")
+
     # ── 编排引擎 ─────────────────────────────────────────────────────
     # langgraph: 固定拓扑的 LangGraph 版（默认）；agentic: Pydantic AI 主 agent 自主规划任务图。
     # 单次请求可用 ChatRequest.engine 覆盖。

@@ -1,0 +1,101 @@
+# 风险会诊（风控大脑）
+
+输入**组合**、**事件**和可选的**关联关系**，多个角色会诊后，每个事件输出一条**风险提示**。基于 LangGraph 实现，字段以《统一数据格式契约 v1.0》为准，代码定义在 `Risk/schemas.py`。
+
+```
+事件 + 组合 + 关联关系
+  → 派出会诊名单 → 并行分析 → 意见不一致时多空辩论 → 加权投票
+  → 压力测试 → 风险分级（规则，不调用 LLM）→ RiskAlert
+```
+
+## 怎么调用
+
+| 方式 | 写法 |
+|---|---|
+| 接口 | `POST /api/v1/risk/analyze`，body 为 `{"portfolios": [], "events": [], "relations": []}`，返回 `{"success", "alerts", "failed"}` |
+| 命令行 | `uv run python -m Risk.consult Risk/examples/demo_macro_event.json` |
+| 代码 | `await graph.run("", thread_id, event=..., portfolios=..., relations=...)` |
+
+- `events` 里可以直接放一段纯文本。没有写明股票时由 LLM 识别；识别不到公司的，按市场整体事件处理。
+- 每个事件约需 1～5 分钟，同时最多跑 2 个。事件多时请分批调用。
+- 命令行会把每次会诊保存为 JSON 和 Markdown 报告，放在 `Reports/consultations/`。
+- 普通对话 `/api/v1/chat` 的返回也带 `risk_alert`。
+
+## 会诊名单
+
+- 有具体股票：`.env` 的 `FINGENT_RISK_PANEL`
+- 没有具体股票（CPI、利率决议等）：`FINGENT_MACRO_PANEL`
+- 单次指定：请求里传 `agents`，或命令行 `--agents`
+- 自定义角色：新建 `LLM/skills/<name>/SKILL.md`，把名字写进名单。写上 `default-vote: false` 的角色只在被点名时参加
+
+### 自定义顺序
+
+请求里传 `plan`，例如 `[["technical-nerd", "morefit"], ["risk-manager"]]`：同一步并行，后一步能看到前面角色的结论。最多 4 步、8 个角色，`plan` 优先于 `agents`。界面上在聊天框选中两个以上角色后，点"调整顺序"即可，也可以保存成常用方案。
+
+步骤越多，每一步分到的时间越少，角色超时会按观望处理。后面的角色会受前面结论影响，想要独立意见就放在同一步。
+
+### 让 Agent 自己选股票
+
+对话里说"你们自己看看市场，选一只最感兴趣的股票来分析"即可，可以限定美股、港股或行业，也可以同时指定角色。
+
+1. 程序扫描固定股票池，列出波动异常、走势最强、回调、超卖、风险最突出、波动最低的股票。
+2. 每个角色从中挑 1 到 3 只细看，再提名一只，说明理由和最想查清的问题。
+3. 提名最多的进入会诊；票数相同时比较兴趣分。盘面数据会随事件传入，参与风险定级。
+
+角色只能提名自己细看过的股票。模型不可用时只给扫描结果，不替 Agent 作选择。提名只依据价格和成交量，暂不支持 A 股。
+
+## 契约之外新增的字段
+
+只做新增，不用的话可以忽略。
+
+| 位置 | 字段 | 说明 |
+|---|---|---|
+| `RiskAlert` | `risk_score`、`risk_drivers`、`rule_version` | 得分、逐条分级依据、规则版本 |
+| `RiskAlert` | `causes` | 归因列表，`supported=false` 表示证据核对不上 |
+| `RiskAlert` | `stress_tests`、`debate` | 压力测试、多空辩论 |
+| `affected_holdings[]` | `source_url` | 所用关联关系的来源 |
+| `human_confirm_items[]` | `code` | 具体触发规则，比 `reason_type` 更细 |
+| `agent_votes[]` | `degraded` | 该角色失败或超时，投票只是占位 |
+| `Event` | `text` | 公告或外部案例原文 |
+
+## 分级规则（`risk-v2`）
+
+| 条件 | 分数 |
+|---|---|
+| `sigma_multiple` 达到 2 / 3 / 4 | 1 / 2 / 3 |
+| `daily_vol20_prev` 年化后达到 40% | 1 |
+| `vol_ratio` 达到 2 | 1 |
+| 有角色看空或减仓 / 占有效角色一半以上 | 1 / 2 |
+| 单一组合直接敞口达到 5% / 20% | 1 / 2 |
+| 直接敞口不足 5%，但有间接敞口达到 5% | 1 |
+
+5 分以上为 `HIGH`，3～4 分为 `MEDIUM`，其余为 `LOW`。最终决策为 `STRONG_SELL` 时一律为 `HIGH`；没有任何有效分析时不低于 `MEDIUM`。
+
+这些阈值还没有用标注样本校准。调整时要同时修改 `Risk/assess.py` 的 `RULE_VERSION`。
+
+## 间接风险怎么找
+
+从事件出发沿 `relations` 最多走 3 步：`supplier_of` 双向传导，`impacts` 只向前，`belongs_to` 只从行业传到成员（一家公司出事不会牵连整个行业）。
+
+宏观事件的起点是 `event_id` 去掉前缀和日期后的部分，例如 `evt_20220913_US_CPI` 对应图谱节点 `US_CPI`，**两边名字要一致**。此外，`related_symbols` 里的持仓、市场整体事件中 beta 不低于 1 的持仓，也算间接敞口。
+
+## 压力测试与辩论
+
+- 压力测试：事件标的再跌 10% / 20%，市场基准跌 5% / 10%。按近一年日收益的 beta 线性估算，跨市场或历史不足的持仓列在 `not_counted`，不会当成零风险。
+- 辩论：角色意见方向不同时才启动，多 5 次模型调用。它不改变投票，只把未解决的问题交给人确认。用 `FINGENT_RISK_DEBATE=false` 关闭。
+
+## 自主选股
+
+用户没有指定股票、只要求挑选时（如"帮我挑几只低波动的港股"），系统先把问题转成筛选条件，再用行情从固定股票池里筛选。名单和数字全部由代码计算。问题里带"分析""会诊"等字样时，会接着对排名第一的股票会诊。
+
+- 股票池：`config/screener.yaml`，有美股和港股，没有 A 股
+- 命令行：`uv run python -m Screener --preset momentum --market US --limit 5`
+- 只按价格和成交量筛选，市盈率、市值等条件会标注"未纳入筛选"
+
+## 已知局限
+
+- 风险会诊只支持 LangGraph 引擎。
+- 单只股票建议仓位统一不超过 30%，两个引擎和回测都受影响，旧的回测结果不能直接对比。
+- 会诊历史事件时，10-K 检索、宏观快照、压力测试只用事件日期及之前的数据；网页搜索和 `get_stock_price` 没有这个限制，因此会自动加上 `HISTORICAL_REPLAY` 确认项。
+- 时点精确到天：盘前发生的事件，也会看到当天收盘数据。
+- `consultation_steps` 的时间是系统真实运行时间，不是历史事件的时间。

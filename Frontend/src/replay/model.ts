@@ -215,3 +215,8 @@ export function parseReplay(input: unknown): ReplayData {
   return d
 }
 export const initial = parseReplay(sample)
+
+// Optional, reviewed public artifact only. Static import works without fetch or a server.
+const release = import.meta.glob('./release.json', { eager: true, import: 'default' })
+export const published =
+  './release.json' in release ? parseReplay(release['./release.json']) : undefined

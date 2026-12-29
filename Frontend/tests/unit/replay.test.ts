@@ -32,7 +32,7 @@ describe('CPI replay', () => {
   })
   it('keeps local confirmation separate from the original record', async () => {
     const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
-    const app = mount(Replay)
+    const app = mount(Replay, { props: { run: initial } })
     try {
       await app.findAll('nav button')[4]!.trigger('click')
       const submit = app.get('.actions .primary')

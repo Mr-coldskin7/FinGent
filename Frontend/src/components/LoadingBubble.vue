@@ -56,6 +56,9 @@ const STAGE_TEXT: Record<string, string> = {
   chat: '正在组织回复…',
   clarify: '需要补充信息…',
   sector: '正在整理板块背景…',
+  screening: '正在看盘选股…',
+  debate: '多空双方正在辩论…',
+  stress_test: '正在做压力测试…',
 };
 
 const stageText = computed(() => STAGE_TEXT[props.progress?.stage || 'start'] || 'AI 正在分析...');

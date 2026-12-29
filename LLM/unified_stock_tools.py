@@ -1,6 +1,6 @@
 """
 统一的Agent工具 - 基于Data.service
-自动识别美股/A股，无需区分工具
+自动识别美股/A股/港股，无需区分工具
 """
 
 import asyncio
@@ -29,14 +29,37 @@ except ImportError:
 # 全局service实例（复用缓存）
 _stock_service = InfoService(cache_ttl=300)
 
+_CURRENCY = {"US": "USD", "CN": "CNY", "HK": "HKD"}
+_HK_NO_FUNDAMENTALS = (
+    "港股暂不支持公司描述、财报链接和财务报表，目前仅有行情与基础信息。"
+    "请不要编造财务数字，可用 bocha_search 查找公开信息并注明来源。"
+)
+
+
+def _hk_unsupported(symbol: str) -> str:
+    return json.dumps(
+        {
+            "symbol": symbol,
+            "market_type": "HK",
+            "supported": False,
+            "message": _HK_NO_FUNDAMENTALS,
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
+
 
 class StockPriceArgs(BaseModel):
-    symbol: str = Field(description="股票代码或名称，如：AAPL、600519、贵州茅台")
+    symbol: str = Field(
+        description="股票代码或名称，如：AAPL、600519、贵州茅台、0700.HK、恒生指数"
+    )
     days: int = Field(default=30, description="获取多少天的数据，默认30天")
 
 
 class StockInfoArgs(BaseModel):
-    symbol: str = Field(description="股票代码或名称，如：AAPL、600519、贵州茅台")
+    symbol: str = Field(
+        description="股票代码或名称，如：AAPL、600519、贵州茅台、0700.HK、恒生指数"
+    )
 
 
 class WebSearchArgs(BaseModel):
@@ -54,12 +77,14 @@ async def get_stock_price(
     symbol: str, days: int = 30, as_of_date: Optional[str] = None
 ) -> str:
     """
-    获取股票历史价格数据（自动识别美股/A股）
+    获取股票历史价格数据（自动识别美股/A股/港股）
 
     支持输入格式：
     - 美股：AAPL, TSLA, BRK-B
     - A股代码：600519, 000001, sh600519
     - A股名称：贵州茅台, 平安银行
+    - 港股：0700.HK, 00700, 腾讯；A+H 公司的港股请写代码或注明港股，如 1211.HK、比亚迪 港股
+    - 港股指数：^HSI（恒生指数）, HSTECH.HK（恒生科技指数）, ^HSCE（国企指数）
 
     返回包含日期、开盘、最高、最低、收盘、成交量的JSON数据
     """
@@ -103,13 +128,19 @@ async def get_stock_price(
 
         import json
 
+        payload = {
+            "symbol": result.symbol,
+            "market_type": result.market_type,
+            "currency": _CURRENCY.get(result.market_type, "CNY"),
+            "data": prices,
+        }
+        if result.market_type == "HK" and len(prices) < min(days, 5):
+            payload["note"] = (
+                f"数据源只返回了 {len(prices)} 个交易日，不足以判断趋势或计算技术指标"
+            )
+
         return json.dumps(
-            {
-                "symbol": result.symbol,
-                "market_type": result.market_type,
-                "currency": "USD" if result.market_type == "US" else "CNY",
-                "data": prices,
-            },
+            payload,
             ensure_ascii=False,
             separators=(",", ":"),
         )
@@ -121,7 +152,7 @@ async def get_stock_price(
 @tool(args_schema=StockInfoArgs)
 async def get_stock_basic_info(symbol: str) -> str:
     """
-    获取股票基础信息（自动识别美股/A股）
+    获取股票基础信息（自动识别美股/A股/港股）
 
     返回：公司名称、交易所、货币、市场类型
     """
@@ -179,6 +210,8 @@ async def get_stock_company_info(symbol: str) -> str:
             data["ceo"] = desc.ceo
             data["headquarters"] = desc.headquarters
             data["founded"] = desc.founded
+        elif result.market_type == "HK":
+            data["description"] = _HK_NO_FUNDAMENTALS
         else:
             data["description"] = "暂无公司描述"
 
@@ -194,6 +227,7 @@ async def get_stock_financial_report_links(symbol: str) -> str:
     获取财务报告链接（用于下载完整报告）
     - 美股：返回10-K、10-Q的SEC官方链接
     - A股：返回财报查看链接
+    - 港股：暂不支持
 
     适合需要查看完整PDF报告的场景
     """
@@ -201,6 +235,9 @@ async def get_stock_financial_report_links(symbol: str) -> str:
         result = await _stock_service.fetch(symbol, [DataType.FINANCIAL_REPORT])
 
         import json
+
+        if result.market_type == "HK":
+            return _hk_unsupported(result.symbol)
 
         reports = [
             {
@@ -226,12 +263,33 @@ async def get_stock_financial_report_links(symbol: str) -> str:
         return f"错误：{str(e)}"
 
 
+MAX_TABLE_ROWS = 45
+
+
+def _compact_rows(df) -> list[str]:
+    """One text line per non-empty row, blank cells removed.
+
+    SEC tables are mostly spacer columns. Dumped cell by cell they ran to thousands of
+    lines, were spilled to a file, and the agent paged through them until it timed out.
+    """
+    lines: list[str] = []
+    for row in df.values.tolist():
+        cells = [str(c).strip() for c in row if c is not None and c == c]
+        cells = [c for c in cells if c and c not in {"$", "%", ")", "None", "nan"}]
+        if cells:
+            lines.append(" | ".join(cells))
+        if len(lines) == MAX_TABLE_ROWS:
+            break
+    return lines
+
+
 @tool(args_schema=StockInfoArgs)
 async def get_stock_financial_statements(symbol: str) -> str:
     """
     获取财务报表数据（收入表、资产负债表、现金流量表）
     - 美股：从最新10-Q提取三张财务报表的具体数据
     - A股：返回财务摘要（营收、利润、资产负债等）
+    - 港股：暂不支持
 
     返回具体财务数字，用于分析和计算财务指标
     """
@@ -240,6 +298,9 @@ async def get_stock_financial_statements(symbol: str) -> str:
         result = await _stock_service.fetch(symbol, [DataType.BASIC_INFO])
         market_type = result.market_type
         symbol_std = result.symbol
+
+        if market_type == "HK":
+            return _hk_unsupported(symbol_std)
 
         if market_type == "US":
             # 美股：提取10-Q中的财务表格
@@ -260,16 +321,7 @@ async def get_stock_financial_statements(symbol: str) -> str:
                 if not is_key_table:
                     continue
 
-                # 限制数据量：只取前5行，避免超出模型上下文
-                reports[table_name] = {
-                    "columns": (
-                        df.columns.tolist()[:10] if hasattr(df, "columns") else []
-                    ),  # 限制列数
-                    "data": df.head(5).values.tolist() if hasattr(df, "values") else [],
-                    "shape": (
-                        [len(df), len(df.columns)] if hasattr(df, "columns") else [0, 0]
-                    ),
-                }
+                reports[table_name] = _compact_rows(df)
 
             # 如果没找到关键报表，返回提示
             if not reports:
@@ -295,7 +347,6 @@ async def get_stock_financial_statements(symbol: str) -> str:
                     "note": f"已提取{len(reports)}张关键财务报表（收入表/资产负债表/现金流量表）",
                 },
                 ensure_ascii=False,
-                indent=2,
             )
 
         else:
@@ -342,6 +393,13 @@ async def get_full_stock_analysis(symbol: str) -> str:
                 DataType.FINANCIAL_REPORT,
             ],
         )
+
+        if result.market_type == "HK":
+            return json.dumps(
+                {**result.to_dict(), "note": _HK_NO_FUNDAMENTALS},
+                ensure_ascii=False,
+                indent=2,
+            )
 
         # 使用已有的to_dict方法
         return result.to_json()

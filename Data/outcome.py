@@ -6,7 +6,7 @@
   代价是偏保守：决策日盘中的那段走势不计入。
 - 出场价 = 入场日起第 horizon 个交易日的收盘价。
 - 用超额收益判定（个股收益 - 基准收益），避免大牛市里"乱买都对"。
-  美股基准 ^GSPC；A 股基准 沪深300（000300.SS / 000300.SZ）。
+  美股基准 ^GSPC；A 股基准 沪深300（000300.SS / 000300.SZ）；港股基准 恒生指数 ^HSI。
 - 判定规则：BUY/STRONG_BUY 超额 > +阈值 为对；SELL/STRONG_SELL/REDUCE 超额 < -阈值 为对；
   HOLD 在 ±阈值内为对。阈值 OUTCOME_THRESHOLD（默认 2%）。
 - 数据不足（还没到期、或数据源失败）记为"待验证"，下次再试，不会误判。
@@ -24,6 +24,7 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Awaitable, Callable, Dict, List, Optional, Sequence
 
+from Data.hk_symbols import HSI, resolve_hk
 from Data.memory import MIN_VERIFIED_SAMPLES, PRIMARY_HORIZON, MemoryManager
 from Data.providers.yahoo_us import fetch_daily_bars
 from Data.symbol_alias import alias_symbol
@@ -46,6 +47,9 @@ def yahoo_symbol(symbol: str) -> str:
     aliased = alias_symbol(symbol)
     if aliased:
         return aliased
+    hk = resolve_hk(symbol)
+    if hk:
+        return hk
     s = symbol.strip().upper()
     if _is_a_share_code(s):
         return f"{s}.SS" if s.startswith("6") else f"{s}.SZ"
@@ -55,6 +59,8 @@ def yahoo_symbol(symbol: str) -> str:
 def benchmark_for(symbol: str) -> str:
     if alias_symbol(symbol):  # 别名一律是美股代码，基准用标普500
         return "^GSPC"
+    if resolve_hk(symbol):
+        return HSI
     s = symbol.strip().upper()
     if _is_a_share_code(s):
         return "000300.SS" if s.startswith("6") else "000300.SZ"
@@ -156,9 +162,16 @@ async def verify_pending(
                     d0 - timedelta(days=7),
                     d0 + timedelta(days=int(h * 1.4) + 10),
                 )
-                stock_bars = await bars(yahoo_symbol(item["stock_symbol"]), start, end)
-                bench_bars = await bars(benchmark_for(item["stock_symbol"]), start, end)
-                out = compute_outcome(stock_bars, bench_bars, d0, h)
+                sym = yahoo_symbol(item["stock_symbol"])
+                bench = benchmark_for(item["stock_symbol"])
+                if sym == bench:
+                    # An index has no excess return over itself; scoring it would
+                    # mark every HOLD right and every BUY/SELL wrong
+                    out = None
+                else:
+                    stock_bars = await bars(sym, start, end)
+                    bench_bars = await bars(bench, start, end)
+                    out = compute_outcome(stock_bars, bench_bars, d0, h)
             except Exception:
                 out = None
                 summary["errors"] += 1

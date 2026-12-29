@@ -7,7 +7,7 @@ const emit = defineEmits<{
 const suggestions = [
   { icon: '', text: '贵州茅台', prompt: '分析一下茅台' },
   { icon: '', text: '英伟达走势', prompt: 'NVDA最近怎么样' },
-  { icon: '', text: '价值投资', prompt: '推荐几只价值股' },
+  { icon: '', text: '让 Agent 自己选', prompt: '你们自己看看市场，选一只最感兴趣的股票来分析' },
   { icon: '', text: '热点板块', prompt: '科技股还能买吗' },
 ];
 

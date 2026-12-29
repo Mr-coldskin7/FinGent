@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 import os
 import json
 import time
@@ -39,6 +39,8 @@ from LLM.graph import FinGraph, assemble_fin_graph
 from LLM.checkpointer import get_checkpointer, get_checkpointer_async
 from LLM.llm import create_chat_model
 from Data.memory import canonical_agent_name, get_memory_manager
+from Risk.consult import RiskRequest, analyze
+from Risk.schemas import MarketEvent, Plan, Portfolio, RelationEdge
 
 # Checkpointer 可插拔：FINGENT_CHECKPOINTER=memory(默认)|redis
 checkpointer, _cleanup_ckpt = get_checkpointer()
@@ -93,6 +95,17 @@ def resolve_engine(requested: Optional[str]) -> str:
     if engine not in ENGINES:
         raise ValueError(f"未知 engine: {engine}（可选: {', '.join(ENGINES)}）")
     return engine
+
+
+def resolve_chat_engine(req: "ChatRequest") -> Optional[str]:
+    """Risk inputs run on LangGraph only: use it by default, refuse an explicit agentic."""
+    if not req.risk_kwargs():
+        return req.engine
+    if req.engine and resolve_engine(req.engine) != "langgraph":
+        raise ValueError(
+            "event / portfolios / relations / plan 目前只支持 langgraph 引擎"
+        )
+    return "langgraph"
 
 
 async def pick_runner(requested: Optional[str]):
@@ -167,13 +180,35 @@ async def api_access_control(request: Request, call_next):
 
 
 class ChatRequest(BaseModel):
-    user_input: str
+    user_input: str = ""
     thread_id: Optional[str] = None
     user_id: Optional[str] = "anonymous"
     agents: Optional[List[str]] = (
         None  # 显式指定参与分析的 agent（注册表名）；缺省=语义选择
     )
     engine: Optional[str] = None  # langgraph | agentic；缺省取 FINGENT_ENGINE
+    # 风险会诊入参（仅 langgraph 引擎）：外部事件、持仓组合、关联关系
+    event: Optional[MarketEvent] = None
+    portfolios: Optional[List[Portfolio]] = None
+    relations: Optional[List[RelationEdge]] = None
+    # 分步执行（仅 langgraph 引擎）：同一步并行，后一步能看到前面角色的结论
+    plan: Plan = None
+
+    @model_validator(mode="after")
+    def _require_input(self):
+        if not self.user_input.strip() and self.event is None:
+            raise ValueError("user_input 和 event 至少提供一个")
+        return self
+
+    def risk_kwargs(self) -> dict:
+        """Extra run() arguments; empty when the request carries no risk input."""
+        out = {
+            "event": self.event,
+            "portfolios": self.portfolios,
+            "relations": self.relations,
+            "plan": self.plan,
+        }
+        return {k: v for k, v in out.items() if v is not None}
 
 
 class FeedbackRequest(BaseModel):
@@ -398,6 +433,11 @@ def _build_chat_response(result: dict, thread_id: str) -> dict:
         response["selected_agents"] = result["selected_agents"]
     if result.get("route_info"):
         response["route_info"] = result["route_info"]
+    if result.get("screening"):
+        response["screening"] = result["screening"]
+    if result.get("risk_alert"):
+        response["risk_alert"] = result["risk_alert"]
+        response["transcript"] = result.get("transcript") or []
     if result.get("engine"):
         response["engine"] = result["engine"]
     # 单 agent 模式下 decisions 不存在，引用结果从 agent_results 取（多 agent 模式已写入 decisions[i].citations）
@@ -413,6 +453,15 @@ def _build_chat_response(result: dict, thread_id: str) -> dict:
     return response
 
 
+@app.post("/api/v1/risk/analyze")
+async def risk_analyze(req: RiskRequest):
+    """风险会诊入口：组合 + 事件（或纯文本）+ 可选关联关系 → 每个事件一条 RiskAlert。"""
+    try:
+        return await analyze(req, fin_graph.run)
+    except Exception as e:
+        return {"success": False, "error": f"{type(e).__name__}: {str(e)[:200]}"}
+
+
 @app.post("/api/v1/chat")
 async def chat(req: ChatRequest):
     """直接透传给 Graph.run()（带超时与异常兜底，任何错误都返回结构化 JSON）"""
@@ -421,10 +470,14 @@ async def chat(req: ChatRequest):
     )
 
     try:
-        current_graph = await pick_runner(req.engine)
+        current_graph = await pick_runner(resolve_chat_engine(req))
         result = await asyncio.wait_for(
             current_graph.run(
-                req.user_input, thread_id, user_id=req.user_id, agents=req.agents
+                req.user_input,
+                thread_id,
+                user_id=req.user_id,
+                agents=req.agents,
+                **req.risk_kwargs(),
             ),
             timeout=300,  # 5 分钟整体超时，避免 LLM 挂起拖死演示
         )
@@ -461,7 +514,7 @@ async def chat_stream(req: ChatRequest):
 
     async def run_graph():
         try:
-            current_graph = await pick_runner(req.engine)
+            current_graph = await pick_runner(resolve_chat_engine(req))
             result = await asyncio.wait_for(
                 current_graph.run(
                     req.user_input,
@@ -469,6 +522,7 @@ async def chat_stream(req: ChatRequest):
                     user_id=req.user_id,
                     agents=req.agents,
                     progress_cb=progress_cb,
+                    **req.risk_kwargs(),
                 ),
                 timeout=300,
             )
@@ -682,7 +736,7 @@ async def reset_model_config_api():
 # ========== 行情缓存（stale-while-revalidate） ==========
 # 行情数据源（AKShare 全量 A 股快照 / Tiingo 逐只拉取）单次都要几秒到几十秒。
 # 策略：有缓存就立即返回（过期则返回旧数据并后台刷新）；只有冷启动才等待。
-_MARKET_TTL_S = {"zh": 60, "us": 120}
+_MARKET_TTL_S = {"zh": 60, "us": 120, "hk": 120}
 _MARKET_CACHE: dict = {}  # key -> {"data": payload, "ts": float}
 _MARKET_LOCKS: dict = {}  # key -> asyncio.Lock，防止并发重复拉取
 _MARKET_REFRESHING: set = set()  # 正在后台刷新的 key
@@ -693,6 +747,8 @@ async def _fetch_market(market: str, limit: int) -> dict:
     """真正去数据源拉取（带超时，避免外部接口挂起拖死请求）。"""
     if market == "zh":
         return await asyncio.wait_for(_get_zh_market(limit), timeout=60)
+    if market == "hk":
+        return await asyncio.wait_for(_get_hk_market(), timeout=60)
     return await asyncio.wait_for(_get_us_market(), timeout=60)
 
 
@@ -715,7 +771,7 @@ def _save_market_snapshot(key: str, data: dict, ts: float) -> None:
 
 
 def _load_market_snapshots() -> None:
-    for key in ("zh:50", "us:50"):
+    for key in ("zh:50", "us:50", "hk:50"):
         path = _snapshot_path(key)
         if not path.is_file():
             continue
@@ -773,7 +829,7 @@ async def _prewarm_market_cache() -> None:
     _load_market_snapshots()
 
     async def _warm():
-        for m in ("zh", "us"):
+        for m in ("zh", "us", "hk"):
             try:
                 await _refresh_market(f"{m}:50", m, 50)
             except Exception:
@@ -790,10 +846,11 @@ async def get_market(market: str = "zh", limit: int = 50):
     获取实时行情数据（带缓存）
     - market=zh: A股实时行情（按涨跌幅绝对值排序）
     - market=us: 美股热门股票行情
+    - market=hk: 港股指数（恒生 / 国企 / 恒生科技）与主要港股行情
     返回字段 cached / age_s / stale 说明数据新旧，前端据此提示"数据更新于 …"。
     """
-    if market not in ("zh", "us"):
-        return {"success": False, "error": "不支持的市场类型，请使用 zh 或 us"}
+    if market not in _MARKET_TTL_S:
+        return {"success": False, "error": "不支持的市场类型，请使用 zh、us 或 hk"}
 
     key = f"{market}:{limit}"
     ttl = _MARKET_TTL_S[market]
@@ -997,6 +1054,28 @@ async def _get_us_market():
     return {
         "success": False,
         "error": f"美股行情暂不可用（Yahoo：{primary_err}；Tiingo：{fallback_err}）",
+    }
+
+
+async def _get_hk_market():
+    """港股行情：Yahoo 直连（指数在前，个股按涨跌幅绝对值排序）。没有兜底源，缺票列在 missing。"""
+    from Data.hk_symbols import HK_MARKET_SYMBOLS
+    from Data.providers import hk_stock
+
+    try:
+        stocks = await hk_stock.get_market_quotes()
+    except Exception as e:
+        return {"success": False, "error": f"获取港股行情失败: {str(e)}"}
+    if not stocks:
+        return {"success": False, "error": "港股行情暂不可用（Yahoo 无返回）"}
+    returned = {s["symbol"] for s in stocks}
+    return {
+        "success": True,
+        "market": "hk",
+        "source": "yahoo",
+        "count": len(stocks),
+        "stocks": stocks,
+        "missing": [s for s in HK_MARKET_SYMBOLS if s not in returned],
     }
 
 

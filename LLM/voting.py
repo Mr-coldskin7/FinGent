@@ -7,6 +7,9 @@ from __future__ import annotations
 
 from typing import Any, Dict, Mapping, Optional
 
+# Single-name cap shared by every role and both engines (risk-manager's limit).
+MAX_SINGLE_POSITION = 0.30
+
 BUY_VOTES = ("BUY", "STRONG_BUY")
 SELL_VOTES = ("SELL", "STRONG_SELL")
 
@@ -64,44 +67,46 @@ def weighted_vote(
         final_vote, confidence, suggestion = (
             "STRONG_BUY",
             int(70 + norm_buy * 30),
-            "加权全体看多，建议大胆买入",
+            "多数意见看多，可在限额内评估增持并复核仓位敞口",
         )
         target_pct = min(0.8, avg_target_pct * 1.2)
     elif norm_buy > majority_th and norm_sell == 0 and norm_reduce == 0:
         final_vote, confidence, suggestion = (
             "BUY",
             int(50 + norm_buy * 40),
-            "加权多数看多，可考虑买入",
+            "意见偏多，可小幅增持，需先复核仓位限额",
         )
         target_pct = avg_target_pct * 0.8
     elif norm_sell >= strong_th:
         final_vote, confidence, suggestion = (
             "STRONG_SELL",
             int(70 + norm_sell * 30),
-            "加权全体看空，建议果断卖出",
+            "多数意见看空，建议启动减持评估并提交人工确认",
         )
         target_pct = 0.0
     elif norm_sell > majority_th and norm_buy == 0:
         final_vote, confidence, suggestion = (
             "SELL",
             int(50 + norm_sell * 40),
-            "加权多数看空，建议减仓",
+            "意见偏空，建议降低敞口并持续监察",
         )
         target_pct = 0.1
     elif norm_reduce > reduce_th and norm_buy == 0 and norm_sell == 0:
         final_vote, confidence, suggestion = (
             "REDUCE",
             int(40 + norm_reduce * 40),
-            "加权风险指标提示减仓，建议降低仓位",
+            "风险指标提示降低敞口，建议复核仓位",
         )
         target_pct = avg_target_pct * 0.5
     else:
         final_vote, confidence, suggestion = (
             "HOLD",
             int(30 + max(norm_buy, norm_sell, norm_hold) * 40),
-            "加权分歧或观望，建议持有",
+            "意见分歧或信号不足，维持现有敞口并继续观察",
         )
-        target_pct = max(0.3, min(0.5, avg_target_pct))
+        target_pct = avg_target_pct
+
+    target_pct = min(target_pct, MAX_SINGLE_POSITION)
 
     return {
         "final_vote": final_vote,

@@ -40,7 +40,9 @@ class Preprocessor(Agent):
         try:
             from LLM.registry import all_agents as _registry_all_agents
 
-            _agent_catalog = list(_registry_all_agents().items())
+            _agent_catalog = [
+                (n, i) for n, i in _registry_all_agents().items() if i.default_vote
+            ]
         except Exception:
             _agent_catalog = []
         agents_section = (

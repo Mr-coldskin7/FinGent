@@ -116,3 +116,34 @@ const mesh =
     </text>
   </svg>
 </template>
+
+<style scoped>
+.signal {
+  animation: flow 5s linear infinite;
+}
+.beacon {
+  animation: ping 2.4s ease-out infinite;
+  transform-origin: 185px 196px;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -310;
+  }
+}
+@keyframes ping {
+  0% {
+    transform: scale(0.55);
+  }
+  80%,
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal,
+  .beacon {
+    animation: none;
+  }
+}
+</style>

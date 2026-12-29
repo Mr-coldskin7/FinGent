@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { API_BASE, apiFetch } from './utils/api';
 import { friendlyError } from './utils/errors';
-import { ref, watch, nextTick, computed } from 'vue';
+import { defineAsyncComponent, ref, watch, nextTick, computed } from 'vue';
 import Sidebar from './components/Sidebar.vue';
 import Header from './components/Header.vue';
 import MessageBubble from './components/MessageBubble.vue';
@@ -9,6 +9,8 @@ import LoadingBubble from './components/LoadingBubble.vue';
 import EmptyState from './components/EmptyState.vue';
 import InputArea from './components/InputArea.vue';
 import AgentPicker from './components/AgentPicker.vue';
+import AgentPlan from './components/AgentPlan.vue';
+import { planPayload, type Plan } from './utils/plan';
 import ThinkingChain from './components/ThinkingChain.vue';
 import BacktestPanel from './components/BacktestPanel.vue';
 import MarketPanel from './components/MarketPanel.vue';
@@ -20,6 +22,8 @@ import { agentLabel } from './utils/agents';
 import { describeFilingsCall, describeToolResultTitle, type CitationReport } from './utils/citations';
 import EvidenceModal from './components/EvidenceModal.vue';
 
+const RiskCenter = defineAsyncComponent(() => import('./replay/Replay.vue'));
+
 
 
 const userInput = ref('');
@@ -28,7 +32,7 @@ const loading = ref(false);
 const threadId = ref<string | null>(null);
 const needsClarification = ref(false);
 const messagesEndRef = ref<HTMLElement | null>(null);
-const currentView = ref<'chat' | 'backtest' | 'market' | 'settings' | 'eval' | 'rules'>('chat');
+const currentView = ref<'chat' | 'backtest' | 'market' | 'settings' | 'eval' | 'rules' | 'risk'>('chat');
 
 const userId = ref(localStorage.getItem('fingent_user_id') || '');
 if (!userId.value) {
@@ -57,6 +61,7 @@ const selectedAgents = ref<string[]>([]);
 watch(lastAssistantMessage, () => { selectedAgents.value = []; });
 // 下一次提问要路由到哪些 Agent（AgentPicker）；与上面的反馈归因分开，且跨轮保留
 const pickedAgents = ref<string[]>([]);
+const agentPlan = ref<Plan>([]);
 
 const feedbackEligible = computed(() => {
   const msg = lastAssistantMessage.value;
@@ -108,6 +113,9 @@ function applyProgressEvent(evt: any) {
       break;
     case 'sector':
       p.stage = 'chat';
+      break;
+    case 'screening':
+      p.stage = 'screening';
       break;
     case 'voting':
       p.stage = 'voting';
@@ -180,6 +188,7 @@ function generateThinkingSteps(data: ChatResponse): any[] {
     const agentsText = routeInfo.agents.length ? routeInfo.agents.join('、') : '';
     const modeText = isChat ? '直接回复（闲聊）'
       : isSector ? '板块/市场问答（未指定个股）'
+      : routeInfo.mode === 'screen' ? '自主选股'
       : routeInfo.mode === 'multi' ? `多 Agent 投票（${routeInfo.agents.length} 个：${agentsText}）`
       : routeInfo.mode === 'single' ? `${agentsText} Agent`
       : '澄清确认';
@@ -530,6 +539,7 @@ const sendMessage = async () => {
           thread_id: threadId.value,
           user_id: userId.value,
           agents: pickedAgents.value.length ? pickedAgents.value : undefined,
+          plan: planPayload(agentPlan.value),
         })
       });
     } catch {
@@ -600,6 +610,7 @@ const sendMessage = async () => {
           thread_id: threadId.value,
           user_id: userId.value,
           agents: pickedAgents.value.length ? pickedAgents.value : undefined,
+          plan: planPayload(agentPlan.value),
         })
       });
       handleChatResponse(await res.json());
@@ -776,7 +787,7 @@ const quickInput = (text: string) => {
 
     <!-- Main Content -->
     <main class="main">
-      <Header :thread-id="threadId" />
+      <Header v-if="currentView !== 'risk'" :thread-id="threadId" />
 
       <!-- 聊天视图 -->
       <template v-if="currentView === 'chat'">
@@ -887,6 +898,7 @@ const quickInput = (text: string) => {
 
         <!-- Input Area -->
         <AgentPicker v-model:selected="pickedAgents" :disabled="loading" />
+        <AgentPlan v-model:selected="pickedAgents" v-model:plan="agentPlan" :disabled="loading" />
         <InputArea
           v-model="userInput"
           :loading="loading"
@@ -896,6 +908,10 @@ const quickInput = (text: string) => {
       </template>
       
       <!-- 行情视图 -->
+      <template v-else-if="currentView === 'risk'">
+        <RiskCenter embedded />
+      </template>
+
       <template v-else-if="currentView === 'market'">
         <MarketPanel @analyze="quickAnalyze" />
       </template>
