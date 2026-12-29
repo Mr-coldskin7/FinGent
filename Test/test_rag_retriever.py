@@ -1,42 +1,16 @@
 """建库与检索（离线：确定性哈希嵌入 + 临时 Chroma，不依赖 Ollama 与网络）。"""
 
-import hashlib
-import math
-import re
-
 import pytest
 
 pytest.importorskip("llama_index.core")
 pytest.importorskip("chromadb")
 
-from llama_index.core.base.embeddings.base import BaseEmbedding  # noqa: E402
 from llama_index.core.schema import TextNode  # noqa: E402
 
+from devtools.fake.embedding import HashEmbedding  # noqa: E402
 from RAG.build_index import build_index, split_documents, section_to_document  # noqa: E402
 from RAG.retriever import FilingsRetriever  # noqa: E402
 from RAG.sec_corpus import Section  # noqa: E402
-
-
-class HashEmbedding(BaseEmbedding):
-    """词袋哈希嵌入：同词越多越相似。足以检验过滤与排序逻辑，不需要真实模型。"""
-
-    dim: int = 256
-
-    def _vec(self, text: str) -> list[float]:
-        v = [0.0] * self.dim
-        for w in re.findall(r"[a-z]+", text.lower()):
-            v[int(hashlib.md5(w.encode()).hexdigest(), 16) % self.dim] += 1.0
-        n = math.sqrt(sum(x * x for x in v)) or 1.0
-        return [x / n for x in v]
-
-    def _get_query_embedding(self, query: str) -> list[float]:
-        return self._vec(query)
-
-    def _get_text_embedding(self, text: str) -> list[float]:
-        return self._vec(text)
-
-    async def _aget_query_embedding(self, query: str) -> list[float]:
-        return self._vec(query)
 
 
 def _section(ticker, acc, sec, filed, body) -> Section:

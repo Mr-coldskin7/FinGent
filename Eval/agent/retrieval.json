@@ -1,0 +1,19 @@
+{
+  "note": "Synthetic 10-K style text, not real filings. Checks the retrieval code path; the real embedding model is measured by Eval/rag_eval.py.",
+  "sections": [
+    {"ticker": "NVDA", "accession": "t-25", "section": "1A", "filed_at": "2025-02-26", "paragraphs": ["Export controls restrict shipments of accelerators to China and require licenses.", "We depend on foundry partners such as TSMC for wafer supply and packaging capacity."]},
+    {"ticker": "NVDA", "accession": "t-25", "section": "7", "filed_at": "2025-02-26", "paragraphs": ["Data center revenue increased due to demand for accelerated computing.", "Gross margin improved because of product mix."]},
+    {"ticker": "NVDA", "accession": "t-26", "section": "1A", "filed_at": "2026-02-25", "paragraphs": ["New licensing rules for export of advanced chips took effect during the year.", "Customer concentration remains a risk because a few buyers account for most sales."]},
+    {"ticker": "AAPL", "accession": "t-25", "section": "1A", "filed_at": "2025-10-31", "paragraphs": ["Outsourcing partners located in China mainland and India perform most manufacturing."]}
+  ],
+  "cases": [
+    {"id": "hit_risk", "args": {"ticker": "NVDA", "query": "export controls licenses China shipments", "sections": ["1A"]}, "expect": {"found": "Export controls restrict shipments"}},
+    {"id": "hit_mdna_section_alias", "args": {"ticker": "英伟达", "query": "data center revenue increased", "sections": ["MD&A"]}, "expect": {"found": "Data center revenue increased", "absent": "Export controls"}},
+    {"id": "hit_other_company", "args": {"ticker": "苹果", "query": "manufacturing outsourcing partners"}, "expect": {"found": "Outsourcing partners located", "absent": "NVDA 10-K"}},
+    {"id": "as_of_hides_later_filing", "args": {"ticker": "NVDA", "query": "licensing rules export advanced chips", "as_of": "2025-12-31"}, "expect": {"found": "披露于 2025-02-26", "absent": "披露于 2026-02-25"}},
+    {"id": "refuse_unknown_company", "args": {"ticker": "NFLX", "query": "content cost"}, "expect": {"found": "[资料不足]", "absent": "[E"}},
+    {"id": "refuse_before_first_filing", "args": {"ticker": "AAPL", "query": "manufacturing", "as_of": "2024-01-01"}, "expect": {"found": "[资料不足]", "absent": "[E"}},
+    {"id": "refuse_low_similarity", "args": {"ticker": "NVDA", "query": "zebra umbrella picnic"}, "expect": {"found": "[资料不足]", "absent": "[E"}},
+    {"id": "bad_section_is_an_argument_error", "args": {"ticker": "NVDA", "query": "legal proceedings", "sections": ["Item 9B"]}, "expect": {"found": "[参数错误]", "absent": "资料不足"}}
+  ]
+}

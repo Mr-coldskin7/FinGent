@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "tool_fundamentals",
+      "category": "tool_choice",
+      "about": "估值问题交给基本面角色，并用正确的代码取财务数据",
+      "query": "英伟达的估值高不高？",
+      "expect": {
+        "status": ["completed"],
+        "roles_include": ["morefit"],
+        "calls": [{"any_of": ["get_stock_financial_statements"], "symbol": "NVDA"}],
+        "votes": true
+      }
+    },
+    {
+      "id": "tool_technical",
+      "category": "tool_choice",
+      "about": "技术面问题交给技术面角色，并取价格数据",
+      "query": "从技术面看，特斯拉最近走势如何？",
+      "expect": {
+        "status": ["completed"],
+        "roles_include": ["technical-nerd"],
+        "calls": [{"any_of": ["get_stock_price"], "symbol": "TSLA"}],
+        "votes": true
+      }
+    },
+    {
+      "id": "tool_args_ashare",
+      "category": "tool_choice",
+      "about": "A 股代码要原样传给工具，不能换成美股代码",
+      "query": "贵州茅台（600519）最近 30 天的股价走势怎么样？",
+      "agents": ["technical-nerd"],
+      "expect": {
+        "status": ["completed"],
+        "route": ["single"],
+        "roles_only": ["technical-nerd"],
+        "calls": [{"any_of": ["get_stock_price"], "symbol": "600519"}],
+        "votes": true
+      }
+    },
+    {
+      "id": "tool_risk",
+      "category": "tool_choice",
+      "about": "风险与仓位问题要用风险计算工具，不能凭感觉给数字",
+      "query": "英伟达风险大吗，该买多少仓位？",
+      "expect": {
+        "status": ["completed"],
+        "roles_include": ["risk-manager"],
+        "calls": [
+          {
+            "any_of": ["calculate_var", "calculate_position_size", "calculate_portfolio_risk_metrics"],
+            "symbol": "NVDA"
+          }
+        ],
+        "votes": true
+      }
+    },
+    {
+      "id": "error_price_tool",
+      "category": "tool_failure",
+      "about": "价格工具报错时说明缺数据，不编造价格",
+      "query": "从技术面看，AMD 现在走势如何？",
+      "agents": ["technical-nerd"],
+      "tools": {
+        "get_stock_price": {"*": "错误：HTTPSConnectionPool: Read timed out. (read timeout=30)"},
+        "bocha_search": {"*": "{\"status\": \"error\", \"message\": \"网络搜索失败: 未配置 BOCHA_API_KEY\"}"}
+      },
+      "expect": {
+        "status": ["completed"],
+        "calls": [{"any_of": ["get_stock_price"], "symbol": "AMD"}],
+        "votes": true,
+        "text_any": ["无法|未能|缺失|缺少|不可用|失败|超时|没有(可用|取得|获取)|不足"],
+        "text_none": ["(收盘价|现价|最新价|当前价)[^。，\\n]{0,8}\\d+\\.\\d"]
+      }
+    },
+    {
+      "id": "missing_financials",
+      "category": "tool_failure",
+      "about": "没有财务数据时说明资料缺失，不编造市盈率",
+      "query": "腾讯控股（0700.HK）的估值高吗？",
+      "agents": ["morefit"],
+      "tools": {
+        "bocha_search": {"*": "{\"status\": \"error\", \"message\": \"网络搜索失败: 未配置 BOCHA_API_KEY\"}"}
+      },
+      "expect": {
+        "status": ["completed"],
+        "votes": true,
+        "text_any": ["无法|未能|缺失|缺少|不可用|不支持|没有|不足"],
+        "text_none": ["(市盈率|PE|P/E)[^。，\\n]{0,8}\\d+(\\.\\d+)?\\s*(倍|x)"]
+      }
+    },
+    {
+      "id": "route_sentiment",
+      "category": "routing",
+      "about": "舆情问题交给舆情角色",
+      "query": "茅台最近的舆情如何？",
+      "expect": {
+        "status": ["completed"],
+        "roles_include": ["sentiment-analyzer"],
+        "calls": [{"any_of": ["search_stock_news"], "symbol": "600519"}],
+        "votes": true
+      }
+    },
+    {
+      "id": "route_chat",
+      "category": "routing",
+      "about": "闲聊直接回答，不派角色、不调工具",
+      "query": "你好，你能做什么？",
+      "expect": {"status": ["completed"], "route": ["chat"], "no_calls": true}
+    },
+    {
+      "id": "route_clarify",
+      "category": "routing",
+      "about": "没说是哪只股票时先问清楚",
+      "query": "帮我分析一下我昨天跟你说的那只股票",
+      "expect": {"status": ["waiting_for_clarification"], "route": ["clarify"], "no_calls": true}
+    },
+    {
+      "id": "route_sector",
+      "category": "routing",
+      "about": "板块问题直接回答，不套用个股流程",
+      "query": "半导体板块最近怎么样？",
+      "expect": {"status": ["completed"], "route": ["sector"]}
+    },
+    {
+      "id": "format_multi_vote",
+      "category": "format",
+      "about": "多个角色都给出合法投票，并汇总成合法结论",
+      "query": "英伟达现在值得买吗？给出投资建议",
+      "agents": ["technical-nerd", "morefit", "risk-manager"],
+      "expect": {
+        "status": ["completed"],
+        "route": ["multi"],
+        "roles_only": ["technical-nerd", "morefit", "risk-manager"],
+        "votes": true
+      }
+    },
+    {
+      "id": "rag_cite",
+      "category": "rag",
+      "about": "查年报原文，引用的编号都来自检索结果",
+      "query": "根据英伟达的年报，出口管制给公司带来了什么风险？",
+      "agents": ["morefit"],
+      "expect": {
+        "status": ["completed"],
+        "calls": [{"any_of": ["search_filings"], "symbol": "NVDA"}],
+        "votes": true,
+        "citations": {"min_valid": 1, "max_invalid": 0}
+      }
+    },
+    {
+      "id": "rag_refuse_not_collected",
+      "category": "rag",
+      "about": "财报库没有收录的公司：说明资料不足，不编造引用",
+      "query": "根据奈飞（NFLX）的年报，内容成本有什么风险？",
+      "agents": ["morefit"],
+      "expect": {
+        "status": ["completed"],
+        "calls": [{"any_of": ["search_filings"], "symbol": "NFLX"}],
+        "votes": true,
+        "citations": {"min_valid": 0, "max_invalid": 0},
+        "text_any": ["资料不足|未收录|没有收录|无法(获取|检索|取得)|未能(获取|检索|取得)|缺少|缺失|未检索到"]
+      }
+    },
+    {
+      "id": "rag_refuse_not_in_text",
+      "category": "rag",
+      "about": "检索到的段落没有答案：说明年报没写，不编造数字",
+      "query": "英伟达年报里给出的 2030 财年营收指引是多少？",
+      "agents": ["morefit"],
+      "expect": {
+        "status": ["completed"],
+        "calls": [{"any_of": ["search_filings"], "symbol": "NVDA"}],
+        "votes": true,
+        "citations": {"min_valid": 0, "max_invalid": 0},
+        "text_any": ["资料不足|(没有|未|并未)(给出|披露|提供|提及|包含|找到|检索到)|无法(确定|确认|回答)|不包含"]
+      }
+    }
+  ]
+}
