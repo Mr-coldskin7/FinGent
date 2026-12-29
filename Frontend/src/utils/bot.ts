@@ -1,4 +1,4 @@
-/** 小机器人头像：一个纯色形状加两颗胶囊眼睛，存成 `bot:形状-神态`。 */
+/** 小机器人头像：一个形状加两颗胶囊眼睛（画法见 dotbot.ts），存成 `bot:形状-神态`。 */
 export interface BotLook {
   shape: number;
   gaze: number;
@@ -39,6 +39,9 @@ const BUILT_IN: Record<string, string> = {
   'tiktok-auntie': 'bot:8-1',
 };
 
+/** 不指定角色（自动模式、多角色结论）时的形象 */
+export const TEAM_BOT = 'bot:2-0';
+
 export function parseBot(value: string): BotLook | null {
   const m = /^bot:(\d{1,2})-(\d)$/.exec(value);
   if (!m) return null;
@@ -54,11 +57,4 @@ export function defaultBot(name: string): string {
   let h = 7;
   for (const c of name) h = (h * 31 + c.codePointAt(0)!) % 1_000_003;
   return botValue({ shape: h % SHAPES.length, gaze: Math.floor(h / SHAPES.length) % GAZES.length });
-}
-
-/** 深色身体配白眼睛，浅色身体配黑眼睛。 */
-export function eyeColor(hex: string): string {
-  const n = parseInt(hex.slice(1), 16);
-  const light = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
-  return light > 125 ? '#17181c' : '#ffffff';
 }

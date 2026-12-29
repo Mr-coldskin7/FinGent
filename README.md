@@ -93,8 +93,8 @@ Open <http://localhost:5173>. The API reference is at <http://localhost:8000/doc
 | 智能对话 (Chat) | Ask questions in natural language, such as "Analyse AAPL" |
 | 风险指挥中心 (Risk command centre) | Pick a holding or paste news to start a consultation, then handle the alert |
 | Agent 编排 (Agent studio) | Design agents and workflows |
-| 行情中心, 策略回测 (Market, Backtest) | View quotes and run backtests |
-| 评测中心, 规则管理 (Evaluation, Rules) | View reliability reports and manage rules learned from feedback |
+| 行情, 回测 (Market, Backtest) | View quotes and run backtests |
+| 评测, 规则 (Evaluation, Rules) | View reliability reports and manage rules learned from feedback |
 
 ### Command line
 

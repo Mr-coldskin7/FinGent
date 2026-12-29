@@ -6,7 +6,7 @@ import { brief } from '../../src/utils/risk';
 const step = { timestamp: '2026-12-29T10:00:00+08:00', agent: 'risk-manager', agent_label: '风控分析师', step_type: 'tool_call', title: '检索行情', detail: '收盘 141' };
 const alert = {
   alert_id: 'a', symbol: 'NVDA', title: '英伟达大跌', risk_level: 'HIGH', created_at: step.timestamp, impact_analysis: '影响说明', affected_holdings: [],
-  action_recommendations: [], human_confirm_items: [{ id: 'c1', text: '核对仓位', checked: false }], evidence: [], agent_votes: [], consultation_steps: [step],
+  action_recommendations: [], human_confirm_items: [{ id: 'c1', text: '核对仓位', checked: false }], evidence: [], agent_votes: [{ agent: 'risk-manager', agent_label: '风控分析师', vote: 'REDUCE', summary: '先降仓' }], consultation_steps: [step],
   status: 'pending', resolution: null, risk_score: 5, risk_drivers: [], stress_tests: [],
 };
 const json = (b: unknown) => new Response(JSON.stringify(b));

@@ -1,4 +1,5 @@
 import type { CitationReport } from '../utils/citations';
+import type { TraceStep } from '../utils/chat';
 // 与后端 LLM/agentic/schemas.py::Vote 一致
 export type VoteType = 'STRONG_BUY' | 'BUY' | 'HOLD' | 'REDUCE' | 'SELL' | 'STRONG_SELL';
 
@@ -60,12 +61,16 @@ export interface Message {
   raw?: any;
   // 财报引用校验（单Agent模式的文本回答）
   citations?: CitationReport;
-  // 工具调用链相关 - 单Agent模式
-  toolChain?: ToolCall[];
   agentName?: string;
   stock?: string;
-  // 工具调用链相关 - 双Agent模式
-  allToolChains?: AgentToolChain[];
+  /** 分析过程：识别、路由和工具调用 */
+  trace?: TraceStep[];
+  /** 多个角色投票得出的结论 */
+  multi?: boolean;
+  /** 请求失败或中断时的说明，不是分析结论 */
+  failed?: boolean;
+  /** 需要澄清时可直接点选的回答 */
+  options?: string[];
   finalDecision?: FinalDecision;
 }
 
@@ -109,6 +114,8 @@ export interface ChatResponse {
   tool_chain?: ToolCall[];
   agent_name?: string;
   stock?: string;
+  /** The single role's vote as data; `result` holds the same thing as text. */
+  decision?: Decision;
   
   // 财报引用校验：{ agent名: citations }（单Agent模式直接取值；多Agent 的引用在 decisions[i].citations 中）
   citations?: Record<string, CitationReport>;

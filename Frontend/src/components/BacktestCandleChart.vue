@@ -1,399 +1,131 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, onUnmounted, shallowRef, computed } from 'vue';
-import { createChart, ColorType, CandlestickSeries, HistogramSeries, createSeriesMarkers } from 'lightweight-charts';
+/** K 线与成交点。放得下时画蜡烛，太密时自动换成收盘价线，避免糊成一团。 */
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import {
+  CandlestickSeries, ColorType, HistogramSeries, LineSeries, createChart, createSeriesMarkers,
+  type IChartApi, type ISeriesApi, type ISeriesMarkersPluginApi, type SeriesMarker, type Time,
+} from 'lightweight-charts';
+import type { BacktestTrade } from '../types/backtest';
+import type { Bar } from '../utils/series';
+import { cssVar, theme } from '../utils/theme';
 
-interface CandleData {
-  time: string;
-  open: number;
-  high: number;
-  low: number;
-  close: number;
-  volume: number;
-}
+const props = defineProps<{ bars: Bar[]; trades: BacktestTrade[] }>();
 
-interface TradeMarker {
-  time: string;
-  type: 'buy' | 'sell';
-  price: number;
-  size: number;
-  reason?: string;
-}
+const MIN_CANDLE_PX = 4;
+const box = ref<HTMLElement>();
+const hover = ref<string | null>(null);
+const dense = ref(false);
 
-interface ChartStatistics {
-  initial_value: number;
-  final_value: number;
-  return_pct: number;
-  total_trades: number;
-  buy_count: number;
-  sell_count: number;
-}
+let chart: IChartApi | undefined;
+let candles: ISeriesApi<'Candlestick'>;
+let line: ISeriesApi<'Line'>;
+let volume: ISeriesApi<'Histogram'>;
+let marks: ISeriesMarkersPluginApi<Time>[] = [];
+let resized: ResizeObserver | undefined;
+let width = 0;
 
-interface ChartData {
-  symbol: string;
-  candles: CandleData[];
-  trade_markers: TradeMarker[];
-  statistics: ChartStatistics;
-}
+const byDay = computed(() => new Map(props.bars.map((b) => [b.time, b])));
+const shown = computed(() => byDay.value.get(hover.value ?? '') ?? props.bars[props.bars.length - 1]);
+const tradesToday = computed(() => props.trades.filter((t) => t.date.slice(0, 10) === shown.value?.time));
 
-const props = defineProps<{
-  data?: ChartData | null;
-  loading?: boolean;
-}>();
-
-const chartDiv = ref<HTMLDivElement | null>(null);
-const chart = shallowRef<any>(null);
-const candleSeries = shallowRef<any>(null);
-const volumeSeries = shallowRef<any>(null);
-const seriesMarkers = shallowRef<any>(null);
-
-// Lifecycle guards: after unmount, pending timers and data watchers must not touch
-// the chart (lightweight-charts throws "Object is disposed").
-let disposed = false;
-const timers = new Set<number>();
-const later = (fn: () => void, ms: number) => {
-  const id = window.setTimeout(() => {
-    timers.delete(id);
-    if (!disposed) fn();
-  }, ms);
-  timers.add(id);
-};
-
-// Drop the chart and everything bound to it (markers belong to the old series).
-const destroyChart = () => {
-  chart.value?.remove();
-  chart.value = null;
-  candleSeries.value = null;
-  volumeSeries.value = null;
-  seriesMarkers.value = null;
-};
-
-// 是否有数据
-const hasData = computed(() => {
-  return props.data && props.data.candles && props.data.candles.length > 0;
-});
-
-// 初始化图表
-const initChart = () => {
-  if (!chartDiv.value) {
-    console.log('[Chart] chartDiv 不存在');
-    return false;
-  }
-
-  console.log('[Chart] 初始化图表...');
-
-  // 如果已有图表，先移除
-  destroyChart();
-
-  const rect = chartDiv.value.getBoundingClientRect();
-  console.log('[Chart] 容器尺寸:', rect.width, 'x', rect.height);
-  
-  if (rect.width === 0 || rect.height === 0) {
-    console.log('[Chart] 容器尺寸为0，稍后重试');
-    return false;
-  }
-
-  // 创建图表
-  const newChart = createChart(chartDiv.value, {
-    width: rect.width,
-    height: rect.height,
-    layout: {
-      background: { type: ColorType.Solid, color: '#0b0b0c' },
-      textColor: 'rgba(255, 255, 255, 0.6)',
-    },
-    grid: {
-      vertLines: { color: 'rgba(255,255,255,0.06)' },
-      horzLines: { color: 'rgba(255,255,255,0.06)' },
-    },
-    timeScale: {
-      borderColor: 'rgba(255,255,255,0.1)',
-      timeVisible: true,
-    },
+function paint() {
+  if (!chart) return;
+  const [bg, fg, mute, grid, off] = ['--bg', '--fg', '--mute', '--line', '--off'].map(cssVar) as [string, string, string, string, string];
+  chart.applyOptions({
+    layout: { background: { type: ColorType.Solid, color: bg }, textColor: mute, attributionLogo: false, fontFamily: cssVar('--serif'), fontSize: 13 },
+    grid: { vertLines: { visible: false }, horzLines: { color: grid, style: 1 } },
+    rightPriceScale: { borderColor: grid },
+    timeScale: { borderColor: grid },
+    crosshair: { vertLine: { color: mute, labelBackgroundColor: mute }, horzLine: { color: mute, labelBackgroundColor: mute } },
   });
+  // hollow = up day, solid = down day
+  candles.applyOptions({ upColor: bg, downColor: fg, borderUpColor: fg, borderDownColor: fg, wickUpColor: fg, wickDownColor: fg });
+  line.applyOptions({ color: fg });
+  volume.applyOptions({ color: off });
+}
 
-  chart.value = newChart;
-
-  // 创建K线系列 - v5 API
-  try {
-    candleSeries.value = newChart.addSeries(CandlestickSeries, {
-      upColor: '#22c55e',
-      downColor: '#ef4444',
-      borderUpColor: '#22c55e',
-      borderDownColor: '#ef4444',
-      wickUpColor: '#22c55e',
-      wickDownColor: '#ef4444',
-    });
-    console.log('[Chart] K线系列创建成功');
-  } catch (e) {
-    console.error('[Chart] 创建K线系列失败:', e);
-    return false;
-  }
-
-  // 创建成交量系列 - v5 API
-  try {
-    volumeSeries.value = newChart.addSeries(HistogramSeries, {
-      color: '#60a5fa',
-      priceScaleId: 'volume',
-    });
-    volumeSeries.value.priceScale().applyOptions({
-      scaleMargins: { top: 0.7, bottom: 0 },
-    });
-    console.log('[Chart] 成交量系列创建成功');
-  } catch (e) {
-    console.error('[Chart] 创建成交量系列失败:', e);
-  }
-
-  console.log('[Chart] 图表初始化完成');
-  return true;
-};
-
-// 更新图表数据
-const updateChart = () => {
-  if (disposed) return; // the data watcher can still fire while the component unmounts
-  console.log('[Chart] 更新图表, hasData:', hasData.value);
-  
-  if (!hasData.value) {
-    console.log('[Chart] 无数据，跳过');
-    return;
-  }
-
-  // 如果图表未初始化，先初始化
-  if (!chart.value || !candleSeries.value) {
-    console.log('[Chart] 图表未初始化，先初始化');
-    const success = initChart();
-    if (!success) {
-      console.log('[Chart] 初始化失败，稍后重试');
-      later(updateChart, 200);
-      return;
-    }
-  }
-
-  const data = props.data!;
-  console.log(`[Chart] 设置数据: ${data.candles.length} 根K线`);
-
-  // 转换数据格式
-  const candleData = data.candles.map(c => ({
-    time: c.time,
-    open: c.open,
-    high: c.high,
-    low: c.low,
-    close: c.close,
-  }));
-
-  const volumeData = data.candles.map(c => ({
-    time: c.time,
-    value: c.volume,
-    color: c.close >= c.open ? 'rgba(34, 197, 94, 0.5)' : 'rgba(239, 68, 68, 0.5)',
-  }));
-
-  // 设置数据
-  try {
-    candleSeries.value.setData(candleData);
-    console.log('[Chart] K线数据设置成功');
-  } catch (e) {
-    console.error('[Chart] 设置K线数据失败:', e);
-  }
-  
-  if (volumeSeries.value) {
-    try {
-      volumeSeries.value.setData(volumeData);
-      console.log('[Chart] 成交量数据设置成功');
-    } catch (e) {
-      console.error('[Chart] 设置成交量数据失败:', e);
-    }
-  }
-
-  // 添加买卖点标记 - v5 API 使用 createSeriesMarkers
-  if (data.trade_markers?.length > 0) {
-    const markers = data.trade_markers.map(trade => ({
-      time: trade.time,
-      position: (trade.type === 'buy' ? 'belowBar' : 'aboveBar') as 'belowBar' | 'aboveBar',
-      color: trade.type === 'buy' ? '#22c55e' : '#ff4d4f',
-      shape: (trade.type === 'buy' ? 'arrowUp' : 'arrowDown') as 'arrowUp' | 'arrowDown',
-      text: trade.reason 
-        ? `${trade.type === 'buy' ? '买入' : '卖出'} ${trade.size}股\n${trade.reason.substring(0, 30)}...`
-        : `${trade.type === 'buy' ? '买入' : '卖出'} ${trade.size}股`,
-      size: 2,
-    }));
-    
-    try {
-      // v5: 使用 createSeriesMarkers 替代 setMarkers
-      if (!seriesMarkers.value) {
-        seriesMarkers.value = createSeriesMarkers(candleSeries.value, markers);
-      } else {
-        seriesMarkers.value.setMarkers(markers);
-      }
-      console.log('[Chart] 标记设置成功:', markers.length, '个标记');
-    } catch (e) {
-      console.error('[Chart] 设置标记失败:', e);
-    }
-  } else {
-    // 清空标记
-    if (seriesMarkers.value) {
-      seriesMarkers.value.setMarkers([]);
-    }
-  }
-
-  // 自适应时间范围
-  try {
-    chart.value.timeScale().fitContent();
-    console.log('[Chart] 更新完成');
-  } catch (e) {
-    console.error('[Chart] fitContent 失败:', e);
-  }
-};
-
-// 监听数据变化
-watch(() => props.data, (newData) => {
-  console.log('[Chart] 数据变化:', newData ? `${newData.candles?.length || 0} 根K线` : 'null');
-  if (newData?.candles?.length) {
-    updateChart();
-  }
-}, { deep: true });
+function fill() {
+  if (!chart) return;
+  candles.setData(props.bars);
+  line.setData(props.bars.map((b) => ({ time: b.time, value: b.close })));
+  volume.setData(props.bars.map((b) => ({ time: b.time, value: b.volume })));
+  mark();
+  chart.timeScale().fitContent();
+}
+function mark() {
+  const color = cssVar('--blue-dot');
+  const list = props.trades.map((t): SeriesMarker<Time> =>
+    t.side === 'buy'
+      ? { time: t.date.slice(0, 10), position: 'belowBar', shape: 'arrowUp', color }
+      : { time: t.date.slice(0, 10), position: 'aboveBar', shape: 'arrowDown', color },
+  );
+  for (const m of marks) m.setMarkers(list);
+}
+/** Runs on zoom, pan and resize. */
+function pickStyle() {
+  if (!chart) return;
+  dense.value = chart.timeScale().options().barSpacing < MIN_CANDLE_PX;
+  candles.applyOptions({ visible: !dense.value });
+  line.applyOptions({ visible: dense.value });
+}
 
 onMounted(() => {
-  console.log('[Chart] 组件挂载');
-  // 延迟初始化，确保 DOM 已渲染
-  later(() => {
-    if (props.data?.candles?.length) {
-      updateChart();
-    }
-  }, 100);
+  chart = createChart(box.value!, {
+    autoSize: true, // follows the container, including hidden → visible
+    localization: { locale: 'zh-CN', dateFormat: 'yyyy-MM-dd' },
+    timeScale: { minBarSpacing: 0.05 },
+  });
+  const quiet = { priceLineVisible: false, lastValueVisible: false };
+  candles = chart.addSeries(CandlestickSeries, quiet);
+  line = chart.addSeries(LineSeries, { ...quiet, lineWidth: 1 });
+  volume = chart.addSeries(HistogramSeries, { ...quiet, priceScaleId: 'volume', priceFormat: { type: 'volume' } });
+  // Price and volume get separate bands so they never overlap.
+  chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.08, bottom: 0.26 } });
+  chart.priceScale('volume').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+  marks = [createSeriesMarkers<Time>(candles, []), createSeriesMarkers<Time>(line, [])];
+  chart.subscribeCrosshairMove((p) => (hover.value = typeof p.time === 'string' ? p.time : null));
+  chart.timeScale().subscribeVisibleLogicalRangeChange(pickStyle);
+  paint();
+  fill();
+  // The chart keeps bar spacing on resize, which hides the oldest bars; show the whole range again.
+  resized = new ResizeObserver(([entry]) => {
+    const now = Math.round(entry?.contentRect.width ?? 0);
+    if (!now || now === width) return;
+    width = now;
+    requestAnimationFrame(() => chart?.timeScale().fitContent());
+  });
+  resized.observe(box.value!);
 });
-
-onUnmounted(() => {
-  disposed = true;
-  timers.forEach((id) => window.clearTimeout(id));
-  timers.clear();
-  destroyChart();
+watch(() => [props.bars, props.trades], fill);
+watch(theme, () => {
+  paint();
+  mark();
 });
-
-// 格式化数字
-const formatNumber = (num: number | undefined, decimals = 2) => {
-  return num?.toFixed(decimals) || '0.00';
-};
+onBeforeUnmount(() => {
+  resized?.disconnect();
+  chart?.remove();
+  chart = undefined;
+});
 </script>
 
 <template>
-  <div class="candle-chart">
-    <div class="chart-header">
-      <h3 class="chart-title">
-        {{ data?.symbol || 'Stock' }} K线图
-        <span v-if="hasData" class="candle-count">
-          {{ data?.candles?.length }}根K线
-        </span>
-      </h3>
-      <div v-if="data?.statistics" class="chart-stats">
-        <span class="stat-item">
-          收益率: 
-          <span :class="(data.statistics.return_pct || 0) >= 0 ? 'positive' : 'negative'">
-            {{ (data.statistics.return_pct || 0) > 0 ? '+' : '' }}{{ formatNumber(data.statistics.return_pct) }}%
-          </span>
-        </span>
-        <span class="stat-item">
-          交易: {{ data.statistics.total_trades || 0 }}次
-        </span>
-      </div>
-    </div>
-    
-    <div class="chart-wrapper">
-      <div v-if="loading" class="chart-overlay">
-        <div class="loading-spinner"></div>
-        <span>加载中...</span>
-      </div>
-      <div v-else-if="!hasData" class="chart-overlay">
-        <span>暂无K线数据</span>
-      </div>
-      <div ref="chartDiv" class="chart-container"></div>
-    </div>
-  </div>
+  <figure>
+    <p v-if="shown" class="flex small read">
+      <span class="mute">{{ shown.time }}</span>
+      <span>开 <span class="num">{{ shown.open.toFixed(2) }}</span></span>
+      <span>高 <span class="num">{{ shown.high.toFixed(2) }}</span></span>
+      <span>低 <span class="num">{{ shown.low.toFixed(2) }}</span></span>
+      <span>收 <span class="num">{{ shown.close.toFixed(2) }}</span></span>
+      <span v-for="(t, i) in tradesToday" :key="i">{{ t.side === 'buy' ? '买入' : '卖出' }} {{ t.shares }} 股，成交价 <span class="num">{{ t.price.toFixed(2) }}</span></span>
+    </p>
+    <div ref="box" class="box" />
+    <figcaption class="small mute">
+      ↑ 买入，↓ 卖出，悬停看明细。{{ dense ? '日期太密，显示的是收盘价线，滚轮放大后变成 K 线。' : '空心是涨，实心是跌。' }}下方是成交量。图表由 <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a> 提供。
+    </figcaption>
+  </figure>
 </template>
 
 <style scoped>
-.candle-chart {
-  background: rgba(11,11,12,0.92);
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 1rem;
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
-}
-
-.chart-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.75rem;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.chart-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: rgba(255,255,255,0.9);
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.candle-count {
-  font-size: 0.75rem;
-  color: rgba(255,255,255,0.5);
-  background: rgba(255,255,255,0.05);
-  padding: 0.125rem 0.5rem;
-  border-radius: 9999px;
-}
-
-.chart-stats {
-  display: flex;
-  gap: 1.5rem;
-  align-items: center;
-}
-
-.stat-item {
-  font-size: 0.8125rem;
-  color: rgba(255,255,255,0.6);
-}
-
-.positive { color: #22c55e; }
-.negative { color: #ff4d4f; }
-
-.chart-wrapper {
-  width: 100%;
-  height: 450px;
-  position: relative;
-  background: rgba(255,255,255,0.03);
-  border-radius: 0.5rem;
-}
-
-.chart-container {
-  width: 100%;
-  height: 100%;
-}
-
-.chart-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  color: rgba(255,255,255,0.4);
-  font-size: 0.875rem;
-  z-index: 10;
-}
-
-.loading-spinner {
-  width: 32px;
-  height: 32px;
-  border: 3px solid rgba(245,165,36,0.15);
-  border-top-color: #f5a524;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+.read { gap: 4px 16px; min-height: 32px; }
+.box { width: 100%; height: 400px; margin: 6px 0 8px; }
 </style>

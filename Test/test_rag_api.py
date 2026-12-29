@@ -91,3 +91,24 @@ def test_chat_response_without_citations_has_no_key():
         {"result": "x", "agent_results": {"technical-nerd": {"vote": "HOLD"}}}, "t1"
     )
     assert "citations" not in resp
+
+
+def test_chat_response_sends_single_agent_vote_as_data():
+    from api_server import _build_chat_response
+
+    vote = {
+        "symbol": "NVDA",
+        "vote": "HOLD",
+        "target_position_pct": 0.15,
+        "confidence": 0.62,
+        "reason": "震荡",
+    }
+    result = {
+        "result": "x",
+        "agent_name": "technical-nerd",
+        "agent_results": {"technical-nerd": {**vote, "raw_output": "..."}},
+    }
+    assert _build_chat_response(result, "t1")["decision"] == vote
+
+    result["agent_results"]["technical-nerd"]["error"] = True
+    assert "decision" not in _build_chat_response(result, "t1")
