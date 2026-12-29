@@ -19,7 +19,8 @@ function mountWith(response: Response | Error, selected: string[] = []) {
   return { w, fetchMock };
 }
 
-const chips = (w: ReturnType<typeof mount>) => w.findAll('button.chip');
+// 最后一个 chip 是“编排”入口，不是角色
+const chips = (w: ReturnType<typeof mount>) => w.findAll('button.chip').filter((c) => c.text() !== '编排');
 
 describe('AgentPicker', () => {
   it('加载注册表，按中文标签显示；默认是「自动」', async () => {
@@ -60,5 +61,20 @@ describe('AgentPicker', () => {
     const w = mount(AgentPicker, { props: { selected: [], disabled: true } });
     await flushPromises();
     expect(chips(w).every((c) => c.attributes('disabled') !== undefined)).toBe(true);
+  });
+
+  it('选用工作流后不再看单独勾选的角色；点角色则退出工作流', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(
+      url.endsWith('/workflows') ? { workflows: [{ id: 'wf_1', name: '早会', nodes: [], edges: [] }] } : AGENTS,
+    ))));
+    const w = mount(AgentPicker, {
+      props: { selected: [] as string[], workflow: '', 'onUpdate:workflow': (v: string) => w.setProps({ workflow: v }) },
+    });
+    await flushPromises();
+    await w.get('select').setValue('wf_1');
+    expect(w.props('workflow')).toBe('wf_1');
+    expect(w.find('.chip.active').exists()).toBe(false);
+    await chips(w)[1]!.trigger('click');
+    expect(w.props('workflow')).toBe('');
   });
 });

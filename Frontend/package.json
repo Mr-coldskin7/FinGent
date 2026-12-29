@@ -12,6 +12,8 @@
     "typecheck:tests": "vue-tsc --noEmit -p tests/tsconfig.json"
   },
   "dependencies": {
+    "@vue-flow/background": "^1.3.2",
+    "@vue-flow/core": "^1.48.2",
     "dompurify": "^3.4.17",
     "lightweight-charts": "^5.1.0",
     "lucide-vue-next": "^0.575.0",

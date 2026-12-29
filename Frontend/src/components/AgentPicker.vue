@@ -5,31 +5,30 @@
  * （后端契约：agents 缺省 = 语义选择；显式名单 = 硬路由）。
  */
 import { ref, onMounted } from 'vue';
-import { API_BASE, apiFetch } from '../utils/api';
 import { agentLabel } from '../utils/agents';
+import { agents, loadAgents, loadWorkflows, workflows } from '../utils/studio';
+import AgentAvatar from './studio/AgentAvatar.vue';
 
 const selected = defineModel<string[]>('selected', { default: () => [] });
+/** 选用的工作流 id；选用后由工作流决定角色和先后，不再看单独勾选的角色 */
+const workflow = defineModel<string>('workflow', { default: '' });
+const emit = defineEmits<{ edit: [] }>();
 
 defineProps<{ disabled?: boolean }>();
 
-interface AgentInfo {
-  name: string;
-  description: string;
-  builtin: boolean;
-}
-
-const agents = ref<AgentInfo[]>([]);
 const loadError = ref('');
 
 function isActive(name: string): boolean {
-  return selected.value.includes(name);
+  return !workflow.value && selected.value.includes(name);
 }
 
 function toggleAuto() {
+  workflow.value = '';
   selected.value = [];
 }
 
 function toggle(name: string) {
+  workflow.value = '';
   const next = selected.value.filter((n) => n !== name);
   if (next.length === selected.value.length) next.push(name); // 未选中 → 加入（支持多选）
   selected.value = next;
@@ -37,12 +36,17 @@ function toggle(name: string) {
 
 onMounted(async () => {
   try {
-    const res = await apiFetch(`${API_BASE}/api/v1/agents`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const body = await res.json();
-    agents.value = (body.agents ?? []) as AgentInfo[];
-  } catch (e) {
+    await loadAgents();
+  } catch {
     loadError.value = 'Agent 列表加载失败（自动模式仍可用）';
+    return;
+  }
+  try {
+    await loadWorkflows();
+    // 之前选用的工作流可能已被删除
+    if (!workflows.value.some((w) => w.id === workflow.value)) workflow.value = '';
+  } catch {
+    loadError.value = '工作流加载失败';
   }
 });
 </script>
@@ -52,7 +56,7 @@ onMounted(async () => {
     <button
       type="button"
       class="chip"
-      :class="{ active: selected.length === 0 }"
+      :class="{ active: !workflow && selected.length === 0 }"
       :disabled="disabled"
       title="由系统根据你的问题自动选择合适的 Agent（可多选组合）"
       @click="toggleAuto"
@@ -69,10 +73,15 @@ onMounted(async () => {
       :title="a.description"
       @click="toggle(a.name)"
     >
-      {{ agentLabel(a.name) }}
+      <AgentAvatar :name="a.name" :size="22" />{{ agentLabel(a.name) }}
     </button>
     <span v-if="loadError" class="muted small">{{ loadError }}</span>
-    <span v-else-if="selected.length > 1" class="muted small">已选 {{ selected.length }} 个，将按多 Agent 投票执行</span>
+    <span v-if="!workflow && selected.length > 1" class="muted small">已选 {{ selected.length }} 个，将按多 Agent 投票执行</span>
+    <select v-if="workflows.length" v-model="workflow" aria-label="使用工作流" :disabled="disabled">
+      <option value="">不使用工作流</option>
+      <option v-for="w in workflows" :key="w.id" :value="w.id">工作流：{{ w.name }}</option>
+    </select>
+    <button type="button" class="chip" :disabled="disabled" @click="emit('edit')">编排</button>
   </div>
 </template>
 
@@ -85,7 +94,11 @@ onMounted(async () => {
   padding: 0 0.35rem 0.45rem;
 }
 
-.chip {
+.chip,
+select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   padding: 0.22rem 0.7rem;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.14);

@@ -105,6 +105,10 @@ def register_agent(info: AgentInfo) -> None:
     _REGISTRY[info.name] = info
 
 
+def unregister_agent(name: str) -> None:
+    _REGISTRY.pop(name, None)
+
+
 def discover_skills() -> Dict[str, AgentInfo]:
     """扫描 LLM/skills/*/SKILL.md，解析 frontmatter 自动注册。"""
     discoveries: Dict[str, AgentInfo] = {}

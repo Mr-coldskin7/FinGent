@@ -21,8 +21,9 @@ from typing import Any, Awaitable, Callable, Optional
 
 from pydantic import BaseModel, Field
 
+from LLM.workflow import Workflow
 from Risk.report import render_report
-from Risk.schemas import MarketEvent, Plan, Portfolio, RelationEdge
+from Risk.schemas import MarketEvent, Portfolio, RelationEdge
 from Risk.transcript import save_consultation
 
 MAX_PARALLEL = 2
@@ -36,9 +37,9 @@ class RiskRequest(BaseModel):
     agents: Optional[list[str]] = Field(
         default=None, description="会诊名单，缺省按事件类型取默认名单"
     )
-    plan: Plan = Field(
+    workflow: Optional[Workflow] = Field(
         default=None,
-        description="分步执行：同一步并行，后一步能看到前面的结论；优先于 agents",
+        description="有向无环图：连线 (a, b) 表示 b 能看到 a 的结论；优先于 agents",
     )
 
 
@@ -69,7 +70,7 @@ async def analyze(
                         "",
                         f"consult_{uuid.uuid4().hex[:8]}",
                         agents=req.agents,
-                        plan=req.plan,
+                        workflow=req.workflow,
                         event=event,
                         portfolios=req.portfolios,
                         relations=req.relations,
@@ -113,7 +114,7 @@ async def _run_file(req: RiskRequest, out: Path, paths: list[Path]) -> dict[str,
 
     s = get_settings()
     names = (
-        [n for step in req.plan or [] for n in step]
+        (req.workflow.nodes if req.workflow else [])
         or req.agents
         or [
             n.strip() for n in f"{s.risk_panel},{s.macro_panel}".split(",") if n.strip()
