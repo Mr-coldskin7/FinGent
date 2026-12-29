@@ -2,7 +2,6 @@
 
 > ⚠️ **事故说明（2026-10-16）**：本文件在一次脚本写入中被截断为 0 字节，原文（§1–§6、§7.1–§7.7 完整内容，以及 §8 的原始表述）已丢失。本文件是依据会话记录重建的，只覆盖 §7.8 起的本轮工作。
 > **如果你有备份**（Time Machine、编辑器本地历史、其它副本），请以备份为准，并用备份恢复全文后再合并本节内容。
-> 当前交接状态另见 `NEXT_TASKS.md`。
 
 ---
 
@@ -242,7 +241,6 @@
 
 **未做（有意留到演示之后）**
 - `api_server.py`（约 1700 行）按 router 拆分；`Data/memory.py` 拆分。改动面大，演示前不动。
-- `requirements.txt`（UTF-16 编码）与 `pyproject.toml` / `uv.lock` 并存，待确认是否保留。
 - 旧版 `LLM/tools.py` 仍被 preprocess 用于 `fuzzy_search_us_symbols`，与 `unified_stock_tools.py` 功能部分重叠，待统一。
 
 ### 7.20 API 鉴权 + Markdown 清洗（2026-10-17 晚）
