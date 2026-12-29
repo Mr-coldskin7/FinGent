@@ -221,6 +221,15 @@ npm run build                           # type check and build
 
 Make sure all of these pass before you commit. Never commit `.env`, real holdings or keys.
 
+### Tests and agent evaluation
+
+```bash
+scripts/sandbox.sh                      # backend tests and offline evaluation in a Docker sandbox
+uv run python -m Eval.agent run         # offline agent evaluation, compared with the baseline
+```
+
+The agent evaluation gives both engines the same 14 tasks with fixed tool results: tool choice, tool failures, routing, output format and filing citations. CI runs the offline layer with a scripted model. The real-model layer costs money and is started by hand; its baseline has not been recorded yet. See [docs/TESTING.md](docs/TESTING.md) (Chinese).
+
 ## Known limitations
 
 - The risk rating thresholds have not been calibrated against labelled samples.
@@ -237,6 +246,7 @@ These documents are in Chinese.
 | [RISK.md](docs/RISK.md) | Risk consultation, command centre, agent studio and stock picking |
 | [BACKTEST.md](docs/BACKTEST.md) | Backtest method and limits |
 | [AGENTIC.md](docs/AGENTIC.md) | Pydantic AI engine |
+| [TESTING.md](docs/TESTING.md) | Tests, CI and agent evaluation |
 | [AGENTIC_TESTING.md](docs/AGENTIC_TESTING.md) | Offline test tools |
 | [LIVE.md](docs/LIVE.md) | Daily quant run |
 | [RAG_TODO.md](docs/RAG_TODO.md) | Filing search design and evaluation |

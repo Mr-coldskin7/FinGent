@@ -219,6 +219,15 @@ npm run build                           # 类型检查与构建
 
 提交前请确认以上检查全部通过。不要提交 `.env`、真实持仓或任何密钥。
 
+### 测试与 Agent 评测
+
+```bash
+scripts/sandbox.sh                      # 在 Docker 沙箱里跑后端测试和离线评测
+uv run python -m Eval.agent run         # 离线 Agent 评测，和基准比较
+```
+
+Agent 评测让两个引擎做同样的 14 个任务，工具返回固定数据，检查工具选择、工具失败处理、路由、输出格式和财报引用。CI 用脚本模型跑离线层；真实模型层会产生费用，需要手动运行，基准尚未建立。详见 [docs/TESTING.md](docs/TESTING.md)。
+
 ## 已知限制
 
 - 风险分级的阈值还没有用标注样本校准。
@@ -233,6 +242,7 @@ npm run build                           # 类型检查与构建
 | [RISK.md](docs/RISK.md) | 风险会诊、指挥中心、编排与选股 |
 | [BACKTEST.md](docs/BACKTEST.md) | 回测方法与限制 |
 | [AGENTIC.md](docs/AGENTIC.md) | Pydantic AI 引擎 |
+| [TESTING.md](docs/TESTING.md) | 测试、CI 与 Agent 评测 |
 | [AGENTIC_TESTING.md](docs/AGENTIC_TESTING.md) | 离线测试工具 |
 | [LIVE.md](docs/LIVE.md) | 每日量化运行 |
 | [RAG_TODO.md](docs/RAG_TODO.md) | 财报检索的方案与评测 |
