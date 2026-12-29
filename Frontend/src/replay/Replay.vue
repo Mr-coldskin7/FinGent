@@ -44,8 +44,11 @@ const rule = ref(false),
 const current = computed(() => data.value.alerts[selected.value]!)
 const sample = computed(() => data.value.mode === 'sample')
 const results = computed(() => data.value.evaluation)
-const eventMap = computed(() => new Map(data.value.events.map((e) => [e.id, e])))
-const stepDuration = computed(() => Math.max(8, data.value.steps.length * 3))
+const eventMap = computed(
+  () => new Map([...data.value.events, ...(data.value.sources ?? [])].map((e) => [e.id, e])),
+)
+const isEvent = (id: string) => data.value.events.some((e) => e.id === id)
+const stepDuration = computed(() => Math.min(45, Math.max(8, data.value.steps.length * 3)))
 const duration = computed(
   () => [0, Math.max(14, data.value.alerts.length * 3), 7, stepDuration.value, 0, 0, 0][chapter.value]!,
 )
@@ -55,6 +58,7 @@ const time = computed(() => {
   const first = Date.parse(events[0]!.occurred_at)
   const lastAlert = Date.parse(alerts[alerts.length - 1]!.at)
   const end = Math.max(lastAlert, Date.parse(steps[steps.length - 1]?.at ?? alerts[alerts.length - 1]!.at))
+  const from = Math.min(lastAlert, Date.parse(steps[0]?.at ?? alerts[alerts.length - 1]!.at) - 1000)
   const ratio = progress.value
   switch (chapter.value) {
     case 0:
@@ -64,13 +68,15 @@ const time = computed(() => {
     case 2:
       return lastAlert
     case 3:
-      return lastAlert + (end - lastAlert) * Math.min(1, ratio * 1.12)
+      // Real runs finish the consultation before the alert is issued, so start from its first step.
+      return from + (end - from) * Math.min(1, ratio * 1.12)
     default:
       return Math.max(end, Date.parse(pushes[pushes.length - 1]?.at ?? alerts[alerts.length - 1]!.at))
   }
 })
 const visible = computed(() => data.value.alerts.filter((a) => Date.parse(a.at) <= time.value))
 const steps = computed(() => data.value.steps.filter((s) => Date.parse(s.at) <= time.value))
+const voted = computed(() => steps.value.filter((s) => s.vote))
 const allHolds = computed(() => visible.value.flatMap((a) => a.affected_holdings))
 const direct = computed(
   () => new Set(allHolds.value.filter((h) => h.kind === 'direct').map((h) => h.portfolio_id)),
@@ -188,7 +194,7 @@ function download() {
     checked_items: checks.value.map((i) => a.human_confirm_items[i]),
     original_alert: a,
     status: status(a),
-    sources: data.value.events.filter((e) => ids.has(e.id)),
+    sources: [...eventMap.value.values()].filter((e) => ids.has(e.id)),
     steps: linkedSteps,
     pushes: records.value,
     follow_up: a.action_recommendations,
@@ -336,7 +342,7 @@ const arch = [
           <h4>关联持仓</h4>
           <div class="chips">
             <span v-for="h in current.affected_holdings" :key="h.portfolio_id + h.symbol"
-              >{{ h.portfolio_id }} · {{ h.symbol }}</span
+              >{{ h.name ?? h.portfolio_id }} · {{ h.symbol }}</span
             >
           </div>
           <h4>建议动作</h4>
@@ -376,7 +382,7 @@ const arch = [
           <p>{{ pathRisk?.impact_analysis ?? '按预警汇总直接与间接持仓。' }}</p>
           <div class="chips">
             <span v-for="(h, i) in pathRisk?.affected_holdings ?? allHolds" :key="i"
-              >{{ h.portfolio_id }} · {{ h.symbol }}</span
+              >{{ h.name ?? h.portfolio_id }} · {{ h.symbol }}</span
             >
           </div>
           <button class="text link" v-if="pathRisk" @click="viewPathAlert">
@@ -403,12 +409,12 @@ const arch = [
         </article>
         <article class="detail">
           <h3><GitBranch />观点与投票</h3>
-          <div v-for="(s, i) in steps" :key="i" class="vote">
+          <div v-for="(s, i) in voted" :key="i" class="vote">
             <span
               >{{ s.agent }} <small>{{ s.alert_id }}</small></span
             ><b>{{ s.vote }}</b>
           </div>
-          <p v-if="!steps.length">暂无投票</p>
+          <p v-if="!voted.length">暂无投票</p>
         </article>
       </div>
 
@@ -427,7 +433,7 @@ const arch = [
           >
           <div v-for="p in records" :key="p.at" class="notification">
             <small>{{ p.channel }} · {{ p.recipient }} &nbsp; {{ clock(p.at) }}</small>
-            <p>{{ p.message }}</p>
+            <p class="message">{{ p.message }}</p>
           </div>
           <p v-if="!records.length">此预警没有推送记录。</p>
           <p class="hint">此处仅回放推送记录。复核操作只保留在本页，不会发送消息或执行交易。</p>
@@ -560,6 +566,9 @@ const arch = [
         >{{ name }}
       </button>
     </nav>
+    <p class="hint disclaimer">
+      {{ data.disclaimer ?? '历史事件回放，仅作技术演示，不构成任何投资建议。' }}
+    </p>
   </footer>
   <dialog ref="dialog" @click.self="dialog?.close()">
     <div class="detail" v-if="evidence">
@@ -569,7 +578,10 @@ const arch = [
       </div>
       <h3>{{ evidence.title }}</h3>
       <p>{{ evidence.source }}</p>
-      <p>发生时间 {{ evidence.occurred_at }}<br />发现时间 {{ evidence.detected_at }}</p>
+      <p v-if="isEvent(evidence.id)">
+        发生时间 {{ evidence.occurred_at }}<br />发现时间 {{ evidence.detected_at }}
+      </p>
+      <p v-else>发布日期 {{ evidence.occurred_at || '未记录' }}</p>
       <pre>{{ JSON.stringify(evidence.raw_data, null, 2) }}</pre>
       <a
         v-if="evidence.source_url"

@@ -1,4 +1,5 @@
 import sample from './sample.json'
+import { fromContract, isContract } from './contract'
 export type Level = 'HIGH' | 'MEDIUM' | 'LOW'
 export type Status = 'PENDING' | 'CONFIRMED' | 'IGNORED'
 export interface Risk {
@@ -8,7 +9,12 @@ export interface Risk {
   title: string
   risk_level: Level
   impact_analysis: string
-  affected_holdings: { portfolio_id: string; symbol: string; kind: 'direct' | 'indirect' }[]
+  affected_holdings: {
+    portfolio_id: string
+    name?: string
+    symbol: string
+    kind: 'direct' | 'indirect'
+  }[]
   action_recommendations: string[]
   human_confirm_items: string[]
   evidence: string[]
@@ -41,6 +47,9 @@ export interface ReplayData {
     source_url: string | null
     raw_data: Record<string, unknown>
   }[]
+  /** Cited documents that are not events; occurred_at is the publication date, if known. */
+  sources?: ReplayData['events']
+  disclaimer?: string
   alerts: Risk[]
   github_url: string | null
   video_url: string | null
@@ -81,7 +90,15 @@ function ordered(values: string[], key: string) {
   }
 }
 export function parseReplay(input: unknown): ReplayData {
-  const d = input as ReplayData
+  let d = input as ReplayData
+  if (isContract(input)) {
+    try {
+      d = fromContract(input)
+    } catch (e) {
+      if (e instanceof Error && e.message.startsWith('请检查')) throw e
+      throw Error('请检查回放字段是否齐全（契约 v1.0）')
+    }
+  }
   check(d?.version === 1 && ['sample', 'historical'].includes(d.mode), 'version / mode')
   check(
     strings([d.title, d.run_id]) && Number.isInteger(d.total_portfolios) && d.total_portfolios > 0,
@@ -126,7 +143,17 @@ export function parseReplay(input: unknown): ReplayData {
       e.id,
     )
   }
-  const evidence = (a: string[]) => strings(a) && a.every((id) => events.has(id))
+  const sources = new Map((d.sources ?? []).map((s) => [s.id, s]))
+  for (const s of sources.values())
+    check(!events.has(s.id) && strings([s.id, s.title]) && urlOK(s.source_url), 'sources ' + s.id)
+  const evidence = (a: string[]) => strings(a) && a.every((id) => events.has(id) || sources.has(id))
+  /** Nothing may cite an event not yet detected, or a document not yet published. */
+  const known = (id: string, at: string) => {
+    const event = events.get(id)
+    if (event) return ordered([event.detected_at, at], id)
+    const published = sources.get(id)!.occurred_at
+    check(!published || Date.parse(published) <= Date.parse(at), id + ' 的发布时间晚于引用时间')
+  }
   const portfolios = new Set<string>()
   for (const a of d.alerts) {
     check(
@@ -144,7 +171,7 @@ export function parseReplay(input: unknown): ReplayData {
       a.id + ' 证据或持仓',
     )
     ordered([events.get(a.event_id)!.detected_at, a.at], a.id)
-    for (const id of a.evidence) ordered([events.get(id)!.detected_at, a.at], id)
+    for (const id of a.evidence) known(id, a.at)
     for (const h of a.affected_holdings) {
       check(
         strings([h.symbol, h.portfolio_id]) && ['direct', 'indirect'].includes(h.kind),
@@ -156,12 +183,14 @@ export function parseReplay(input: unknown): ReplayData {
   check(portfolios.size <= d.total_portfolios, 'total_portfolios')
   for (const s of d.steps)
     check(
-      strings([s.agent, s.tool, s.opinion, s.vote]) && risks.has(s.alert_id) && evidence(s.evidence),
+      strings([s.agent, s.tool, s.opinion]) &&
+        typeof s.vote === 'string' &&
+        risks.has(s.alert_id) && evidence(s.evidence),
       'steps',
     )
   for (const p of d.pushes)
     check(strings([p.channel, p.recipient, p.message]) && risks.has(p.alert_id), 'pushes')
-  for (const s of d.steps) for (const id of s.evidence) ordered([events.get(id)!.detected_at, s.at], id)
+  for (const s of d.steps) for (const id of s.evidence) known(id, s.at)
   for (const p of d.pushes) ordered([d.alerts.find((a) => a.id === p.alert_id)!.at, p.at], p.alert_id)
   if (d.paths !== undefined) {
     check(Array.isArray(d.paths), 'paths')

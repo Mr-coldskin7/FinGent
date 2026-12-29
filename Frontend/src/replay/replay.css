@@ -854,3 +854,10 @@ pre {
 .alert-detail {
   scroll-margin-top: 16px;
 }
+.message {
+  white-space: pre-line;
+}
+.disclaimer {
+  margin: 12px 0 0;
+  text-align: center;
+}
