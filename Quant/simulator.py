@@ -25,6 +25,39 @@ class SimResult:
     trades: list[dict] = field(default_factory=list)
 
 
+def fill_to_target(
+    cash: float,
+    shares: float,
+    open_price: float,
+    target: float,
+    fee: float,
+    slippage: float,
+    lot: int | None = None,
+) -> tuple[float, float, float] | None:
+    """Trade at the open towards `target` (fraction of equity).
+
+    Returns (signed quantity, fill price, cost) or None when there is nothing to trade.
+    `lot` rounds the quantity down to whole lots; a full exit always sells every share.
+    """
+    delta_value = target * (cash + shares * open_price) - shares * open_price
+    if delta_value > _EPS:
+        price = open_price * (1 + slippage)
+        qty = delta_value / (price * (1 + fee))
+    elif delta_value < -_EPS:
+        price = open_price * (1 - slippage)
+        qty = max(delta_value / price, -shares)
+    else:
+        return None
+    if lot is not None:
+        if target <= 0:
+            qty = -shares
+        else:
+            qty = math.copysign(math.floor(abs(qty) / lot + 1e-9) * lot, qty)
+    if abs(qty) <= _EPS:
+        return None
+    return qty, price, abs(qty) * price * fee
+
+
 def simulate(
     bars: pd.DataFrame, targets: dict[date, float], params: QuantParams
 ) -> SimResult:
@@ -39,20 +72,11 @@ def simulate(
     for i, d in enumerate(days):
         # 先处理更早（含非交易日）给出的目标：只保留最新的一个，在今日开盘成交
         if pending is not None and opens[i] > 0:
-            o = opens[i]
-            equity_open = cash + shares * o
-            delta_value = pending * equity_open - shares * o
-            if delta_value > _EPS:
-                price = o * (1 + params.slippage)
-                qty = delta_value / (price * (1 + params.fee))
-            elif delta_value < -_EPS:
-                price = o * (1 - params.slippage)
-                qty = max(delta_value / price, -shares)
-            else:
-                price, qty = o, 0.0
-            if abs(qty) > _EPS:
-                notional = abs(qty) * price
-                cost = notional * params.fee
+            fill = fill_to_target(
+                cash, shares, opens[i], pending, params.fee, params.slippage
+            )
+            if fill is not None:
+                qty, price, cost = fill
                 cash -= qty * price + cost
                 shares += qty
                 trades.append(
