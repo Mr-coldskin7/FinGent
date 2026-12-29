@@ -162,7 +162,7 @@ class EvidenceItem(BaseModel):
     title: str
     source_type: str = "market_data"
     url: str = ""
-    published_at: str = ""
+    published_at: str | None = None
     excerpt: str = ""
 
 

@@ -143,7 +143,11 @@ def build_risk_brain_analyzer(
         res = await risk_analyze(req, graph.run)
         alerts = res.get("alerts") or []
         if alerts:
-            return RiskAlert.model_validate(alerts[0])
+            alert = RiskAlert.model_validate(alerts[0])
+            # The brain numbers alerts per request, so two events of one stock on one day
+            # would share an id and the second would be dropped by save_alert.
+            alert.alert_id = deterministic_alert_id(event)
+            return alert
         return await default_rule_analyzer(event, portfolios, relations)
 
     return _analyze

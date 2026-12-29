@@ -14,7 +14,7 @@ import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterable, Iterator, Optional
+from typing import Any, Callable, Iterable, Iterator, Optional
 from uuid import UUID
 
 from langchain_core.callbacks import AsyncCallbackHandler
@@ -37,9 +37,25 @@ def _short(v: Any) -> str:
     return s if len(s) <= MAX_TEXT else s[:MAX_TEXT] + "…"
 
 
+_listener: contextvars.ContextVar[Optional[Callable[[dict[str, Any]], None]]] = (
+    contextvars.ContextVar("fingent_transcript_listener", default=None)
+)
+
+
+@contextmanager
+def listen(callback: Callable[[dict[str, Any]], None]) -> Iterator[None]:
+    """Hand every step of the runs started inside this block to `callback` as it happens."""
+    token = _listener.set(callback)
+    try:
+        yield
+    finally:
+        _listener.reset(token)
+
+
 class Recorder:
     def __init__(self) -> None:
         self._t0 = time.perf_counter()
+        self._notify = _listener.get()
         self.steps: list[dict[str, Any]] = []
 
     def add(self, kind: str, **fields: Any) -> None:
@@ -52,6 +68,8 @@ class Recorder:
                 **fields,
             }
         )
+        if self._notify:
+            self._notify(self.steps[-1])
 
 
 class ToolRecorder(AsyncCallbackHandler):

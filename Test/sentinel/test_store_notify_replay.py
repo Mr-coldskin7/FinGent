@@ -291,3 +291,12 @@ async def test_run_sentinel_cycle_offline_idempotent_and_exports_replay(tmp_path
     bad_store.save_alert(bad_alert)
     with pytest.raises(ValueError, match="安全审计未通过"):
         export_replay_file(tmp_path / "bad_replay.json", store=bad_store)
+
+
+def test_wecom_uses_its_own_message_type_key() -> None:
+    from Sentinel.notifier import build_wecom_markdown
+    from Sentinel.schemas import RiskAlert
+
+    alert = RiskAlert(alert_id="a", event_id="e", risk_level="HIGH", created_at="x")
+    body = build_wecom_markdown(alert)
+    assert body["msgtype"] == "markdown" and "msg_type" not in body

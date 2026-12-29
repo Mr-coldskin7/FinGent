@@ -145,7 +145,7 @@ def build_wecom_markdown(alert: RiskAlert) -> dict[str, Any]:
         + ("\n".join(f"> {ln}" for ln in lines) + "\n" if lines else "")
         + f"**待人工确认事项**：\n{confirm_md}"
     )
-    return {"msg_type": "markdown", "markdown": {"content": content}}
+    return {"msgtype": "markdown", "markdown": {"content": content}}
 
 
 async def _default_http_sender(

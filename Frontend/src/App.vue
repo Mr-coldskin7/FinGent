@@ -22,7 +22,7 @@ import { agentLabel } from './utils/agents';
 import { describeFilingsCall, describeToolResultTitle, type CitationReport } from './utils/citations';
 import EvidenceModal from './components/EvidenceModal.vue';
 
-const RiskCenter = defineAsyncComponent(() => import('./replay/Replay.vue'));
+const RiskCenter = defineAsyncComponent(() => import('./components/risk/RiskCenter.vue'));
 const AgentStudio = defineAsyncComponent(() => import('./components/studio/AgentStudio.vue'));
 
 
@@ -928,14 +928,10 @@ const quickInput = (text: string) => {
         />
       </template>
       
+      <!-- 风险指挥中心和编排页在下面的 KeepAlive 里，切走后正在进行的会诊和画布不丢 -->
+      <template v-else-if="currentView === 'risk' || currentView === 'studio'" />
+
       <!-- 行情视图 -->
-      <template v-else-if="currentView === 'risk'">
-        <RiskCenter embedded />
-      </template>
-
-      <!-- 编排视图在下面的 KeepAlive 里，切走后画布和运行状态不丢 -->
-      <template v-else-if="currentView === 'studio'" />
-
       <template v-else-if="currentView === 'market'">
         <MarketPanel @analyze="quickAnalyze" />
       </template>
@@ -970,6 +966,7 @@ const quickInput = (text: string) => {
           @run="runInStudio"
           @open-chat="currentView = 'chat'"
         />
+        <RiskCenter v-else-if="currentView === 'risk'" />
       </KeepAlive>
     </main>
   </div>
