@@ -170,8 +170,16 @@ def _json(raw: str) -> dict[str, Any]:
 
 
 async def _ask(model: Any, prompt: str) -> dict[str, Any]:
+    """One corrective retry when the reply is not JSON; call failures are not retried."""
     resp = await asyncio.wait_for(model.ainvoke(prompt), CALL_TIMEOUT)
-    return _json(_text(resp.content))
+    try:
+        return _json(_text(resp.content))
+    except ValueError:
+        again = (
+            f"{prompt}\n\n上次的回复不是合法 JSON。只输出 JSON 对象，不要任何其他文字。"
+        )
+        resp = await asyncio.wait_for(model.ainvoke(again), CALL_TIMEOUT)
+        return _json(_text(resp.content))
 
 
 async def _nominate(

@@ -88,3 +88,12 @@ async def test_a_shares_and_missing_data_are_stated():
 
     r = await explore(None, "自己选", ROLES, fetch=nothing, now=NOW)
     assert "行情数据暂不可用" in r.answer and not r.symbols
+
+
+async def test_a_reply_without_json_gets_one_retry():
+    x, *_ = await board_symbols()
+    model = FakeModel(
+        "我想看看", f'{{"look": ["{x}"]}}', f'{{"symbol": "{x}", "interest": 7}}'
+    )
+    r = await explore(model, "自己选", {"a": ROLES["a"]}, fetch=FakeFetch(), now=NOW)
+    assert r.symbols == [x] and not model.replies

@@ -194,7 +194,10 @@ def grade(
     if raw and raw.daily_vol20_prev is not None:
         annual = raw.daily_vol20_prev * math.sqrt(252)
         if annual >= HIGH_VOLATILITY:
-            add(1, f"近 20 日年化波动率 {annual:.0%}，超过 {HIGH_VOLATILITY:.0%}")
+            add(
+                1,
+                f"事件前 20 个交易日的年化波动率 {annual:.0%}，超过 {HIGH_VOLATILITY:.0%}",
+            )
 
     valid = {n: r for n, r in reports.items() if not is_degraded(r)}
     if valid:
