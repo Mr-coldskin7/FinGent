@@ -20,10 +20,14 @@ export function getApiToken(): string {
 
 export function setApiToken(token: string): void {
   const value = token.trim();
-  if (value) {
-    localStorage.setItem(TOKEN_KEY, value);
-  } else {
-    localStorage.removeItem(TOKEN_KEY);
+  try {
+    if (value) {
+      localStorage.setItem(TOKEN_KEY, value);
+    } else {
+      localStorage.removeItem(TOKEN_KEY);
+    }
+  } catch {
+    // 隐私模式 / 禁用存储时写入会抛异常；令牌只是存不住，不应让设置页崩溃
   }
 }
 

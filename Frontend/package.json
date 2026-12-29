@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck:tests": "vue-tsc --noEmit -p tests/tsconfig.json"
   },
   "dependencies": {
     "dompurify": "^3.4.17",
@@ -16,15 +19,20 @@
     "vue": "^3.5.24"
   },
   "devDependencies": {
+    "@antithesishq/bombadil": "^0.7.10",
     "@tailwindcss/vite": "^4.2.1",
     "@types/node": "^24.10.1",
     "@vitejs/plugin-vue": "^6.0.1",
+    "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.8.1",
     "autoprefixer": "^10.4.27",
+    "happy-dom": "^18.0.1",
+    "jsdom": "^26.1.0",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.2.1",
     "typescript": "~5.9.3",
     "vite": "^7.2.4",
+    "vitest": "^3.2.7",
     "vue-tsc": "^3.1.4"
   }
 }

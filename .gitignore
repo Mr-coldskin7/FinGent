@@ -42,3 +42,6 @@ Eval/compare/
 memory/profile.yaml
 memory/snapshots/
 Reports/
+
+# bombadil traces
+Frontend/bombadil/out/

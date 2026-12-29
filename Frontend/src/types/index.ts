@@ -1,5 +1,6 @@
 import type { CitationReport } from '../utils/citations';
-export type VoteType = 'BUY' | 'SELL' | 'HOLD' | 'STRONG_BUY' | 'STRONG_SELL';
+// 与后端 LLM/agentic/schemas.py::Vote 一致
+export type VoteType = 'STRONG_BUY' | 'BUY' | 'HOLD' | 'REDUCE' | 'SELL' | 'STRONG_SELL';
 
 export interface ToolCall {
   type: 'input' | 'tool_call' | 'tool_result';

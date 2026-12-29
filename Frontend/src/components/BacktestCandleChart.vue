@@ -46,6 +46,27 @@ const candleSeries = shallowRef<any>(null);
 const volumeSeries = shallowRef<any>(null);
 const seriesMarkers = shallowRef<any>(null);
 
+// Lifecycle guards: after unmount, pending timers and data watchers must not touch
+// the chart (lightweight-charts throws "Object is disposed").
+let disposed = false;
+const timers = new Set<number>();
+const later = (fn: () => void, ms: number) => {
+  const id = window.setTimeout(() => {
+    timers.delete(id);
+    if (!disposed) fn();
+  }, ms);
+  timers.add(id);
+};
+
+// Drop the chart and everything bound to it (markers belong to the old series).
+const destroyChart = () => {
+  chart.value?.remove();
+  chart.value = null;
+  candleSeries.value = null;
+  volumeSeries.value = null;
+  seriesMarkers.value = null;
+};
+
 // 是否有数据
 const hasData = computed(() => {
   return props.data && props.data.candles && props.data.candles.length > 0;
@@ -61,9 +82,7 @@ const initChart = () => {
   console.log('[Chart] 初始化图表...');
 
   // 如果已有图表，先移除
-  if (chart.value) {
-    chart.value.remove();
-  }
+  destroyChart();
 
   const rect = chartDiv.value.getBoundingClientRect();
   console.log('[Chart] 容器尺寸:', rect.width, 'x', rect.height);
@@ -129,6 +148,7 @@ const initChart = () => {
 
 // 更新图表数据
 const updateChart = () => {
+  if (disposed) return; // the data watcher can still fire while the component unmounts
   console.log('[Chart] 更新图表, hasData:', hasData.value);
   
   if (!hasData.value) {
@@ -142,7 +162,7 @@ const updateChart = () => {
     const success = initChart();
     if (!success) {
       console.log('[Chart] 初始化失败，稍后重试');
-      setTimeout(updateChart, 200);
+      later(updateChart, 200);
       return;
     }
   }
@@ -233,7 +253,7 @@ watch(() => props.data, (newData) => {
 onMounted(() => {
   console.log('[Chart] 组件挂载');
   // 延迟初始化，确保 DOM 已渲染
-  setTimeout(() => {
+  later(() => {
     if (props.data?.candles?.length) {
       updateChart();
     }
@@ -241,9 +261,10 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  if (chart.value) {
-    chart.value.remove();
-  }
+  disposed = true;
+  timers.forEach((id) => window.clearTimeout(id));
+  timers.clear();
+  destroyChart();
 });
 
 // 格式化数字

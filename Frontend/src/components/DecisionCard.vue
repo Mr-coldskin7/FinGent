@@ -59,6 +59,13 @@ const voteConfig: Record<VoteType, {
     icon: '—',
     gradient: 'linear-gradient(90deg, #f59e0b, #fbbf24)'
   },
+  REDUCE: {
+    label: '减仓',
+    color: '#fb923c',
+    bgColor: 'rgba(251, 146, 60, 0.2)',
+    icon: '',
+    gradient: 'linear-gradient(90deg, #f97316, #fb923c)'
+  },
   SELL: { 
     label: '卖出', 
     color: '#f87171', 
