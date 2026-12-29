@@ -1,0 +1,66 @@
+# 机构样例组合配置（纯演示数据，不含任何真实客户或个人持仓）
+# 与「CPI 之夜」统一数据格式契约 v1.0 对齐
+portfolios:
+  - portfolio_id: pf_tech_growth
+    name: 北美科技成长组合
+    category: 机构客户组合（样例）
+    aum_usd: 50000000
+    max_single_weight: 0.15
+    max_sector_weight: 0.35
+    holdings:
+      - symbol: NVDA
+        name: NVIDIA
+        weight: 0.14
+        sector: Semiconductors
+      - symbol: MSFT
+        name: Microsoft
+        weight: 0.12
+        sector: Cloud & Software
+      - symbol: AAPL
+        name: Apple
+        weight: 0.10
+        sector: Consumer Tech
+      - symbol: AVGO
+        name: Broadcom
+        weight: 0.09
+        sector: Semiconductors
+      - symbol: AMD
+        name: AMD
+        weight: 0.07
+        sector: Semiconductors
+      - symbol: META
+        name: Meta Platforms
+        weight: 0.08
+        sector: Internet & AI
+
+  - portfolio_id: pf_semi_supply
+    name: 半导体产业链组合
+    category: 行业主题机构组合（样例）
+    aum_usd: 30000000
+    max_single_weight: 0.15
+    max_sector_weight: 0.60
+    holdings:
+      - symbol: TSM
+        name: TSMC
+        weight: 0.13
+        sector: Foundry
+      - symbol: ASML
+        name: ASML
+        weight: 0.12
+        sector: Semicap Equipment
+      - symbol: AMAT
+        name: Applied Materials
+        weight: 0.10
+        sector: Semicap Equipment
+      - symbol: LRCX
+        name: Lam Research
+        weight: 0.09
+        sector: Semicap Equipment
+      - symbol: MU
+        name: Micron Technology
+        weight: 0.08
+        sector: Memory
+      - symbol: KLAC
+        name: KLA Corp
+        weight: 0.08
+        sector: Semicap Equipment

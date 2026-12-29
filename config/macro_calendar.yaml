@@ -1,0 +1,164 @@
+# 美国核心宏观事件日历（CPI / 非农就业 / FOMC 议息会议）
+# 供 2 号全天候哨兵做宏观窗口监察与历史事件回放；可通过 FRED API 补充最新公布值。
+events:
+  # ── 2024 历史关键宏观窗口（含「CPI 之夜」真实事件与评测样本）──
+  - macro_id: US_CPI_20240410
+    macro_node_id: US_CPI
+    category: CPI
+    title: 美国 3 月 CPI 同比公布（CPI 之夜）
+    release_date: "2024-04-10"
+    release_time_bj: "2024-04-10T20:30:00+08:00"
+    previous: 3.2
+    forecast: 3.4
+    actual: 3.5
+    unit: "%"
+    fred_series: CPIAUCSL
+    affected_sectors: [Semiconductors, "Cloud & Software", "Internet & AI"]
+    related_symbols: [NVDA, MSFT, AVGO, AAPL, AMD, META, TSM]
+    source_name: US Bureau of Labor Statistics
+    source_url: https://www.bls.gov/cpi/
+
+  - macro_id: US_NFP_20240405
+    macro_node_id: US_NFP
+    category: NFP
+    title: 美国 3 月非农就业人口变动
+    release_date: "2024-04-05"
+    release_time_bj: "2024-04-05T20:30:00+08:00"
+    previous: 270
+    forecast: 200
+    actual: 303
+    unit: "千人"
+    fred_series: PAYEMS
+    affected_sectors: [Semiconductors, "Cloud & Software"]
+    related_symbols: [NVDA, MSFT, AAPL, AVGO]
+    source_name: US Bureau of Labor Statistics
+    source_url: https://www.bls.gov/news.release/empsit.toc.htm
+
+  - macro_id: US_FOMC_20240501
+    macro_node_id: US_FOMC
+    category: FOMC
+    title: 美联储 FOMC 利率决议
+    release_date: "2024-05-01"
+    release_time_bj: "2024-05-02T02:00:00+08:00"
+    previous: 5.50
+    forecast: 5.50
+    actual: 5.50
+    unit: "%"
+    fred_series: FEDFUNDS
+    affected_sectors: [Semiconductors, "Cloud & Software", "Internet & AI"]
+    related_symbols: [NVDA, MSFT, AAPL, AVGO, META]
+    source_name: Federal Reserve FOMC
+    source_url: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+
+  - macro_id: US_CPI_20240711
+    macro_node_id: US_CPI
+    category: CPI
+    title: 美国 6 月 CPI 同比公布
+    release_date: "2024-07-11"
+    release_time_bj: "2024-07-11T20:30:00+08:00"
+    previous: 3.3
+    forecast: 3.1
+    actual: 3.0
+    unit: "%"
+    fred_series: CPIAUCSL
+    affected_sectors: [Semiconductors, "Cloud & Software"]
+    related_symbols: [NVDA, MSFT, AAPL, AVGO, TSM]
+    source_name: US Bureau of Labor Statistics
+    source_url: https://www.bls.gov/cpi/
+
+  - macro_id: US_NFP_20240802
+    macro_node_id: US_NFP
+    category: NFP
+    title: 美国 7 月非农就业人口变动（触发萨姆规则担忧）
+    release_date: "2024-08-02"
+    release_time_bj: "2024-08-02T20:30:00+08:00"
+    previous: 179
+    forecast: 175
+    actual: 114
+    unit: "千人"
+    fred_series: PAYEMS
+    affected_sectors: [Semiconductors, "Cloud & Software", Foundry]
+    related_symbols: [NVDA, AMD, TSM, ASML, MU, AAPL]
+    source_name: US Bureau of Labor Statistics
+    source_url: https://www.bls.gov/news.release/empsit.toc.htm
+
+  # ── 2026 年底 – 2027 Q1 赛期实时日程（官方例行发布窗口）──
+  - macro_id: US_NFP_20270108
+    macro_node_id: US_NFP
+    category: NFP
+    title: 美国 2026 年 12 月非农就业报告
+    release_date: "2027-01-08"
+    release_time_bj: "2027-01-08T21:30:00+08:00"
+    previous: null
+    forecast: null
+    actual: null
+    unit: "千人"
+    fred_series: PAYEMS
+    affected_sectors: [Semiconductors, "Cloud & Software"]
+    related_symbols: [NVDA, MSFT, AAPL, AVGO, TSM]
+    source_name: US Bureau of Labor Statistics
+    source_url: https://www.bls.gov/schedule/news_release/empsit.htm
+
+  - macro_id: US_CPI_20270113
+    macro_node_id: US_CPI
+    category: CPI
+    title: 美国 2026 年 12 月 CPI 通胀数据
+    release_date: "2027-01-13"
+    release_time_bj: "2027-01-13T21:30:00+08:00"
+    previous: null
+    forecast: null
+    actual: null
+    unit: "%"
+    fred_series: CPIAUCSL
+    affected_sectors: [Semiconductors, "Cloud & Software", "Internet & AI"]
+    related_symbols: [NVDA, MSFT, AAPL, AVGO, AMD, META, TSM]
+    source_name: US Bureau of Labor Statistics
+    source_url: https://www.bls.gov/schedule/news_release/cpi.htm
+
+  - macro_id: US_FOMC_20270127
+    macro_node_id: US_FOMC
+    category: FOMC
+    title: 美联储 2027 年 1 月 FOMC 议息会议决议
+    release_date: "2027-01-27"
+    release_time_bj: "2027-01-28T03:00:00+08:00"
+    previous: null
+    forecast: null
+    actual: null
+    unit: "%"
+    fred_series: FEDFUNDS
+    affected_sectors: [Semiconductors, "Cloud & Software", "Internet & AI"]
+    related_symbols: [NVDA, MSFT, AAPL, AVGO, META, TSM]
+    source_name: Federal Reserve FOMC
+    source_url: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+
+  - macro_id: US_NFP_20270205
+    macro_node_id: US_NFP
+    category: NFP
+    title: 美国 2027 年 1 月非农就业报告
+    release_date: "2027-02-05"
+    release_time_bj: "2027-02-05T21:30:00+08:00"
+    previous: null
+    forecast: null
+    actual: null
+    unit: "千人"
+    fred_series: PAYEMS
+    affected_sectors: [Semiconductors, "Cloud & Software"]
+    related_symbols: [NVDA, MSFT, AAPL, AVGO, TSM]
+    source_name: US Bureau of Labor Statistics
+    source_url: https://www.bls.gov/schedule/news_release/empsit.htm
+
+  - macro_id: US_CPI_20270210
+    macro_node_id: US_CPI
+    category: CPI
+    title: 美国 2027 年 1 月 CPI 通胀数据
+    release_date: "2027-02-10"
+    release_time_bj: "2027-02-10T21:30:00+08:00"
+    previous: null
+    forecast: null
+    actual: null
+    unit: "%"
+    fred_series: CPIAUCSL
+    affected_sectors: [Semiconductors, "Cloud & Software", "Internet & AI"]
+    related_symbols: [NVDA, MSFT, AAPL, AVGO, AMD, META, TSM]
+    source_name: US Bureau of Labor Statistics
+    source_url: https://www.bls.gov/schedule/news_release/cpi.htm

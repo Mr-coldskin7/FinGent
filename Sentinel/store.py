@@ -1,0 +1,475 @@
+"""全天候哨兵 SQLite 存储：events / alerts / push_logs / sentinel_runs（断点恢复）。
+
+特性：
+- 幂等写入：同一 event_id / alert_id / push_id 重复执行不会产生重复行，也不会覆盖已确认/已忽略状态；
+- 断点续跑：sentinel_runs 记录每次巡检的阶段、待处理/已处理事件列表，进程中断后可无损续跑；
+- 环境隔离：支持通过 FINGENT_SENTINEL_DB 指定路径（测试自动隔离到临时库）。
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+from contextlib import closing
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Literal
+from zoneinfo import ZoneInfo
+
+from Sentinel.schemas import (
+    AlertStatus,
+    Event,
+    PushLog,
+    ResolutionRecord,
+    RiskAlert,
+    RiskLevel,
+)
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DB_PATH = PROJECT_ROOT / "memory" / "sentinel.db"
+SHANGHAI = ZoneInfo("Asia/Shanghai")
+SCHEMA_VERSION = 2
+
+RunStatus = Literal["running", "completed", "failed", "recovered"]
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS events (
+    event_id TEXT PRIMARY KEY,
+    event_type TEXT NOT NULL,
+    symbol TEXT,
+    trading_day TEXT NOT NULL,
+    occurred_at TEXT NOT NULL,
+    detected_at TEXT NOT NULL,
+    payload TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS alerts (
+    alert_id TEXT PRIMARY KEY,
+    event_id TEXT NOT NULL,
+    symbol TEXT,
+    risk_level TEXT NOT NULL,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    FOREIGN KEY(event_id) REFERENCES events(event_id)
+);
+CREATE TABLE IF NOT EXISTS push_logs (
+    push_id TEXT PRIMARY KEY,
+    alert_id TEXT NOT NULL,
+    channel TEXT NOT NULL,
+    risk_level TEXT NOT NULL,
+    status TEXT NOT NULL,
+    sent_at TEXT NOT NULL,
+    payload TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sentinel_runs (
+    run_id TEXT PRIMARY KEY,
+    mode TEXT NOT NULL,
+    target_day TEXT,
+    started_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    finished_at TEXT,
+    status TEXT NOT NULL,
+    stage TEXT NOT NULL,
+    pending_event_ids TEXT NOT NULL,
+    processed_event_ids TEXT NOT NULL,
+    failed_symbols TEXT NOT NULL,
+    error TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_events_symbol_day ON events(symbol, trading_day);
+CREATE INDEX IF NOT EXISTS ix_alerts_level_status ON alerts(risk_level, status, created_at);
+CREATE INDEX IF NOT EXISTS ix_push_alert_channel ON push_logs(alert_id, channel, status);
+CREATE INDEX IF NOT EXISTS ix_runs_status ON sentinel_runs(status, started_at);
+"""
+
+
+def default_sentinel_db_path() -> Path:
+    env = os.environ.get("FINGENT_SENTINEL_DB", "").strip()
+    return Path(env) if env else DEFAULT_DB_PATH
+
+
+def _now_iso() -> str:
+    return datetime.now(SHANGHAI).isoformat(timespec="seconds")
+
+
+def _row_to_run(r: sqlite3.Row) -> dict[str, Any]:
+    return {
+        "run_id": r["run_id"],
+        "mode": r["mode"],
+        "target_day": r["target_day"],
+        "started_at": r["started_at"],
+        "updated_at": r["updated_at"],
+        "finished_at": r["finished_at"],
+        "status": r["status"],
+        "stage": r["stage"],
+        "pending_event_ids": json.loads(r["pending_event_ids"] or "[]"),
+        "processed_event_ids": json.loads(r["processed_event_ids"] or "[]"),
+        "failed_symbols": json.loads(r["failed_symbols"] or "[]"),
+        "error": r["error"],
+    }
+
+
+class SentinelStore:
+    def __init__(self, path: Path | str | None = None):
+        self.path = Path(path) if path is not None else default_sentinel_db_path()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(self._conn()) as conn, conn:
+            conn.executescript(_SCHEMA)
+            conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+
+    def _conn(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.path)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def _query(self, sql: str, args: tuple[Any, ...] = ()) -> list[sqlite3.Row]:
+        with closing(self._conn()) as conn:
+            return conn.execute(sql, args).fetchall()
+
+    def _exec(self, sql: str, args: tuple[Any, ...] = ()) -> sqlite3.Cursor:
+        with closing(self._conn()) as conn, conn:
+            return conn.execute(sql, args)
+
+    # ───────────────────────── Events ─────────────────────────
+    def save_event(self, event: Event) -> bool:
+        """幂等保存事件；已存在相同 event_id 时跳过并返回 False。"""
+        trading_day = str(event.raw_data.get("trading_day") or event.occurred_at[:10])
+        cur = self._exec(
+            "INSERT OR IGNORE INTO events "
+            "(event_id, event_type, symbol, trading_day, occurred_at, detected_at, payload) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                event.event_id,
+                event.event_type,
+                event.symbol,
+                trading_day,
+                event.occurred_at,
+                event.detected_at,
+                event.model_dump_json(),
+            ),
+        )
+        return bool(cur.rowcount)
+
+    def get_event(self, event_id: str) -> Event | None:
+        rows = self._query("SELECT payload FROM events WHERE event_id = ?", (event_id,))
+        return Event.model_validate_json(rows[0]["payload"]) if rows else None
+
+    def list_events(self, symbol: str | None = None, limit: int = 200) -> list[Event]:
+        sql = "SELECT payload FROM events"
+        args: list[Any] = []
+        if symbol:
+            sql += " WHERE symbol = ?"
+            args.append(symbol.strip().upper())
+        sql += " ORDER BY occurred_at ASC, event_id ASC LIMIT ?"
+        args.append(limit)
+        return [
+            Event.model_validate_json(r["payload"])
+            for r in self._query(sql, tuple(args))
+        ]
+
+    # ───────────────────────── Alerts ─────────────────────────
+    def save_alert(self, alert: RiskAlert) -> bool:
+        """幂等保存预警；已存在相同 alert_id 时跳过（保留人工确认/忽略状态）。"""
+        cur = self._exec(
+            "INSERT OR IGNORE INTO alerts "
+            "(alert_id, event_id, symbol, risk_level, status, created_at, payload) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                alert.alert_id,
+                alert.event_id,
+                alert.symbol,
+                alert.risk_level,
+                alert.status,
+                alert.created_at,
+                alert.model_dump_json(),
+            ),
+        )
+        return bool(cur.rowcount)
+
+    def get_alert(self, alert_id: str) -> RiskAlert | None:
+        rows = self._query("SELECT payload FROM alerts WHERE alert_id = ?", (alert_id,))
+        return RiskAlert.model_validate_json(rows[0]["payload"]) if rows else None
+
+    def list_alerts(
+        self,
+        *,
+        risk_level: RiskLevel | None = None,
+        status: AlertStatus | None = None,
+        symbol: str | None = None,
+        portfolio_id: str | None = None,
+        limit: int = 100,
+    ) -> list[RiskAlert]:
+        sql = "SELECT payload FROM alerts WHERE 1=1"
+        args: list[Any] = []
+        if risk_level:
+            sql += " AND risk_level = ?"
+            args.append(risk_level)
+        if status:
+            sql += " AND status = ?"
+            args.append(status)
+        if symbol:
+            sql += " AND symbol = ?"
+            args.append(symbol.strip().upper())
+        sql += " ORDER BY created_at DESC, alert_id DESC"
+        rows = self._query(sql, tuple(args))
+        alerts = [RiskAlert.model_validate_json(r["payload"]) for r in rows]
+        if portfolio_id:
+            alerts = [
+                a
+                for a in alerts
+                if any(h.portfolio_id == portfolio_id for h in a.affected_holdings)
+            ]
+        return alerts[:limit]
+
+    def list_unpushed_alerts(
+        self, levels: tuple[RiskLevel, ...] = ("HIGH", "MEDIUM")
+    ) -> list[RiskAlert]:
+        """找出尚未成功推送（无 sent/dry_run 记录）的指定级别预警，用于中断后自动补推。"""
+        placeholders = ",".join("?" for _ in levels)
+        rows = self._query(
+            f"SELECT a.payload FROM alerts a "
+            f"WHERE a.risk_level IN ({placeholders}) "
+            "AND NOT EXISTS ("
+            "  SELECT 1 FROM push_logs p "
+            "  WHERE p.alert_id = a.alert_id AND p.status IN ('sent', 'dry_run')"
+            ") "
+            "ORDER BY a.created_at ASC, a.alert_id ASC",
+            tuple(levels),
+        )
+        return [RiskAlert.model_validate_json(r["payload"]) for r in rows]
+
+    def alert_counts(self) -> dict[str, int]:
+        counts = {
+            "HIGH": 0,
+            "MEDIUM": 0,
+            "LOW": 0,
+            "pending": 0,
+            "confirmed": 0,
+            "ignored": 0,
+        }
+        for r in self._query(
+            "SELECT risk_level, COUNT(*) AS n FROM alerts GROUP BY risk_level"
+        ):
+            if r["risk_level"] in counts:
+                counts[r["risk_level"]] = int(r["n"])
+        for r in self._query(
+            "SELECT status, COUNT(*) AS n FROM alerts GROUP BY status"
+        ):
+            if r["status"] in counts:
+                counts[r["status"]] = int(r["n"])
+        return counts
+
+    def get_alert_detail(self, alert_id: str) -> dict[str, Any] | None:
+        alert = self.get_alert(alert_id)
+        if alert is None:
+            return None
+        event = self.get_event(alert.event_id)
+        push_logs = self.list_push_logs(alert_id=alert.alert_id)
+        return {
+            "alert": alert,
+            "event": event,
+            "push_logs": push_logs,
+        }
+
+    def confirm_alert(
+        self,
+        alert_id: str,
+        *,
+        checked_item_ids: list[str] | None = None,
+        operator: str = "风控经理",
+        note: str = "",
+        resolved_at: str | None = None,
+    ) -> RiskAlert | None:
+        alert = self.get_alert(alert_id)
+        if alert is None:
+            return None
+        checked_set = set(checked_item_ids or [])
+        for item in alert.human_confirm_items:
+            if item.id in checked_set:
+                item.checked = True
+        alert.status = "confirmed"
+        alert.resolution = ResolutionRecord(
+            action="confirmed",
+            operator=operator.strip() or "风控经理",
+            checked_item_ids=list(checked_item_ids or []),
+            note=note.strip(),
+            resolved_at=resolved_at or _now_iso(),
+        )
+        self._exec(
+            "UPDATE alerts SET status = ?, payload = ? WHERE alert_id = ?",
+            (alert.status, alert.model_dump_json(), alert.alert_id),
+        )
+        return alert
+
+    def ignore_alert(
+        self,
+        alert_id: str,
+        *,
+        reason: str = "",
+        operator: str = "风控经理",
+        resolved_at: str | None = None,
+    ) -> RiskAlert | None:
+        alert = self.get_alert(alert_id)
+        if alert is None:
+            return None
+        alert.status = "ignored"
+        alert.resolution = ResolutionRecord(
+            action="ignored",
+            operator=operator.strip() or "风控经理",
+            reason=reason.strip(),
+            resolved_at=resolved_at or _now_iso(),
+        )
+        self._exec(
+            "UPDATE alerts SET status = ?, payload = ? WHERE alert_id = ?",
+            (alert.status, alert.model_dump_json(), alert.alert_id),
+        )
+        return alert
+
+    # ───────────────────────── Push Logs ─────────────────────────
+    def record_push_log(self, log: PushLog) -> bool:
+        """写入推送日志；同一 push_id 已存在但之前是 failed 时允许覆盖更新为 sent。"""
+        existing = self._query(
+            "SELECT status FROM push_logs WHERE push_id = ?", (log.push_id,)
+        )
+        if existing:
+            if existing[0]["status"] in ("sent", "dry_run"):
+                return False
+            self._exec(
+                "UPDATE push_logs SET status = ?, sent_at = ?, payload = ? WHERE push_id = ?",
+                (log.status, log.sent_at, log.model_dump_json(), log.push_id),
+            )
+            return True
+
+        cur = self._exec(
+            "INSERT OR IGNORE INTO push_logs "
+            "(push_id, alert_id, channel, risk_level, status, sent_at, payload) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                log.push_id,
+                log.alert_id,
+                log.channel,
+                log.risk_level,
+                log.status,
+                log.sent_at,
+                log.model_dump_json(),
+            ),
+        )
+        return bool(cur.rowcount)
+
+    def has_pushed(self, alert_id: str, channel: str) -> bool:
+        rows = self._query(
+            "SELECT 1 FROM push_logs WHERE alert_id = ? AND channel = ? "
+            "AND status IN ('sent', 'dry_run') LIMIT 1",
+            (alert_id, channel),
+        )
+        return bool(rows)
+
+    def list_push_logs(self, alert_id: str | None = None) -> list[PushLog]:
+        sql = "SELECT payload FROM push_logs"
+        args: list[Any] = []
+        if alert_id:
+            sql += " WHERE alert_id = ?"
+            args.append(alert_id)
+        sql += " ORDER BY sent_at ASC, push_id ASC"
+        return [
+            PushLog.model_validate_json(r["payload"])
+            for r in self._query(sql, tuple(args))
+        ]
+
+    # ───────────────────────── Runs & Checkpoints ─────────────────────────
+    def start_run(
+        self,
+        run_id: str,
+        *,
+        mode: str,
+        target_day: str | None = None,
+        stage: str = "fetch",
+        started_at: str | None = None,
+    ) -> dict[str, Any]:
+        ts = started_at or _now_iso()
+        self._exec(
+            "INSERT OR REPLACE INTO sentinel_runs "
+            "(run_id, mode, target_day, started_at, updated_at, finished_at, status, stage, "
+            "pending_event_ids, processed_event_ids, failed_symbols, error) "
+            "VALUES (?, ?, ?, ?, ?, NULL, 'running', ?, '[]', '[]', '[]', NULL)",
+            (run_id, mode, target_day, ts, ts, stage),
+        )
+        run = self.get_run(run_id)
+        assert run is not None
+        return run
+
+    def get_run(self, run_id: str) -> dict[str, Any] | None:
+        rows = self._query("SELECT * FROM sentinel_runs WHERE run_id = ?", (run_id,))
+        return _row_to_run(rows[0]) if rows else None
+
+    def update_run_checkpoint(
+        self,
+        run_id: str,
+        *,
+        stage: str | None = None,
+        pending_event_ids: list[str] | None = None,
+        processed_event_ids: list[str] | None = None,
+        failed_symbols: list[str] | None = None,
+        error: str | None = None,
+    ) -> None:
+        cur_run = self.get_run(run_id)
+        if cur_run is None:
+            return
+        self._exec(
+            "UPDATE sentinel_runs SET updated_at = ?, stage = ?, "
+            "pending_event_ids = ?, processed_event_ids = ?, failed_symbols = ?, error = ? "
+            "WHERE run_id = ?",
+            (
+                _now_iso(),
+                stage if stage is not None else cur_run["stage"],
+                json.dumps(
+                    pending_event_ids
+                    if pending_event_ids is not None
+                    else cur_run["pending_event_ids"],
+                    ensure_ascii=False,
+                ),
+                json.dumps(
+                    processed_event_ids
+                    if processed_event_ids is not None
+                    else cur_run["processed_event_ids"],
+                    ensure_ascii=False,
+                ),
+                json.dumps(
+                    failed_symbols
+                    if failed_symbols is not None
+                    else cur_run["failed_symbols"],
+                    ensure_ascii=False,
+                ),
+                error if error is not None else cur_run["error"],
+                run_id,
+            ),
+        )
+
+    def finish_run(
+        self,
+        run_id: str,
+        status: RunStatus,
+        *,
+        stage: str = "done",
+        error: str | None = None,
+    ) -> None:
+        ts = _now_iso()
+        self._exec(
+            "UPDATE sentinel_runs SET updated_at = ?, finished_at = ?, status = ?, stage = ?, error = ? "
+            "WHERE run_id = ?",
+            (ts, ts, status, stage, error, run_id),
+        )
+
+    def get_incomplete_runs(self) -> list[dict[str, Any]]:
+        rows = self._query(
+            "SELECT * FROM sentinel_runs WHERE status IN ('running', 'failed') "
+            "ORDER BY started_at ASC, run_id ASC"
+        )
+        return [_row_to_run(r) for r in rows]
+
+    def list_runs(self, limit: int = 20) -> list[dict[str, Any]]:
+        rows = self._query(
+            "SELECT * FROM sentinel_runs ORDER BY started_at DESC, run_id DESC LIMIT ?",
+            (limit,),
+        )
+        return [_row_to_run(r) for r in rows]
