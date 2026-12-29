@@ -193,10 +193,11 @@ class SentinelStore:
         while True:
             found = self.get_alert(alert.alert_id)
             if found is None:
-                self.save_alert(alert)
-                return alert
+                if self.save_alert(alert):
+                    return alert
+                continue  # someone else just took this id
             if found.status == "pending":
-                self._exec(
+                replaced = self._exec(
                     "UPDATE alerts SET event_id = ?, risk_level = ?, created_at = ?, "
                     "payload = ? WHERE alert_id = ? AND status = 'pending'",
                     (
@@ -207,7 +208,9 @@ class SentinelStore:
                         alert.alert_id,
                     ),
                 )
-                return alert
+                if replaced.rowcount:
+                    return alert
+                continue  # reviewed since it was read
             n += 1
             alert.alert_id = f"{base}_{n}"
 

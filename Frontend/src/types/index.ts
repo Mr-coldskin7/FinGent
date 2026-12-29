@@ -21,6 +21,8 @@ export interface Decision {
   reason: string;
   target_position_pct?: number;
   confidence?: number;
+  /** This role's share of the vote, learned from feedback and results. */
+  weight?: number;
   /** 部分响应的 decision 会携带来源 agent 名（缺失时由 allToolChains 顺序兜底） */
   agent?: string;
   /** 财报引用校验结果（仅当该 agent 调用过 search_filings） */
@@ -100,7 +102,7 @@ export interface RouteInfo {
   mode: 'single' | 'multi' | 'chat' | 'clarify' | 'sector' | 'screen';
   agents: string[];
   reason: string;
-  source: 'explicit' | 'semantic' | 'fallback' | 'chat' | 'clarify' | 'sector' | 'event' | 'screen' | 'none';
+  source: 'explicit' | 'semantic' | 'fallback' | 'chat' | 'clarify' | 'sector' | 'event' | 'screen' | 'agentic' | 'none';
 }
 
 export interface ChatResponse {
@@ -131,6 +133,14 @@ export interface ChatResponse {
   final_decision?: FinalDecision;
   detailed_analysis?: AnalysisData;  // 包含两个Agent的详细决策
   
+  /** Set when the agentic engine answered. */
+  engine?: string;
+  user_id?: string;
+  // Sent for event and screening questions; the chat page does not show them yet.
+  risk_alert?: unknown;
+  transcript?: unknown[];
+  screening?: unknown;
+
   // 其他可能字段
   data?: AnalysisData;
   needs_clarification?: boolean;
