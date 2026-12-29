@@ -49,11 +49,13 @@ def _compare(
 
 def estimate_calls(engine: str, only: Optional[List[str]], k: int) -> int:
     """Lower bound: calls the scripted model needed for the same tasks, times k."""
-    known = _read(bl.BASELINES / "offline.json")["tasks"]
+    known = _read(bl.BASELINES / "offline.json").get("tasks") or {}
     tasks = select(load_json("tasks.json")["tasks"], only)
-    return math.ceil(
-        k * sum(known[f"{engine}/{t['id']}"]["model_calls_mean"] for t in tasks)
+    # A task without an offline record yet counts as the usual single-role run: 4 calls.
+    per_task = (
+        known.get(f"{engine}/{t['id']}", {}).get("model_calls_mean", 4) for t in tasks
     )
+    return math.ceil(k * sum(per_task))
 
 
 def _run(args: argparse.Namespace) -> int:
