@@ -1,0 +1,51 @@
+{
+  "projectName": "FinGent",
+  "projectOwner": "Mr-coldskin7",
+  "repoType": "github",
+  "repoHost": "https://github.com",
+  "files": [
+    "README.md",
+    "README.zh-CN.md"
+  ],
+  "imageSize": 80,
+  "commit": false,
+  "contributorsPerLine": 5,
+  "contributorsSortAlphabetically": false,
+  "skipCi": false,
+  "contributors": [
+    {
+      "login": "Mr-coldskin7",
+      "name": "LEE_SAN_YEE",
+      "avatar_url": "https://avatars.githubusercontent.com/u/111859200?v=4",
+      "profile": "https://github.com/Mr-coldskin7",
+      "contributions": [
+        "code",
+        "doc",
+        "ideas",
+        "test",
+        "projectManagement"
+      ]
+    },
+    {
+      "login": "XOganesson",
+      "name": "XOganesson",
+      "avatar_url": "https://avatars.githubusercontent.com/u/145896302?v=4",
+      "profile": "https://github.com/XOganesson",
+      "contributions": [
+        "code",
+        "test"
+      ]
+    },
+    {
+      "login": "FuNKXx",
+      "name": "FuNKXx",
+      "avatar_url": "https://avatars.githubusercontent.com/u/270288828?v=4",
+      "profile": "https://github.com/FuNKXx",
+      "contributions": [
+        "code",
+        "design",
+        "test"
+      ]
+    }
+  ]
+}
