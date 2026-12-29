@@ -43,6 +43,7 @@ from LLM import studio as _studio
 from LLM.studio_api import build_router as build_studio_router
 from LLM.workflow import Workflow
 from Risk.consult import RiskRequest, analyze
+from Risk.desk import build_router as build_risk_router
 from Risk.schemas import MarketEvent, Portfolio, RelationEdge
 
 # Checkpointer 可插拔：FINGENT_CHECKPOINTER=memory(默认)|redis
@@ -468,6 +469,10 @@ async def risk_analyze(req: RiskRequest):
         return await analyze(req, fin_graph.run)
     except Exception as e:
         return {"success": False, "error": f"{type(e).__name__}: {str(e)[:200]}"}
+
+
+# The lambda keeps following fin_graph when the model or the roles change.
+app.include_router(build_risk_router(lambda *a, **kw: fin_graph.run(*a, **kw)))
 
 
 @app.post("/api/v1/chat")

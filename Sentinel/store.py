@@ -186,6 +186,31 @@ class SentinelStore:
         )
         return bool(cur.rowcount)
 
+    def replace_pending_alert(self, alert: RiskAlert) -> RiskAlert:
+        """Store the newest consultation of an event. A reviewed alert is never overwritten:
+        the rerun is kept beside it under the next free id (…_2, …_3)."""
+        base, n = alert.alert_id, 1
+        while True:
+            found = self.get_alert(alert.alert_id)
+            if found is None:
+                self.save_alert(alert)
+                return alert
+            if found.status == "pending":
+                self._exec(
+                    "UPDATE alerts SET event_id = ?, risk_level = ?, created_at = ?, "
+                    "payload = ? WHERE alert_id = ? AND status = 'pending'",
+                    (
+                        alert.event_id,
+                        alert.risk_level,
+                        alert.created_at,
+                        alert.model_dump_json(),
+                        alert.alert_id,
+                    ),
+                )
+                return alert
+            n += 1
+            alert.alert_id = f"{base}_{n}"
+
     def get_alert(self, alert_id: str) -> RiskAlert | None:
         rows = self._query("SELECT payload FROM alerts WHERE alert_id = ?", (alert_id,))
         return RiskAlert.model_validate_json(rows[0]["payload"]) if rows else None
