@@ -59,6 +59,14 @@ _US = [
     ("AMD", "Advanced Micro Devices", 137.9),
     ("META", "Meta Platforms", 588.0),
 ]
+_HK = [
+    ("^HSI", "恒生指数", 22500.0),
+    ("0700.HK", "腾讯控股", 350.0),
+    ("9988.HK", "阿里巴巴-W", 81.0),
+    ("3690.HK", "美团-W", 95.0),
+    ("0005.HK", "汇丰控股", 110.0),
+    ("1810.HK", "小米集团-W", 40.0),
+]
 
 
 def _row(i: int, symbol: str, name: str, price: float) -> Dict[str, Any]:
@@ -80,16 +88,20 @@ def _row(i: int, symbol: str, name: str, price: float) -> Dict[str, Any]:
 
 
 def market_payload(market: str, limit: int) -> Dict[str, Any]:
-    src = _ZH if market == "zh" else _US
+    src = {"zh": _ZH, "hk": _HK}.get(market, _US)
     stocks = [_row(i, *r) for i, r in enumerate(src)][:limit]
-    stocks.sort(key=lambda s: abs(s["changePercent"]), reverse=True)
+    # Indices stay on top, as in the real hk endpoint
+    stocks.sort(
+        key=lambda s: (s["symbol"].startswith("^"), abs(s["changePercent"])),
+        reverse=True,
+    )
     out: Dict[str, Any] = {
         "success": True,
         "market": market,
         "count": len(stocks),
         "stocks": stocks,
     }
-    if market == "us":
+    if market in ("us", "hk"):
         out["source"] = "fake"
     return out
 

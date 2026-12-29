@@ -1,0 +1,96 @@
+{
+  "portfolios": [
+    {
+      "portfolio_id": "pf_tech_growth",
+      "name": "北美科技成长组合（样例）",
+      "category": "仅为联调样例组合，与任何真实账户无关",
+      "max_single_weight": 0.15,
+      "max_sector_weight": 0.35,
+      "holdings": [
+        {
+          "symbol": "NVDA",
+          "name": "NVIDIA",
+          "weight": 0.14,
+          "sector": "Semiconductors"
+        },
+        {
+          "symbol": "AVGO",
+          "name": "Broadcom",
+          "weight": 0.09,
+          "sector": "Semiconductors"
+        },
+        {
+          "symbol": "MSFT",
+          "name": "Microsoft",
+          "weight": 0.12,
+          "sector": "Cloud & Software"
+        },
+        {
+          "symbol": "META",
+          "name": "Meta Platforms",
+          "weight": 0.1,
+          "sector": "Internet"
+        }
+      ]
+    },
+    {
+      "portfolio_id": "pf_semi_supply",
+      "name": "半导体产业链组合（样例）",
+      "category": "仅为联调样例组合，与任何真实账户无关",
+      "max_single_weight": 0.15,
+      "holdings": [
+        {
+          "symbol": "TSM",
+          "name": "台积电",
+          "weight": 0.11,
+          "sector": "Semiconductors"
+        },
+        {
+          "symbol": "JNJ",
+          "name": "强生",
+          "weight": 0.08,
+          "sector": "Healthcare"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "edge_id": "rel_tsm_nvda",
+      "source_id": "TSM",
+      "source_type": "company",
+      "source_label": "台积电 (TSM)",
+      "target_id": "NVDA",
+      "target_type": "company",
+      "target_label": "英伟达 (NVDA)",
+      "relation_type": "supplier_of",
+      "relation_label": "晶圆代工供应商",
+      "strength": "high"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "evt_20220913_META_anomaly",
+      "event_type": "price_volume_anomaly",
+      "symbol": "META",
+      "related_symbols": [],
+      "title": "META 单日大跌并跌破 20 日均线",
+      "summary": "META 当日下跌 9.37%，为近 20 日日波动的 3.85 倍，成交量为 20 日均量的 2.03 倍。",
+      "occurred_at": "2022-09-14T04:00:00+08:00",
+      "detected_at": "2022-09-14T04:01:00+08:00",
+      "source_name": "Yahoo Finance",
+      "source_url": "https://finance.yahoo.com/quote/META",
+      "raw_data": {
+        "trading_day": "2022-09-13",
+        "return_1d": -0.0937,
+        "sigma_multiple": 3.85,
+        "vol_ratio": 2.03,
+        "triggers": [
+          "volatility_2sigma",
+          "volume_spike",
+          "ma20_breakdown"
+        ]
+      }
+    }
+  ]
+}

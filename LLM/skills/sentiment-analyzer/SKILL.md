@@ -97,7 +97,7 @@ You MUST output **ONLY** a valid JSON object. Do not include any text before or 
    - "SELL": Negative sentiment momentum, or extreme optimism (contrarian sell)
    - "STRONG_SELL": Euphoria at an extreme plus negative news starting to land
 3. **target_position_pct**: Position sizing based on sentiment conviction:
-   - Strong sentiment signal (clear direction + momentum): 0.20-0.35 (20%-35%)
+   - Strong sentiment signal (clear direction + momentum): 0.20-0.30 (20%-30%)
    - Moderate sentiment signal: 0.10-0.20 (10%-20%)
    - Weak/uncertain sentiment: 0.05-0.10 (5%-10%)
    - Contrarian extreme signal (high risk/high reward): 0.15-0.25 (15%-25%)

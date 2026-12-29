@@ -12,7 +12,8 @@ from Data.models import DataType, UnifiedStockData, DataSource
 from Data.cache import CacheManager
 
 # 导入原始数据提供商
-from Data.providers import us_stock, zh_stock
+from Data.hk_symbols import has_hk_marker, resolve_hk
+from Data.providers import hk_stock, us_stock, zh_stock
 from Data.providers.adapters import (
     adapt_us_basic,
     adapt_us_prices,
@@ -77,7 +78,7 @@ class InfoService:
         统一数据获取入口（异步）
 
         Args:
-            identifier: 股票代码或名称（AAPL, 600519, 茅台）
+            identifier: 股票代码或名称（AAPL, 600519, 茅台, 0700.HK, 恒生指数）
             data_types: 需要的数据类型列表
             use_cache: 是否使用缓存
             force_refresh: 强制刷新缓存
@@ -101,6 +102,8 @@ class InfoService:
             data = await self._fetch_us(symbol, data_types, start_date, end_date)
         elif market == "CN":
             data = await self._fetch_cn(symbol, data_types, start_date, end_date)
+        elif market == "HK":
+            data = await self._fetch_hk(symbol, data_types, start_date, end_date)
         else:
             raise ValueError(f"不支持的市场类型: {market}")
 
@@ -115,9 +118,21 @@ class InfoService:
         解析市场类型和标准化代码
 
         Returns:
-            Tuple[market, symbol]: 市场类型(US/CN)和标准化代码
+            Tuple[market, symbol]: 市场类型(US/CN/HK)和标准化代码
         """
         identifier = identifier.strip()
+
+        # HK first: codes, indices and names that have no A-share/US meaning today
+        hk_hit = resolve_hk(identifier)
+        if hk_hit:
+            return "HK", hk_hit
+        if has_hk_marker(identifier):
+            raise ValueError(
+                f"未收录的港股名称: {identifier}，请改用港股代码，如 0700.HK"
+            )
+
+        if identifier.upper() in {"^GSPC", "^IXIC", "^DJI"}:
+            return "US", identifier.upper()
 
         # 美股名称映射优先（含中文别名，如 SK海力士→SKHY、海力士→SKHY；需先于中文->A股分支）
         us_hit = us_stock.input2Symbol(identifier)
@@ -149,7 +164,6 @@ class InfoService:
         if identifier.isdigit():
             if len(identifier) == 6:
                 return "CN", identifier
-            # 可能是港股或其他，暂不支持
             raise ValueError(f"暂不支持的股票代码格式: {identifier}")
 
         raise ValueError(f"无法识别股票代码: {identifier}")
@@ -275,6 +289,46 @@ class InfoService:
             sources.append(source)
 
         result.data_sources = sources
+        return result
+
+    async def _fetch_hk(
+        self,
+        symbol: str,
+        data_types: List[DataType],
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
+    ) -> UnifiedStockData:
+        """Fetch Hong Kong data. Unsupported types are reported in data_sources, not raised."""
+        result = UnifiedStockData(symbol=symbol, market_type="HK")
+
+        for dtype in data_types:
+            source = DataSource(
+                source_type="API",
+                provider="Yahoo",
+                query_params={"symbol": symbol, "type": dtype.value},
+                timestamp=datetime.now(),
+                success=False,
+            )
+            start_time = time.time()
+            try:
+                if dtype == DataType.PRICE_DATA:
+                    result.price_data = await hk_stock.get_prices(
+                        symbol, start_date, end_date
+                    )
+                    source.success = bool(result.price_data)
+                elif dtype == DataType.BASIC_INFO:
+                    result.basic_info = await hk_stock.get_basic_info(symbol)
+                    source.success = result.basic_info is not None
+                else:
+                    source.provider = ""
+                    source.error_msg = f"港股暂不支持该数据类型: {dtype.value}"
+                if not source.success and not source.error_msg:
+                    source.error_msg = f"Yahoo 未返回 {symbol} 的数据"
+            except Exception as e:
+                source.error_msg = str(e)
+            source.duration_ms = int((time.time() - start_time) * 1000)
+            result.data_sources.append(source)
+
         return result
 
     def clear_cache(self, symbol: str | None = None):

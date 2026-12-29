@@ -47,7 +47,9 @@ def _tool_catalog() -> Dict[str, Any]:
         get_stock_price,
         search_filings,
     )
+    from LLM.macro_tools import MACRO_TOOLS
     from LLM.risk_tools import RISK_TOOLS
+    from LLM.screener_tools import SCREENER_TOOLS
     from LLM.sentiment_tools import SENTIMENT_TOOLS
 
     tools: Dict[str, Any] = {
@@ -63,7 +65,7 @@ def _tool_catalog() -> Dict[str, Any]:
             bocha_search,
         ]
     }
-    for t in RISK_TOOLS + SENTIMENT_TOOLS:
+    for t in RISK_TOOLS + SENTIMENT_TOOLS + SCREENER_TOOLS + MACRO_TOOLS:
         tools[t.name] = t
     return tools
 
@@ -80,6 +82,8 @@ class AgentInfo:
     skill_name: Optional[str] = None
     allowed_tools: List[str] = field(default_factory=list)
     output_parser: str = "json"
+    # False: never joins a run by default, only when the caller names it explicitly.
+    default_vote: bool = True
 
     @property
     def tools(self) -> List[Any]:
@@ -124,6 +128,7 @@ def discover_skills() -> Dict[str, AgentInfo]:
             description=desc,
             skill_name=skill_dir.name,
             allowed_tools=allowed,
+            default_vote=front.get("default-vote") is not False,
         )
         discoveries[name] = _REGISTRY[name]
     return discoveries

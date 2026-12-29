@@ -1,0 +1,86 @@
+{
+  "portfolios": [
+    {
+      "portfolio_id": "pf_tech_growth",
+      "name": "北美科技成长组合（样例）",
+      "category": "仅为联调样例组合，与任何真实账户无关",
+      "max_single_weight": 0.15,
+      "max_sector_weight": 0.35,
+      "holdings": [
+        {
+          "symbol": "NVDA",
+          "name": "NVIDIA",
+          "weight": 0.14,
+          "sector": "Semiconductors"
+        },
+        {
+          "symbol": "AVGO",
+          "name": "Broadcom",
+          "weight": 0.09,
+          "sector": "Semiconductors"
+        },
+        {
+          "symbol": "MSFT",
+          "name": "Microsoft",
+          "weight": 0.12,
+          "sector": "Cloud & Software"
+        },
+        {
+          "symbol": "META",
+          "name": "Meta Platforms",
+          "weight": 0.1,
+          "sector": "Internet"
+        }
+      ]
+    },
+    {
+      "portfolio_id": "pf_semi_supply",
+      "name": "半导体产业链组合（样例）",
+      "category": "仅为联调样例组合，与任何真实账户无关",
+      "max_single_weight": 0.15,
+      "holdings": [
+        {
+          "symbol": "TSM",
+          "name": "台积电",
+          "weight": 0.11,
+          "sector": "Semiconductors"
+        },
+        {
+          "symbol": "JNJ",
+          "name": "强生",
+          "weight": 0.08,
+          "sector": "Healthcare"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "edge_id": "rel_tsm_nvda",
+      "source_id": "TSM",
+      "source_type": "company",
+      "source_label": "台积电 (TSM)",
+      "target_id": "NVDA",
+      "target_type": "company",
+      "target_label": "英伟达 (NVDA)",
+      "relation_type": "supplier_of",
+      "relation_label": "晶圆代工供应商",
+      "strength": "high"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "evt_20220913_US_CPI",
+      "event_type": "macro_event",
+      "symbol": null,
+      "related_symbols": [],
+      "title": "美国 8 月 CPI 高于预期",
+      "summary": "美国劳工统计局公布：2022 年 8 月 CPI 同比上涨 8.3%，环比上涨 0.1%；核心 CPI 环比上涨 0.6%。市场此前预期同比约 8.1%、环比下降 0.1%。",
+      "occurred_at": "2022-09-13T20:30:00+08:00",
+      "detected_at": "2022-09-13T20:31:00+08:00",
+      "source_name": "U.S. Bureau of Labor Statistics",
+      "source_url": "https://www.bls.gov/news.release/archives/cpi_09132022.htm",
+      "raw_data": {}
+    }
+  ]
+}

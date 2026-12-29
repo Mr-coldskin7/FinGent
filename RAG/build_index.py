@@ -24,6 +24,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable
+from urllib.parse import urlparse
 
 from llama_index.core import Document, StorageContext, VectorStoreIndex
 from llama_index.core.base.embeddings.base import BaseEmbedding
@@ -58,8 +59,14 @@ def get_embed_model() -> BaseEmbedding:
     from config import get_settings
 
     s = get_settings()
+    # Skip the system proxy for a local server: with Ollama down it answered 502, once after
+    # 150 s, long enough to time out the whole agent. Direct, the connection is refused at once.
+    local = urlparse(s.ollama_base_url).hostname in {"localhost", "127.0.0.1", "::1"}
     return OllamaEmbedding(
-        model_name=s.rag_embed_model, base_url=s.ollama_base_url, embed_batch_size=32
+        model_name=s.rag_embed_model,
+        base_url=s.ollama_base_url,
+        embed_batch_size=32,
+        client_kwargs={"trust_env": not local},
     )
 
 

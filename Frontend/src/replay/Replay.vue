@@ -22,12 +22,14 @@ import {
   Users,
   Eye,
 } from 'lucide-vue-next'
-import { clock, initial, labels, parseReplay, type ReplayData, type Risk, type Status } from './model'
+import { clock, initial, labels, parseReplay, published, type ReplayData, type Risk, type Status } from './model'
 import SignalGlobe from './SignalGlobe.vue'
 
 const scenes = ['开场', '指挥中心', '关联图谱', '会诊直播', '人工确认', '成绩单', '系统架构']
-const props = defineProps<{ run?: ReplayData }>()
-const data = shallowRef<ReplayData>(props.run ?? initial)
+// embedded: shown inside the FinGent app, which already carries the logo.
+const props = defineProps<{ run?: ReplayData; embedded?: boolean }>()
+const root = ref<HTMLElement>()
+const data = shallowRef<ReplayData>(props.run ?? published ?? initial)
 const chapter = ref(0),
   playing = ref(false),
   speed = ref(1),
@@ -125,8 +127,8 @@ function undo() {
   choose(selected.value)
 }
 function scrollDetail() {
-  if (window.matchMedia('(max-width:740px)').matches)
-    nextTick(() => document.querySelector('.alert-detail')?.scrollIntoView({ block: 'start' }))
+  if (root.value && root.value.clientWidth <= 740)
+    nextTick(() => root.value?.querySelector('.alert-detail')?.scrollIntoView({ block: 'start' }))
 }
 function goto(n: number, auto = false) {
   chapter.value = n
@@ -135,7 +137,7 @@ function goto(n: number, auto = false) {
   if (n === 1) choose(0)
   if (n === 2) pathIndex.value = paths.value.length > 1 ? 1 : 0
   if (n === 4) choose(selected.value)
-  window.scrollTo(0, 0)
+  if (root.value) root.value.scrollTop = 0
 }
 function toggle() {
   if (playing.value) playing.value = false
@@ -158,7 +160,7 @@ const timer = window.setInterval(() => {
   if (chapter.value === 1 && visible.value.length > prev) choose(visible.value.length - 1)
   if (chapter.value === 3 && steps.value.length > previousSteps)
     nextTick(() => {
-      const list = document.querySelector('.investigation')
+      const list = root.value?.querySelector('.investigation')
       if (list) list.scrollTop = list.scrollHeight
     })
   if (elapsed.value >= duration.value) {
@@ -236,13 +238,18 @@ const arch = [
 </script>
 
 <template>
+  <div ref="root" class="replay">
+   <div class="page">
   <header>
+    <span v-if="embedded" class="page-title">风险指挥中心</span>
+    <template v-else>
     <button class="brand" @click="goto(0)" aria-label="FinGent 首页">
       <svg viewBox="0 0 36 36" width="33" height="33" fill="none">
         <path stroke="currentColor" stroke-width="5.2" d="M5 30V7H31M13 30V15H25M21 30V23H29" /></svg
       >FinGent
     </button>
     <span class="brand-sub">风险指挥中心</span>
+    </template>
     <div class="grow"></div>
     <span class="mode"><i />历史事件回放{{ sample ? ' · 模拟数据' : '' }}</span>
     <button class="soft" @click="openFile" title="导入回放"><Upload /> <span>导入回放</span></button>
@@ -251,7 +258,7 @@ const arch = [
   <div v-if="error" role="alert" class="error">
     {{ error }}<button @click="error = ''"><X /></button>
   </div>
-  <main :key="chapter">
+  <div :key="chapter" class="stage">
     <section v-if="chapter === 0" class="hero">
       <div class="intro">
         <div class="eyebrow"><Radio /> FINGENT &nbsp; / &nbsp; RISK INTELLIGENCE</div>
@@ -552,7 +559,7 @@ const arch = [
         </div>
       </article>
     </section>
-  </main>
+  </div>
   <footer>
     <nav aria-label="跳转到任一幕">
       <button
@@ -594,4 +601,8 @@ const arch = [
       <small v-else>{{ sample ? '模拟证据，无外部原文' : '本条记录未提供外部链接' }}</small>
     </div>
   </dialog>
+   </div>
+  </div>
 </template>
+
+<style scoped src="./replay.css"></style>

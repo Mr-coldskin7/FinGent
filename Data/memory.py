@@ -86,6 +86,8 @@ CANONICAL_AGENT_NAMES = (
     "risk-manager",
     "sentiment-analyzer",
     "tiktok-auntie",
+    "anomaly-attribution",
+    "macro-analyst",
 )
 _CANON_KEY = {re.sub(r"[^a-z0-9]", "", n): n for n in CANONICAL_AGENT_NAMES}
 

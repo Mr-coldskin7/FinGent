@@ -22,6 +22,9 @@ const AGENTS: Record<string, AgentMeta> = {
   morefit: { label: '基本面分析', fullName: '基本面分析师', color: '#60a5fa', cssClass: 'morefit' },
   'risk-manager': { label: '风控分析', fullName: '风控分析师', color: '#fbbf24', cssClass: 'riskmanager' },
   'sentiment-analyzer': { label: '舆情分析', fullName: '舆情分析师', color: '#f5a524', cssClass: 'sentimentanalyzer' },
+  'anomaly-attribution': { label: '异动归因', fullName: '异动归因分析师', color: '#a3e635', cssClass: 'default' },
+  'macro-analyst': { label: '宏观', fullName: '宏观分析师', color: '#38bdf8', cssClass: 'default' },
+  'stock-screener': { label: '选股', fullName: '选股筛选员', color: '#f472b6', cssClass: 'default' },
   'tiktok-auntie': { label: '涨停大姨（短线情绪）', fullName: '涨停大姨', color: '#f472b6', cssClass: 'default' },
 };
 

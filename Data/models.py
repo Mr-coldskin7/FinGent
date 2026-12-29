@@ -26,7 +26,7 @@ class BasicInfo:
 
     symbol: str  # 股票代码
     name: str  # 公司名称
-    currency: str  # 货币（USD/CNY）
+    currency: str  # 货币（USD/CNY/HKD）
     exchange: str  # 交易所
     exchange_full_name: str  # 交易所全称
     market_type: str  # 市场类型：US/CN/HK
@@ -49,7 +49,7 @@ class PriceData:
     close: float
     volume: int
     adjusted_close: Optional[float] = None  # 调整后收盘价
-    market_type: str = ""  # US/CN
+    market_type: str = ""  # US/CN/HK
 
 
 @dataclass
@@ -63,7 +63,7 @@ class CompanyDescription:
     headquarters: Optional[str] = None  # 总部地址
     founded: Optional[str] = None  # 成立时间
     business_segments: Optional[List[Dict[str, Any]]] = field(default_factory=list)
-    market_type: str = ""  # US/CN
+    market_type: str = ""  # US/CN/HK
 
 
 @dataclass
@@ -76,7 +76,7 @@ class FinancialReport:
     url: str  # 报告URL（美股）或标识（A股）
     title: Optional[str] = None  # 报告标题
     period_ended: Optional[str] = None  # 报告期结束日
-    market_type: str = ""  # US/CN
+    market_type: str = ""  # US/CN/HK
 
 
 @dataclass
@@ -90,7 +90,7 @@ class NewsData:
     published_date: str  # 发布日期
     source: str  # 来源
     sentiment: Optional[str] = None  # 情感：positive/negative/neutral
-    market_type: str = ""  # US/CN
+    market_type: str = ""  # US/CN/HK
 
 
 @dataclass
@@ -133,7 +133,7 @@ class UnifiedStockData:
     """
 
     symbol: str
-    market_type: str  # US/CN
+    market_type: str  # US/CN/HK
 
     # 各类数据
     basic_info: Optional[BasicInfo] = None

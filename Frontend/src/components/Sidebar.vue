@@ -1,12 +1,12 @@
 <script setup lang="ts">
 defineProps<{
-  currentView: 'chat' | 'backtest' | 'market' | 'settings' | 'eval' | 'rules';
+  currentView: 'chat' | 'backtest' | 'market' | 'settings' | 'eval' | 'rules' | 'risk';
 }>();
 
 const emit = defineEmits<{
   'new-chat': [];
   'quick-input': [text: string];
-  'switch-view': [view: 'chat' | 'backtest' | 'market' | 'settings' | 'eval' | 'rules'];
+  'switch-view': [view: 'chat' | 'backtest' | 'market' | 'settings' | 'eval' | 'rules' | 'risk'];
 }>();
 
 const quickActions = [
@@ -14,10 +14,12 @@ const quickActions = [
   { icon: '', text: '英伟达', prompt: 'NVDA 最近怎么样' },
   { icon: '', text: '对比分析', prompt: '茅台和五粮液哪个好' },
   { icon: '', text: '投资建议', prompt: '推荐几只股票' },
+  { icon: '', text: '让 Agent 自己选', prompt: '你们自己看看市场，选一只最感兴趣的股票来分析' },
 ];
 
 const navItems = [
   { id: 'chat', icon: '', text: '智能对话' },
+  { id: 'risk', icon: '', text: '风险指挥中心' },
   { id: 'market', icon: '', text: '行情中心' },
   { id: 'backtest', icon: '', text: '策略回测' },
   { id: 'eval', icon: '', text: '评测中心' },

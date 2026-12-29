@@ -58,9 +58,13 @@ def parse_chart(symbol: str, payload: dict[str, Any]) -> Optional[dict[str, Any]
             prev_candidates = bars[:-1]
         else:
             prev_candidates = bars
-        if not prev_candidates:
+        if prev_candidates:
+            prev_close = float(prev_candidates[-1][1])
+        elif (reported_pct := meta.get("regularMarketChangePercent")) is not None:
+            # Some symbols (HSTECH.HK) only ever get today's bar: use Yahoo's own daily change
+            prev_close = price / (1 + float(reported_pct) / 100)
+        else:
             return None
-        prev_close = float(prev_candidates[-1][1])
         if prev_close == 0:
             return None
 

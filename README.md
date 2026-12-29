@@ -46,7 +46,7 @@ FinGent 希望解决普通投资者常见的三个问题：
 | **内置回测引擎** | 基于 Backtrader，支持同步回测与 SSE 流式回测 |
 | **记忆与自进化** | Redis 对话记忆 + SQLite 长期记忆；用户反馈动态调整 Agent 权重 |
 | **财报 RAG** | SEC 10-K 原文（业务 / 风险因素 / MD&A）→ LlamaIndex 切分 → 本地 Ollama bge-m3 嵌入 → Chroma；元数据与时间点过滤、混合检索、带 [E#] 编号的证据输出，配确定性检索评测 |
-| **A 股 / 美股双市场** | 自动识别市场类型，akshare / yfinance / FMP / Tiingo 多源适配 |
+| **A 股 / 美股 / 港股** | 自动识别市场类型，akshare / Yahoo / FMP / Tiingo 多源适配；港股支持行情与基础信息，暂无财报 |
 | **国产模型优先** | 默认通义千问（OpenAI 兼容接口），`.env` 可切换任意兼容模型或中转（如 opencode zen），支持多模型切换 |
 
 ---

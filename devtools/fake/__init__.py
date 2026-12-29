@@ -82,6 +82,8 @@ class FakeRunner:
         self.inner = inner
 
     async def run(self, *args: Any, **kwargs: Any) -> dict:
+        # The scripted runner has no step order; accept the field so the UI can be tested.
+        kwargs.pop("plan", None)
         result = await self.inner.run(*args, **kwargs)
         result["engine"] = "fake"
         return result

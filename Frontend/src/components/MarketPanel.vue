@@ -20,7 +20,7 @@ export interface MarketStockRow {
 }
 const marketCache: Record<string, { data: MarketStockRow[]; timestamp: number; source: string }> = {};
 
-// 数据来源显示名：后端 source 字段（美股 tiingo / yahoo），A 股固定 AKShare
+// 数据来源显示名：后端 source 字段（美股 tiingo / yahoo，港股 yahoo），A 股固定 AKShare
 const SOURCE_LABEL: Record<string, string> = { tiingo: 'Tiingo', yahoo: 'Yahoo Finance', akshare: 'AKShare' };
 </script>
 
@@ -55,7 +55,7 @@ const emit = defineEmits<{
 
 const CACHE_TTL = 30000; // 30 秒内视为新鲜，不重复请求
 
-const activeTab = ref<'zh' | 'us'>('zh');
+const activeTab = ref<'zh' | 'us' | 'hk'>('zh');
 const stocks = ref<Stock[]>([]);
 const loading = ref(false);     // 仅"没有任何可显示数据"时显示加载态
 const refreshing = ref(false);  // 已有数据时的后台静默刷新，不遮挡内容
@@ -175,6 +175,13 @@ onMounted(() => {
       >
          美股
       </button>
+      <button
+        class="tab-btn"
+        :class="{ active: activeTab === 'hk' }"
+        @click="activeTab = 'hk'"
+      >
+         港股
+      </button>
     </div>
 
     <!-- 错误提示 -->
@@ -230,7 +237,7 @@ onMounted(() => {
                 {{ formatChangePercent(stock.changePercent) }}
               </span>
             </td>
-            <td class="col-volume">{{ formatNumber(stock.volume) }}</td>
+            <td class="col-volume">{{ activeTab === 'hk' && !stock.volume ? '-' : formatNumber(stock.volume) }}</td>
             <td v-if="activeTab === 'zh'" class="col-turnover">
               {{ stock.turnover ? formatNumber(stock.turnover) : '-' }}
             </td>

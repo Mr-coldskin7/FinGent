@@ -90,10 +90,10 @@ export interface ParseResult {
 
 /** 路由解释（T2）：本次为什么选这些 agent，来源显式/语义/兜底 */
 export interface RouteInfo {
-  mode: 'single' | 'multi' | 'chat' | 'clarify' | 'sector';
+  mode: 'single' | 'multi' | 'chat' | 'clarify' | 'sector' | 'screen';
   agents: string[];
   reason: string;
-  source: 'explicit' | 'semantic' | 'fallback' | 'chat' | 'clarify' | 'sector' | 'none';
+  source: 'explicit' | 'semantic' | 'fallback' | 'chat' | 'clarify' | 'sector' | 'event' | 'screen' | 'none';
 }
 
 export interface ChatResponse {
