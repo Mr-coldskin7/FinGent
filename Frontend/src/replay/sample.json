@@ -1,0 +1,398 @@
+{
+  "version": 1,
+  "mode": "sample",
+  "title": "CPI 之夜",
+  "run_id": "DEMO-CPI-01",
+  "total_portfolios": 30,
+  "github_url": "https://github.com/Mr-coldskin7/FinGent",
+  "video_url": null,
+  "events": [
+    {
+      "id": "E01",
+      "type": "CPI",
+      "symbol": "US",
+      "title": "美国 CPI 高于预期",
+      "occurred_at": "2024-04-10T20:30:00+08:00",
+      "detected_at": "2024-04-10T20:30:01+08:00",
+      "source": "宏观日历 · 模拟快照",
+      "source_url": null,
+      "raw_data": {
+        "同比": "3.5%",
+        "市场预期": "3.4%",
+        "预期差": "+0.1 个百分点"
+      }
+    },
+    {
+      "id": "E02",
+      "type": "PRICE_VOLUME",
+      "symbol": "TECH-A",
+      "title": "科技股盘前放量下跌",
+      "occurred_at": "2024-04-10T20:30:04+08:00",
+      "detected_at": "2024-04-10T20:30:05+08:00",
+      "source": "行情哨兵 · 模拟快照",
+      "source_url": null,
+      "raw_data": {
+        "盘前涨跌幅": "−3.8%",
+        "近20日波动率": "1.6%",
+        "同时间段量比": "2.4×"
+      }
+    },
+    {
+      "id": "E03",
+      "type": "SUPPLIER",
+      "symbol": "SUP-B",
+      "title": "供应商下调交付指引",
+      "occurred_at": "2024-04-10T20:30:08+08:00",
+      "detected_at": "2024-04-10T20:30:09+08:00",
+      "source": "供应商公告 · 模拟摘录",
+      "source_url": null,
+      "raw_data": {
+        "摘要": "关键部件交付预计延后两周，尚未披露受影响客户。",
+        "涉及企业": "SUP-B"
+      }
+    },
+    {
+      "id": "E04",
+      "type": "FILING",
+      "symbol": "TECH-A",
+      "title": "年报披露关键部件依赖",
+      "occurred_at": "2024-04-10T20:30:12+08:00",
+      "detected_at": "2024-04-10T20:30:13+08:00",
+      "source": "财报检索 · 模拟摘录",
+      "source_url": null,
+      "raw_data": {
+        "摘要": "TECH-A 的核心部件采购集中于少数供应商，包含 SUP-B。",
+        "章节": "供应链风险"
+      }
+    },
+    {
+      "id": "E05",
+      "type": "HISTORY",
+      "symbol": "US",
+      "title": "相似事件的盘前波动",
+      "occurred_at": "2024-04-10T20:30:16+08:00",
+      "detected_at": "2024-04-10T20:30:17+08:00",
+      "source": "历史新闻库 · 模拟检索",
+      "source_url": null,
+      "raw_data": {
+        "摘要": "三个相似样例中，两个在开盘后收复部分跌幅。小样本不足以确定方向。"
+      }
+    }
+  ],
+  "alerts": [
+    {
+      "id": "R01",
+      "event_id": "E01",
+      "at": "2024-04-10T20:30:02+08:00",
+      "risk_level": "HIGH",
+      "title": "通胀超预期，科技持仓承压",
+      "impact_analysis": "利率预期变化可能压低高估值科技股的估值。部分组合持仓集中，需核对开盘前敞口。",
+      "affected_holdings": [
+        {
+          "portfolio_id": "P01",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P02",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P03",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P04",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P05",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P06",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P07",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P08",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P09",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P10",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P11",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P12",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        }
+      ],
+      "action_recommendations": [
+        "复核科技股集中度与组合限额",
+        "开盘后复查价格与成交量"
+      ],
+      "human_confirm_items": [
+        "已复核直接持仓的风险敞口",
+        "已安排供应链关联组合的后续跟踪"
+      ],
+      "evidence": [
+        "E01"
+      ],
+      "status": "PENDING"
+    },
+    {
+      "id": "R02",
+      "event_id": "E02",
+      "at": "2024-04-10T20:30:06+08:00",
+      "risk_level": "MEDIUM",
+      "title": "盘前波动突破监控阈值",
+      "impact_analysis": "TECH-A 盘前跌幅已超过近 20 日波动率的两倍，成交量同步放大。",
+      "affected_holdings": [
+        {
+          "portfolio_id": "P01",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P02",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P03",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P04",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P05",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P06",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P07",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P08",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P09",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P10",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P11",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        },
+        {
+          "portfolio_id": "P12",
+          "symbol": "TECH-A",
+          "kind": "direct"
+        }
+      ],
+      "action_recommendations": [
+        "复核盘前流动性，等待开盘后验证"
+      ],
+      "human_confirm_items": [
+        "已核对成交量基准"
+      ],
+      "evidence": [
+        "E02",
+        "E01"
+      ],
+      "status": "PENDING"
+    },
+    {
+      "id": "R03",
+      "event_id": "E03",
+      "at": "2024-04-10T20:30:14+08:00",
+      "risk_level": "MEDIUM",
+      "title": "供应链新增间接风险",
+      "impact_analysis": "SUP-B 的交付延迟可能传导至 TECH-A，再影响持有相关科技基金的组合。客户范围仍待核实。",
+      "affected_holdings": [
+        {
+          "portfolio_id": "P13",
+          "symbol": "FUND-C",
+          "kind": "indirect"
+        },
+        {
+          "portfolio_id": "P14",
+          "symbol": "FUND-C",
+          "kind": "indirect"
+        },
+        {
+          "portfolio_id": "P15",
+          "symbol": "FUND-C",
+          "kind": "indirect"
+        }
+      ],
+      "action_recommendations": [
+        "查验基金穿透持仓与公告原文"
+      ],
+      "human_confirm_items": [
+        "已登记待核实的供应链关系"
+      ],
+      "evidence": [
+        "E03",
+        "E04"
+      ],
+      "status": "PENDING"
+    }
+  ],
+  "steps": [
+    {
+      "at": "2024-04-10T20:30:15+08:00",
+      "agent": "异动归因",
+      "tool": "公告检索",
+      "opinion": "供应商延迟交付与通胀消息同时出现，暂不能把全部跌幅归因于 CPI。",
+      "vote": "复核",
+      "evidence": [
+        "E03",
+        "E01"
+      ],
+      "alert_id": "R01"
+    },
+    {
+      "at": "2024-04-10T20:30:17+08:00",
+      "agent": "基本面分析",
+      "tool": "检索财报",
+      "opinion": "年报确认了供应链关系。供应商尚未披露客户名单，交付影响仍有不确定性。",
+      "vote": "观望",
+      "evidence": [
+        "E04"
+      ],
+      "alert_id": "R01"
+    },
+    {
+      "at": "2024-04-10T20:30:19+08:00",
+      "agent": "多方研究",
+      "tool": "历史新闻检索",
+      "opinion": "样例中部分盘前跌幅在开盘后收窄，建议先确认流动性。",
+      "vote": "观望",
+      "evidence": [
+        "E05"
+      ],
+      "alert_id": "R01"
+    },
+    {
+      "at": "2024-04-10T20:30:21+08:00",
+      "agent": "空方研究",
+      "tool": "量价核对",
+      "opinion": "价格和成交量同时异常，集中持仓可能放大组合波动。",
+      "vote": "预警",
+      "evidence": [
+        "E02"
+      ],
+      "alert_id": "R01"
+    },
+    {
+      "at": "2024-04-10T20:30:23+08:00",
+      "agent": "组合风控",
+      "tool": "情景压力测试",
+      "opinion": "假设科技持仓权重为 20%，价格再下跌 5%，其他资产不变时组合净值约下降 1%。提交人工复核。",
+      "vote": "预警",
+      "evidence": [
+        "E01",
+        "E02"
+      ],
+      "alert_id": "R01"
+    }
+  ],
+  "pushes": [
+    {
+      "at": "2024-04-10T20:30:25+08:00",
+      "alert_id": "R01",
+      "channel": "飞书",
+      "recipient": "风控经理",
+      "message": "高风险预警已送达，请复核直接敞口和供应链关联。"
+    }
+  ],
+  "evaluation": {
+    "tp": 9,
+    "fp": 2,
+    "fn": 1,
+    "tn": 12,
+    "errors": [
+      {
+        "kind": "FP",
+        "id": "S07",
+        "reason": "盘前流动性偏低，单笔成交触发了放量规则。"
+      },
+      {
+        "kind": "FN",
+        "id": "S18",
+        "reason": "供应商更名后，旧名称未匹配到间接持仓。"
+      }
+    ],
+    "candidate": "成交量异常需结合同时段流动性复核。"
+  },
+  "paths": [
+    {
+      "alert_id": "R01",
+      "nodes": [
+        "CPI 超预期",
+        "利率预期变化",
+        "TECH-A",
+        "直接持有"
+      ],
+      "evidence": [
+        "E01",
+        "E02"
+      ]
+    },
+    {
+      "alert_id": "R03",
+      "nodes": [
+        "SUP-B",
+        "TECH-A",
+        "FUND-C",
+        "基金穿透"
+      ],
+      "evidence": [
+        "E03",
+        "E04"
+      ]
+    }
+  ]
+}
