@@ -2,7 +2,6 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-import os
 import json
 import time
 import uuid
@@ -23,6 +22,7 @@ load_dotenv()
 
 # ========== 统一配置 ==========
 from config import (
+    get_backtest_settings,
     get_settings,
     get_model_config,
     update_model_config,
@@ -36,7 +36,7 @@ settings = get_settings()
 
 # ========== 初始化 Graph ==========
 from LLM.graph import FinGraph, assemble_fin_graph
-from LLM.checkpointer import get_checkpointer, get_checkpointer_async
+from LLM.checkpointer import get_checkpointer
 from LLM.llm import create_chat_model
 from Data.memory import canonical_agent_name, get_memory_manager
 
@@ -47,7 +47,7 @@ checkpointer, _cleanup_ckpt = get_checkpointer()
 memory_manager = get_memory_manager()
 
 
-# 回测只用两个 Agent（速度优先，逐日 LLM 调用成本高）
+# Agent 回测的默认角色（逐日 LLM 调用成本高，只用两个）
 BACKTEST_AGENT_NAMES = ("technical-nerd", "morefit")
 
 
@@ -1001,19 +1001,87 @@ async def _get_us_market():
 
 
 class BacktestRequest(BaseModel):
+    """两种模式共用。旧客户端不传 mode 时仍是 Agent 回测。"""
+
+    mode: str = "agent"  # agent | strategy
     symbol: str = "GOOGL"
     start: str = "2024-01-01"
     end: Optional[str] = None
     initial_cash: float = 10000.0
     commission: float = 0.001
     slippage: float = 0.0005
-    min_confidence: float = 0.0
+    position_cap: float = 1.0
     rebalance_threshold: float = 0.02
-    quiet: bool = False
-    temperature: float = 0.0
-    audit_path: str = "Trade/backtest_audit.jsonl"
+    # 决策频率：daily / weekly / monthly / annually（行情始终是日线）。
+    # 不传时：代码策略每日，Agent 每周。
+    interval: Optional[str] = None
     session_id: Optional[str] = None  # 回测会话 ID，用于并发隔离
-    interval: str = "daily"  # 数据频率：daily / weekly / monthly / annually
+    audit_path: str = "Trade/backtest_audit.jsonl"
+    quiet: bool = False
+    # ── 代码策略 ──
+    strategy: str = "ma_cross"
+    params: Dict[str, float] = {}
+    split: str = "none"  # none | holdout | walk_forward
+    oos_start: Optional[str] = None
+    folds: int = 4
+    # ── Agent ──
+    agents: Optional[List[str]] = None
+    repeats: int = 1
+    anonymize: bool = False
+    min_confidence: float = 0.0  # 0~1
+    temperature: float = 0.0
+    max_model_calls: Optional[int] = None
+
+
+def backtest_config(req: BacktestRequest):
+    """把请求转成回测配置；参数不合法抛 ValueError。"""
+    from datetime import date
+
+    from Trade.engine import EngineConfig
+    from Trade.runner import CADENCE_DAYS, BacktestConfig
+
+    def day(text: Optional[str]) -> Optional[date]:
+        return date.fromisoformat(text) if text else None
+
+    interval = req.interval or ("daily" if req.mode == "strategy" else "weekly")
+    if interval not in CADENCE_DAYS:
+        raise ValueError(f"未知决策频率: {interval}（可选: {', '.join(CADENCE_DAYS)}）")
+    start = day(req.start)
+    if start is None:
+        raise ValueError("缺少开始日期")
+    limits = get_backtest_settings()
+    calls = limits.max_model_calls
+    if req.max_model_calls is not None:
+        calls = max(1, min(req.max_model_calls, limits.max_model_calls_limit))
+    model_name = get_model_config().model_name
+    return BacktestConfig(
+        symbol=req.symbol,
+        start=start,
+        end=day(req.end),
+        mode=req.mode,
+        engine=EngineConfig(
+            initial_cash=req.initial_cash,
+            commission=req.commission,
+            slippage=req.slippage,
+            position_cap=req.position_cap,
+            rebalance_threshold=req.rebalance_threshold,
+            decide_every=CADENCE_DAYS[interval],
+        ),
+        strategy=req.strategy,
+        params=dict(req.params),
+        split=req.split,
+        oos_start=day(req.oos_start),
+        folds=req.folds,
+        roles=req.agents,
+        repeats=req.repeats,
+        anonymize=req.anonymize,
+        min_confidence=req.min_confidence,
+        temperature=req.temperature,
+        max_model_calls=calls,
+        model_name=model_name,
+        model_cutoff=limits.model_cutoffs.get(model_name),
+        cache_dir=limits.cache_dir,
+    )
 
 
 @dataclass
@@ -1021,10 +1089,10 @@ class BacktestSession:
     """单个回测会话的状态容器，支持多用户并发回测"""
 
     session_id: str
-    data_queue: _Queue = field(default_factory=lambda: _Queue(maxsize=1000))
+    # 无上限：丢事件会让前端的净值曲线缺天
+    data_queue: _Queue = field(default_factory=_Queue)
     cancelled: bool = False
     done: bool = False
-    error: Optional[str] = None
 
 
 # 回测会话管理：按 session_id 隔离
@@ -1034,415 +1102,145 @@ backtest_sessions: dict[str, BacktestSession] = {}
 def get_or_create_session(
     session_id: Optional[str] = None,
 ) -> tuple[str, BacktestSession]:
-    """获取或创建回测会话，限制并发数"""
+    """创建回测会话并限制并发数；同一 ID 重连时停掉旧的那次，避免两个线程写同一个队列。"""
     if session_id and session_id in backtest_sessions:
-        existing = backtest_sessions[session_id]
-        if existing.done:
-            del backtest_sessions[session_id]
-        else:
-            return session_id, existing
-
-    # 限制并发回测数
-    active_count = sum(1 for s in backtest_sessions.values() if not s.done)
-    if active_count >= settings.backtest_max_concurrent:
-        # 清理已完成的会话
-        done_keys = [k for k, v in backtest_sessions.items() if v.done]
-        for k in done_keys:
-            del backtest_sessions[k]
-
+        backtest_sessions.pop(session_id).cancelled = True
+    for k in [k for k, v in backtest_sessions.items() if v.done]:
+        del backtest_sessions[k]
+    if len(backtest_sessions) >= settings.backtest_max_concurrent:
+        raise ValueError(
+            f"同时进行的回测已达上限 {settings.backtest_max_concurrent} 个，请稍后再试"
+        )
     sid = session_id or f"bt_{uuid.uuid4().hex[:8]}"
     session = BacktestSession(session_id=sid)
     backtest_sessions[sid] = session
     return sid, session
 
 
+def _execute_backtest(req: BacktestRequest, emit, cancelled) -> dict:
+    """在工作线程里运行（该线程没有事件循环），并写审计文件。"""
+    from Trade.runner import audit_file, run_backtest, write_audit
+
+    path = audit_file(req.audit_path)
+    result = asyncio.run(
+        run_backtest(backtest_config(req), emit=emit, cancelled=cancelled)
+    )
+    write_audit(path, result)
+    result.pop("daily")  # 已逐日推送 / 写入审计文件，不重复返回
+    return result
+
+
+@app.get("/api/v1/backtest-options")
+async def backtest_options():
+    """前端表单选项：内置策略及参数、可回测的角色、当前模型的知识截止日。"""
+    from LLM.registry import all_agents
+    from Trade.agent_mode import resolve_roles
+    from Trade.strategies import describe_strategies
+
+    agents = []
+    for name, info in all_agents().items():
+        try:
+            resolve_roles([name])
+            agents.append({"name": name, "description": info.description})
+        except ValueError:  # 只依赖实时数据的角色不能回测
+            continue
+    limits = get_backtest_settings()
+    model_name = get_model_config().model_name
+    cutoff = limits.model_cutoffs.get(model_name)
+    return {
+        "strategies": describe_strategies(),
+        "agents": agents,
+        "default_agents": list(BACKTEST_AGENT_NAMES),
+        "model": model_name,
+        "model_cutoff": cutoff.isoformat() if cutoff else None,
+        "max_model_calls": limits.max_model_calls,
+        "max_model_calls_limit": limits.max_model_calls_limit,
+    }
+
+
 @app.post("/api/v1/backtest")
 async def backtest(req: BacktestRequest):
-    """同步回测接口（保留，但【不作为演示路径】）。
-
-    慢：逐日同步调用 LLM，6 个交易日就可能超过 290 秒，HTTP 请求会阻塞。
-    前端只使用 /api/v1/backtest-stream（流式进度 + 可取消）。
-    """
+    """同步回测接口。Agent 模式很慢，前端使用 /api/v1/backtest-stream（流式进度 + 可取消）。"""
     try:
-        import asyncio
-
-        os.environ["FINGENT_BACKTEST_STRICT"] = "1"
-
-        mc = get_model_config()
-        temp_model = create_chat_model(
-            api_key=mc.api_key,
-            base_url=mc.base_url,
-            model_name=mc.model_name,
-            temperature=req.temperature,
+        result = await asyncio.to_thread(
+            _execute_backtest, req, lambda event, data: None, lambda: False
         )
-        temp_checkpointer, temp_cleanup = await get_checkpointer_async()
-        temp_graph = assemble_fin_graph(
-            temp_model, temp_checkpointer, agent_names=BACKTEST_AGENT_NAMES
-        )
-
-        try:
-            # GraphSignalStrategy 内部用 run_until_complete 驱动图，必须在「没有运行中事件循环」的线程里同步执行。
-            # 注意：run_backtest 是同步函数，不能包在 async 函数（asyncio.run）里调用，否则循环冲突。
-            # 做法：工作线程里先 asyncio.run 只加载数据，再同步调用 run_backtest。
-            from Trade.runner import load_price_dataframe, run_backtest
-
-            def _backtest_sync():
-                data = asyncio.run(
-                    load_price_dataframe(
-                        symbol=req.symbol,
-                        start=req.start,
-                        end=req.end,
-                        resample_freq=req.interval,
-                    )
-                )
-                return run_backtest(
-                    fin_graph=temp_graph,
-                    data=data,
-                    symbol=req.symbol,
-                    initial_cash=req.initial_cash,
-                    commission=req.commission,
-                    slippage_perc=req.slippage,
-                    min_confidence=req.min_confidence,
-                    rebalance_threshold=req.rebalance_threshold,
-                    printlog=(not req.quiet),
-                    audit_path=req.audit_path,
-                )
-
-            result = await asyncio.to_thread(_backtest_sync)
-        finally:
-            if temp_cleanup:
-                await temp_cleanup()
-
         return {
             "success": True,
             "result": result,
             "symbol": req.symbol,
-            "period": {"start": req.start, "end": req.end},
+            "period": result["period"],
         }
     except Exception as e:
         return {"success": False, "error": str(e)}
-
-
-def create_strategy_with_callback(
-    StrategyClass, data_queue, cancel_check_fn=None, **kwargs
-):
-    """创建一个带有回调函数的策略类"""
-
-    class CallbackStrategy(StrategyClass):
-        def __init__(self):
-            super().__init__()
-            self.data_queue = data_queue
-            self.cancel_check_fn = cancel_check_fn
-
-        def on_daily_update(self, state):
-            """回调函数：将每日状态推送到队列"""
-            try:
-                self.data_queue.put(state, block=False)
-            except queue.Full:
-                pass  # 队列满了，丢弃旧数据
-
-        def next(self):
-            # 检查是否被取消
-            if self.cancel_check_fn and self.cancel_check_fn():
-                self.log("回测已取消，正在停止...")
-                self.env.runstop()
-                return
-            # 调用父类的 next
-            super().next()
-
-    # 复制原策略的参数定义
-    CallbackStrategy.params = StrategyClass.params
-    return CallbackStrategy
 
 
 @app.post("/api/v1/backtest-stream")
 async def backtest_stream(req: BacktestRequest):
     """流式回测API - 逐日返回结果（支持并发，按 session_id 隔离）
 
-    SSE 事件格式:
-    - event: start - 回测开始
-    - event: daily_update - 每日更新
-    - event: final_result - 最终结果
-    - event: error - 错误信息
-    - event: cancelled - 回测被取消
-    - event: ping - 保持连接
+    SSE 事件：start（含模型调用次数预估）/ daily_update / progress / final_result /
+    error / cancelled / ping
     """
-    import json
     import threading
-    from Trade.runner import GraphSignalStrategy, load_price_dataframe
-    import backtrader as bt  # pyright: ignore[reportMissingImports]  # 可选依赖组 backtest
 
-    # 创建或获取回测会话（并发隔离）
-    sid, session = get_or_create_session(req.session_id)
+    from Trade.engine import Cancelled
 
-    result_holder = {
-        "strategy": None,
-        "start_value": 0,
-        "end_value": 0,
-        "analyzers": {},
-        "error": None,
-        "done": False,
-    }
+    try:
+        sid, session = get_or_create_session(req.session_id)
+    except ValueError as e:
+        message = str(e)
 
-    def run_backtest():
-        """在后台线程中运行回测"""
-        temp_cleanup = None
+        async def rejected():
+            yield {
+                "event": "error",
+                "data": json.dumps({"error": message}, ensure_ascii=False),
+            }
+
+        return EventSourceResponse(rejected())
+
+    def emit(event: str, data: dict) -> None:
+        session.data_queue.put((event, {"session_id": sid, **data}))
+
+    def work() -> None:
         try:
-            os.environ["FINGENT_BACKTEST_STRICT"] = "1"
-
-            print(f"[StreamBacktest:{sid}] 加载 {req.symbol} 数据...")
-            data = asyncio.run(
-                load_price_dataframe(
-                    symbol=req.symbol,
-                    start=req.start,
-                    end=req.end,
-                    resample_freq=req.interval,
-                )
-            )
-            print(f"[StreamBacktest:{sid}] 加载完成: {len(data)} 条")
-
-            if session.cancelled:
-                print(f"[StreamBacktest:{sid}] 回测在启动前被取消")
-                session.done = True
-                return
-
-            mc = get_model_config()
-            temp_model = create_chat_model(
-                api_key=mc.api_key,
-                base_url=mc.base_url,
-                model_name=mc.model_name,
-                temperature=req.temperature,
-            )
-            temp_checkpointer, temp_cleanup = get_checkpointer()
-            temp_graph = assemble_fin_graph(
-                temp_model, temp_checkpointer, agent_names=BACKTEST_AGENT_NAMES
-            )
-
-            cerebro = bt.Cerebro()
-            cerebro.broker.setcash(req.initial_cash)
-            cerebro.broker.setcommission(commission=req.commission)
-            if req.slippage > 0:
-                cerebro.broker.set_slippage_perc(req.slippage)
-
-            feed = bt.feeds.PandasData(dataname=data)
-            cerebro.adddata(feed, name=req.symbol)
-
-            cerebro.addanalyzer(bt.analyzers.DrawDown, _name="drawdown")
-            cerebro.addanalyzer(bt.analyzers.Returns, _name="returns")
-            cerebro.addanalyzer(bt.analyzers.SharpeRatio, _name="sharpe")
-            cerebro.addanalyzer(bt.analyzers.TradeAnalyzer, _name="trades")
-
-            CallbackStrategy = create_strategy_with_callback(
-                GraphSignalStrategy,
-                session.data_queue,
-                cancel_check_fn=lambda: session.cancelled,
-            )
-
-            cerebro.addstrategy(
-                CallbackStrategy,
-                graph=temp_graph,
-                symbol=req.symbol,
-                min_confidence=req.min_confidence,
-                rebalance_threshold=req.rebalance_threshold,
-                printlog=True,
-                audit_path=req.audit_path,
-            )
-
-            result_holder["start_value"] = float(cerebro.broker.getvalue())
-            print(f"[StreamBacktest:{sid}] 开始运行回测...")
-
-            if session.cancelled:
-                print(f"[StreamBacktest:{sid}] 回测在运行前被取消")
-                session.done = True
-                return
-
-            results = cerebro.run()
-
-            if session.cancelled:
-                print(f"[StreamBacktest:{sid}] 回测被取消")
-            else:
-                print(f"[StreamBacktest:{sid}] 回测完成!")
-
-            if results:
-                strategy = results[0]
-                result_holder["strategy"] = strategy
-                result_holder["end_value"] = float(cerebro.broker.getvalue())
-                try:
-                    result_holder["analyzers"] = {
-                        "drawdown": strategy.analyzers.drawdown.get_analysis(),
-                        "returns": strategy.analyzers.returns.get_analysis(),
-                        "sharpe": strategy.analyzers.sharpe.get_analysis(),
-                        "trades": strategy.analyzers.trades.get_analysis(),
-                    }
-                except Exception:
-                    pass
-
-            result_holder["done"] = True
-
+            result = _execute_backtest(req, emit, lambda: session.cancelled)
+            emit("final_result", result)
+        except Cancelled:
+            emit("cancelled", {"message": "回测已取消"})
         except Exception as e:
-            print(f"[StreamBacktest:{sid}] 错误: {e}")
             import traceback
 
             traceback.print_exc()
-            result_holder["error"] = str(e)
-            result_holder["done"] = True
+            emit("error", {"error": str(e)})
         finally:
             session.done = True
-            try:
-                if temp_cleanup:
-                    temp_cleanup()
-            except Exception:
-                pass
 
     async def event_generator():
-        """生成器：从队列读取数据并yield"""
-
-        thread = threading.Thread(target=run_backtest, daemon=True)
-        thread.start()
-
-        total_days_estimate = 252
-        if req.end:
-            try:
-                start_date = pd.to_datetime(req.start)
-                end_date = pd.to_datetime(req.end)
-                total_days_estimate = len(pd.bdate_range(start_date, end_date))
-            except Exception:
-                pass
-
-        yield {
-            "event": "start",
-            "data": json.dumps(
-                {
-                    "session_id": sid,
-                    "symbol": req.symbol,
-                    "message": "回测开始",
-                    "period": {"start": req.start, "end": req.end},
-                    "total_days": total_days_estimate,
-                },
-                ensure_ascii=False,
-            ),
-        }
-
-        total_days = 0
-        max_wait = settings.backtest_timeout
-        waited = 0
-        last_data_time = asyncio.get_event_loop().time()
-
-        while not result_holder["done"] or not session.data_queue.empty():
-            if session.cancelled:
-                print(f"[StreamBacktest:{sid}] 检测到取消信号，停止事件生成")
+        threading.Thread(target=work, daemon=True).start()
+        deadline = time.monotonic() + settings.backtest_timeout
+        try:
+            while True:
+                try:
+                    event, data = session.data_queue.get(block=False)
+                except queue.Empty:
+                    if session.cancelled:  # 不等当前这次模型调用结束
+                        event, data = "cancelled", {"message": "回测已取消"}
+                    elif time.monotonic() > deadline:
+                        minutes = settings.backtest_timeout / 60
+                        event = "error"
+                        data = {"error": f"回测执行超时（{minutes:.0f}分钟）"}
+                    else:
+                        await asyncio.sleep(0.05)
+                        continue
                 yield {
-                    "event": "cancelled",
-                    "data": json.dumps(
-                        {"message": "回测已取消", "total_days": total_days},
-                        ensure_ascii=False,
-                    ),
+                    "event": event,
+                    "data": json.dumps(data, ensure_ascii=False, default=str),
                 }
-                return
-
-            try:
-                state = session.data_queue.get(block=False)
-                total_days += 1
-
-                daily_result = {
-                    "date": str(state["date"]),
-                    "cash": float(state["cash"]),
-                    "portfolio_value": float(state["portfolio_value"]),
-                    "position_size": (
-                        int(state["position_size"])
-                        if state["position_size"] is not None
-                        else 0
-                    ),
-                    "avg_cost": (
-                        float(state["avg_cost"]) if state["avg_cost"] is not None else 0
-                    ),
-                    "open_price": float(state.get("open_price", state["close_price"])),
-                    "high_price": float(state.get("high_price", state["close_price"])),
-                    "low_price": float(state.get("low_price", state["close_price"])),
-                    "close_price": float(state["close_price"]),
-                    "volume": float(state.get("volume", 0)),
-                    "day_number": total_days,
-                }
-
-                if "signal" in state and state["signal"]:
-                    daily_result["signal"] = {
-                        "vote": state["signal"].get("vote", ""),
-                        "confidence": float(state["signal"].get("confidence", 0)),
-                        "target_position_pct": float(
-                            state["signal"].get("target_position_pct", 0)
-                        ),
-                        "reason": state["signal"].get("reason", ""),
-                    }
-
-                yield {
-                    "event": "daily_update",
-                    "data": json.dumps(daily_result, ensure_ascii=False, default=str),
-                }
-
-                last_data_time = asyncio.get_event_loop().time()
-                await asyncio.sleep(0.01)
-
-            except queue.Empty:
-                if not result_holder["done"]:
-                    await asyncio.sleep(0.1)
-                    waited += 0.1
-
-                    time_since_last_data = (
-                        asyncio.get_event_loop().time() - last_data_time
-                    )
-                    if time_since_last_data > 300:
-                        yield {
-                            "event": "ping",
-                            "data": json.dumps(
-                                {"status": "waiting", "elapsed": time_since_last_data},
-                                ensure_ascii=False,
-                            ),
-                        }
-                        last_data_time = asyncio.get_event_loop().time()
-
-                    if waited > max_wait:
-                        yield {
-                            "event": "error",
-                            "data": json.dumps(
-                                {"error": f"回测执行超时（{max_wait / 60:.0f}分钟）"},
-                                ensure_ascii=False,
-                            ),
-                        }
-                        return
-
-        thread.join(timeout=5)
-
-        if session.cancelled:
-            print(f"[StreamBacktest:{sid}] 回测已被取消，跳过最终结果")
-        elif result_holder["error"]:
-            yield {
-                "event": "error",
-                "data": json.dumps(
-                    {"error": result_holder["error"]}, ensure_ascii=False
-                ),
-            }
-        elif result_holder["strategy"]:
-            final_result = {
-                "session_id": sid,
-                "symbol": req.symbol,
-                "start_value": result_holder["start_value"],
-                "end_value": result_holder["end_value"],
-                "pnl": result_holder["end_value"] - result_holder["start_value"],
-                "return_pct": (
-                    ((result_holder["end_value"] / result_holder["start_value"]) - 1.0)
-                    * 100.0
-                    if result_holder["start_value"]
-                    else 0.0
-                ),
-                "last_signal": result_holder["strategy"].last_signal,
-                "total_days": total_days,
-                "analyzers": result_holder["analyzers"],
-            }
-
-            yield {
-                "event": "final_result",
-                "data": json.dumps(final_result, ensure_ascii=False, default=str),
-            }
+                if event in ("final_result", "error", "cancelled"):
+                    return
+        finally:
+            session.cancelled = True  # 客户端断开或超时：让工作线程停下
 
     return EventSourceResponse(
         event_generator(),
@@ -1451,29 +1249,21 @@ async def backtest_stream(req: BacktestRequest):
     )
 
 
+class BacktestCancelRequest(BaseModel):
+    session_id: Optional[str] = None
+
+
 @app.post("/api/v1/backtest-cancel")
-async def cancel_backtest(session_id: Optional[str] = None):
-    """
-    取消正在进行的回测（按 session_id 隔离）
-    """
-    if session_id and session_id in backtest_sessions:
-        backtest_sessions[session_id].cancelled = True
-        print(f"[Backtest:{session_id}] 收到取消请求")
-        return {"success": True, "message": f"回测 {session_id} 取消信号已发送"}
-    # 兜底：取消所有活跃会话
-    cancelled = []
-    for sid, s in backtest_sessions.items():
-        if not s.done:
-            s.cancelled = True
-            cancelled.append(sid)
-    if cancelled:
-        print(f"[Backtest] 批量取消: {cancelled}")
-        return {
-            "success": True,
-            "message": f"已取消 {len(cancelled)} 个回测会话",
-            "cancelled_sessions": cancelled,
-        }
-    return {"success": False, "message": "没有活跃的回测会话"}
+async def cancel_backtest(
+    body: Optional[BacktestCancelRequest] = None, session_id: Optional[str] = None
+):
+    """取消一个回测。session_id 可放在请求体或查询参数里；不再支持一次取消所有人的回测。"""
+    sid = (body.session_id if body else None) or session_id
+    session = backtest_sessions.get(sid) if sid else None
+    if session is None or session.done:
+        return {"success": False, "message": "没有找到进行中的回测会话"}
+    session.cancelled = True
+    return {"success": True, "message": f"回测 {sid} 取消信号已发送"}
 
 
 @app.get("/api/v1/backtest-chart")
@@ -1495,8 +1285,6 @@ async def get_backtest_chart(
             "statistics": {...}
         }
     """
-    import os
-
     print(f"[ChartAPI] 请求图表数据: symbol={symbol}, audit_path={audit_path}")
 
     try:
@@ -1506,24 +1294,9 @@ async def get_backtest_chart(
             generate_chart_data,
         )
 
-        # 检查文件是否存在
-        if not os.path.exists(audit_path):
-            # 尝试其他路径
-            alt_paths = [
-                f"Trade/{audit_path}",
-                audit_path.replace("Trade/", ""),
-                os.path.join("Trade", "backtest_audit.jsonl"),
-                "backtest_audit.jsonl",
-            ]
-            for alt_path in alt_paths:
-                if os.path.exists(alt_path):
-                    audit_path = alt_path
-                    print(f"[ChartAPI] 使用替代路径: {audit_path}")
-                    break
+        from Trade.runner import audit_file
 
-        print(
-            f"[ChartAPI] 最终审计文件路径: {audit_path}, 存在: {os.path.exists(audit_path)}"
-        )
+        audit_path = str(audit_file(audit_path))  # 公开接口：只允许 Trade/*.jsonl
 
         # 解析回测数据
         records = parse_backtest_audit(audit_path)
