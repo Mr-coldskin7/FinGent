@@ -83,6 +83,7 @@ class Filing8K:
     items: list[str]
     description: str = ""
     source_url: str = ""
+    accepted_at: str = ""
 
 
 def _normalize_cik(raw: Any) -> str | None:
@@ -141,6 +142,7 @@ def parse_submissions_8k(
 ) -> list[Filing8K]:
     """从 SEC EDGAR submissions JSON 解析窗口内（严格 <= target_day）的 8-K / 6-K 公告。"""
     recent = (payload.get("filings") or {}).get("recent") or {}
+    accepted = recent.get("acceptanceDateTime") or []
     forms = recent.get("form") or []
     filing_dates = recent.get("filingDate") or []
     report_dates = recent.get("reportDate") or []
@@ -193,6 +195,7 @@ def parse_submissions_8k(
                 items=items,
                 description=desc,
                 source_url=build_sec_filing_url(cik, acc, pdoc),
+                accepted_at=str(accepted[i]) if i < len(accepted) else "",
             )
         )
 
@@ -222,7 +225,19 @@ def filing_to_event(
         if item_labels
         else (filing.description or "重大事项披露")
     )
-    occurred_at = f"{filing.filing_date}T20:30:00+08:00"
+    occurred_at = filing.filing_date
+    if filing.accepted_at:
+        try:
+            accepted = datetime.fromisoformat(filing.accepted_at.replace("Z", "+00:00"))
+            if accepted.tzinfo is not None:
+                occurred_at = accepted.astimezone(SHANGHAI).isoformat(
+                    timespec="seconds"
+                )
+        except ValueError:
+            pass
+    historical = source_name == "SEC EDGAR (Offline Pack)"
+    if historical and not filing.accepted_at:
+        occurred_at = f"{filing.filing_date}T20:30:00+08:00"
     detected = detected_at or datetime.now(SHANGHAI).isoformat(timespec="seconds")
 
     return Event(
@@ -241,6 +256,11 @@ def filing_to_event(
         source_url=filing.source_url,
         raw_data={
             "trading_day": filing.filing_date,
+            **(
+                {"time_precision": "day", "latency_eligible": False}
+                if occurred_at == filing.filing_date
+                else {}
+            ),
             "form": filing.form,
             "cik": filing.cik,
             "accession_number": filing.accession_number,

@@ -191,7 +191,7 @@ async def notify_alert(
     now_iso: str | None = None,
 ) -> list[PushLog]:
     """对单条预警执行自动推送（仅 HIGH / MEDIUM），写入推送记录。"""
-    if alert.risk_level not in PUSHABLE_LEVELS:
+    if alert.status != "pending" or alert.risk_level not in PUSHABLE_LEVELS:
         return []
 
     resolved_feishu = (
@@ -211,7 +211,6 @@ async def notify_alert(
     )
 
     send = sender or _default_http_sender
-    sent_at = now_iso or datetime.now(SHANGHAI).isoformat(timespec="seconds")
     title = _card_title(alert)
     preview = _preview_lines(alert)
 
@@ -228,9 +227,9 @@ async def notify_alert(
         targets.append(("wecom", resolved_wecom, build_wecom_markdown(alert)))
 
     script, data_dir = ilink_paths(ilink_bridge_path, ilink_data_dir)
-    # Keep the existing one-webhook preview. iLink gets its own preview and key.
-    if dry_run and not preview_all:
-        targets = targets[:1]
+    # A routine simulation has its own channel. Settings previews preserve each channel.
+    if dry_run and not preview_all and targets:
+        targets = [("dry_run", "", {})]
     if not targets and script is None:
         targets.append(("dry_run", "", {}))
         dry_run = True
@@ -242,13 +241,18 @@ async def notify_alert(
         if log.status in ("sent", "dry_run")
     }
 
+    def delivery_key(channel: str) -> str:
+        # Preserve the iLink suffix for the settings page and legacy replay IDs.
+        key = _push_id(alert.alert_id, channel)
+        return f"preview_{key}" if dry_run and channel != "dry_run" else key
+
     def record(channel: PushChannel, push_id: str, ok: bool, error: str | None) -> None:
         log = PushLog(
             push_id=push_id,
             alert_id=alert.alert_id,
             channel=channel,
             risk_level=alert.risk_level,
-            sent_at=sent_at,
+            sent_at=now_iso or datetime.now(SHANGHAI).isoformat(timespec="seconds"),
             status="dry_run" if dry_run else ("sent" if ok else "failed"),
             title=title,
             preview_lines=preview,
@@ -259,13 +263,13 @@ async def notify_alert(
         logs.append(log)
 
     for channel, url, payload in targets:
-        key = _push_id(alert.alert_id, channel)
+        key = delivery_key(channel)
         if key not in completed:
             ok, err = (True, None) if dry_run else await send(url, payload)
             record(channel, key, ok, err)
 
     if script is not None:
-        key = _push_id(alert.alert_id, "wecom_ilink" if resolved_wecom else "wecom")
+        key = delivery_key("wecom_ilink" if resolved_wecom else "wecom")
         if key not in completed:
             ok, err = (
                 (True, None)
