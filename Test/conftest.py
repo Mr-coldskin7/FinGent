@@ -24,6 +24,7 @@ os.environ["FINGENT_SENTINEL_DB"] = os.path.join(_TEST_MEMORY_DIR, "test_sentine
 # Providers load .env during collection. Never launch a local bridge in offline tests.
 os.environ["ILINK_BRIDGE_PATH"] = ""
 os.environ["ILINK_DATA_DIR"] = os.path.join(_TEST_MEMORY_DIR, "ilink")
+os.environ["FINGENT_AML_DB"] = os.path.join(_TEST_MEMORY_DIR, "test_aml.db")
 
 # ── Mock unavailable imports ─────────────────────────────────────────
 # 1. langchain.agents.create_agent doesn't exist in the installed version.

@@ -25,6 +25,7 @@ const AgentStudio = defineAsyncComponent(() => import('./components/studio/Agent
 const BacktestPanel = defineAsyncComponent(() => import('./components/BacktestPanel.vue'));
 const EvalPanel = defineAsyncComponent(() => import('./components/EvalPanel.vue'));
 const MacroPanel = defineAsyncComponent(() => import('./components/MacroPanel.vue'));
+const AmlPanel = defineAsyncComponent(() => import('./components/AmlPanel.vue'));
 
 const view = ref<View>('chat');
 const menu = ref(false);
@@ -177,6 +178,7 @@ onUnmounted(() => removeEventListener('keydown', onKey));
         <BacktestPanel v-else-if="view === 'backtest'" />
       </KeepAlive>
       <HoldingsPanel v-if="view === 'holdings'" @analyze="analyze" @consult="consult" />
+      <AmlPanel v-else-if="view === 'aml'" @consult="consult" />
       <MarketPanel v-else-if="view === 'market'" @analyze="analyze" />
       <MacroPanel v-else-if="view === 'macro'" @analyze="analyze" />
       <EvalPanel v-else-if="view === 'eval'" />

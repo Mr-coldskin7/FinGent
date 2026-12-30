@@ -1014,4 +1014,5 @@ export const EN: Record<string, string> = {
   "附带的文件太大": "The attached files are too large",
   "附带的文件有重名": "Two attached files have the same name",
   "宏观监控": "Macro",
+  "可疑交易": "AML Demo",
 };
