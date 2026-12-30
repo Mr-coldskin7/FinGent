@@ -5,8 +5,18 @@ from __future__ import annotations
 from typing import Any, Awaitable, Callable
 
 from fastapi import APIRouter, HTTPException
+from pydantic import Base64Bytes, BaseModel, Field
 
-from LLM import registry, studio
+from LLM import registry, skill_import, studio
+
+
+class Upload(BaseModel):
+    path: str = Field(min_length=1, max_length=400)
+    data: Base64Bytes = Field(max_length=skill_import.MAX_BYTES)
+
+
+class ImportIn(BaseModel):
+    files: list[Upload] = Field(min_length=1, max_length=skill_import.MAX_ENTRIES)
 
 
 def build_router(rebuild: Callable[[], Awaitable[None]]) -> APIRouter:
@@ -41,6 +51,14 @@ def build_router(rebuild: Callable[[], Awaitable[None]]) -> APIRouter:
                 for name, t in sorted(registry.TOOL_CATALOG.items())
             ],
         }
+
+    @router.post("/import")
+    def import_skills(req: ImportIn):
+        """Drafts for the form. Saves nothing."""
+        if sum(len(f.data) for f in req.files) > skill_import.MAX_BYTES:
+            raise HTTPException(413, "文件太大，最多 6 MB")
+        found = call(skill_import.read_skills, {f.path: f.data for f in req.files})
+        return {"success": True, "skills": found}
 
     @router.get("/agents/{agent}")
     async def get_agent(agent: str):

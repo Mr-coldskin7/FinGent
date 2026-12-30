@@ -78,4 +78,12 @@ export const PATTERNS: [RegExp, string][] = [
   [/^卖出条件 (\d) 数值$/, 'Sell condition $1, value'],
   [/^最多保存 (\d+) 个策略，请先删除不用的$/, 'You can keep up to $1 strategies. Delete some first.'],
   [/^模型调用失败：([\s\S]+)$/, 'The model call failed: $1'],
+  // 导入 skill
+  [/^正文太长，只保留了前 (\d+) 个字$/, 'The instructions were too long. Only the first $1 characters were kept.'],
+  [/^这里没有这些工具，已去掉：(.+)$/, 'These tools do not exist here and were removed: $1'],
+  [/^没有导入这些文件：(.+) 等 (\d+) 个$/, 'Files not imported ($2): $1 and more'],
+  [/^没有导入这些文件：(.+)$/, 'Files not imported: $1'],
+  [/^(.+) 没有正文$/, '$1 has no text'],
+  [/^(.+) 不是 UTF-8 文本$/, '$1 is not UTF-8 text'],
+  [/^一次最多读取 (\d+) 个 skill，请选小一点的文件夹$/, 'At most $1 skills at once. Choose a smaller folder.'],
 ];

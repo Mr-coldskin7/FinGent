@@ -15,12 +15,13 @@ import re
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from pydantic_ai import Agent
+from pydantic_ai import Agent, Tool
 from pydantic_ai_harness.subagents import SubAgent
 
 from LLM.agentic.schemas import AgentVote
 from LLM.agentic.skill_store import skill_body
 from LLM.agentic.tools import DEFAULT_TOOL_NAMES, tools_for
+from LLM.skill_files import find_file, load_files
 
 DEFAULT_TIMEOUT_S = 240.0
 
@@ -73,7 +74,16 @@ def make_subagent(
     tool_names: Sequence[str],
     model: Any,
     timeout_s: Optional[float] = DEFAULT_TIMEOUT_S,
+    files: Optional[dict[str, str]] = None,
 ) -> SubAgent:
+    tools = tools_for(tool_names)
+    if files:
+
+        def read_file(file_path: str) -> str:
+            """打开这个角色附带的一份资料。"""
+            return find_file(files, file_path)
+
+        tools.append(Tool(read_file))
     agent = Agent(
         model,
         name=name,
@@ -82,7 +92,7 @@ def make_subagent(
             f"You are the **{name}** agent of FinGent.\n\n"
             f"{persona_for_structured_output(persona)}{_OUTPUT_CONTRACT}"
         ),
-        tools=tools_for(tool_names),
+        tools=tools,
         output_type=AgentVote,
         retries=2,
     )
@@ -110,7 +120,13 @@ def subagent_from_skill(
     persona = skill_body(path) if path.is_file() else info.description
     tool_names = list(info.allowed_tools) or known_tool_names()
     return make_subagent(
-        info.name, info.description, persona, tool_names, model, timeout_s
+        info.name,
+        info.description,
+        persona,
+        tool_names,
+        model,
+        timeout_s,
+        load_files(path.parent),
     )
 
 

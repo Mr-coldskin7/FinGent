@@ -54,3 +54,34 @@ it('删除需要确认；失败时显示后端给的原因', async () => {
   expect(w.get('[role=alert]').text()).toContain('早会');
   expect(w.emitted('deleted')).toBeUndefined();
 });
+
+const skill = (name: string) => ({ display_name: name, description: '找便宜的股票', instructions: '先看现金流', tools: [], files: { 'references/a.md': '清单' }, notes: ['没有导入这些文件：run.py'] });
+async function pick(w: ReturnType<typeof mount>, files: File[]) {
+  const input = w.get('[data-test=skill-folder]');
+  Object.defineProperty(input.element, 'files', { value: files, configurable: true });
+  await input.trigger('change');
+  await vi.waitFor(() => { if (!w.find('[data-test=found], [role=status], [role=alert]').exists()) throw new Error('waiting'); });
+}
+const local = (path: string, text = 'x') => Object.defineProperty(new File([text], path.split('/').pop()!), 'webkitRelativePath', { value: path });
+
+it('从本地文件夹导入：填好表单和附带资料，隐藏文件不上传，脚本只传文件名', async () => {
+  const sent: any[] = [];
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    if (init?.body) sent.push(JSON.parse(String(init.body)));
+    if (url.endsWith('/import')) return json({ skills: [skill('价值猎手'), skill('另一个')] });
+    return url.endsWith('/tools') ? json({ tools: [] }) : json({ name: 'custom-9' });
+  }));
+  const w = mount(AgentEditor, { props: { name: null } });
+  await flushPromises();
+  await pick(w, [local('v/SKILL.md'), local('v/run.py', 'import os'), local('v/.git/config', 'secret')]);
+  expect(sent[0].files).toEqual([{ path: 'v/SKILL.md', data: btoa('x') }, { path: 'v/run.py', data: '' }]);
+
+  await w.findAll('[data-test=found] button')[0]!.trigger('click');
+  expect(w.text()).toContain('没有导入这些文件：run.py');
+  expect(w.get('[data-test=files]').text()).toContain('references/a.md');
+  await w.get('form').trigger('submit');
+  await flushPromises();
+  expect(sent[1]).toMatchObject({ display_name: '价值猎手', instructions: '先看现金流', files: { 'references/a.md': '清单' } });
+  expect(sent[1].notes).toBeUndefined();
+  expect(w.emitted('saved')![0]).toEqual(['custom-9']);
+});

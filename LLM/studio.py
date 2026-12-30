@@ -22,10 +22,13 @@ import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from LLM import registry
+from LLM.skill_files import SOURCE, clean_path, load_files
 from LLM.workflow import Workflow
 
 STUDIO_DIR = Path(__file__).resolve().parent.parent / "memory" / "studio"
 MAX_AVATAR_BYTES = 300_000
+MAX_INSTRUCTIONS = 40_000
+MAX_FILES, MAX_FILES_CHARS = 60, 1_000_000
 _IMAGE = re.compile(r"data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)")
 _MAGIC = {"png": b"\x89PNG", "jpeg": b"\xff\xd8\xff", "webp": b"RIFF"}
 _lock = threading.RLock()
@@ -59,7 +62,7 @@ class StudioError(ValueError):
 
 
 class Profile(BaseModel):
-    display_name: str = Field(default="", max_length=20)
+    display_name: str = Field(default="", max_length=32)
     color: str = Field(default="", pattern=r"^(#[0-9a-fA-F]{6})?$")
     avatar: str = Field(
         default="", description="小机器人（bot:…），或 png/jpeg/webp 的 data URL"
@@ -95,11 +98,29 @@ class Profile(BaseModel):
 class AgentSpec(Profile):
     """A role made in the studio."""
 
-    display_name: str = Field(min_length=1, max_length=20)
+    display_name: str = Field(min_length=1, max_length=32)
     description: str = Field(min_length=1, max_length=300)
-    instructions: str = Field(min_length=1, max_length=20_000)
+    instructions: str = Field(min_length=1, max_length=MAX_INSTRUCTIONS)
     tools: list[str] = Field(default_factory=list, description="空 = 全部工具")
     default_vote: bool = False
+    files: dict[str, str] = Field(
+        default_factory=dict, max_length=MAX_FILES, description="附带的文字资料"
+    )
+
+    @field_validator("files")
+    @classmethod
+    def _files(cls, v: dict[str, str]) -> dict[str, str]:
+        if sum(map(len, v.values())) > MAX_FILES_CHARS:
+            raise ValueError("附带的文件太大")
+        out = {clean_path(k): text for k, text in v.items()}
+        # "a" cannot be a file and a folder, and some disks ignore upper and lower case.
+        names = [k.lower() for k in out]
+        folders = {
+            k.rsplit("/", i)[0] for k in names for i in range(1, k.count("/") + 1)
+        }
+        if len(set(names)) < len(names) or folders & set(names):
+            raise ValueError("附带的文件有重名")
+        return out
 
     @field_validator("description", "instructions")
     @classmethod
@@ -227,7 +248,11 @@ def _render(agent: str, spec: AgentSpec) -> str:
     if spec.tools:
         front["allowed-tools"] = " ".join(spec.tools)
     head = yaml.safe_dump(front, allow_unicode=True, sort_keys=False, width=10_000)
-    return f"---\n{head}---\n\n{spec.instructions}\n\n{_OUTPUT}"
+    extra = ""
+    if spec.files:
+        names = "\n".join(f"- `{SOURCE}{agent}/{p}`" for p in sorted(spec.files))
+        extra = f"\n## 附带的资料\n需要时用 read_file 打开，不要猜测内容。\n{names}\n"
+    return f"---\n{head}---\n\n{spec.instructions}\n\n{_OUTPUT}{extra}"
 
 
 def agent_spec(agent: str) -> dict[str, Any]:
@@ -252,6 +277,7 @@ def agent_spec(agent: str) -> dict[str, Any]:
         "instructions": body,
         "tools": list(info.allowed_tools),
         "default_vote": info.default_vote,
+        "files": load_files(_skill_path(agent).parent) if is_custom(agent) else {},
     }
 
 
@@ -262,6 +288,11 @@ def save_agent(spec: AgentSpec, agent: str | None = None) -> str:
             agent = f"custom-{secrets.token_hex(4)}"
         elif not is_custom(agent):
             raise StudioError("内置角色只能修改名称、颜色和头像；可以复制成新角色再改")
+        folder = _skill_path(agent).parent
+        for name in load_files(folder).keys() - spec.files.keys():
+            (folder / name).unlink()
+        for name, text in spec.files.items():
+            _write_text(folder / name, text)
         _write_text(_skill_path(agent), _render(agent, spec))
         registry.discover_skills()
         save_profile(agent, spec.profile())

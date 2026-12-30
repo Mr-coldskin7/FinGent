@@ -26,6 +26,8 @@ export interface AgentSpec extends Profile {
   instructions: string;
   tools: string[];
   default_vote: boolean;
+  /** 附带的文字资料：相对路径 → 内容 */
+  files: Record<string, string>;
 }
 
 export const agents = ref<AgentInfo[]>([]);
