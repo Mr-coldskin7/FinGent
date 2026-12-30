@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -25,6 +26,44 @@ DEFAULT_CALENDAR_PATH = PROJECT_ROOT / "config" / "macro_calendar.yaml"
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 
 FredFetcher = Callable[[str], Awaitable[Optional[float]]]
+
+# FRED observations API 的 units 转换口径：
+# - CPIAUCSL / CPILFESL 原始序列为消费物价指数水平（如 315.6），需用 pc1 转成年同比百分比（YoY %）；
+# - PAYEMS 原始序列为非农就业总人口（约 159000 千人），需用 chg 转成单月变动（千人）；
+# - 利率与失业率序列本身已是百分比，保持 lin 即可。
+FRED_SERIES_UNITS: dict[str, str] = {
+    "CPIAUCSL": "pc1",
+    "CPILFESL": "pc1",
+    "PAYEMS": "chg",
+    "FEDFUNDS": "lin",
+    "DFEDTARU": "lin",
+    "UNRATE": "lin",
+    "DGS10": "lin",
+    "DGS2": "lin",
+}
+
+# 各 FRED 指标在正确 units 口径下的合理数值范围，用于拦截未转换的原始指数/总量等脏数据。
+FRED_SANITY_BOUNDS: dict[str, tuple[float, float]] = {
+    "CPIAUCSL": (-10.0, 30.0),
+    "CPILFESL": (-10.0, 30.0),
+    "PAYEMS": (-30000.0, 15000.0),
+    "FEDFUNDS": (0.0, 25.0),
+    "DFEDTARU": (0.0, 25.0),
+    "UNRATE": (0.0, 25.0),
+    "DGS10": (0.0, 25.0),
+    "DGS2": (0.0, 25.0),
+}
+
+
+def is_sane_fred_value(series_id: str, value: float) -> bool:
+    """校验 FRED 观测值是否位于对应指标口径的合理区间内。"""
+    if isinstance(value, bool) or not math.isfinite(value):
+        return False
+    bounds = FRED_SANITY_BOUNDS.get(series_id.strip().upper())
+    if bounds is None:
+        return True
+    lo, hi = bounds
+    return lo <= value <= hi
 
 
 def _resolve_path(path: Path) -> Path:
@@ -46,37 +85,84 @@ def load_macro_calendar(
     return [dict(item) for item in items]
 
 
-async def default_fred_latest_value(series_id: str) -> float | None:
-    """通过美联储 FRED 官方 API 获取序列最新观测值（未配置 FRED_API_KEY 时直接返回 None）。"""
+async def default_fred_latest_pair(
+    series_id: str,
+) -> tuple[float | None, float | None]:
+    """通过美联储 FRED 官方 API 获取序列最新值与前值 (actual, previous)。
+
+    自动按 FRED_SERIES_UNITS 传入 units 参数并执行合理性校验；未配置 FRED_API_KEY 或
+    最新值异常时返回 (None, None)。
+    """
     api_key = os.environ.get("FRED_API_KEY", "").strip()
-    if not api_key or not series_id:
-        return None
+    sid = series_id.strip().upper()
+    if not api_key or not sid:
+        return None, None
     url = "https://api.stlouisfed.org/fred/series/observations"
-    params = {
-        "series_id": series_id,
+    params: dict[str, str | int] = {
+        "series_id": sid,
         "api_key": api_key,
         "file_type": "json",
         "sort_order": "desc",
         "limit": 5,
+        "units": FRED_SERIES_UNITS.get(sid, "lin"),
     }
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.get(url, params=params)
         if resp.status_code != 200:
-            return None
+            return None, None
+        numeric_values: list[float] = []
         for obs in resp.json().get("observations") or []:
             val = str(obs.get("value", "")).strip()
-            if val and val != ".":
-                return float(val)
-        return None
+            if not val or val == ".":
+                continue
+            try:
+                parsed = float(val)
+            except ValueError:
+                continue
+            numeric_values.append(parsed)
+            if len(numeric_values) >= 2:
+                break
+        if not numeric_values:
+            return None, None
+        latest_raw = numeric_values[0]
+        if not is_sane_fred_value(sid, latest_raw):
+            return None, None
+        actual = round(latest_raw, 2)
+        previous: float | None = None
+        if len(numeric_values) >= 2 and is_sane_fred_value(sid, numeric_values[1]):
+            previous = round(numeric_values[1], 2)
+        return actual, previous
     except Exception:
-        return None
+        return None, None
+
+
+async def default_fred_latest_value(series_id: str) -> float | None:
+    """通过美联储 FRED 官方 API 获取序列最新观测值（未配置 FRED_API_KEY 时直接返回 None）。"""
+    actual, _ = await default_fred_latest_pair(series_id)
+    return actual
 
 
 def _compute_surprise(actual: Any, forecast: Any) -> float | None:
     if isinstance(actual, (int, float)) and isinstance(forecast, (int, float)):
         return round(float(actual) - float(forecast), 4)
     return None
+
+
+def _ensure_detected_after_occurred(detected_at: str, occurred_at: str) -> str:
+    """保证已公布事件的 detected_at >= occurred_at（满足回放时间单调要求）。"""
+    try:
+        det_dt = datetime.fromisoformat(detected_at)
+        occ_dt = datetime.fromisoformat(occurred_at)
+    except ValueError:
+        return detected_at
+    if det_dt.tzinfo is None:
+        det_dt = det_dt.replace(tzinfo=SHANGHAI)
+    if occ_dt.tzinfo is None:
+        occ_dt = occ_dt.replace(tzinfo=SHANGHAI)
+    if det_dt < occ_dt:
+        return (occ_dt + timedelta(seconds=15)).isoformat(timespec="seconds")
+    return detected_at
 
 
 def _macro_item_to_event(
@@ -98,8 +184,17 @@ def _macro_item_to_event(
     surprise = _compute_surprise(actual, forecast) if phase == "released" else None
 
     compact = release_date.replace("-", "")
-    event_id = f"evt_{compact}_US_{category}"
+    event_id = (
+        f"evt_{compact}_US_{category}_upcoming"
+        if phase == "upcoming"
+        else f"evt_{compact}_US_{category}"
+    )
     title = str(item.get("title") or f"美国 {category} 宏观事件")
+    effective_detected_at = (
+        _ensure_detected_after_occurred(detected_at, release_time_bj)
+        if phase == "released"
+        else detected_at
+    )
 
     if phase == "released" and actual is not None:
         comp_parts = [f"公布值 {actual}{unit}"]
@@ -119,6 +214,11 @@ def _macro_item_to_event(
             + "，".join(comp_parts)
             + "，可能引发长端利率重定价与科技股估值波动。"
         )
+    elif phase == "released":
+        summary = (
+            f"宏观数据发布窗口已到达：{title}（发布时间 {release_time_bj}，暂未获取到官方实际公布值），"
+            "请关注官方发布渠道并核查组合利率与科技股敞口。"
+        )
     else:
         summary = (
             f"即将迎来高敏感宏观窗口：{title}（计划发布时间 {release_time_bj}），"
@@ -137,7 +237,7 @@ def _macro_item_to_event(
         title=title if phase == "released" else f"宏观窗口提醒：{title}",
         summary=summary,
         occurred_at=release_time_bj,
-        detected_at=detected_at,
+        detected_at=effective_detected_at,
         source_name=str(item.get("source_name") or "Official Macro Calendar"),
         source_url=str(item.get("source_url") or ""),
         raw_data={
@@ -195,8 +295,9 @@ async def detect_macro_events(
                 and fred_fetcher is not None
                 and enriched.get("fred_series")
             ):
-                val = await fred_fetcher(str(enriched["fred_series"]))
-                if val is not None:
+                series_id = str(enriched["fred_series"])
+                val = await fred_fetcher(series_id)
+                if val is not None and is_sane_fred_value(series_id, val):
                     enriched["actual"] = val
             events.append(
                 _macro_item_to_event(enriched, phase="released", detected_at=det_ts)
