@@ -1,18 +1,20 @@
 """银行反洗钱（AML）可疑交易监测演示 HTTP API（独立模块，由 A 接入主服务）。
 
 接口列表：
-- GET  /api/v1/aml/demo                     获取模拟香港银行流水、3 条规则、命中案例（合并人工复核状态）与 Event 契约
+- GET  /api/v1/aml/demo                     获取模拟香港银行流水、3 条规则、命中案例（合并当前账号人工复核状态）与 Event 契约
 - POST /api/v1/aml/scan                     提交自定义模拟流水执行 3 条规则扫描
-- POST /api/v1/aml/cases/{case_id}/review   提交合规人工复核决策并持久化留痕
+- POST /api/v1/aml/cases/{case_id}/review   提交当前账号合规人工复核决策并持久化留痕
 """
 
 from __future__ import annotations
 
+import asyncio
 from typing import Annotated, Any
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BaseModel, Field
 
+from Data.accounts import owner
 from Sentinel.suspicious_tx import (
     AML_DISCLAIMER,
     AmlReviewAction,
@@ -29,22 +31,25 @@ from Sentinel.suspicious_tx import (
 
 router = APIRouter(prefix="/api/v1/aml", tags=["aml-demo"])
 
+ReviewItemId = Annotated[str, Field(min_length=1, max_length=128)]
 
-def get_aml_review_store() -> AmlReviewStore:
-    """按环境变量动态获取 AmlReviewStore（便于单测通过 FINGENT_AML_DB 隔离临时库）。"""
-    return AmlReviewStore()
+
+def get_aml_review_store(current_owner: str | None = None) -> AmlReviewStore:
+    """按环境变量与当前登录账号获取隔离的 AmlReviewStore。"""
+    resolved_owner = owner() if current_owner is None else current_owner
+    return AmlReviewStore(owner=resolved_owner)
 
 
 class AmlScanRequest(BaseModel):
-    transactions: list[BankTransaction] = Field(default_factory=list)
+    transactions: list[BankTransaction] = Field(default_factory=list, max_length=500)
     config: AmlRuleConfig | None = None
 
 
 class AmlReviewRequest(BaseModel):
     action: AmlReviewAction
-    checked_item_ids: list[str] = Field(default_factory=list)
-    operator: str = "合规复核员"
-    note: str = ""
+    checked_item_ids: list[ReviewItemId] = Field(default_factory=list, max_length=20)
+    operator: str = Field(default="合规复核员", max_length=64)
+    note: str = Field(default="", max_length=500)
 
 
 def _build_summary(
@@ -78,13 +83,11 @@ def _build_summary(
     }
 
 
-@router.get("/demo")
-async def get_aml_demo(
-    rule_code: Annotated[AmlRuleCode | None, Query()] = None,
+def _load_demo_payload(
+    current_owner: str, rule_code: AmlRuleCode | None
 ) -> dict[str, Any]:
-    """返回模拟香港银行交易流水、规则配置、可疑交易案例（合并人工复核状态）与事件列表。"""
     transactions = get_simulated_transactions()
-    store = get_aml_review_store()
+    store = get_aml_review_store(current_owner)
     all_cases = store.apply_reviews(detect_suspicious_cases(transactions))
     shown_cases = (
         [c for c in all_cases if c.rule_code == rule_code]
@@ -103,10 +106,51 @@ async def get_aml_demo(
     }
 
 
+def _save_case_review(
+    current_owner: str, case_id: str, req: AmlReviewRequest
+) -> SuspiciousCase:
+    transactions = get_simulated_transactions()
+    demo_cases = detect_suspicious_cases(transactions)
+    target = next((c for c in demo_cases if c.case_id == case_id), None)
+    if target is None:
+        raise HTTPException(status_code=404, detail=f"可疑交易案例不存在: {case_id}")
+
+    valid_item_ids = {str(item["id"]) for item in target.human_confirm_items}
+    invalid_ids = [
+        item_id for item_id in req.checked_item_ids if item_id not in valid_item_ids
+    ]
+    if invalid_ids:
+        raise HTTPException(
+            status_code=422,
+            detail=f"存在不属于该案例的合规核对项 ID: {', '.join(invalid_ids)}",
+        )
+
+    store = get_aml_review_store(current_owner)
+    store.save_review(
+        case_id,
+        action=req.action,
+        checked_item_ids=req.checked_item_ids,
+        operator=req.operator,
+        note=req.note,
+    )
+    return store.apply_reviews([target])[0]
+
+
+@router.get("/demo")
+async def get_aml_demo(
+    rule_code: Annotated[AmlRuleCode | None, Query()] = None,
+) -> dict[str, Any]:
+    """返回模拟香港银行交易流水、规则配置、可疑交易案例（合并当前账号人工复核状态）与事件列表。"""
+    current_owner = owner()
+    return await asyncio.to_thread(_load_demo_payload, current_owner, rule_code)
+
+
 @router.post("/scan")
 async def scan_aml_transactions(req: AmlScanRequest) -> dict[str, Any]:
     """对提交的模拟交易流水执行 3 条 AML 规则扫描并返回命中案例与事件契约。"""
-    cases = detect_suspicious_cases(req.transactions, config=req.config)
+    cases = await asyncio.to_thread(
+        detect_suspicious_cases, req.transactions, req.config
+    )
     return {
         "success": True,
         "is_simulated": True,
@@ -119,23 +163,15 @@ async def scan_aml_transactions(req: AmlScanRequest) -> dict[str, Any]:
 
 
 @router.post("/cases/{case_id}/review")
-async def review_aml_case(case_id: str, req: AmlReviewRequest) -> dict[str, Any]:
-    """记录并持久化人工合规复核结果；未知案例返回 404。"""
-    transactions = get_simulated_transactions()
-    demo_cases = detect_suspicious_cases(transactions)
-    target = next((c for c in demo_cases if c.case_id == case_id), None)
-    if target is None:
-        raise HTTPException(status_code=404, detail=f"可疑交易案例不存在: {case_id}")
-
-    store = get_aml_review_store()
-    store.save_review(
-        case_id,
-        action=req.action,
-        checked_item_ids=req.checked_item_ids,
-        operator=req.operator,
-        note=req.note,
+async def review_aml_case(
+    case_id: Annotated[str, Path(min_length=1, max_length=128)],
+    req: AmlReviewRequest,
+) -> dict[str, Any]:
+    """记录并持久化当前账号的人工合规复核结果；未知案例返回 404，非法核对项返回 422。"""
+    current_owner = owner()
+    updated_case = await asyncio.to_thread(
+        _save_case_review, current_owner, case_id, req
     )
-    updated_case = store.apply_reviews([target])[0]
     return {
         "success": True,
         "is_simulated": True,
