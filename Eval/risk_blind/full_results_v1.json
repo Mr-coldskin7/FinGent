@@ -1,0 +1,1670 @@
+{
+  "dataset_sha256": "f2d8bf59613455701d704f242aa87322c588fec04116fde74258d05f17b93a62",
+  "filings_sha256": "31c10b814c6c79f517db62895ff683fc650e75ec054699057ed68943ce289224",
+  "medium_plus": {
+    "matrix": {
+      "tp": 11,
+      "fp": 8,
+      "fn": 3,
+      "tn": 6
+    },
+    "false_positive_rate": 0.571429,
+    "false_negative_rate": 0.214286,
+    "precision": 0.578947,
+    "recall": 0.785714
+  },
+  "high_only": {
+    "matrix": {
+      "tp": 5,
+      "fp": 2,
+      "fn": 9,
+      "tn": 12
+    },
+    "false_positive_rate": 0.142857,
+    "false_negative_rate": 0.642857,
+    "precision": 0.714286,
+    "recall": 0.357143
+  },
+  "strata": {
+    "S1": {
+      "medium_plus": {
+        "matrix": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0
+        },
+        "false_positive_rate": 1.0,
+        "false_negative_rate": 0.0,
+        "precision": 0.5,
+        "recall": 1.0
+      },
+      "high_only": {
+        "matrix": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 1,
+          "tn": 1
+        },
+        "false_positive_rate": 0.666667,
+        "false_negative_rate": 0.333333,
+        "precision": 0.5,
+        "recall": 0.666667
+      }
+    },
+    "S2": {
+      "medium_plus": {
+        "matrix": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0
+        },
+        "false_positive_rate": 1.0,
+        "false_negative_rate": 0.0,
+        "precision": 0.5,
+        "recall": 1.0
+      },
+      "high_only": {
+        "matrix": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "tn": 3
+        },
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.666667,
+        "precision": 1.0,
+        "recall": 0.333333
+      }
+    },
+    "S3": {
+      "medium_plus": {
+        "matrix": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 3,
+          "tn": 0
+        },
+        "false_positive_rate": null,
+        "false_negative_rate": 0.375,
+        "precision": 1.0,
+        "recall": 0.625
+      },
+      "high_only": {
+        "matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 6,
+          "tn": 0
+        },
+        "false_positive_rate": null,
+        "false_negative_rate": 0.75,
+        "precision": 1.0,
+        "recall": 0.25
+      }
+    },
+    "S4": {
+      "medium_plus": {
+        "matrix": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "tn": 6
+        },
+        "false_positive_rate": 0.25,
+        "false_negative_rate": null,
+        "precision": 0.0,
+        "recall": null
+      },
+      "high_only": {
+        "matrix": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8
+        },
+        "false_positive_rate": 0.0,
+        "false_negative_rate": null,
+        "precision": null,
+        "recall": null
+      }
+    }
+  },
+  "coverage": {
+    "windows": 28,
+    "holdings": 12,
+    "observed": [
+      "AAPL",
+      "AMAT",
+      "AMD",
+      "ASML",
+      "AVGO",
+      "KLAC",
+      "LRCX",
+      "META",
+      "MSFT",
+      "MU",
+      "NVDA",
+      "TSM"
+    ],
+    "portfolios": 2,
+    "events": 19
+  },
+  "citations": {
+    "valid": 12,
+    "total": 19
+  },
+  "baseline": {
+    "levels": {
+      "MEDIUM": 17,
+      "HIGH": 2
+    },
+    "scores": {
+      "1": 12,
+      "5": 1,
+      "2": 1,
+      "3": 4,
+      "6": 1
+    }
+  },
+  "latency": {
+    "p50_ms": 13.3781,
+    "p95_ms": 22.506
+  },
+  "samples": [
+    {
+      "sample_id": "B01",
+      "input": {
+        "trading_day": "2022-02-10",
+        "scope_type": "macro",
+        "target": "US_CPI"
+      },
+      "accepted_at": null,
+      "event": {
+        "event_id": "evt_20220210_US_CPI",
+        "event_type": "macro_event",
+        "symbol": null,
+        "related_symbols": [
+          "META",
+          "NVDA",
+          "MSFT",
+          "AAPL",
+          "AVGO",
+          "AMD"
+        ],
+        "title": "美国 2022 年 1 月 CPI 同比公布",
+        "summary": "美国 2022 年 1 月 CPI 同比公布：公布值 7.5%，预期 7.3%，前值 7.0%，（高于预期 +0.20%），可能引发长端利率重定价与科技股估值波动。",
+        "occurred_at": "2022-02-10T21:30:00+08:00",
+        "detected_at": "2022-02-10T21:30:00+08:00",
+        "source_name": "U.S. Bureau of Labor Statistics",
+        "source_url": "https://www.bls.gov/news.release/archives/cpi_02102022.htm",
+        "raw_data": {
+          "trading_day": "2022-02-10",
+          "macro_id": "US_CPI_20220210",
+          "macro_node_id": "US_CPI",
+          "category": "CPI",
+          "phase": "released",
+          "actual": 7.5,
+          "forecast": 7.3,
+          "previous": 7.0,
+          "surprise": 0.2,
+          "unit": "%",
+          "affected_sectors": [
+            "Semiconductors",
+            "Cloud & Software",
+            "Internet & AI",
+            "Consumer Tech"
+          ],
+          "triggers": [
+            "macro_cpi_released",
+            "macro_surprise"
+          ]
+        }
+      },
+      "alert_id": "alt_20220210_CPI_001",
+      "risk_level": "HIGH",
+      "predicted_alert": true,
+      "high_only": true,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 1
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "U.S. Bureau of Labor Statistics — 美国 2022 年 1 月 CPI 同比公布",
+          "source_type": "macro_official",
+          "url": "https://www.bls.gov/news.release/archives/cpi_02102022.htm",
+          "published_at": "2022-02-10T21:30:00+08:00",
+          "excerpt": "美国 2022 年 1 月 CPI 同比公布：公布值 7.5%，预期 7.3%，前值 7.0%，（高于预期 +0.20%），可能引发长端利率重定价与科技股估值波动。",
+          "valid": true
+        }
+      ],
+      "engine_ms": 3.2182,
+      "ground_truth_alert": true,
+      "stratum": 1,
+      "subtype": "CPI",
+      "outcome": "TP",
+      "high_only_outcome": "TP"
+    },
+    {
+      "sample_id": "B02",
+      "input": {
+        "trading_day": "2022-05-04",
+        "scope_type": "macro",
+        "target": "US_FOMC"
+      },
+      "accepted_at": null,
+      "event": {
+        "event_id": "evt_20220504_US_FOMC",
+        "event_type": "macro_event",
+        "symbol": null,
+        "related_symbols": [
+          "NVDA",
+          "MSFT"
+        ],
+        "title": "美联储 2022 年 5 月 FOMC 联邦基金利率目标区间上限",
+        "summary": "美联储 2022 年 5 月 FOMC 联邦基金利率目标区间上限：公布值 1.0%，预期 1.0%，前值 0.5%，（符合预期 +0.00%），可能引发长端利率重定价与科技股估值波动。",
+        "occurred_at": "2022-05-05T02:00:00+08:00",
+        "detected_at": "2022-05-05T02:00:00+08:00",
+        "source_name": "Federal Reserve FOMC",
+        "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220504a.htm",
+        "raw_data": {
+          "trading_day": "2022-05-04",
+          "macro_id": "US_FOMC_20220504",
+          "macro_node_id": "US_FOMC",
+          "category": "FOMC",
+          "phase": "released",
+          "actual": 1.0,
+          "forecast": 1.0,
+          "previous": 0.5,
+          "surprise": 0.0,
+          "unit": "%",
+          "affected_sectors": [
+            "Semiconductors",
+            "Cloud & Software",
+            "Internet & AI"
+          ],
+          "triggers": [
+            "macro_fomc_released"
+          ]
+        }
+      },
+      "alert_id": "alt_20220504_FOMC_001",
+      "risk_level": "MEDIUM",
+      "predicted_alert": true,
+      "high_only": false,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 1
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Federal Reserve FOMC — 美联储 2022 年 5 月 FOMC 联邦基金利率目标区间上限",
+          "source_type": "macro_official",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220504a.htm",
+          "published_at": "2022-05-05T02:00:00+08:00",
+          "excerpt": "美联储 2022 年 5 月 FOMC 联邦基金利率目标区间上限：公布值 1.0%，预期 1.0%，前值 0.5%，（符合预期 +0.00%），可能引发长端利率重定价与科技股估值波动。",
+          "valid": true
+        }
+      ],
+      "engine_ms": 5.8259,
+      "ground_truth_alert": false,
+      "stratum": 1,
+      "subtype": "FOMC",
+      "outcome": "FP",
+      "high_only_outcome": "TN"
+    },
+    {
+      "sample_id": "B03",
+      "input": {
+        "trading_day": "2022-06-10",
+        "scope_type": "macro",
+        "target": "US_CPI"
+      },
+      "accepted_at": null,
+      "event": {
+        "event_id": "evt_20220610_US_CPI",
+        "event_type": "macro_event",
+        "symbol": null,
+        "related_symbols": [
+          "META",
+          "NVDA",
+          "MSFT",
+          "AAPL",
+          "AVGO",
+          "AMD"
+        ],
+        "title": "美国 2022 年 5 月 CPI 同比公布",
+        "summary": "美国 2022 年 5 月 CPI 同比公布：公布值 8.6%，预期 8.3%，前值 8.3%，（高于预期 +0.30%），可能引发长端利率重定价与科技股估值波动。",
+        "occurred_at": "2022-06-10T20:30:00+08:00",
+        "detected_at": "2022-06-10T20:30:00+08:00",
+        "source_name": "U.S. Bureau of Labor Statistics",
+        "source_url": "https://www.bls.gov/news.release/archives/cpi_06102022.htm",
+        "raw_data": {
+          "trading_day": "2022-06-10",
+          "macro_id": "US_CPI_20220610",
+          "macro_node_id": "US_CPI",
+          "category": "CPI",
+          "phase": "released",
+          "actual": 8.6,
+          "forecast": 8.3,
+          "previous": 8.3,
+          "surprise": 0.3,
+          "unit": "%",
+          "affected_sectors": [
+            "Semiconductors",
+            "Cloud & Software",
+            "Internet & AI",
+            "Consumer Tech"
+          ],
+          "triggers": [
+            "macro_cpi_released",
+            "macro_surprise"
+          ]
+        }
+      },
+      "alert_id": "alt_20220610_CPI_001",
+      "risk_level": "HIGH",
+      "predicted_alert": true,
+      "high_only": true,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 1
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "U.S. Bureau of Labor Statistics — 美国 2022 年 5 月 CPI 同比公布",
+          "source_type": "macro_official",
+          "url": "https://www.bls.gov/news.release/archives/cpi_06102022.htm",
+          "published_at": "2022-06-10T20:30:00+08:00",
+          "excerpt": "美国 2022 年 5 月 CPI 同比公布：公布值 8.6%，预期 8.3%，前值 8.3%，（高于预期 +0.30%），可能引发长端利率重定价与科技股估值波动。",
+          "valid": true
+        }
+      ],
+      "engine_ms": 6.4617,
+      "ground_truth_alert": true,
+      "stratum": 1,
+      "subtype": "CPI",
+      "outcome": "TP",
+      "high_only_outcome": "TP"
+    },
+    {
+      "sample_id": "B04",
+      "input": {
+        "trading_day": "2022-08-10",
+        "scope_type": "macro",
+        "target": "US_CPI"
+      },
+      "accepted_at": null,
+      "event": {
+        "event_id": "evt_20220810_US_CPI",
+        "event_type": "macro_event",
+        "symbol": null,
+        "related_symbols": [
+          "META",
+          "NVDA",
+          "MSFT",
+          "AAPL",
+          "AVGO",
+          "AMD"
+        ],
+        "title": "美国 2022 年 7 月 CPI 同比公布",
+        "summary": "美国 2022 年 7 月 CPI 同比公布：公布值 8.5%，预期 8.7%，前值 9.1%，（低于预期 -0.20%），可能引发长端利率重定价与科技股估值波动。",
+        "occurred_at": "2022-08-10T20:30:00+08:00",
+        "detected_at": "2022-08-10T20:30:00+08:00",
+        "source_name": "U.S. Bureau of Labor Statistics",
+        "source_url": "https://www.bls.gov/news.release/archives/cpi_08102022.htm",
+        "raw_data": {
+          "trading_day": "2022-08-10",
+          "macro_id": "US_CPI_20220810",
+          "macro_node_id": "US_CPI",
+          "category": "CPI",
+          "phase": "released",
+          "actual": 8.5,
+          "forecast": 8.7,
+          "previous": 9.1,
+          "surprise": -0.2,
+          "unit": "%",
+          "affected_sectors": [
+            "Semiconductors",
+            "Cloud & Software",
+            "Internet & AI",
+            "Consumer Tech"
+          ],
+          "triggers": [
+            "macro_cpi_released",
+            "macro_surprise"
+          ]
+        }
+      },
+      "alert_id": "alt_20220810_CPI_001",
+      "risk_level": "HIGH",
+      "predicted_alert": true,
+      "high_only": true,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 1
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "U.S. Bureau of Labor Statistics — 美国 2022 年 7 月 CPI 同比公布",
+          "source_type": "macro_official",
+          "url": "https://www.bls.gov/news.release/archives/cpi_08102022.htm",
+          "published_at": "2022-08-10T20:30:00+08:00",
+          "excerpt": "美国 2022 年 7 月 CPI 同比公布：公布值 8.5%，预期 8.7%，前值 9.1%，（低于预期 -0.20%），可能引发长端利率重定价与科技股估值波动。",
+          "valid": true
+        }
+      ],
+      "engine_ms": 5.1365,
+      "ground_truth_alert": false,
+      "stratum": 1,
+      "subtype": "CPI",
+      "outcome": "FP",
+      "high_only_outcome": "FP"
+    },
+    {
+      "sample_id": "B05",
+      "input": {
+        "trading_day": "2022-09-02",
+        "scope_type": "macro",
+        "target": "US_NFP"
+      },
+      "accepted_at": null,
+      "event": {
+        "event_id": "evt_20220902_US_NFP",
+        "event_type": "macro_event",
+        "symbol": null,
+        "related_symbols": [
+          "AAPL",
+          "MSFT"
+        ],
+        "title": "美国 2022 年 8 月非农就业人口变动",
+        "summary": "美国 2022 年 8 月非农就业人口变动：公布值 315千人，预期 300千人，前值 528千人，（高于预期 +15.00千人），可能引发长端利率重定价与科技股估值波动。",
+        "occurred_at": "2022-09-02T20:30:00+08:00",
+        "detected_at": "2022-09-02T20:30:00+08:00",
+        "source_name": "U.S. Bureau of Labor Statistics",
+        "source_url": "https://www.bls.gov/news.release/archives/empsit_09022022.htm",
+        "raw_data": {
+          "trading_day": "2022-09-02",
+          "macro_id": "US_NFP_20220902",
+          "macro_node_id": "US_NFP",
+          "category": "NFP",
+          "phase": "released",
+          "actual": 315,
+          "forecast": 300,
+          "previous": 528,
+          "surprise": 15.0,
+          "unit": "千人",
+          "affected_sectors": [
+            "Consumer Tech",
+            "Cloud & Software"
+          ],
+          "triggers": [
+            "macro_nfp_released",
+            "macro_surprise"
+          ]
+        }
+      },
+      "alert_id": "alt_20220902_NFP_001",
+      "risk_level": "HIGH",
+      "predicted_alert": true,
+      "high_only": true,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 1
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "U.S. Bureau of Labor Statistics — 美国 2022 年 8 月非农就业人口变动",
+          "source_type": "macro_official",
+          "url": "https://www.bls.gov/news.release/archives/empsit_09022022.htm",
+          "published_at": "2022-09-02T20:30:00+08:00",
+          "excerpt": "美国 2022 年 8 月非农就业人口变动：公布值 315千人，预期 300千人，前值 528千人，（高于预期 +15.00千人），可能引发长端利率重定价与科技股估值波动。",
+          "valid": true
+        }
+      ],
+      "engine_ms": 6.3718,
+      "ground_truth_alert": false,
+      "stratum": 1,
+      "subtype": "NFP",
+      "outcome": "FP",
+      "high_only_outcome": "FP"
+    },
+    {
+      "sample_id": "B06",
+      "input": {
+        "trading_day": "2022-09-21",
+        "scope_type": "macro",
+        "target": "US_FOMC"
+      },
+      "accepted_at": null,
+      "event": {
+        "event_id": "evt_20220921_US_FOMC",
+        "event_type": "macro_event",
+        "symbol": null,
+        "related_symbols": [
+          "NVDA",
+          "MSFT"
+        ],
+        "title": "美联储 2022 年 9 月 FOMC 联邦基金利率目标区间上限",
+        "summary": "美联储 2022 年 9 月 FOMC 联邦基金利率目标区间上限：公布值 3.25%，预期 3.25%，前值 2.5%，（符合预期 +0.00%），可能引发长端利率重定价与科技股估值波动。",
+        "occurred_at": "2022-09-22T02:00:00+08:00",
+        "detected_at": "2022-09-22T02:00:00+08:00",
+        "source_name": "Federal Reserve FOMC",
+        "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220921a.htm",
+        "raw_data": {
+          "trading_day": "2022-09-21",
+          "macro_id": "US_FOMC_20220921",
+          "macro_node_id": "US_FOMC",
+          "category": "FOMC",
+          "phase": "released",
+          "actual": 3.25,
+          "forecast": 3.25,
+          "previous": 2.5,
+          "surprise": 0.0,
+          "unit": "%",
+          "affected_sectors": [
+            "Semiconductors",
+            "Cloud & Software",
+            "Internet & AI"
+          ],
+          "triggers": [
+            "macro_fomc_released"
+          ]
+        }
+      },
+      "alert_id": "alt_20220921_FOMC_001",
+      "risk_level": "MEDIUM",
+      "predicted_alert": true,
+      "high_only": false,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 1
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Federal Reserve FOMC — 美联储 2022 年 9 月 FOMC 联邦基金利率目标区间上限",
+          "source_type": "macro_official",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220921a.htm",
+          "published_at": "2022-09-22T02:00:00+08:00",
+          "excerpt": "美联储 2022 年 9 月 FOMC 联邦基金利率目标区间上限：公布值 3.25%，预期 3.25%，前值 2.5%，（符合预期 +0.00%），可能引发长端利率重定价与科技股估值波动。",
+          "valid": true
+        }
+      ],
+      "engine_ms": 6.868,
+      "ground_truth_alert": true,
+      "stratum": 1,
+      "subtype": "FOMC",
+      "outcome": "TP",
+      "high_only_outcome": "FN"
+    },
+    {
+      "sample_id": "B07",
+      "input": {
+        "trading_day": "2022-03-14",
+        "scope_type": "filing",
+        "target": "AMAT",
+        "accession_number": "0001193125-22-074595"
+      },
+      "accepted_at": "2022-03-14T20:02:07.000Z",
+      "event": {
+        "event_id": "evt_20220314_AMAT_8-k_22074595",
+        "event_type": "filing_event",
+        "symbol": "AMAT",
+        "related_symbols": [
+          "AMAT"
+        ],
+        "title": "AMAT 发布 SEC 8-K 公告：Item 5.07",
+        "summary": "AMAT 于 2022-03-14 向 SEC 披露 8-K 公告（Item 5.07），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+        "occurred_at": "2022-03-14T20:02:07.000Z",
+        "detected_at": "2022-03-14T20:02:07.000Z",
+        "source_name": "SEC EDGAR (Offline Pack)",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/6951/000119312522074595/d322085d8k.htm",
+        "raw_data": {
+          "trading_day": "2022-03-14",
+          "form": "8-K",
+          "cik": "0000006951",
+          "accession_number": "0001193125-22-074595",
+          "report_date": "2022-03-10",
+          "items": [
+            "5.07"
+          ],
+          "high_materiality": false,
+          "triggers": [
+            "sec_8-k",
+            "item_5.07"
+          ]
+        }
+      },
+      "alert_id": "alt_20220314_AMAT_074595",
+      "risk_level": "MEDIUM",
+      "predicted_alert": true,
+      "high_only": false,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 1
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "SEC EDGAR (Offline Pack) — AMAT 发布 SEC 8-K 公告：Item 5.07",
+          "source_type": "sec_8k",
+          "url": "https://www.sec.gov/Archives/edgar/data/6951/000119312522074595/d322085d8k.htm",
+          "published_at": "2022-03-14T20:02:07.000Z",
+          "excerpt": "AMAT 于 2022-03-14 向 SEC 披露 8-K 公告（Item 5.07），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+          "valid": true
+        }
+      ],
+      "engine_ms": 16.3552,
+      "ground_truth_alert": false,
+      "stratum": 2,
+      "subtype": "vote",
+      "outcome": "FP",
+      "high_only_outcome": "TN"
+    },
+    {
+      "sample_id": "B08",
+      "input": {
+        "trading_day": "2022-04-08",
+        "scope_type": "filing",
+        "target": "TSM",
+        "accession_number": "0001564590-22-013903"
+      },
+      "accepted_at": "2022-04-08T10:02:15.000Z",
+      "event": {
+        "event_id": "evt_20220408_TSM_6-k_22013903",
+        "event_type": "filing_event",
+        "symbol": "TSM",
+        "related_symbols": [
+          "TSM"
+        ],
+        "title": "TSM 发布 SEC 6-K 公告：6-K",
+        "summary": "TSM 于 2022-04-08 向 SEC 披露 6-K 公告（6-K），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+        "occurred_at": "2022-04-08T10:02:15.000Z",
+        "detected_at": "2022-04-08T10:02:15.000Z",
+        "source_name": "SEC EDGAR (Offline Pack)",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022013903/tsm-6k_20220408.htm",
+        "raw_data": {
+          "trading_day": "2022-04-08",
+          "form": "6-K",
+          "cik": "0001046179",
+          "accession_number": "0001564590-22-013903",
+          "report_date": "2022-04-08",
+          "items": [],
+          "high_materiality": false,
+          "triggers": [
+            "sec_6-k"
+          ]
+        }
+      },
+      "alert_id": "alt_20220408_TSM_013903",
+      "risk_level": "MEDIUM",
+      "predicted_alert": true,
+      "high_only": false,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 1
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "SEC EDGAR (Offline Pack) — TSM 发布 SEC 6-K 公告：6-K",
+          "source_type": "sec_8k",
+          "url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022013903/tsm-6k_20220408.htm",
+          "published_at": "2022-04-08T10:02:15.000Z",
+          "excerpt": "TSM 于 2022-04-08 向 SEC 披露 6-K 公告（6-K），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+          "valid": true
+        }
+      ],
+      "engine_ms": 21.195,
+      "ground_truth_alert": false,
+      "stratum": 2,
+      "subtype": "monthly",
+      "outcome": "FP",
+      "high_only_outcome": "TN"
+    },
+    {
+      "sample_id": "B09",
+      "input": {
+        "trading_day": "2022-05-20",
+        "scope_type": "filing",
+        "target": "AMD",
+        "accession_number": "0001193125-22-156161"
+      },
+      "accepted_at": "2022-05-20T20:18:35.000Z",
+      "event": {
+        "event_id": "evt_20220520_AMD_8-k_22156161",
+        "event_type": "filing_event",
+        "symbol": "AMD",
+        "related_symbols": [
+          "AMD"
+        ],
+        "title": "AMD 发布 SEC 8-K 公告：Item 5.07",
+        "summary": "AMD 于 2022-05-20 向 SEC 披露 8-K 公告（Item 5.07），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+        "occurred_at": "2022-05-20T20:18:35.000Z",
+        "detected_at": "2022-05-20T20:18:35.000Z",
+        "source_name": "SEC EDGAR (Offline Pack)",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000119312522156161/d354894d8k.htm",
+        "raw_data": {
+          "trading_day": "2022-05-20",
+          "form": "8-K",
+          "cik": "0000002488",
+          "accession_number": "0001193125-22-156161",
+          "report_date": "2022-05-18",
+          "items": [
+            "5.07"
+          ],
+          "high_materiality": false,
+          "triggers": [
+            "sec_8-k",
+            "item_5.07"
+          ]
+        }
+      },
+      "alert_id": "alt_20220520_AMD_156161",
+      "risk_level": "MEDIUM",
+      "predicted_alert": true,
+      "high_only": false,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 1
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "SEC EDGAR (Offline Pack) — AMD 发布 SEC 8-K 公告：Item 5.07",
+          "source_type": "sec_8k",
+          "url": "https://www.sec.gov/Archives/edgar/data/2488/000119312522156161/d354894d8k.htm",
+          "published_at": "2022-05-20T20:18:35.000Z",
+          "excerpt": "AMD 于 2022-05-20 向 SEC 披露 8-K 公告（Item 5.07），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+          "valid": true
+        }
+      ],
+      "engine_ms": 22.506,
+      "ground_truth_alert": false,
+      "stratum": 2,
+      "subtype": "vote",
+      "outcome": "FP",
+      "high_only_outcome": "TN"
+    },
+    {
+      "sample_id": "B10",
+      "input": {
+        "trading_day": "2022-08-08",
+        "scope_type": "filing",
+        "target": "NVDA",
+        "accession_number": "0001045810-22-000133"
+      },
+      "accepted_at": "2022-08-08T13:16:50.000Z",
+      "event": {
+        "event_id": "evt_20220808_NVDA_8-k_22000133",
+        "event_type": "filing_event",
+        "symbol": "NVDA",
+        "related_symbols": [
+          "NVDA"
+        ],
+        "title": "NVDA 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 9.01",
+        "summary": "NVDA 于 2022-08-08 向 SEC 披露 8-K 公告（Item 2.02(经营业绩与财务状况披露)、Item 9.01），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+        "occurred_at": "2022-08-08T13:16:50.000Z",
+        "detected_at": "2022-08-08T13:16:50.000Z",
+        "source_name": "SEC EDGAR (Offline Pack)",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000133/nvda-20220808.htm",
+        "raw_data": {
+          "trading_day": "2022-08-08",
+          "form": "8-K",
+          "cik": "0001045810",
+          "accession_number": "0001045810-22-000133",
+          "report_date": "2022-08-08",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "high_materiality": true,
+          "triggers": [
+            "sec_8-k",
+            "item_2.02",
+            "item_9.01"
+          ]
+        }
+      },
+      "alert_id": "alt_20220808_NVDA_000133",
+      "risk_level": "HIGH",
+      "predicted_alert": true,
+      "high_only": true,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 1
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "SEC EDGAR (Offline Pack) — NVDA 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 9.01",
+          "source_type": "sec_8k",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000133/nvda-20220808.htm",
+          "published_at": "2022-08-08T13:16:50.000Z",
+          "excerpt": "NVDA 于 2022-08-08 向 SEC 披露 8-K 公告（Item 2.02(经营业绩与财务状况披露)、Item 9.01），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+          "valid": true
+        }
+      ],
+      "engine_ms": 21.4745,
+      "ground_truth_alert": true,
+      "stratum": 2,
+      "subtype": "shortfall",
+      "outcome": "TP",
+      "high_only_outcome": "TP"
+    },
+    {
+      "sample_id": "B11",
+      "input": {
+        "trading_day": "2022-08-09",
+        "scope_type": "filing",
+        "target": "MU",
+        "accession_number": "0000723125-22-000039"
+      },
+      "accepted_at": "2022-08-09T10:04:10.000Z",
+      "event": {
+        "event_id": "evt_20220809_MU_8-k_22000039",
+        "event_type": "filing_event",
+        "symbol": "MU",
+        "related_symbols": [
+          "MU"
+        ],
+        "title": "MU 发布 SEC 8-K 公告：Item 7.01(公平披露条例（Reg FD）重大说明)",
+        "summary": "MU 于 2022-08-09 向 SEC 披露 8-K 公告（Item 7.01(公平披露条例（Reg FD）重大说明)），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+        "occurred_at": "2022-08-09T10:04:10.000Z",
+        "detected_at": "2022-08-09T10:04:10.000Z",
+        "source_name": "SEC EDGAR (Offline Pack)",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000039/mu-20220809.htm",
+        "raw_data": {
+          "trading_day": "2022-08-09",
+          "form": "8-K",
+          "cik": "0000723125",
+          "accession_number": "0000723125-22-000039",
+          "report_date": "2022-08-09",
+          "items": [
+            "7.01"
+          ],
+          "high_materiality": false,
+          "triggers": [
+            "sec_8-k",
+            "item_7.01"
+          ]
+        }
+      },
+      "alert_id": "alt_20220809_MU_000039",
+      "risk_level": "MEDIUM",
+      "predicted_alert": true,
+      "high_only": false,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 1
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "SEC EDGAR (Offline Pack) — MU 发布 SEC 8-K 公告：Item 7.01(公平披露条例（Reg FD）重大说明)",
+          "source_type": "sec_8k",
+          "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000039/mu-20220809.htm",
+          "published_at": "2022-08-09T10:04:10.000Z",
+          "excerpt": "MU 于 2022-08-09 向 SEC 披露 8-K 公告（Item 7.01(公平披露条例（Reg FD）重大说明)），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+          "valid": true
+        }
+      ],
+      "engine_ms": 33.3656,
+      "ground_truth_alert": true,
+      "stratum": 2,
+      "subtype": "outlook",
+      "outcome": "TP",
+      "high_only_outcome": "FN"
+    },
+    {
+      "sample_id": "B12",
+      "input": {
+        "trading_day": "2022-08-31",
+        "scope_type": "filing",
+        "target": "NVDA",
+        "accession_number": "0001045810-22-000146"
+      },
+      "accepted_at": "2022-08-31T21:00:22.000Z",
+      "event": {
+        "event_id": "evt_20220831_NVDA_8-k_22000146",
+        "event_type": "filing_event",
+        "symbol": "NVDA",
+        "related_symbols": [
+          "NVDA"
+        ],
+        "title": "NVDA 发布 SEC 8-K 公告：Item 8.01(其他重大事项公告)",
+        "summary": "NVDA 于 2022-08-31 向 SEC 披露 8-K 公告（Item 8.01(其他重大事项公告)），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+        "occurred_at": "2022-08-31T21:00:22.000Z",
+        "detected_at": "2022-08-31T21:00:22.000Z",
+        "source_name": "SEC EDGAR (Offline Pack)",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000146/nvda-20220826.htm",
+        "raw_data": {
+          "trading_day": "2022-08-31",
+          "form": "8-K",
+          "cik": "0001045810",
+          "accession_number": "0001045810-22-000146",
+          "report_date": "2022-08-26",
+          "items": [
+            "8.01"
+          ],
+          "high_materiality": false,
+          "triggers": [
+            "sec_8-k",
+            "item_8.01"
+          ]
+        }
+      },
+      "alert_id": "alt_20220831_NVDA_000146",
+      "risk_level": "MEDIUM",
+      "predicted_alert": true,
+      "high_only": false,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 1
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "SEC EDGAR (Offline Pack) — NVDA 发布 SEC 8-K 公告：Item 8.01(其他重大事项公告)",
+          "source_type": "sec_8k",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000146/nvda-20220826.htm",
+          "published_at": "2022-08-31T21:00:22.000Z",
+          "excerpt": "NVDA 于 2022-08-31 向 SEC 披露 8-K 公告（Item 8.01(其他重大事项公告)），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+          "valid": true
+        }
+      ],
+      "engine_ms": 22.4463,
+      "ground_truth_alert": true,
+      "stratum": 2,
+      "subtype": "license",
+      "outcome": "TP",
+      "high_only_outcome": "FN"
+    },
+    {
+      "sample_id": "B13",
+      "input": {
+        "trading_day": "2022-02-03",
+        "scope_type": "equity",
+        "target": "META"
+      },
+      "accepted_at": null,
+      "event": {
+        "event_id": "evt_20220203_META_anomaly",
+        "event_type": "price_volume_anomaly",
+        "symbol": "META",
+        "related_symbols": [
+          "META"
+        ],
+        "title": "META 触发异动预警：涨跌幅超近20日日波动2倍 + 成交量异常放大 + 向下跌破MA20",
+        "summary": "META 当日下跌 -26.39%；超过近 20 日日波动（2.39%）的 11.05 倍；成交量达近 20 日均量 7.95 倍；向下跌破 MA20（313.43）。",
+        "occurred_at": "2022-02-04T05:00:00+08:00",
+        "detected_at": "2022-02-03T16:00:00-05:00",
+        "source_name": "Yahoo Finance",
+        "source_url": "https://finance.yahoo.com/quote/META",
+        "raw_data": {
+          "trading_day": "2022-02-03",
+          "open": 244.6499938964844,
+          "high": 248.0,
+          "low": 235.75,
+          "close": 237.76,
+          "prev_close": 323.0,
+          "volume": 188119900.0,
+          "return_1d": -0.263901,
+          "daily_vol20_prev": 0.023888,
+          "sigma_multiple": 11.047,
+          "vol_ratio": 7.951,
+          "ma20": 313.433,
+          "ma50": 324.4086,
+          "rsi14": 24.750241739450345,
+          "dd252": -0.3778847687912922,
+          "triggers": [
+            "volatility_2sigma",
+            "volume_spike",
+            "ma20_breakdown"
+          ]
+        }
+      },
+      "alert_id": "alt_20220203_META_001",
+      "risk_level": "HIGH",
+      "predicted_alert": true,
+      "high_only": true,
+      "baseline": {
+        "risk_level": "HIGH",
+        "risk_score": 5
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Yahoo Finance — META 触发异动预警：涨跌幅超近20日日波动2倍 + 成交量异常放大 + 向下跌破MA20",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/META",
+          "published_at": "2022-02-04T05:00:00+08:00",
+          "excerpt": "META 当日下跌 -26.39%；超过近 20 日日波动（2.39%）的 11.05 倍；成交量达近 20 日均量 7.95 倍；向下跌破 MA20（313.43）。",
+          "valid": false
+        }
+      ],
+      "engine_ms": 18.5139,
+      "ground_truth_alert": true,
+      "stratum": 3,
+      "subtype": "acute",
+      "outcome": "TP",
+      "high_only_outcome": "TP"
+    },
+    {
+      "sample_id": "B14",
+      "input": {
+        "trading_day": "2022-02-28",
+        "scope_type": "equity",
+        "target": "MU"
+      },
+      "accepted_at": null,
+      "event": {
+        "event_id": "evt_20220228_MU_anomaly",
+        "event_type": "price_volume_anomaly",
+        "symbol": "MU",
+        "related_symbols": [
+          "MU"
+        ],
+        "title": "MU 触发异动预警：向下跌破MA50",
+        "summary": "MU 当日下跌 -1.38%；向下跌破 MA50（89.15）。",
+        "occurred_at": "2022-03-01T05:00:00+08:00",
+        "detected_at": "2022-02-28T16:00:00-05:00",
+        "source_name": "Yahoo Finance",
+        "source_url": "https://finance.yahoo.com/quote/MU",
+        "raw_data": {
+          "trading_day": "2022-02-28",
+          "open": 88.44999694824219,
+          "high": 89.75,
+          "low": 87.16000366210938,
+          "close": 88.86,
+          "prev_close": 90.1,
+          "volume": 17269800.0,
+          "return_1d": -0.013762,
+          "daily_vol20_prev": 0.02884,
+          "sigma_multiple": 0.477,
+          "vol_ratio": 0.82,
+          "ma20": 87.869,
+          "ma50": 89.1478,
+          "rsi14": 50.523435746815935,
+          "dd252": -0.08730484743953726,
+          "triggers": [
+            "ma50_breakdown"
+          ]
+        }
+      },
+      "alert_id": "alt_20220228_MU_001",
+      "risk_level": "MEDIUM",
+      "predicted_alert": true,
+      "high_only": false,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 2
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Yahoo Finance — MU 触发异动预警：向下跌破MA50",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/MU",
+          "published_at": "2022-03-01T05:00:00+08:00",
+          "excerpt": "MU 当日下跌 -1.38%；向下跌破 MA50（89.15）。",
+          "valid": false
+        }
+      ],
+      "engine_ms": 11.0725,
+      "ground_truth_alert": true,
+      "stratum": 3,
+      "subtype": "persistent",
+      "outcome": "TP",
+      "high_only_outcome": "FN"
+    },
+    {
+      "sample_id": "B15",
+      "input": {
+        "trading_day": "2022-04-05",
+        "scope_type": "equity",
+        "target": "MSFT"
+      },
+      "accepted_at": null,
+      "event": null,
+      "alert_id": null,
+      "risk_level": "NONE",
+      "predicted_alert": false,
+      "high_only": false,
+      "baseline": null,
+      "evidence": [],
+      "engine_ms": 12.4799,
+      "ground_truth_alert": true,
+      "stratum": 3,
+      "subtype": "persistent",
+      "outcome": "FN",
+      "high_only_outcome": "FN"
+    },
+    {
+      "sample_id": "B16",
+      "input": {
+        "trading_day": "2022-05-09",
+        "scope_type": "equity",
+        "target": "NVDA"
+      },
+      "accepted_at": null,
+      "event": {
+        "event_id": "evt_20220509_NVDA_anomaly",
+        "event_type": "price_volume_anomaly",
+        "symbol": "NVDA",
+        "related_symbols": [
+          "NVDA"
+        ],
+        "title": "NVDA 触发异动预警：涨跌幅超近20日日波动2倍",
+        "summary": "NVDA 当日下跌 -9.24%；超过近 20 日日波动（4.31%）的 2.15 倍。",
+        "occurred_at": "2022-05-10T04:00:00+08:00",
+        "detected_at": "2022-05-09T16:00:00-04:00",
+        "source_name": "Yahoo Finance",
+        "source_url": "https://finance.yahoo.com/quote/NVDA",
+        "raw_data": {
+          "trading_day": "2022-05-09",
+          "open": 18.03400039672852,
+          "high": 18.2549991607666,
+          "low": 16.82699966430664,
+          "close": 16.95,
+          "prev_close": 18.675,
+          "volume": 644455000.0,
+          "return_1d": -0.092369,
+          "daily_vol20_prev": 0.04306,
+          "sigma_multiple": 2.145,
+          "vol_ratio": 1.125,
+          "ma20": 20.0708,
+          "ma50": 22.9825,
+          "rsi14": 32.385339296777715,
+          "dd252": -0.4921500167213033,
+          "triggers": [
+            "volatility_2sigma"
+          ]
+        }
+      },
+      "alert_id": "alt_20220509_NVDA_001",
+      "risk_level": "MEDIUM",
+      "predicted_alert": true,
+      "high_only": false,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 3
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Yahoo Finance — NVDA 触发异动预警：涨跌幅超近20日日波动2倍",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/NVDA",
+          "published_at": "2022-05-10T04:00:00+08:00",
+          "excerpt": "NVDA 当日下跌 -9.24%；超过近 20 日日波动（4.31%）的 2.15 倍。",
+          "valid": false
+        }
+      ],
+      "engine_ms": 15.4103,
+      "ground_truth_alert": true,
+      "stratum": 3,
+      "subtype": "acute",
+      "outcome": "TP",
+      "high_only_outcome": "FN"
+    },
+    {
+      "sample_id": "B17",
+      "input": {
+        "trading_day": "2022-06-16",
+        "scope_type": "equity",
+        "target": "ASML"
+      },
+      "accepted_at": null,
+      "event": {
+        "event_id": "evt_20220616_ASML_anomaly",
+        "event_type": "price_volume_anomaly",
+        "symbol": "ASML",
+        "related_symbols": [
+          "ASML"
+        ],
+        "title": "ASML 触发异动预警：涨跌幅超近20日日波动2倍",
+        "summary": "ASML 当日下跌 -7.36%；超过近 20 日日波动（3.05%）的 2.41 倍。",
+        "occurred_at": "2022-06-17T04:00:00+08:00",
+        "detected_at": "2022-06-16T16:00:00-04:00",
+        "source_name": "Yahoo Finance",
+        "source_url": "https://finance.yahoo.com/quote/ASML",
+        "raw_data": {
+          "trading_day": "2022-06-16",
+          "open": 479.760009765625,
+          "high": 484.0499877929688,
+          "low": 465.5,
+          "close": 468.15,
+          "prev_close": 505.33,
+          "volume": 1223100.0,
+          "return_1d": -0.073576,
+          "daily_vol20_prev": 0.030545,
+          "sigma_multiple": 2.409,
+          "vol_ratio": 1.461,
+          "ma20": 543.693,
+          "ma50": 563.9822,
+          "rsi14": 32.29252428510304,
+          "dd252": -0.47359249671071213,
+          "triggers": [
+            "volatility_2sigma"
+          ]
+        }
+      },
+      "alert_id": "alt_20220616_ASML_001",
+      "risk_level": "MEDIUM",
+      "predicted_alert": true,
+      "high_only": false,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 3
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Yahoo Finance — ASML 触发异动预警：涨跌幅超近20日日波动2倍",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/ASML",
+          "published_at": "2022-06-17T04:00:00+08:00",
+          "excerpt": "ASML 当日下跌 -7.36%；超过近 20 日日波动（3.05%）的 2.41 倍。",
+          "valid": false
+        }
+      ],
+      "engine_ms": 18.8595,
+      "ground_truth_alert": true,
+      "stratum": 3,
+      "subtype": "acute",
+      "outcome": "TP",
+      "high_only_outcome": "FN"
+    },
+    {
+      "sample_id": "B18",
+      "input": {
+        "trading_day": "2022-06-27",
+        "scope_type": "equity",
+        "target": "AMD"
+      },
+      "accepted_at": null,
+      "event": null,
+      "alert_id": null,
+      "risk_level": "NONE",
+      "predicted_alert": false,
+      "high_only": false,
+      "baseline": null,
+      "evidence": [],
+      "engine_ms": 15.2047,
+      "ground_truth_alert": true,
+      "stratum": 3,
+      "subtype": "persistent",
+      "outcome": "FN",
+      "high_only_outcome": "FN"
+    },
+    {
+      "sample_id": "B19",
+      "input": {
+        "trading_day": "2022-07-01",
+        "scope_type": "equity",
+        "target": "TSM"
+      },
+      "accepted_at": null,
+      "event": {
+        "event_id": "evt_20220701_TSM_anomaly",
+        "event_type": "price_volume_anomaly",
+        "symbol": "TSM",
+        "related_symbols": [
+          "TSM"
+        ],
+        "title": "TSM 触发异动预警：涨跌幅超近20日日波动2倍 + 成交量异常放大",
+        "summary": "TSM 当日下跌 -5.81%；超过近 20 日日波动（2.17%）的 2.68 倍；成交量达近 20 日均量 2.05 倍。",
+        "occurred_at": "2022-07-02T04:00:00+08:00",
+        "detected_at": "2022-07-01T16:00:00-04:00",
+        "source_name": "Yahoo Finance",
+        "source_url": "https://finance.yahoo.com/quote/TSM",
+        "raw_data": {
+          "trading_day": "2022-07-01",
+          "open": 79.04000091552734,
+          "high": 79.22000122070312,
+          "low": 76.18000030517578,
+          "close": 77.0,
+          "prev_close": 81.75,
+          "volume": 19531700.0,
+          "return_1d": -0.058104,
+          "daily_vol20_prev": 0.02171,
+          "sigma_multiple": 2.676,
+          "vol_ratio": 2.049,
+          "ma20": 86.9805,
+          "ma50": 90.1434,
+          "rsi14": 28.485607708330576,
+          "dd252": -0.45258070528017436,
+          "triggers": [
+            "volatility_2sigma",
+            "volume_spike"
+          ]
+        }
+      },
+      "alert_id": "alt_20220701_TSM_001",
+      "risk_level": "HIGH",
+      "predicted_alert": true,
+      "high_only": true,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 3
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Yahoo Finance — TSM 触发异动预警：涨跌幅超近20日日波动2倍 + 成交量异常放大",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/TSM",
+          "published_at": "2022-07-02T04:00:00+08:00",
+          "excerpt": "TSM 当日下跌 -5.81%；超过近 20 日日波动（2.17%）的 2.68 倍；成交量达近 20 日均量 2.05 倍。",
+          "valid": false
+        }
+      ],
+      "engine_ms": 13.8062,
+      "ground_truth_alert": true,
+      "stratum": 3,
+      "subtype": "acute",
+      "outcome": "TP",
+      "high_only_outcome": "TP"
+    },
+    {
+      "sample_id": "B20",
+      "input": {
+        "trading_day": "2022-08-15",
+        "scope_type": "equity",
+        "target": "LRCX"
+      },
+      "accepted_at": null,
+      "event": null,
+      "alert_id": null,
+      "risk_level": "NONE",
+      "predicted_alert": false,
+      "high_only": false,
+      "baseline": null,
+      "evidence": [],
+      "engine_ms": 15.994,
+      "ground_truth_alert": true,
+      "stratum": 3,
+      "subtype": "persistent",
+      "outcome": "FN",
+      "high_only_outcome": "FN"
+    },
+    {
+      "sample_id": "B21",
+      "input": {
+        "trading_day": "2022-02-14",
+        "scope_type": "equity",
+        "target": "ASML"
+      },
+      "accepted_at": null,
+      "event": null,
+      "alert_id": null,
+      "risk_level": "NONE",
+      "predicted_alert": false,
+      "high_only": false,
+      "baseline": null,
+      "evidence": [],
+      "engine_ms": 14.7204,
+      "ground_truth_alert": false,
+      "stratum": 4,
+      "subtype": "quiet",
+      "outcome": "TN",
+      "high_only_outcome": "TN"
+    },
+    {
+      "sample_id": "B22",
+      "input": {
+        "trading_day": "2022-03-25",
+        "scope_type": "equity",
+        "target": "MSFT"
+      },
+      "accepted_at": null,
+      "event": null,
+      "alert_id": null,
+      "risk_level": "NONE",
+      "predicted_alert": false,
+      "high_only": false,
+      "baseline": null,
+      "evidence": [],
+      "engine_ms": 13.3781,
+      "ground_truth_alert": false,
+      "stratum": 4,
+      "subtype": "quiet",
+      "outcome": "TN",
+      "high_only_outcome": "TN"
+    },
+    {
+      "sample_id": "B23",
+      "input": {
+        "trading_day": "2022-04-18",
+        "scope_type": "equity",
+        "target": "AAPL"
+      },
+      "accepted_at": null,
+      "event": null,
+      "alert_id": null,
+      "risk_level": "NONE",
+      "predicted_alert": false,
+      "high_only": false,
+      "baseline": null,
+      "evidence": [],
+      "engine_ms": 15.7492,
+      "ground_truth_alert": false,
+      "stratum": 4,
+      "subtype": "quiet",
+      "outcome": "TN",
+      "high_only_outcome": "TN"
+    },
+    {
+      "sample_id": "B24",
+      "input": {
+        "trading_day": "2022-08-18",
+        "scope_type": "equity",
+        "target": "META"
+      },
+      "accepted_at": null,
+      "event": null,
+      "alert_id": null,
+      "risk_level": "NONE",
+      "predicted_alert": false,
+      "high_only": false,
+      "baseline": null,
+      "evidence": [],
+      "engine_ms": 9.3503,
+      "ground_truth_alert": false,
+      "stratum": 4,
+      "subtype": "quiet",
+      "outcome": "TN",
+      "high_only_outcome": "TN"
+    },
+    {
+      "sample_id": "B25",
+      "input": {
+        "trading_day": "2022-01-31",
+        "scope_type": "equity",
+        "target": "AVGO"
+      },
+      "accepted_at": null,
+      "event": null,
+      "alert_id": null,
+      "risk_level": "NONE",
+      "predicted_alert": false,
+      "high_only": false,
+      "baseline": null,
+      "evidence": [],
+      "engine_ms": 12.8171,
+      "ground_truth_alert": false,
+      "stratum": 4,
+      "subtype": "rally",
+      "outcome": "TN",
+      "high_only_outcome": "TN"
+    },
+    {
+      "sample_id": "B26",
+      "input": {
+        "trading_day": "2022-04-28",
+        "scope_type": "equity",
+        "target": "META"
+      },
+      "accepted_at": null,
+      "event": {
+        "event_id": "evt_20220428_META_anomaly",
+        "event_type": "price_volume_anomaly",
+        "symbol": "META",
+        "related_symbols": [
+          "META"
+        ],
+        "title": "META 触发异动预警：涨跌幅超近20日日波动2倍 + 成交量异常放大",
+        "summary": "META 当日上涨 +17.59%；超过近 20 日日波动（2.89%）的 6.08 倍；成交量达近 20 日均量 3.53 倍。",
+        "occurred_at": "2022-04-29T04:00:00+08:00",
+        "detected_at": "2022-04-28T16:00:00-04:00",
+        "source_name": "Yahoo Finance",
+        "source_url": "https://finance.yahoo.com/quote/META",
+        "raw_data": {
+          "trading_day": "2022-04-28",
+          "open": 202.9199981689453,
+          "high": 208.52999877929688,
+          "low": 192.8999938964844,
+          "close": 205.73,
+          "prev_close": 174.95,
+          "volume": 100890600.0,
+          "return_1d": 0.175936,
+          "daily_vol20_prev": 0.028948,
+          "sigma_multiple": 6.078,
+          "vol_ratio": 3.528,
+          "ma20": 209.3295,
+          "ma50": 207.8252,
+          "rsi14": 49.62241332642129,
+          "dd252": -0.46169344374322574,
+          "triggers": [
+            "volatility_2sigma",
+            "volume_spike"
+          ]
+        }
+      },
+      "alert_id": "alt_20220428_META_001",
+      "risk_level": "MEDIUM",
+      "predicted_alert": true,
+      "high_only": false,
+      "baseline": {
+        "risk_level": "HIGH",
+        "risk_score": 6
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Yahoo Finance — META 触发异动预警：涨跌幅超近20日日波动2倍 + 成交量异常放大",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/META",
+          "published_at": "2022-04-29T04:00:00+08:00",
+          "excerpt": "META 当日上涨 +17.59%；超过近 20 日日波动（2.89%）的 6.08 倍；成交量达近 20 日均量 3.53 倍。",
+          "valid": false
+        }
+      ],
+      "engine_ms": 10.8876,
+      "ground_truth_alert": false,
+      "stratum": 4,
+      "subtype": "rally",
+      "outcome": "FP",
+      "high_only_outcome": "TN"
+    },
+    {
+      "sample_id": "B27",
+      "input": {
+        "trading_day": "2022-05-26",
+        "scope_type": "equity",
+        "target": "AMAT"
+      },
+      "accepted_at": null,
+      "event": null,
+      "alert_id": null,
+      "risk_level": "NONE",
+      "predicted_alert": false,
+      "high_only": false,
+      "baseline": null,
+      "evidence": [],
+      "engine_ms": 8.8428,
+      "ground_truth_alert": false,
+      "stratum": 4,
+      "subtype": "rally",
+      "outcome": "TN",
+      "high_only_outcome": "TN"
+    },
+    {
+      "sample_id": "B28",
+      "input": {
+        "trading_day": "2022-07-07",
+        "scope_type": "equity",
+        "target": "KLAC"
+      },
+      "accepted_at": null,
+      "event": {
+        "event_id": "evt_20220707_KLAC_anomaly",
+        "event_type": "price_volume_anomaly",
+        "symbol": "KLAC",
+        "related_symbols": [
+          "KLAC"
+        ],
+        "title": "KLAC 触发异动预警：涨跌幅超近20日日波动2倍",
+        "summary": "KLAC 当日上涨 +7.23%；超过近 20 日日波动（3.28%）的 2.20 倍。",
+        "occurred_at": "2022-07-08T04:00:00+08:00",
+        "detected_at": "2022-07-07T16:00:00-04:00",
+        "source_name": "Yahoo Finance",
+        "source_url": "https://finance.yahoo.com/quote/KLAC",
+        "raw_data": {
+          "trading_day": "2022-07-07",
+          "open": 30.13400077819824,
+          "high": 31.5629997253418,
+          "low": 29.92799949645996,
+          "close": 31.417,
+          "prev_close": 29.3,
+          "volume": 18870000.0,
+          "return_1d": 0.072253,
+          "daily_vol20_prev": 0.032815,
+          "sigma_multiple": 2.202,
+          "vol_ratio": 1.221,
+          "ma20": 32.2017,
+          "ma50": 33.2237,
+          "rsi14": 45.71337549711867,
+          "dd252": -0.2940000041147296,
+          "triggers": [
+            "volatility_2sigma"
+          ]
+        }
+      },
+      "alert_id": "alt_20220707_KLAC_001",
+      "risk_level": "MEDIUM",
+      "predicted_alert": true,
+      "high_only": false,
+      "baseline": {
+        "risk_level": "MEDIUM",
+        "risk_score": 3
+      },
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Yahoo Finance — KLAC 触发异动预警：涨跌幅超近20日日波动2倍",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/KLAC",
+          "published_at": "2022-07-08T04:00:00+08:00",
+          "excerpt": "KLAC 当日上涨 +7.23%；超过近 20 日日波动（3.28%）的 2.20 倍。",
+          "valid": false
+        }
+      ],
+      "engine_ms": 9.3243,
+      "ground_truth_alert": false,
+      "stratum": 4,
+      "subtype": "rally",
+      "outcome": "FP",
+      "high_only_outcome": "TN"
+    }
+  ]
+}

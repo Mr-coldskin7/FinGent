@@ -223,6 +223,7 @@ def export_cpi_story(full_path: Path, story_path: Path):
         story_title="CPI 之夜 · CPI 公布及六只相关科技股异动",
         event_date=full.meta.event_date,
         exported_at=full.meta.exported_at,
+        evaluation=full.evaluation,
     )
     export_replay_file(story_path, bundle=story)
 
@@ -237,7 +238,15 @@ def main():
         type=Path,
         help="export the complete cycle (_full.json) and the CPI-themed subset (.json)",
     )
+    parser.add_argument(
+        "--evaluation",
+        type=Path,
+        default=ROOT / "Eval/risk_blind/evaluation_report.json",
+        help="attach the v1 scorecard or a specified EvaluationReport to both replays",
+    )
     args = parser.parse_args()
+    if args.replay_dir and not args.evaluation.is_file():
+        parser.error(f"Missing evaluation report: {args.evaluation}")
     holdings = universe_symbols(load_portfolios())
     if args.verify:
         result = manifest(PACK, holdings)
@@ -274,6 +283,7 @@ def main():
                     filings_8k_file=PACK / "filings_8k.json",
                     dry_run_push=True,
                     export_replay_path=full_path,
+                    evaluation_path=args.evaluation,
                 )
             )
         export_cpi_story(full_path, args.replay_dir / "replay_20220913.json")
