@@ -86,6 +86,7 @@ from Sentinel.portfolios import (
     universe_symbols,
 )
 from Sentinel.recovery import AnalyzerFn, RecoveryReport, recover_interrupted_runs
+from Sentinel.rss_watch import check_all as check_rss_sources
 from Sentinel.schemas import (
     AgentVoteItem,
     ConsultationStep,
@@ -128,6 +129,8 @@ class SentinelCycleReport:
     pushed_count: int
     recovered_runs: int = 0
     resumed_events: int = 0
+    rss_alerts: int = 0
+    failed_rss: list[str] = field(default_factory=list)
     failed_symbols: list[str] = field(default_factory=list)
     failed_sources: list[dict] = field(default_factory=list)
     market_quotes: list[dict] = field(default_factory=list)
@@ -225,7 +228,7 @@ async def default_rule_analyzer(
         risk_level = "HIGH" if event.raw_data.get("high_materiality") else "MEDIUM"
     elif event.event_type == "news_event":
         sev = str(event.raw_data.get("news_severity", "MEDIUM")).upper()
-        risk_level = "HIGH" if sev == "HIGH" else "MEDIUM"
+        risk_level = sev if sev in ("HIGH", "LOW") else "MEDIUM"
     else:
         is_negative = isinstance(ret, (int, float)) and ret < 0
         if is_negative and (
@@ -1075,6 +1078,19 @@ async def _run_cli_cycle(
     )
 
 
+async def _patrol(
+    args: argparse.Namespace, brain_fn: BrainAnalyzer | None, judge_fn: Judge | None
+) -> SentinelCycleReport:
+    """One round: the fixed sources, then the feeds people added."""
+    report = await _run_cli_cycle(args, brain_fn, judge_fn)
+    if args.data_dir is None and (args.enable_all or args.enable_rss):
+        report.rss_alerts, report.failed_rss = await check_rss_sources(
+            analyzer=brain_fn or default_rule_analyzer,
+            dry_run_push=args.dry_run_push,
+        )
+    return report
+
+
 async def _run_watch(
     args: argparse.Namespace,
     brain_fn: BrainAnalyzer | None = None,
@@ -1084,7 +1100,7 @@ async def _run_watch(
     backoff = 10
     while True:
         try:
-            report = await _run_cli_cycle(args, brain_fn, judge_fn)
+            report = await _patrol(args, brain_fn, judge_fn)
             backoff = 10
             print(json.dumps(asdict(report), ensure_ascii=False))
             next_run = datetime.now(timezone.utc) + timedelta(seconds=interval)
@@ -1133,7 +1149,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--enable-all",
         action="store_true",
-        help="开启全部实时数据源（模型筛选和交易演练单独开启）",
+        help="开启全部实时数据源和自定义 RSS（模型筛选和交易演练单独开启）",
     )
     parser.add_argument(
         "--enable-8k", action="store_true", help="开启 SEC 8-K/6-K 公告监察"
@@ -1143,6 +1159,9 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument(
         "--enable-news", action="store_true", help="开启新闻风险关键词监察"
+    )
+    parser.add_argument(
+        "--enable-rss", action="store_true", help="检查用户在页面里添加的 RSS 信息源"
     )
     parser.add_argument(
         "--enable-regulatory",
@@ -1240,7 +1259,7 @@ def main(argv: list[str] | None = None) -> None:
         asyncio.run(_run_watch(args, brain_fn=brain_fn, judge_fn=judge_fn))
         return
 
-    report = asyncio.run(_run_cli_cycle(args, brain_fn, judge_fn))
+    report = asyncio.run(_patrol(args, brain_fn, judge_fn))
     print(json.dumps(asdict(report), ensure_ascii=False, indent=2))
 
 

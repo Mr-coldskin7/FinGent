@@ -1,0 +1,7 @@
+# 官方公开 RSS：应用里「添加信息源」的推荐项，也是官网「风险指挥中心」展示的来源。
+feeds:
+  - { name_zh: 美联储公告, name_en: Federal Reserve, url: "https://www.federalreserve.gov/feeds/press_all.xml" }
+  - { name_zh: 美国证监会公告, name_en: US SEC, url: "https://www.sec.gov/news/pressreleases.rss" }
+  - { name_zh: 香港金管局公告, name_en: HKMA, url: "https://www.hkma.gov.hk/chi/other-information/rss/rss_press-release.xml" }
+  - { name_zh: 香港证监会公告, name_en: Hong Kong SFC, url: "https://www.sfc.hk/en/RSS-Feeds/Press-releases" }
+  - { name_zh: 欧洲央行公告, name_en: ECB, url: "https://www.ecb.europa.eu/rss/press.html" }
