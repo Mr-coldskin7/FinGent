@@ -20,7 +20,7 @@ from Sentinel.store import SentinelStore
 
 AnalyzerFn = Callable[
     [Event, list[Portfolio], list[RelationEdge]],
-    Awaitable[RiskAlert],
+    Awaitable[RiskAlert | None],
 ]
 
 
@@ -62,14 +62,23 @@ async def recover_interrupted_runs(
                 processed_set.add(ev_id)
                 continue
             try:
-                alert = await analyzer(ev, portfolios, relations)
+                alert = store.alert_for_event(ev_id) or await analyzer(
+                    ev, portfolios, relations
+                )
+                if alert is None:
+                    processed_ids.append(ev_id)
+                    processed_set.add(ev_id)
+                    store.update_run_checkpoint(
+                        run_id, stage="recovering", processed_event_ids=processed_ids
+                    )
+                    continue
                 if store.save_alert(alert):
                     report.new_alerts += 1
                 persisted = store.get_alert(alert.alert_id) or alert
                 logs = await notify_alert(
                     persisted,
                     store,
-                    dry_run=dry_run_push,
+                    dry_run=dry_run_push or ev.raw_data.get("is_simulated") is True,
                     sender=sender,
                 )
                 report.retried_pushes += sum(
@@ -100,10 +109,15 @@ async def recover_interrupted_runs(
 
     # 补充扫描：任何已入库但尚未成功推送（如之前网络闪断导致 failed）的 HIGH / MEDIUM 预警
     for alert in store.list_unpushed_alerts():
+        source_event = store.get_event(alert.event_id)
+        simulated = (
+            source_event is not None
+            and source_event.raw_data.get("is_simulated") is True
+        )
         logs = await notify_alert(
             alert,
             store,
-            dry_run=dry_run_push,
+            dry_run=dry_run_push or simulated,
             sender=sender,
         )
         report.retried_pushes += sum(

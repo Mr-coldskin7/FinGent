@@ -5,6 +5,7 @@ Risk Management and Position Sizing Tools
 """
 
 import asyncio
+from datetime import date, timedelta
 import json
 import sys
 import os
@@ -24,6 +25,7 @@ if project_root not in sys.path:
 from Data.hk_symbols import HSI, resolve_hk
 from Data.service import InfoService
 from Data.models import DataType
+from RAG.point_in_time import active_guard, effective_as_of
 
 # 全局 service 实例（复用缓存）
 _risk_service = InfoService(cache_ttl=300)
@@ -179,10 +181,28 @@ def _calculate_beta(stock_returns: pd.Series, benchmark_returns: pd.Series) -> f
 
 async def _fetch_price_data(symbol: str, lookback_days: int = 252) -> pd.DataFrame:
     """获取价格数据并转为 DataFrame"""
-    result = await _risk_service.fetch(symbol, [DataType.PRICE_DATA])
+    resolved_as_of = effective_as_of(None)
+    if resolved_as_of:
+        end_date = date.fromisoformat(resolved_as_of)
+        start_date = end_date - timedelta(days=max(lookback_days * 2, 60))
+        result = await _risk_service.fetch(
+            symbol,
+            [DataType.PRICE_DATA],
+            start_date=start_date.isoformat(),
+            end_date=resolved_as_of,
+        )
+    else:
+        result = await _risk_service.fetch(symbol, [DataType.PRICE_DATA])
     if not result.price_data:
         raise ValueError(f"无法获取 {result.symbol} 的价格数据")
-    df = _price_data_to_df(result.price_data)
+    price_rows = result.price_data
+    if resolved_as_of and active_guard() is None:
+        price_rows = [p for p in price_rows if str(p.date)[:10] <= resolved_as_of]
+        if not price_rows:
+            raise ValueError(
+                f"无法获取 {result.symbol} 截至 {resolved_as_of} 的价格数据"
+            )
+    df = _price_data_to_df(price_rows)
     if len(df) > lookback_days:
         df = df.tail(lookback_days).reset_index(drop=True)
     if len(df) < 30:

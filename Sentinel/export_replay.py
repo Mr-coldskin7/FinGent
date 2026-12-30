@@ -30,8 +30,10 @@ _SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("疑似 API Key (sk-...)", re.compile(r"\bsk-[A-Za-z0-9_-]{16,}\b")),
     ("疑似 Bearer Token", re.compile(r"\bBearer\s+[A-Za-z0-9._-]{16,}\b")),
     (
-        "疑似飞书 Webhook 地址",
-        re.compile(r"open\.feishu\.cn/open-apis/bot/v2/hook/[A-Za-z0-9_-]+"),
+        "疑似飞书/Lark Webhook 地址",
+        re.compile(
+            r"open\.(?:feishu\.cn|larksuite\.com)/open-apis/bot/v2/hook/[A-Za-z0-9_-]+"
+        ),
     ),
     (
         "疑似企业微信 Webhook 地址",
@@ -62,7 +64,7 @@ def _display_clock(iso_ts: str) -> str:
     if "T" in iso_ts:
         time_part = iso_ts.split("T", 1)[1]
         return time_part[:8]
-    return "20:30:00"
+    return "仅日期"
 
 
 def _step_act(step_type: str) -> int:
@@ -82,13 +84,19 @@ def build_timeline(
     raw_entries: list[tuple[str, int, dict[str, Any]]] = []
 
     for ev in events:
+        # Day-only releases enter the timeline on discovery, without inventing a publication time.
+        stamp = (
+            ev.detected_at
+            if ev.raw_data.get("time_precision") == "day"
+            else ev.occurred_at
+        )
         raw_entries.append(
             (
-                ev.occurred_at,
+                stamp,
                 10,
                 {
                     "act": 1,
-                    "timestamp": ev.occurred_at,
+                    "timestamp": stamp,
                     "kind": "event",
                     "ref_id": ev.event_id,
                     "alert_id": None,
@@ -227,7 +235,13 @@ def build_timeline(
         )
 
     # 先按时间戳排，再按业务阶段优先级排，保证确定性顺序
-    raw_entries.sort(key=lambda item: (item[0], item[1], item[2]["ref_id"]))
+    def sort_key(item: tuple[str, int, dict[str, Any]]) -> tuple[float, int, str]:
+        dt = datetime.fromisoformat(item[0])
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=SHANGHAI)
+        return dt.timestamp(), item[1], item[2]["ref_id"]
+
+    raw_entries.sort(key=sort_key)
 
     timeline: list[TimelineEntry] = []
     for idx, (_ts, _pri, data) in enumerate(raw_entries, start=1):

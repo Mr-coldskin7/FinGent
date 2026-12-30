@@ -107,9 +107,9 @@ def match_risk_keywords(text: str) -> tuple[list[str], str]:
     return [], "NONE"
 
 
-def _parse_pubdate(raw_date: str | None, fallback_day: date) -> tuple[date, str]:
+def _parse_pubdate(raw_date: str | None) -> tuple[date, str]:
     if not raw_date:
-        return fallback_day, f"{fallback_day.isoformat()}T20:30:00+08:00"
+        raise ValueError("missing publication date")
     raw = raw_date.strip()
     try:
         dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
@@ -125,8 +125,8 @@ def _parse_pubdate(raw_date: str | None, fallback_day: date) -> tuple[date, str]
             dt = dt.replace(tzinfo=SHANGHAI)
         bj = dt.astimezone(SHANGHAI)
         return bj.date(), bj.isoformat(timespec="seconds")
-    except Exception:
-        return fallback_day, f"{fallback_day.isoformat()}T20:30:00+08:00"
+    except (ValueError, TypeError, OverflowError) as exc:
+        raise ValueError("invalid publication date") from exc
 
 
 def parse_rss_xml(
@@ -135,6 +135,8 @@ def parse_rss_xml(
     *,
     target_day: date | None = None,
     lookback_days: int = 3,
+    strict: bool = False,
+    invalid: list[str] | None = None,
 ) -> list[NewsItem]:
     """解析 Yahoo Finance RSS XML 并按窗口做无前视时间过滤。"""
     end_day = target_day or datetime.now(SHANGHAI).date()
@@ -144,7 +146,11 @@ def parse_rss_xml(
     try:
         root = ET.fromstring(xml_text)
     except ET.ParseError:
+        if strict:
+            raise
         return []
+    if strict and root.tag not in ("rss", "channel") and not root.findall(".//item"):
+        raise ValueError("unexpected RSS document")
 
     items: list[NewsItem] = []
     for node in root.findall(".//item"):
@@ -152,9 +158,17 @@ def parse_rss_xml(
         link = (node.findtext("link") or "").strip()
         desc = (node.findtext("description") or "").strip()
         pub_raw = node.findtext("pubDate")
-        if not title:
-            continue
-        pub_day, pub_iso = _parse_pubdate(pub_raw, end_day)
+        try:
+            if not title or (strict and len((pub_raw or "").strip()) <= 10):
+                raise ValueError("incomplete RSS item")
+            pub_day, pub_iso = _parse_pubdate(pub_raw)
+        except ValueError:
+            if invalid is not None:
+                invalid.append(sym)
+            if strict or not title:
+                continue
+            # Browsing still shows undated headlines, separate from measured alerts.
+            pub_day, pub_iso = end_day, end_day.isoformat()
         if pub_day > end_day or pub_day < start_day:
             continue
         items.append(
@@ -173,10 +187,11 @@ def news_item_to_event(
     item: NewsItem,
     *,
     detected_at: str | None = None,
+    include_unmatched: bool = False,
 ) -> Event | None:
-    """仅将命中风控关键词的重大新闻转化为标准 Event；无关噪声返回 None。"""
+    """默认筛选风险关键词；模型判断模式下传递原始候选，避免关键词漏报。"""
     hits, severity = match_risk_keywords(f"{item.title} {item.summary}")
-    if severity == "NONE":
+    if severity == "NONE" and not include_unmatched:
         return None
 
     pub_day = item.published_at[:10]
@@ -191,8 +206,12 @@ def news_item_to_event(
         event_type="news_event",
         symbol=item.symbol,
         related_symbols=[item.symbol],
-        title=f"{item.symbol} 重大风险新闻：{item.title}",
-        summary=f"命中风险关键词（{', '.join(hits[:4])}）：{item.summary[:220]}",
+        title=item.title
+        if include_unmatched
+        else f"{item.symbol} 重大风险新闻：{item.title}",
+        summary=item.summary[:1200]
+        if include_unmatched
+        else f"命中风险关键词（{', '.join(hits[:4])}）：{item.summary[:220]}",
         occurred_at=item.published_at,
         detected_at=det_ts,
         source_name=item.source_name,
@@ -202,7 +221,7 @@ def news_item_to_event(
             "matched_keywords": hits,
             "news_severity": severity,
             "headline": item.title,
-            "triggers": [f"news_{severity.lower()}"],
+            "triggers": [f"news_{severity.lower()}"] if hits else [],
         },
     )
 
@@ -232,6 +251,7 @@ def load_news_events_from_file(
     symbols: list[str] | None = None,
     target_day: date | None = None,
     lookback_days: int = 3,
+    include_unmatched: bool = False,
 ) -> list[Event]:
     """从本地离线 JSON 加载历史新闻包并执行风控关键词筛选。"""
     if not path.is_file():
@@ -253,7 +273,7 @@ def load_news_events_from_file(
         if not sym or (wanted is not None and sym not in wanted):
             continue
         pub_raw = str(row.get("published_at") or row.get("date") or "")
-        pub_day, pub_iso = _parse_pubdate(pub_raw, end_day or date.today())
+        pub_day, pub_iso = _parse_pubdate(pub_raw)
         if end_day is not None and pub_day > end_day:
             continue
         if start_day is not None and pub_day < start_day:
@@ -266,8 +286,14 @@ def load_news_events_from_file(
             published_at=pub_iso,
             source_name=str(row.get("source_name") or "News (Offline Pack)"),
         )
-        ev = news_item_to_event(item, detected_at=pub_iso)
+        ev = news_item_to_event(
+            item,
+            detected_at=row.get("detected_at") or pub_iso,
+            include_unmatched=include_unmatched,
+        )
         if ev is not None:
+            if not row.get("detected_at") or len(pub_raw) <= 10:
+                ev.raw_data["latency_eligible"] = False
             events.append(ev)
     return events
 
@@ -278,6 +304,7 @@ async def fetch_news_events(
     target_day: date | None = None,
     lookback_days: int = 3,
     max_per_symbol: int = 2,
+    include_unmatched: bool = False,
     fetcher: RssFetcher = default_yahoo_rss_fetcher,
     detected_at: str | None = None,
 ) -> tuple[list[Event], list[str]]:
@@ -288,24 +315,52 @@ async def fetch_news_events(
 
     async def _one(sym: str) -> None:
         s = sym.strip().upper()
-        async with sem:
-            xml_text = await fetcher(s)
-        if not xml_text:
+        try:
+            async with sem:
+                xml_text = await fetcher(s)
+            if not xml_text:
+                raise ValueError("Empty response")
+            observed = (
+                datetime.fromisoformat(detected_at)
+                if detected_at
+                else datetime.now(SHANGHAI)
+            )
+            if observed.tzinfo is None:
+                observed = observed.replace(tzinfo=SHANGHAI)
+            invalid: list[str] = []
+            items = parse_rss_xml(
+                s,
+                xml_text,
+                target_day=target_day,
+                lookback_days=lookback_days,
+                strict=True,
+                invalid=invalid,
+            )
+            if invalid:
+                failed.append(s)
+        except Exception:
             failed.append(s)
             return
         sym_events: list[Event] = []
-        for item in parse_rss_xml(
-            s, xml_text, target_day=target_day, lookback_days=lookback_days
-        ):
-            ev = news_item_to_event(item, detected_at=detected_at)
+        for item in items:
+            if datetime.fromisoformat(item.published_at) > observed:
+                continue
+            ev = news_item_to_event(
+                item,
+                detected_at=observed.isoformat(timespec="seconds"),
+                include_unmatched=include_unmatched,
+            )
             if ev is not None:
                 sym_events.append(ev)
         # 按时间倒序 + 风险等级（HIGH 优先）保留前 max_per_symbol 条，防同股转载刷屏
         sym_events.sort(key=lambda e: e.occurred_at, reverse=True)
-        sym_events.sort(
-            key=lambda e: 0 if e.raw_data.get("news_severity") == "HIGH" else 1
+        if not include_unmatched:
+            sym_events.sort(
+                key=lambda e: 0 if e.raw_data.get("news_severity") == "HIGH" else 1
+            )
+        events.extend(
+            sym_events if include_unmatched else sym_events[: max(1, max_per_symbol)]
         )
-        events.extend(sym_events[: max(1, max_per_symbol)])
 
     await asyncio.gather(*(_one(s) for s in symbols))
     return events, failed

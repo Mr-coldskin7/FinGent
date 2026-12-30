@@ -4,7 +4,7 @@
   {
    "rule_code": "structuring",
    "rule_label": "拆分转账",
-   "description": "24 小时滚动窗口内同一账户连续 ≥3 笔转出，单笔位于 $5,000–$10,000（不含上限）且累计 ≥$10,000，疑似规避大额申报门槛。",
+   "description": "24 小时滚动窗口内同一账户连续 ≥3 笔向外部对手方转出，单笔位于 $5,000–$10,000（不含上限）且累计 ≥$10,000（约 HK$78,000 行内交易监测规则阈值，对照香港《打击洗钱条例》第 615 章 HK$120,000 非经常交易 CDD 基准；香港 JFIU 可疑交易报告 STR 按可疑性质判定、不设固定金额下限）。",
    "thresholds": {
     "threshold_usd": 10000.0,
     "min_single_usd": 5000.0,
@@ -15,7 +15,7 @@
   {
    "rule_code": "rapid_pass_through",
    "rule_label": "快进快出",
-   "description": "账户收到 ≥$20,000 转入后，120 分钟内向外部对手方转出 ≥85% 资金，呈现典型过桥/快进快出特征。",
+   "description": "账户收到 ≥$20,000 外部转入后，120 分钟内按 FIFO 配对向外部对手方过桥转出 ≥85% 资金（单笔入账过桥占比封顶 100%），呈现典型快进快出特征。",
    "thresholds": {
     "min_inflow_usd": 20000.0,
     "window_minutes": 120,
@@ -25,7 +25,7 @@
   {
    "rule_code": "late_night_large",
    "rule_label": "深夜大额",
-   "description": "香港时间（+08:00）00:00–05:00 发生 ≥$50,000 转出，且达到该账户日间转出均值的 3.0 倍以上。",
+   "description": "香港时间（+08:00）00:00–05:00 向外部对手方单笔转出 ≥$50,000，且单笔达到该笔发生前账户历史日间转出均值的 3.0 倍以上。",
    "thresholds": {
     "start_hour": 0,
     "end_hour": 5,
@@ -41,6 +41,7 @@
    "account_name": "模拟账户·中环私人财富样本 C",
    "counterparty": "SIM-CP-BROKER-HK01（模拟本地券商托管户）",
    "direction": "out",
+   "amount": 14000.0,
    "amount_usd": 14000.0,
    "currency": "USD",
    "timestamp": "2026-04-11T10:15:00+08:00",
@@ -54,11 +55,12 @@
    "account_name": "模拟账户·港岛跨境贸易样本 A",
    "counterparty": "SIM-CP-SUPPLIER-HK01（模拟本地物流商）",
    "direction": "out",
+   "amount": 3200.0,
    "amount_usd": 3200.0,
    "currency": "USD",
    "timestamp": "2026-04-12T10:30:00+08:00",
-   "channel": "FPS",
-   "memo": "模拟日常仓储物流结算",
+   "channel": "CHATS",
+   "memo": "模拟日常仓储物流美元 CHATS 结算",
    "is_simulated": true
   },
   {
@@ -67,11 +69,12 @@
    "account_name": "模拟账户·中环私人财富样本 C",
    "counterparty": "SIM-CP-INSURE-HK02（模拟保险财富管理户）",
    "direction": "out",
+   "amount": 16000.0,
    "amount_usd": 16000.0,
    "currency": "USD",
    "timestamp": "2026-04-12T15:10:00+08:00",
-   "channel": "FPS",
-   "memo": "模拟常规保单缴费",
+   "channel": "CHATS",
+   "memo": "模拟常规美元保单 CHATS 缴费",
    "is_simulated": true
   },
   {
@@ -80,6 +83,7 @@
    "account_name": "模拟账户·九龙离岸结算样本 B",
    "counterparty": "SIM-CP-OFFICE-HK03（模拟写字楼物业）",
    "direction": "out",
+   "amount": 12000.0,
    "amount_usd": 12000.0,
    "currency": "USD",
    "timestamp": "2026-04-13T11:00:00+08:00",
@@ -93,6 +97,7 @@
    "account_name": "模拟账户·中环私人财富样本 C",
    "counterparty": "SIM-CP-FUND-HK03（模拟美元货币基金户）",
    "direction": "out",
+   "amount": 15000.0,
    "amount_usd": 15000.0,
    "currency": "USD",
    "timestamp": "2026-04-13T11:35:00+08:00",
@@ -106,6 +111,7 @@
    "account_name": "模拟账户·港岛跨境贸易样本 A",
    "counterparty": "SIM-CP-CLIENT-HK02（模拟批发采购方）",
    "direction": "in",
+   "amount": 16500.0,
    "amount_usd": 16500.0,
    "currency": "USD",
    "timestamp": "2026-04-13T14:20:00+08:00",
@@ -119,11 +125,12 @@
    "account_name": "模拟账户·尖沙咀常规运营样本 D",
    "counterparty": "SIM-CP-CUST-HK09（模拟零售收单结算）",
    "direction": "in",
+   "amount": 195000.0,
    "amount_usd": 25000.0,
-   "currency": "USD",
+   "currency": "HKD",
    "timestamp": "2026-04-14T09:30:00+08:00",
    "channel": "FPS",
-   "memo": "模拟门店营业回款",
+   "memo": "模拟门店港币转数快营业回款（HK$195,000）",
    "is_simulated": true
   },
   {
@@ -132,6 +139,7 @@
    "account_name": "模拟账户·尖沙咀常规运营样本 D",
    "counterparty": "SIM-CP-PAYROLL-HK10（模拟薪资代发专户）",
    "direction": "out",
+   "amount": 18000.0,
    "amount_usd": 18000.0,
    "currency": "USD",
    "timestamp": "2026-04-14T15:45:00+08:00",
@@ -145,6 +153,7 @@
    "account_name": "模拟账户·中环私人财富样本 C",
    "counterparty": "SIM-CP-HIGHRISK-OTC（模拟境外高风险场外通道）",
    "direction": "out",
+   "amount": 88000.0,
    "amount_usd": 88000.0,
    "currency": "USD",
    "timestamp": "2026-04-15T02:18:00+08:00",
@@ -158,10 +167,11 @@
    "account_name": "模拟账户·港岛跨境贸易样本 A",
    "counterparty": "SIM-CP-SPLIT-01（模拟境外个人账户甲）",
    "direction": "out",
+   "amount": 9200.0,
    "amount_usd": 9200.0,
    "currency": "USD",
    "timestamp": "2026-04-15T09:15:00+08:00",
-   "channel": "FPS",
+   "channel": "SWIFT",
    "memo": "模拟咨询服务拆分款-1",
    "is_simulated": true
   },
@@ -171,6 +181,7 @@
    "account_name": "模拟账户·九龙离岸结算样本 B",
    "counterparty": "SIM-CP-OFFSHORE-IN01（模拟离岸空壳汇入方）",
    "direction": "in",
+   "amount": 120000.0,
    "amount_usd": 120000.0,
    "currency": "USD",
    "timestamp": "2026-04-15T10:05:00+08:00",
@@ -184,11 +195,12 @@
    "account_name": "模拟账户·尖沙咀常规运营样本 D",
    "counterparty": "SIM-CP-VENDOR-HK11（模拟常规供应商甲）",
    "direction": "out",
+   "amount": 48360.0,
    "amount_usd": 6200.0,
-   "currency": "USD",
+   "currency": "HKD",
    "timestamp": "2026-04-15T10:20:00+08:00",
    "channel": "FPS",
-   "memo": "模拟常规采购结算-1（仅 2 笔不构成拆分）",
+   "memo": "模拟常规港币转数快采购结算-1（仅 2 笔不构成拆分）",
    "is_simulated": true
   },
   {
@@ -197,6 +209,7 @@
    "account_name": "模拟账户·九龙离岸结算样本 B",
    "counterparty": "SIM-CP-EXT-OUT01（模拟境外第三方结算行甲）",
    "direction": "out",
+   "amount": 62000.0,
    "amount_usd": 62000.0,
    "currency": "USD",
    "timestamp": "2026-04-15T10:42:00+08:00",
@@ -210,6 +223,7 @@
    "account_name": "模拟账户·九龙离岸结算样本 B",
    "counterparty": "SIM-CP-EXT-OUT02（模拟境外第三方结算行乙）",
    "direction": "out",
+   "amount": 50000.0,
    "amount_usd": 50000.0,
    "currency": "USD",
    "timestamp": "2026-04-15T11:18:00+08:00",
@@ -223,6 +237,7 @@
    "account_name": "模拟账户·港岛跨境贸易样本 A",
    "counterparty": "SIM-CP-SPLIT-02（模拟境外个人账户乙）",
    "direction": "out",
+   "amount": 9500.0,
    "amount_usd": 9500.0,
    "currency": "USD",
    "timestamp": "2026-04-15T11:40:00+08:00",
@@ -236,11 +251,12 @@
    "account_name": "模拟账户·尖沙咀常规运营样本 D",
    "counterparty": "SIM-CP-VENDOR-HK12（模拟常规供应商乙）",
    "direction": "out",
+   "amount": 51475.0,
    "amount_usd": 7100.0,
-   "currency": "USD",
+   "currency": "CNH",
    "timestamp": "2026-04-15T13:50:00+08:00",
    "channel": "FPS",
-   "memo": "模拟常规采购结算-2",
+   "memo": "模拟常规离岸人民币转数快采购结算-2",
    "is_simulated": true
   },
   {
@@ -249,10 +265,11 @@
    "account_name": "模拟账户·港岛跨境贸易样本 A",
    "counterparty": "SIM-CP-SPLIT-03（模拟离岸贸易商丙）",
    "direction": "out",
+   "amount": 8800.0,
    "amount_usd": 8800.0,
    "currency": "USD",
    "timestamp": "2026-04-15T14:05:00+08:00",
-   "channel": "FPS",
+   "channel": "SWIFT",
    "memo": "模拟咨询服务拆分款-3",
    "is_simulated": true
   },
@@ -262,6 +279,7 @@
    "account_name": "模拟账户·尖沙咀常规运营样本 D",
    "counterparty": "SIM-CP-TREASURY-HK13（模拟企业定存专户）",
    "direction": "out",
+   "amount": 55000.0,
    "amount_usd": 55000.0,
    "currency": "USD",
    "timestamp": "2026-04-15T14:10:00+08:00",
@@ -275,6 +293,7 @@
    "account_name": "模拟账户·港岛跨境贸易样本 A",
    "counterparty": "SIM-CP-SPLIT-04（模拟离岸贸易商丁）",
    "direction": "out",
+   "amount": 9100.0,
    "amount_usd": 9100.0,
    "currency": "USD",
    "timestamp": "2026-04-15T16:30:00+08:00",
@@ -292,7 +311,7 @@
    "account_id": "SIM-HK-8801",
    "account_name": "模拟账户·港岛跨境贸易样本 A",
    "title": "【拆分转账预警】SIM-HK-8801 在 7.2 小时内连续 4 笔贴槛转出",
-   "summary": "模拟账户·港岛跨境贸易样本 A（SIM-HK-8801）在 7.2 小时内发起 4 笔转出，单笔均位于 $5,000–$10,000 区间，累计 $36,600.00，疑似规避 $10,000 报告门槛（模拟数据，需人工合规复核）。",
+   "summary": "模拟账户·港岛跨境贸易样本 A（SIM-HK-8801）在 7.2 小时内向外部对手方发起 4 笔转出，单笔均位于 $5,000–$10,000 区间，累计 $36,600.00，疑似拆分规避行内交易监测规则阈值 $10,000（约 HK$78,000；香港第 615 章非经常交易 CDD 基准为 HK$120,000，JFIU STR 按可疑性质判定无固定金额下限，需人工合规复核）。",
    "total_amount_usd": 36600.0,
    "detected_at": "2026-04-15T17:00:00+08:00",
    "occurred_at": "2026-04-15T16:30:00+08:00",
@@ -309,10 +328,11 @@
      "account_name": "模拟账户·港岛跨境贸易样本 A",
      "counterparty": "SIM-CP-SPLIT-01（模拟境外个人账户甲）",
      "direction": "out",
+     "amount": 9200.0,
      "amount_usd": 9200.0,
      "currency": "USD",
      "timestamp": "2026-04-15T09:15:00+08:00",
-     "channel": "FPS",
+     "channel": "SWIFT",
      "memo": "模拟咨询服务拆分款-1",
      "is_simulated": true
     },
@@ -322,6 +342,7 @@
      "account_name": "模拟账户·港岛跨境贸易样本 A",
      "counterparty": "SIM-CP-SPLIT-02（模拟境外个人账户乙）",
      "direction": "out",
+     "amount": 9500.0,
      "amount_usd": 9500.0,
      "currency": "USD",
      "timestamp": "2026-04-15T11:40:00+08:00",
@@ -335,10 +356,11 @@
      "account_name": "模拟账户·港岛跨境贸易样本 A",
      "counterparty": "SIM-CP-SPLIT-03（模拟离岸贸易商丙）",
      "direction": "out",
+     "amount": 8800.0,
      "amount_usd": 8800.0,
      "currency": "USD",
      "timestamp": "2026-04-15T14:05:00+08:00",
-     "channel": "FPS",
+     "channel": "SWIFT",
      "memo": "模拟咨询服务拆分款-3",
      "is_simulated": true
     },
@@ -348,6 +370,7 @@
      "account_name": "模拟账户·港岛跨境贸易样本 A",
      "counterparty": "SIM-CP-SPLIT-04（模拟离岸贸易商丁）",
      "direction": "out",
+     "amount": 9100.0,
      "amount_usd": 9100.0,
      "currency": "USD",
      "timestamp": "2026-04-15T16:30:00+08:00",
@@ -367,20 +390,20 @@
     {
      "id": "aml_20260415_SIM-HK-8801_structuring_hc_2",
      "reason_type": "missing_data",
-     "text": "查验 24 小时内多笔贴近门槛转出的贸易合同、发票或真实用途证明",
+     "text": "查验 24 小时内多笔贴近行内监测阈值（$10,000 / 约 HK$78,000，参照香港第 615 章 HK$120,000 CDD 基准）转出的贸易合同、发票或真实用途证明",
      "checked": false
     },
     {
      "id": "aml_20260415_SIM-HK-8801_structuring_hc_3",
      "reason_type": "high_risk",
-     "text": "评估是否触发香港联合财富情报组（JFIU）可疑交易报告（STR）上报要求",
+     "text": "依据香港《打击洗钱及恐怖分子资金筹集条例》（第 615 章）按可疑性质（无固定金额下限）评估是否向联合财富情报组（JFIU）提交可疑交易报告（STR）",
      "checked": false
     }
    ],
    "action_recommendations": [
-    "将关联账户近 30 日拆分转出流水纳入增强尽职调查（EDD），排查化整为零模式",
-    "要求客户经理补充收款对手方贸易单据与实际受益人信息，严禁未经人工复核自动冻结账户",
-    "如核查无法解释拆分合理性，由合规复核员签批并按流程升级提交 STR 研判"
+    "将关联账户近 30 日贴近行内监测阈值（$10,000 / 约 HK$78,000）的拆分转出流水纳入增强尽职审查（EDD），排查化整为零模式",
+    "要求客户经理补充收款对手方贸易单据与实益拥有人信息，严禁未经人工复核自动冻结账户",
+    "如核查无法解释拆分合理性，由洗钱报告主任（MLRO）/合规复核员依香港第 615 章可疑性质原则签批并评估向 JFIU 提交 STR"
    ],
    "is_simulated": true,
    "review_status": "pending",
@@ -394,7 +417,7 @@
    "account_id": "SIM-HK-8802",
    "account_name": "模拟账户·九龙离岸结算样本 B",
    "title": "【快进快出预警】SIM-HK-8802 大额入账后 73 分钟内转出 93.3%",
-   "summary": "模拟账户·九龙离岸结算样本 B（SIM-HK-8802）收到 $120,000.00 转入后，仅 73 分钟内经 2 笔向外部对手方累计转出 $112,000.00（占比 93.3%），符合快进快出异常特征（模拟数据，需人工合规复核）。",
+   "summary": "模拟账户·九龙离岸结算样本 B（SIM-HK-8802）收到 $120,000.00 转入后，仅 73 分钟内经 2 笔向外部对手方累计转出 $112,000.00（占该笔入账 93.3%），符合快进快出异常特征（模拟数据，需人工合规复核）。",
    "total_amount_usd": 112000.0,
    "detected_at": "2026-04-15T17:00:00+08:00",
    "occurred_at": "2026-04-15T11:18:00+08:00",
@@ -410,6 +433,7 @@
      "account_name": "模拟账户·九龙离岸结算样本 B",
      "counterparty": "SIM-CP-OFFSHORE-IN01（模拟离岸空壳汇入方）",
      "direction": "in",
+     "amount": 120000.0,
      "amount_usd": 120000.0,
      "currency": "USD",
      "timestamp": "2026-04-15T10:05:00+08:00",
@@ -423,6 +447,7 @@
      "account_name": "模拟账户·九龙离岸结算样本 B",
      "counterparty": "SIM-CP-EXT-OUT01（模拟境外第三方结算行甲）",
      "direction": "out",
+     "amount": 62000.0,
      "amount_usd": 62000.0,
      "currency": "USD",
      "timestamp": "2026-04-15T10:42:00+08:00",
@@ -436,6 +461,7 @@
      "account_name": "模拟账户·九龙离岸结算样本 B",
      "counterparty": "SIM-CP-EXT-OUT02（模拟境外第三方结算行乙）",
      "direction": "out",
+     "amount": 50000.0,
      "amount_usd": 50000.0,
      "currency": "USD",
      "timestamp": "2026-04-15T11:18:00+08:00",
@@ -455,7 +481,7 @@
     {
      "id": "aml_20260415_SIM-HK-8802_rapid_pass_through_hc_2",
      "reason_type": "missing_data",
-     "text": "核查 120 分钟内高比例转出至外部收款方的真实商业背景与单据",
+     "text": "核查 120 分钟内高比例过桥转出至外部收款方的真实商业背景与单据",
      "checked": false
     },
     {
@@ -468,7 +494,7 @@
    "action_recommendations": [
     "追踪上游入账方与下游外转对手方资金链路，排查空壳公司或地下汇兑过桥特征",
     "调取该账户近 90 日留存余额与资金周转率，与同业正常企业结算基线比对",
-    "经合规官人工复核确认异常后，采取分级限额观察或升级合规上报措施"
+    "经合规官人工复核确认异常后，采取分级限额观察或按香港第 615 章流程升级提交 JFIU STR 研判"
    ],
    "is_simulated": true,
    "review_status": "pending",
@@ -482,7 +508,7 @@
    "account_id": "SIM-HK-8803",
    "account_name": "模拟账户·中环私人财富样本 C",
    "title": "【深夜大额预警】SIM-HK-8803 于 02:18（+08:00）异常大额转出 $88,000",
-   "summary": "模拟账户·中环私人财富样本 C（SIM-HK-8803）在非营业时段（02:18 +08:00）发生 1 笔大额转出合计 $88,000.00，为日间转出均值 $15,000.00 的 5.9 倍（模拟数据，需人工合规复核）。",
+   "summary": "模拟账户·中环私人财富样本 C（SIM-HK-8803）在非营业时段（02:18 +08:00）向外部对手方发生 1 笔大额转出合计 $88,000.00，单笔金额为该笔发生前历史日间转出均值 $15,000.00 的 5.9 倍（模拟数据，需人工合规复核）。",
    "total_amount_usd": 88000.0,
    "detected_at": "2026-04-15T17:00:00+08:00",
    "occurred_at": "2026-04-15T02:18:00+08:00",
@@ -496,6 +522,7 @@
      "account_name": "模拟账户·中环私人财富样本 C",
      "counterparty": "SIM-CP-HIGHRISK-OTC（模拟境外高风险场外通道）",
      "direction": "out",
+     "amount": 88000.0,
      "amount_usd": 88000.0,
      "currency": "USD",
      "timestamp": "2026-04-15T02:18:00+08:00",
@@ -521,14 +548,14 @@
     {
      "id": "aml_20260415_SIM-HK-8803_late_night_large_hc_3",
      "reason_type": "missing_data",
-     "text": "比对账户历史经营时段与近期业务变更，决定是否升级合规部门研判",
+     "text": "比对账户此前历史经营时段与近期业务变更，决定是否升级合规部门研判",
      "checked": false
     }
    ],
    "action_recommendations": [
     "立即复核登录设备指纹、IP 属地及双因素认证日志，确认是否存在非本人操作风险",
     "对比客户既往日间交易习惯与本次深夜转出对手方属性，补充大额用途核验材料",
-    "完成人工合规复核并留痕后，决定维持正常放行、列入重点监测或升级上报"
+    "完成人工合规复核并留痕后，决定维持正常放行、列入重点监测或升级 MLRO 评估 JFIU STR 上报"
    ],
    "is_simulated": true,
    "review_status": "pending",

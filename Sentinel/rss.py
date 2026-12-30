@@ -210,7 +210,10 @@ def parse_feed(body: bytes, *, url: str = "", content_type: str = "") -> Feed:
             continue
         link = _link(node, url)
         raw_date = _text(node, "pubdate", "published", "updated", "date")
-        published = _parse_pubdate(raw_date, now.date())[1] if raw_date else now_iso
+        try:
+            published = _parse_pubdate(raw_date)[1]
+        except ValueError:  # missing or unreadable
+            published = now_iso
         identity = _text(node, "guid", "id") or link or title
         key = hashlib.sha256(identity.encode()).hexdigest()[:32]
         items.setdefault(

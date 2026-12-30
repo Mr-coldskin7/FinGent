@@ -158,7 +158,7 @@ events:
     forecast: 5.50
     actual: 5.50
     unit: "%"
-    fred_series: FEDFUNDS
+    fred_series: DFEDTARU
     affected_sectors: [Semiconductors, "Cloud & Software", "Internet & AI"]
     related_symbols: [NVDA, MSFT, AAPL, AVGO, META]
     source_name: Federal Reserve FOMC
@@ -203,7 +203,7 @@ events:
     title: 美国 2026 年 12 月非农就业报告
     release_date: "2027-01-08"
     release_time_bj: "2027-01-08T21:30:00+08:00"
-    previous: null
+    previous: -6
     forecast: null
     actual: null
     unit: "千人"
@@ -219,7 +219,7 @@ events:
     title: 美国 2026 年 12 月 CPI 通胀数据
     release_date: "2027-01-13"
     release_time_bj: "2027-01-13T21:30:00+08:00"
-    previous: null
+    previous: 3.7
     forecast: null
     actual: null
     unit: "%"
@@ -235,11 +235,11 @@ events:
     title: 美联储 2027 年 1 月 FOMC 议息会议决议
     release_date: "2027-01-27"
     release_time_bj: "2027-01-28T03:00:00+08:00"
-    previous: null
+    previous: 4.25
     forecast: null
     actual: null
     unit: "%"
-    fred_series: FEDFUNDS
+    fred_series: DFEDTARU
     affected_sectors: [Semiconductors, "Cloud & Software", "Internet & AI"]
     related_symbols: [NVDA, MSFT, AAPL, AVGO, META, TSM]
     source_name: Federal Reserve FOMC
@@ -261,12 +261,12 @@ events:
     source_name: US Bureau of Labor Statistics
     source_url: https://www.bls.gov/schedule/news_release/empsit.htm
 
-  - macro_id: US_CPI_20270210
+  - macro_id: US_CPI_20270211
     macro_node_id: US_CPI
     category: CPI
     title: 美国 2027 年 1 月 CPI 通胀数据
-    release_date: "2027-02-10"
-    release_time_bj: "2027-02-10T21:30:00+08:00"
+    release_date: "2027-02-11"
+    release_time_bj: "2027-02-11T21:30:00+08:00"
     previous: null
     forecast: null
     actual: null

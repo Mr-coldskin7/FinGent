@@ -11,8 +11,10 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import math
 import os
+import sqlite3
 import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -22,20 +24,32 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from Data.providers import macro_sources as sources
+from Data.providers import macro_store
 from Data.providers.ak_isolated import ak_call
 from Data.providers.macro_sources import Feeds, LiveSeries, Point, Source
 from Data.providers.yahoo_us import fetch_daily_bars
-from Sentinel.macro_calendar import DEFAULT_CALENDAR_PATH, load_macro_calendar
+from Sentinel.macro_calendar import (
+    DEFAULT_CALENDAR_PATH,
+    is_sane_fred_value,
+    load_macro_calendar,
+)
 from Sentinel.portfolios import DEFAULT_PORTFOLIOS_PATH, load_portfolios
 from Sentinel.schemas import Portfolio
 
 Region = Literal["US", "HK", "CN"]
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
+logger = logging.getLogger(__name__)
 CACHE_TTL_SECONDS = 300.0
+EMPTY_CACHE_TTL_SECONDS = 15.0
 # The endpoint is public: a forced refresh must not become an outbound request amplifier.
 MIN_REFRESH_SECONDS = 30.0
 AK_TIMEOUT = 12.0
+# How long a stored series is used before its sources are asked again.
+DAILY_TTL_SECONDS = 600.0
+MONTHLY_TTL_SECONDS = 3600.0
+# With stored numbers at hand, nobody waits longer than this for newer ones.
+REFRESH_WAIT_SECONDS = 3.0
 
 FRED_OBSERVATIONS_URL = "https://api.stlouisfed.org/fred/series/observations"
 HKMA_HIBOR_URL = (
@@ -64,7 +78,7 @@ FOMC_RATE_TIMELINE: list[dict[str, Any]] = [
         "action": "hike",
         "bps": 75,
         "rate_after": 1.75,
-        "summary": "应对 8.6% 通胀峰值，1994 年以来首次单次加息 75bp",
+        "summary": "应对 8.6% 通胀阶段高位，1994 年以来首次单次加息 75bp",
     },
     {
         "date": "2022-07-27",
@@ -85,7 +99,7 @@ FOMC_RATE_TIMELINE: list[dict[str, Any]] = [
         "action": "hike",
         "bps": 75,
         "rate_after": 4.00,
-        "summary": "连续第四次加息 75bp，联邦基金利率上限突破 4.00%",
+        "summary": "连续第四次加息 75bp，联邦基金利率目标上限触及 4.00%",
     },
     {
         "date": "2022-12-14",
@@ -357,6 +371,8 @@ _SPEC_BY_ID: dict[str, dict[str, Any]] = {s["id"]: s for s in _INDICATOR_SPECS}
 # ───────────────────────── 缓存管理 ─────────────────────────
 _overview_cache: tuple[float, dict[str, Any]] | None = None
 _loop_locks: dict[int, asyncio.Lock] = {}
+_tried: dict[str, float] = {}  # last attempt by indicator, also failed ones
+_refreshing: set[asyncio.Task[Any]] = set()  # keeps running tasks alive
 
 
 def _get_lock() -> asyncio.Lock:
@@ -372,6 +388,7 @@ def clear_macro_cache() -> None:
     """清空宏观概览内存缓存（便于强制刷新或单测隔离）。"""
     global _overview_cache
     _overview_cache = None
+    _tried.clear()
 
 
 # ───────────────────────── 纯函数解析与变换 ─────────────────────────
@@ -559,7 +576,13 @@ async def fetch_fred_series(
             resp = await client.get(FRED_OBSERVATIONS_URL, params=params)
         if resp.status_code != 200:
             return []
-        return parse_fred_observations(resp.json(), apply_units="lin")
+        pts = parse_fred_observations(resp.json(), apply_units="lin")
+        return [
+            p
+            for p in pts
+            if isinstance(p.get("value"), (int, float))
+            and is_sane_fred_value(series_id.strip().upper(), float(p["value"]))
+        ]
     except Exception:
         return []
 
@@ -625,11 +648,11 @@ def _extract_dataframe_series(
 
 
 async def fetch_cn_cpi_akshare() -> list[Point]:
-    frame = await ak_call("macro_china_cpi_yearly", timeout=AK_TIMEOUT)
+    frame = await ak_call("macro_china_cpi", timeout=AK_TIMEOUT)
     return _extract_dataframe_series(
         frame,
-        date_candidates=("日期", "月份", "发布日期", "date"),
-        value_candidates=("今值", "全国-同比增长", "同比增长", "value"),
+        date_candidates=("月份", "日期", "发布日期", "date"),
+        value_candidates=("全国-同比增长", "今值", "同比增长", "value"),
     )
 
 
@@ -955,20 +978,62 @@ def build_macro_calendar(
 
 
 # ───────────────────────── 指标构建与总览聚合 ─────────────────────────
+def _max_age_days_for_spec(spec: dict[str, Any]) -> int:
+    if "fred_series" in spec:
+        return 10 if spec["fred_series"] == "DFEDTARU" else 80
+    if "yahoo_symbol" in spec or "hkma_key" in spec:
+        return 10
+    return 80 if spec.get("ak_kind") == "cn_cpi" else 45
+
+
+def _is_monthly_indicator(spec: dict[str, Any]) -> bool:
+    if "fred_series" in spec:
+        return spec["fred_series"] != "DFEDTARU"
+    return spec.get("ak_kind") == "cn_cpi"
+
+
+def _is_stale_observation(
+    as_of: str | None, max_age_days: int, *, ref_today: date | None = None
+) -> bool:
+    if not as_of:
+        return False
+    try:
+        obs_date = date.fromisoformat(as_of[:10])
+    except ValueError:
+        return False
+    today_d = ref_today or sources.today()
+    return (today_d - obs_date).days > max_age_days
+
+
 def _build_indicator(
     spec: dict[str, Any],
     live: LiveSeries | None,
     portfolios: list[Portfolio],
+    *,
+    ref_today: date | None = None,
 ) -> dict[str, Any]:
     # Never substitute stored numbers: the page names official sources.
     history = live.points[-30:] if live else []
     value = round(float(history[-1]["value"]), 4) if history else None
-    previous = round(float(history[-2]["value"]), 4) if len(history) >= 2 else None
+    previous: float | None = None
+    if len(history) >= 2:
+        if _is_monthly_indicator(spec):
+            d_curr = str(history[-1]["date"])
+            d_prev = str(history[-2]["date"])
+            if (
+                len(d_curr) >= 7
+                and len(d_prev) >= 7
+                and _month_number(d_curr) - _month_number(d_prev) == 1
+            ):
+                previous = round(float(history[-2]["value"]), 4)
+        else:
+            previous = round(float(history[-2]["value"]), 4)
     change = (
         round(value - previous, 4)
         if value is not None and previous is not None
         else None
     )
+    as_of = str(history[-1]["date"]) if history else None
 
     return {
         "id": spec["id"],
@@ -979,8 +1044,11 @@ def _build_indicator(
         "previous": previous,
         "change": change,
         "unit": spec["unit"],
-        "as_of": str(history[-1]["date"]) if history else None,
+        "as_of": as_of,
         "live": bool(history),
+        "stale": _is_stale_observation(
+            as_of, _max_age_days_for_spec(spec), ref_today=ref_today
+        ),
         "source_name": live.source_name if live else spec["source_name"],
         "source_url": live.source_url if live else spec["source_url"],
         "history": history,
@@ -1141,20 +1209,21 @@ def _cn_sources(feeds: Feeds, kind: str) -> list[Source]:
 
 def _sources_for(feeds: Feeds, spec: dict[str, Any]) -> tuple[list[Source], int]:
     """The sources of an indicator, and how old its latest point may be in days."""
+    age = _max_age_days_for_spec(spec)
     if "fred_series" in spec:
-        daily = spec["fred_series"] == "DFEDTARU"
         # A month is dated on its first day and published up to six weeks after it ends.
-        return _fred_sources(feeds, spec), 10 if daily else 80
+        return _fred_sources(feeds, spec), age
     if "yahoo_symbol" in spec:
-        return _yield_sources(feeds, spec), 10
+        return _yield_sources(feeds, spec), age
     if "hkma_key" in spec:
-        return _hibor_sources(feeds, spec["hkma_key"].rsplit("_", 1)[1]), 10
-    kind = spec["ak_kind"]
-    return _cn_sources(feeds, kind), 80 if kind == "cn_cpi" else 45
+        return _hibor_sources(feeds, spec["hkma_key"].rsplit("_", 1)[1]), age
+    return _cn_sources(feeds, spec["ak_kind"]), age
 
 
-async def _fetch_all_live_series() -> dict[str, LiveSeries]:
-    """Load all indicators at once. One without a working source is left out."""
+async def _fetch_live_series(
+    specs: list[dict[str, Any]],
+) -> dict[str, LiveSeries]:
+    """Load these indicators at once. One without a working source is left out."""
     async with httpx.AsyncClient(
         timeout=sources.TIMEOUT, follow_redirects=True
     ) as client:
@@ -1163,16 +1232,64 @@ async def _fetch_all_live_series() -> dict[str, LiveSeries]:
             found = await asyncio.gather(
                 *(
                     sources.first_available(chain, max_age_days=age)
-                    for chain, age in (_sources_for(feeds, s) for s in _INDICATOR_SPECS)
+                    for chain, age in (_sources_for(feeds, s) for s in specs)
                 )
             )
         finally:
             await feeds.close()
     return {
         spec["id"]: live
-        for spec, live in zip(_INDICATOR_SPECS, found, strict=True)
+        for spec, live in zip(specs, found, strict=True)
         if live is not None
     }
+
+
+def _ttl(spec: dict[str, Any]) -> float:
+    monthly = "bls_series" in spec or "ak_kind" in spec
+    return MONTHLY_TTL_SECONDS if monthly else DAILY_TTL_SECONDS
+
+
+async def _refresh(specs: list[dict[str, Any]]) -> dict[str, LiveSeries]:
+    global _overview_cache
+    found = await _fetch_live_series(specs)
+    try:
+        await asyncio.to_thread(macro_store.save, found)
+    except (sqlite3.Error, OSError) as e:
+        logger.warning("macro series were not stored: %s", e)
+    _overview_cache = None  # it may have been built while this was still running
+    return found
+
+
+async def _current_series(force: bool) -> dict[str, LiveSeries]:
+    """Stored series, after asking the sources of those that are due."""
+    stored = await asyncio.to_thread(macro_store.load)
+    now = time.time()
+    due = [
+        spec
+        for spec in _INDICATOR_SPECS
+        if now - _tried.get(spec["id"], 0.0) >= MIN_REFRESH_SECONDS
+        and (
+            force
+            or spec["id"] not in stored
+            or now - stored[spec["id"]].checked_at >= _ttl(spec)
+        )
+    ]
+    current = {key: entry.series for key, entry in stored.items()}
+    if not due:
+        return current
+    _tried.update((spec["id"], now) for spec in due)
+    task = asyncio.create_task(_refresh(due))
+    _refreshing.add(task)
+    task.add_done_callback(_refreshing.discard)
+    all_stored = all(spec["id"] in stored for spec in due)
+    wait = REFRESH_WAIT_SECONDS if all_stored and not force else None
+    done, _ = await asyncio.wait({task}, timeout=wait)
+    if done:
+        for key, live in task.result().items():
+            old = current.get(key)
+            if old is None or live.points[-1]["date"] >= old.points[-1]["date"]:
+                current[key] = live
+    return current
 
 
 def build_rate_timeline(live: LiveSeries | None) -> list[dict[str, Any]]:
@@ -1204,25 +1321,37 @@ def build_rate_timeline(live: LiveSeries | None) -> list[dict[str, Any]]:
     return steps
 
 
+def _cached_overview(force_refresh: bool) -> dict[str, Any] | None:
+    if _overview_cache is None:
+        return None
+    built_at, overview = _overview_cache
+    max_age = CACHE_TTL_SECONDS
+    if force_refresh:
+        max_age = MIN_REFRESH_SECONDS
+    elif overview["live_count"] == 0:
+        max_age = EMPTY_CACHE_TTL_SECONDS
+    elif overview["live_count"] < overview["total_count"]:
+        # A missing number is worth another try soon.
+        max_age = MIN_REFRESH_SECONDS
+    return overview if time.monotonic() - built_at < max_age else None
+
+
 async def get_macro_overview(force_refresh: bool = False) -> dict[str, Any]:
-    """获取宏观监测完整概览（含 5 分钟内存 TTL 缓存与逐源容错降级）。"""
+    """获取宏观监测完整概览（含 5 分钟内存 TTL 缓存、全空结果快速重试与逐源容错降级）。"""
     global _overview_cache
-    max_age = MIN_REFRESH_SECONDS if force_refresh else CACHE_TTL_SECONDS
-    now_mono = time.monotonic()
-    if _overview_cache is not None and (now_mono - _overview_cache[0]) < max_age:
-        return _overview_cache[1]
+    if (cached := _cached_overview(force_refresh)) is not None:
+        return cached
 
     async with _get_lock():
-        now_mono = time.monotonic()
-        if _overview_cache is not None and (now_mono - _overview_cache[0]) < max_age:
-            return _overview_cache[1]
+        if (cached := _cached_overview(force_refresh)) is not None:
+            return cached
 
         try:
             portfolios = load_portfolios(DEFAULT_PORTFOLIOS_PATH)
         except Exception:
             portfolios = []
 
-        live_map = await _fetch_all_live_series()
+        live_map = await _current_series(force_refresh)
         indicators = [
             _build_indicator(spec, live_map.get(spec["id"]), portfolios)
             for spec in _INDICATOR_SPECS

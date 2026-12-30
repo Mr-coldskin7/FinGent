@@ -4,10 +4,11 @@
 """
 
 import asyncio
+from dataclasses import replace as dc_replace
 import json
 import sys
 import os
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 # 添加项目根目录到 Python 路径（确保能导入 Data、RAG 等模块）
 project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -47,6 +48,14 @@ def _hk_unsupported(symbol: str) -> str:
         ensure_ascii=False,
         indent=2,
     )
+
+
+def _resolve_symbol_offline(symbol: str) -> tuple[str, str]:
+    """在不触发外部实时请求的前提下解析市场类型与标准化代码。"""
+    try:
+        return _stock_service._resolve(symbol)
+    except Exception:
+        return "US", (symbol or "").strip().upper()
 
 
 class StockPriceArgs(BaseModel):
@@ -166,23 +175,28 @@ async def get_stock_basic_info(symbol: str) -> str:
     返回：公司名称、交易所、货币、市场类型
     """
     try:
+        from RAG.point_in_time import active_guard, effective_as_of
+
+        bound_as_of = effective_as_of(None)
+        pit_mode = bool(bound_as_of and active_guard() is None)
         result = await _stock_service.fetch(symbol, [DataType.BASIC_INFO])
 
         if not result.basic_info:
             return f"错误：无法获取 {result.symbol} 的基础信息"
 
-        import json
+        payload: dict[str, str | None] = {
+            "symbol": result.basic_info.symbol,
+            "name": result.basic_info.name,
+            "exchange": result.basic_info.exchange,
+            "currency": result.basic_info.currency,
+            "market_type": result.basic_info.market_type,
+        }
+        if not pit_mode:
+            payload["sector"] = result.basic_info.sector
+            payload["industry"] = result.basic_info.industry
 
         return json.dumps(
-            {
-                "symbol": result.basic_info.symbol,
-                "name": result.basic_info.name,
-                "exchange": result.basic_info.exchange,
-                "currency": result.basic_info.currency,
-                "market_type": result.basic_info.market_type,
-                "sector": result.basic_info.sector,
-                "industry": result.basic_info.industry,
-            },
+            payload,
             ensure_ascii=False,
             indent=2,
         )
@@ -198,11 +212,31 @@ async def get_stock_company_info(symbol: str) -> str:
     主要用于基本面分析
     """
     try:
+        from RAG.point_in_time import active_guard, effective_as_of
+
+        bound_as_of = effective_as_of(None)
+        if bound_as_of and active_guard() is None:
+            market_type, symbol_std = _resolve_symbol_offline(symbol)
+            return json.dumps(
+                {
+                    "status": "blocked_point_in_time",
+                    "symbol": symbol_std,
+                    "market_type": market_type,
+                    "as_of": bound_as_of,
+                    "message": (
+                        f"历史回测/会诊模式已绑定截断日期 {bound_as_of}，"
+                        "当前公司简介与高管快照无历史时点版本，已禁用以防止前视泄漏（Lookahead Leakage）。"
+                        f"请改用 search_filings（检索 {bound_as_of} 及之前披露的 10-K 年报原文）、"
+                        "get_stock_financial_statements 或 get_stock_price。"
+                    ),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+
         result = await _stock_service.fetch(
             symbol, [DataType.BASIC_INFO, DataType.COMPANY_DESCRIPTION]
         )
-
-        import json
 
         data: dict[str, str | None] = {
             "symbol": result.symbol,
@@ -241,9 +275,29 @@ async def get_stock_financial_report_links(symbol: str) -> str:
     适合需要查看完整PDF报告的场景
     """
     try:
-        result = await _stock_service.fetch(symbol, [DataType.FINANCIAL_REPORT])
+        from RAG.point_in_time import active_guard, effective_as_of
 
-        import json
+        bound_as_of = effective_as_of(None)
+        if bound_as_of and active_guard() is None:
+            market_type, symbol_std = _resolve_symbol_offline(symbol)
+            return json.dumps(
+                {
+                    "status": "blocked_point_in_time",
+                    "symbol": symbol_std,
+                    "market_type": market_type,
+                    "as_of": bound_as_of,
+                    "message": (
+                        f"历史回测/会诊模式已绑定截断日期 {bound_as_of}，"
+                        "最新财报下载链接未按历史披露日期过滤，已禁用以防止前视泄漏（Lookahead Leakage）。"
+                        f"请改用 search_filings（检索 {bound_as_of} 及之前披露的 10-K 年报原文）"
+                        "或 get_stock_financial_statements（按披露日过滤的历史财务报表）。"
+                    ),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+
+        result = await _stock_service.fetch(symbol, [DataType.FINANCIAL_REPORT])
 
         if result.market_type == "HK":
             return _hk_unsupported(result.symbol)
@@ -303,6 +357,44 @@ async def get_stock_financial_statements(symbol: str) -> str:
     返回具体财务数字，用于分析和计算财务指标
     """
     try:
+        from RAG.point_in_time import active_guard, effective_as_of
+
+        bound_as_of = effective_as_of(None)
+        if bound_as_of and active_guard() is None:
+            market_type, symbol_std = _stock_service._resolve(symbol)
+            if market_type != "US":
+                return json.dumps(
+                    {
+                        "status": "blocked_point_in_time",
+                        "symbol": symbol_std,
+                        "market_type": market_type,
+                        "as_of": bound_as_of,
+                        "supported": False,
+                        "message": (
+                            f"该市场（{market_type}）缺乏带精确披露日期的历史时点财务报表，"
+                            f"截至 {bound_as_of} 的历史回测/会诊模式下不可用以防止前视泄漏（Lookahead Leakage）。"
+                        ),
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            from Data.providers.sec_facts import fetch_company_facts, statements_as_of
+
+            facts = await fetch_company_facts(symbol_std)
+            lines = statements_as_of(facts, date.fromisoformat(bound_as_of))
+            if not lines:
+                return f"错误：{bound_as_of} 之前没有 {symbol_std} 的财务数据"
+            return json.dumps(
+                {
+                    "symbol": symbol_std,
+                    "market_type": "US",
+                    "as_of": bound_as_of,
+                    "source": "SEC XBRL（只含当日及之前已提交的文件）",
+                    "statements": lines,
+                },
+                ensure_ascii=False,
+            )
+
         # 先获取基础信息确定市场类型
         result = await _stock_service.fetch(symbol, [DataType.BASIC_INFO])
         market_type = result.market_type
@@ -396,21 +488,33 @@ async def get_full_stock_analysis(symbol: str) -> str:
         from RAG.point_in_time import active_guard, effective_as_of
 
         resolved_as_of = effective_as_of(None)
-        result = await _stock_service.fetch(
-            symbol,
-            [
+        pit_mode = bool(resolved_as_of and active_guard() is None)
+        data_types = (
+            [DataType.BASIC_INFO, DataType.PRICE_DATA]
+            if pit_mode
+            else [
                 DataType.BASIC_INFO,
                 DataType.PRICE_DATA,
                 DataType.COMPANY_DESCRIPTION,
                 DataType.FINANCIAL_REPORT,
-            ],
+            ]
+        )
+        result = await _stock_service.fetch(
+            symbol,
+            data_types,
             end_date=resolved_as_of or None,
         )
 
-        if resolved_as_of and active_guard() is None and result.price_data:
-            result.price_data = [
+        if pit_mode and resolved_as_of:
+            filtered_prices = [
                 p for p in result.price_data if str(p.date)[:10] <= resolved_as_of
             ]
+            result = dc_replace(
+                result,
+                price_data=filtered_prices,
+                company_description=None,
+                financial_reports=[],
+            )
 
         if result.market_type == "HK":
             return json.dumps(
@@ -523,7 +627,7 @@ async def bocha_search(
         from RAG.point_in_time import effective_as_of
 
         bound_as_of = effective_as_of(None)
-        if bound_as_of and bound_as_of < datetime.now().date().isoformat():
+        if bound_as_of:
             return json.dumps(
                 {
                     "status": "blocked_point_in_time",

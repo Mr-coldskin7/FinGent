@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -17,7 +17,8 @@ SHANGHAI = ZoneInfo("Asia/Shanghai")
 
 
 @pytest.fixture(autouse=True)
-def _reset_cache():
+def _reset_cache(monkeypatch, tmp_path):
+    monkeypatch.setenv("FINGENT_MACRO_DB", str(tmp_path / "macro.db"))
     md.clear_macro_cache()
     yield
     md.clear_macro_cache()
@@ -292,12 +293,12 @@ async def test_forced_refresh_is_rate_limited(monkeypatch):
     """The endpoint is public, so refresh=true must not reach the sources every time."""
     calls = 0
 
-    async def fetch_all():
+    async def fetch_all(specs):
         nonlocal calls
         calls += 1
         return {}
 
-    monkeypatch.setattr(md, "_fetch_all_live_series", fetch_all)
+    monkeypatch.setattr(md, "_fetch_live_series", fetch_all)
     md.clear_macro_cache()
     try:
         await md.get_macro_overview(force_refresh=True)
@@ -331,3 +332,43 @@ def test_short_live_history_is_not_padded():
     assert ind["history"] == [{"date": "2026-11-01", "value": 2.5}]
     assert ind["previous"] is None
     assert ind["change"] is None
+
+
+def test_monthly_indicator_skips_non_adjacent_previous_delta_and_marks_staleness():
+    cpi_spec = md._SPEC_BY_ID["us_cpi"]
+    gapped = md._build_indicator(
+        cpi_spec,
+        LiveSeries(
+            [
+                {"date": "2026-09-01", "value": 3.72},
+                {"date": "2026-11-01", "value": 3.73},
+            ],
+            "FRED CPIAUCSL",
+            "",
+        ),
+        [],
+        ref_today=date(2026, 12, 30),
+    )
+    assert gapped["value"] == 3.73
+    assert gapped["previous"] is None
+    assert gapped["change"] is None
+    assert gapped["stale"] is False
+
+    hibor_3m_spec = md._SPEC_BY_ID["hk_hibor_3m"]
+    lagged = md._build_indicator(
+        hibor_3m_spec,
+        LiveSeries(
+            [
+                {"date": "2026-11-27", "value": 3.46},
+                {"date": "2026-11-30", "value": 3.50},
+            ],
+            "香港金融管理局月报 (HKMA)",
+            "",
+        ),
+        [],
+        ref_today=date(2026, 12, 30),
+    )
+    assert lagged["live"] is True
+    assert lagged["stale"] is True
+    assert lagged["previous"] == 3.46
+    assert lagged["change"] == pytest.approx(0.04)
