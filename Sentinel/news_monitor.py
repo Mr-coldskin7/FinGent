@@ -13,6 +13,7 @@ import asyncio
 import email.utils
 import hashlib
 import json
+import logging
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -25,6 +26,7 @@ import httpx
 from Sentinel.schemas import Event
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
+logger = logging.getLogger(__name__)
 
 # 高危/中危风险关键词（中英文，用于从海量资讯中筛出需要风控介入的新闻）
 HIGH_RISK_KEYWORDS: tuple[str, ...] = (
@@ -273,7 +275,12 @@ def load_news_events_from_file(
         if not sym or (wanted is not None and sym not in wanted):
             continue
         pub_raw = str(row.get("published_at") or row.get("date") or "")
-        pub_day, pub_iso = _parse_pubdate(pub_raw)
+        try:
+            pub_day, pub_iso = _parse_pubdate(pub_raw)
+        except ValueError:
+            # Without a date it cannot be placed in time; keep the rest of the pack.
+            logger.warning("Skipped a news record without a usable date: %s", sym)
+            continue
         if end_day is not None and pub_day > end_day:
             continue
         if start_day is not None and pub_day < start_day:
