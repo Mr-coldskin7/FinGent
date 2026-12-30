@@ -9,6 +9,8 @@
   --sans: "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --green: #0a7a3d; --red: #c62828;
   --flat: #767676;
+  /* Fills behind white price text: the same in both themes, all at least 5:1 against white. */
+  --blue-fill: #1f45d1; --flat-fill: #666; --green-fill: #0a7a3d; --red-fill: #c62828;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -17,9 +19,9 @@
   --green: #35c26b; --red: #ff6464; --flat: #8c8c8c;
   color-scheme: dark;
 }
-[data-prices="blue"] { --up: var(--blue-dot); --down: var(--flat); }
-[data-prices="green-up"] { --up: var(--green); --down: var(--red); }
-[data-prices="red-up"] { --up: var(--red); --down: var(--green); }
+[data-prices="blue"] { --up: var(--blue-dot); --down: var(--flat); --up-fill: var(--blue-fill); --down-fill: var(--flat-fill); }
+[data-prices="green-up"] { --up: var(--green); --down: var(--red); --up-fill: var(--green-fill); --down-fill: var(--red-fill); }
+[data-prices="red-up"] { --up: var(--red); --down: var(--green); --up-fill: var(--red-fill); --down-fill: var(--green-fill); }
 
 *, *::before, *::after { box-sizing: border-box; }
 :where(*) { margin: 0; padding: 0; }
@@ -39,10 +41,12 @@ body { background: var(--bg); color: var(--fg); font: 15px/1.65 var(--sans); }
 ::selection { background: var(--fg); color: var(--bg); }
 
 .mute { color: var(--mute); }
-.up { color: var(--up); }
-.down { color: var(--down); }
 .small { font-size: 13px; }
 .num { font-family: var(--serif); font-size: 18px; font-variant-numeric: tabular-nums; }
+/* Price change as in a stock app: a filled box with white text. Flat or unknown is only outlined, because grey can mean falling. */
+.move { display: inline-block; min-width: 82px; padding: 0 8px; border: 1px solid var(--line); border-radius: 5px; font-size: 16px; line-height: 26px; text-align: center; white-space: nowrap; }
+.move.up { background: var(--up-fill); border-color: var(--up-fill); color: #fff; }
+.move.down { background: var(--down-fill); border-color: var(--down-fill); color: #fff; }
 .flex { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .push { margin-left: auto; }
 .view { flex: 1; min-height: 0; overflow: auto; }

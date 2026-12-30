@@ -67,7 +67,7 @@ async function check() {
       <label v-for="c in PRICE_COLORS" :key="c" :data-prices="c">
         <input v-model="priceColors" type="radio" :value="c" />
         <span class="name">{{ tx(COLORS[c][0]) }} <span class="small mute">{{ tx(COLORS[c][1]) }}</span></span>
-        <span class="num up">+1.25%</span><span class="num down">−1.25%</span>
+        <span class="num move up">+1.25%</span><span class="num move down">−1.25%</span>
       </label>
     </fieldset>
   </section>

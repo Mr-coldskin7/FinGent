@@ -144,7 +144,7 @@ onUnmounted(() => {
         >
           <i class="dot" :class="a.triggers.length ? 'on' : 'off'" />
           <span class="grow"><b>{{ tr(a.name) }}</b><span class="small mute">{{ a.triggers.length ? a.triggers.map((t) => tx(TRIGGERS[t] ?? t)).join(tx('、')) : tx('正常') }}</span></span>
-          <span class="right"><span class="num" :class="trend(a.return_1d)">{{ pct(a.return_1d) }}</span><span v-if="a.sigma !== null" class="small mute">{{ tx('{0} 倍波动', Math.abs(a.sigma).toFixed(1)) }}</span></span>
+          <span class="right"><span class="num move" :class="trend(a.return_1d)">{{ pct(a.return_1d) }}</span><span v-if="a.sigma !== null" class="small mute">{{ tx('{0} 倍波动', Math.abs(a.sigma).toFixed(1)) }}</span></span>
         </button>
       </section>
       <section>
@@ -219,7 +219,7 @@ aside section + section { margin-top: 28px; }
 .item b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .item b + span { display: block; }
 .right { text-align: right; white-space: nowrap; }
-.right .small { display: block; line-height: 1.3; }
+.right .small { display: block; margin-top: 3px; line-height: 1.3; }
 .desk { flex: 1; min-width: 0; overflow: auto; }
 .idle { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 24px; max-width: 680px; margin: auto; padding: 32px; }
 .lineup { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-left: 14px; }

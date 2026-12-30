@@ -138,8 +138,8 @@ onMounted(() => {
             <tr v-for="stock in stocks" :key="stock.symbol">
               <td class="who">{{ stock.name }}<span class="small mute">{{ code(stock.symbol) }}</span></td>
               <td class="r num">{{ stock.price.toFixed(2) }}</td>
-              <td class="r num" :class="trend(stock.change)">{{ signed(stock.change) }}</td>
-              <td class="r num" :class="trend(stock.changePercent)">{{ signed(stock.changePercent, '%') }}</td>
+              <td class="r num">{{ signed(stock.change) }}</td>
+              <td class="r"><span class="num move" :class="trend(stock.changePercent)">{{ signed(stock.changePercent, '%') }}</span></td>
               <td class="r">{{ stock.volume ? formatNumber(stock.volume) : tx('无') }}</td>
               <td v-if="activeTab === 'zh'" class="r">{{ stock.turnover ? formatNumber(stock.turnover) : tx('无') }}</td>
               <td v-if="activeTab === 'us'" class="r">{{ stock.marketCap ? formatNumber(stock.marketCap) : tx('无') }}</td>
@@ -158,4 +158,6 @@ td { white-space: nowrap; }
 .who { white-space: normal; min-width: 130px; line-height: 1.4; }
 .who span { display: block; }
 .grid-table :is(th, td):last-child { padding-right: 0; }
+/* On a phone the percentage matters more than the amount. */
+@media (max-width: 720px) { .grid-table :is(th, td):nth-child(3) { display: none; } }
 </style>

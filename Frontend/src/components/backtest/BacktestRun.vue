@@ -338,7 +338,7 @@ const cancelBacktest = async () => {
 
     <section v-if="result" class="head">
       <p class="mute">{{ tx('{0}，{1} 至 {2}', result.symbol, result.period.start, result.period.end) }}</p>
-      <h1 :class="trend(result.total_return_pct)">{{ pct(result.total_return_pct) }}</h1>
+      <h1><span class="move big" :class="trend(result.total_return_pct)">{{ pct(result.total_return_pct) }}</span></h1>
       <p>{{ tx('{0} 变成 {1} {2}，成交 {3} 次，最大回撤 {4}', result.start_value.toFixed(0), result.end_value.toFixed(0), result.currency, result.total_trades, pct(result.max_drawdown_pct)) }}</p>
       <p v-for="n in result.notices" :key="n.text" class="notice small" :class="[n.level, n.level === 'info' ? 'mute' : 'fault']">{{ tr(n.text) }}</p>
     </section>
@@ -389,6 +389,7 @@ const cancelBacktest = async () => {
 </template>
 
 <style scoped>
+.move.big { padding: 4px 16px; border-radius: 8px; font-size: inherit; line-height: 1.2; }
 .pad { padding-top: 16px; }
 .setup { display: flex; flex-direction: column; gap: 16px; }
 .past { margin-top: 20px; max-height: 260px; overflow: auto; }
