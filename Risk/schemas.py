@@ -6,6 +6,7 @@ contract are additions only; they are marked "extension" and consumers may ignor
 
 from __future__ import annotations
 
+import re
 from datetime import date, datetime, timedelta, timezone
 from typing import Literal, Optional
 from zoneinfo import ZoneInfo
@@ -37,6 +38,8 @@ BEIJING = timezone(timedelta(hours=8))
 
 def normalize_symbol(symbol: str) -> str:
     s = (symbol or "").strip()
+    if m := re.fullmatch(r"(\d{6})\.(?:SS|SH|SZ|BJ)", s.upper()):
+        return m.group(1)  # A-shares are plain six digits here
     return alias_symbol(s) or resolve_hk(s) or s.upper()
 
 

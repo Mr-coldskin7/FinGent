@@ -1,11 +1,13 @@
 <script setup lang="ts">
 /** 风险指挥中心：默认是现场会诊；历史事件回放是另一个标签，只在打开时加载。 */
 import { tx } from '../../utils/i18n';
-import { defineAsyncComponent, onActivated, onDeactivated, ref } from 'vue';
+import { defineAsyncComponent, onActivated, onDeactivated, ref, watch } from 'vue';
+import { requested } from '../../utils/risk';
 import LiveDesk from './LiveDesk.vue';
 
 const Replay = defineAsyncComponent(() => import('../../replay/Replay.vue'));
 const tab = ref<'live' | 'replay'>('live');
+watch(requested, (r) => r && (tab.value = 'live'));
 const visible = ref(true);
 onActivated(() => (visible.value = true));
 onDeactivated(() => (visible.value = false));

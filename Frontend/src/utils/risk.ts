@@ -1,4 +1,5 @@
 /** 风险指挥中心的现场会诊：类型、流式读取，以及把后端步骤归并成页面状态。 */
+import { ref } from 'vue';
 import { tr, tx } from './i18n';
 import { API_BASE, apiFetch } from './api';
 import { httpError } from './errors';
@@ -42,6 +43,9 @@ export interface Holding {
   triggers: string[];
   event: Record<string, unknown>;
 }
+
+/** 别的页面请求的会诊；现场会诊页取走后清空 */
+export const requested = ref<{ event: Record<string, unknown>; title: string } | null>(null);
 
 export type Message =
   | { type: 'stage'; t_ms: number; stage: string; agent?: string; error?: boolean; vote?: string }

@@ -12,6 +12,7 @@ from Sentinel.schemas import (
     AffectedHolding,
     Event,
     Portfolio,
+    PortfolioHolding,
     RelationEdge,
     normalize_symbol,
 )
@@ -32,6 +33,32 @@ def load_portfolios(path: Path = Path("config/portfolios.yaml")) -> list[Portfol
     if not isinstance(items, list):
         raise ValueError(f"组合配置格式错误（期望 portfolios 列表）: {resolved}")
     return [Portfolio.model_validate(item) for item in items]
+
+
+def followed(user_id: str) -> tuple[list[Portfolio], bool]:
+    """What this account follows, watched stocks with weight 0, and whether it is its own.
+    An account that has not added anything yet gets the sample portfolios."""
+    from Data.accounts import get_accounts, weights_of
+
+    rows = get_accounts().holdings(user_id) if user_id else []
+    if not rows:
+        return load_portfolios(), False
+    weights = weights_of(rows)
+    mine = Portfolio(
+        portfolio_id="mine",
+        name="我的持仓",
+        category="",
+        # No limits: the sample limits are rules for institutions.
+        max_single_weight=1.0,
+        max_sector_weight=1.0,
+        holdings=[
+            PortfolioHolding(
+                symbol=r["symbol"], name=r["name"], weight=weights[r["symbol"]]
+            )
+            for r in rows
+        ],
+    )
+    return [mine], True
 
 
 def load_relations(path: Path) -> list[RelationEdge]:

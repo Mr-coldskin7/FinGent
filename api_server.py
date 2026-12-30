@@ -1,7 +1,8 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, model_validator
+from sqlalchemy.exc import SQLAlchemyError
 import json
 import time
 import uuid
@@ -32,7 +33,7 @@ from config import (
     ModelConfig,
     MODEL_PRESETS,
 )
-from api_auth import decide, validate_token
+from api_auth import decide, needs_login, validate_token
 
 settings = get_settings()
 
@@ -157,7 +158,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
     allow_methods=["*"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "X-FinGent-Session"],
 )
 
 # 全天候哨兵预警路由（独立 router，避免与核心对话接口耦合）
@@ -169,6 +170,13 @@ from Data import history
 from routers.history import router as history_router
 
 app.include_router(history_router)
+
+from Data import accounts
+from Data.positions import positions
+from LLM.holdings_note import set_note, write_note
+from routers.accounts import router as accounts_router
+
+app.include_router(accounts_router)
 
 # 鉴权：判定逻辑见 api_auth.py（默认拒绝；公开接口清单也在那里）
 validate_token(settings.api_token)  # token 过短则拒绝启动
@@ -198,6 +206,24 @@ async def api_access_control(request: Request, call_next):
             headers={"WWW-Authenticate": "Bearer"} if decision.status == 401 else None,
         )
     set_language(request.headers.get("accept-language"))
+    signed_in = None
+    if settings.require_login and needs_login(request.method, request.url.path):
+        session = request.headers.get("x-fingent-session", "")
+        try:
+            signed_in = session and await asyncio.to_thread(
+                lambda: accounts.get_accounts().user_of(session)
+            )
+        except SQLAlchemyError:
+            return JSONResponse(
+                {"success": False, "error": "账号数据库暂时连不上"}, status_code=503
+            )
+        if not signed_in:
+            return JSONResponse(
+                {"success": False, "error": "请先登录", "code": "login_required"},
+                status_code=401,
+            )
+    # Always set: the value must never carry over from another request.
+    accounts.current_user.set(signed_in["id"] if signed_in else "")
     return await call_next(request)
 
 
@@ -271,7 +297,7 @@ async def feedback(req: FeedbackRequest):
     """
     try:
         mm = memory_manager
-        user_id = req.user_id or "anonymous"
+        user_id = accounts.owner(req.user_id) or "anonymous"
         feedback_lower = req.feedback.lower()
         if feedback_lower not in ("agree", "disagree", "correction"):
             return {"success": False, "error": f"未知反馈类型: {req.feedback}"}
@@ -340,7 +366,7 @@ async def review(req: ReviewRequest):
         stock = (req.stock_symbol or "").strip()
         if not stock:
             return {"success": False, "error": "缺少股票代码，无法复盘"}
-        user_id = req.user_id or "anonymous"
+        user_id = accounts.owner(req.user_id) or "anonymous"
 
         latest = None
         if req.session_id:
@@ -397,6 +423,7 @@ class RuleUpdate(BaseModel):
 @app.get("/api/v1/memory/rules")
 async def list_memory_rules(user_id: str = "anonymous", include_inactive: bool = True):
     """列出用户规则（含已禁用）。"""
+    user_id = accounts.owner(user_id)
     rules = await memory_manager.list_rules(user_id, include_inactive=include_inactive)
     return {"success": True, "rules": rules}
 
@@ -404,7 +431,9 @@ async def list_memory_rules(user_id: str = "anonymous", include_inactive: bool =
 @app.patch("/api/v1/memory/rules/{rule_id}")
 async def update_memory_rule(rule_id: int, req: RuleUpdate):
     """启用/禁用规则（只能操作自己的规则）。"""
-    ok = await memory_manager.set_rule_active(rule_id, req.user_id, req.active)
+    ok = await memory_manager.set_rule_active(
+        rule_id, accounts.owner(req.user_id), req.active
+    )
     if not ok:
         return {"success": False, "error": "规则不存在或不属于该用户"}
     return {"success": True, "rule_id": rule_id, "active": req.active}
@@ -413,7 +442,7 @@ async def update_memory_rule(rule_id: int, req: RuleUpdate):
 @app.delete("/api/v1/memory/rules/{rule_id}")
 async def delete_memory_rule(rule_id: int, user_id: str = "anonymous"):
     """删除规则（只能删除自己的规则）。"""
-    ok = await memory_manager.delete_rule(rule_id, user_id)
+    ok = await memory_manager.delete_rule(rule_id, accounts.owner(user_id))
     if not ok:
         return {"success": False, "error": "规则不存在或不属于该用户"}
     return {"success": True, "rule_id": rule_id}
@@ -497,11 +526,13 @@ app.include_router(build_risk_router(lambda *a, **kw: fin_graph.run(*a, **kw)))
 @app.post("/api/v1/chat")
 async def chat(req: ChatRequest):
     """直接透传给 Graph.run()（带超时与异常兜底，任何错误都返回结构化 JSON）"""
+    await _check_thread(req)
     thread_id = (
         req.thread_id or f"chat_{datetime.now():%Y%m%d_%H%M%S}_{uuid.uuid4().hex[:6]}"
     )
 
     try:
+        set_note(await _holdings_for_agents())
         current_graph = await pick_runner(resolve_chat_engine(req))
         result = await asyncio.wait_for(
             current_graph.run(
@@ -530,6 +561,28 @@ async def chat(req: ChatRequest):
     return response
 
 
+async def _holdings_for_agents() -> str:
+    """Only what the person ticked. Prices failing must not stop the answer."""
+    user = accounts.current_user.get()
+    if not user:
+        return ""
+    try:
+        return write_note(await positions(user))
+    except Exception as e:
+        print(f"⚠️ 没有取到持仓: {type(e).__name__}: {str(e)[:120]}")
+        return ""
+
+
+async def _check_thread(req: ChatRequest) -> None:
+    """Pin the request to the account, and never continue someone else's conversation."""
+    req.user_id = accounts.owner(req.user_id)
+    if not req.thread_id:
+        return
+    held_by = await asyncio.to_thread(history.owner_of, "chat", req.thread_id)
+    if held_by is not None and held_by != (req.user_id or ""):
+        raise HTTPException(404, "这条记录不存在，可能已经删除")
+
+
 async def _keep_chat(req: ChatRequest, thread_id: str, outcome: dict) -> None:
     question = req.user_input or (req.event.title if req.event else "")
     body = {"question": question, **outcome}
@@ -541,6 +594,7 @@ async def _keep_chat(req: ChatRequest, thread_id: str, outcome: dict) -> None:
 async def chat_stream(req: ChatRequest):
     """SSE 流式对话：执行过程中实时推送阶段进度（progress 事件），
     结束时推送完整结果（result 事件）。前端据此展示动态分析过程。"""
+    await _check_thread(req)
     import json
 
     thread_id = (
@@ -567,6 +621,7 @@ async def chat_stream(req: ChatRequest):
 
     async def run_graph():
         try:
+            set_note(await _holdings_for_agents())
             current_graph = await pick_runner(resolve_chat_engine(req))
             with listen(on_step):
                 result = await asyncio.wait_for(
@@ -1377,6 +1432,7 @@ async def backtest_stream(req: BacktestRequest):
         return EventSourceResponse(rejected())
 
     days: list[dict] = []
+    user = accounts.owner()  # the worker thread below has no request context
 
     def emit(event: str, data: dict) -> None:
         if event == "daily_update":
@@ -1392,6 +1448,7 @@ async def backtest_stream(req: BacktestRequest):
                 sid,
                 f"{result['symbol']} {req.mode}",
                 {"config": config, "result": result, "days": days},
+                user,
             )
             emit("final_result", result)
         except Cancelled:
@@ -1522,8 +1579,6 @@ async def health():
 # ========== Agent 角色管理 API ==========
 # 底层角色的身份/协议/输出格式都在 LLM/skills/<name>/SKILL.md，
 # 这里提供只读/编辑接口，保存后热重建 FinGraph 立即生效。
-
-from fastapi import HTTPException
 
 
 @app.exception_handler(Exception)

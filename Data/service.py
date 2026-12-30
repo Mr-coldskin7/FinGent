@@ -129,6 +129,12 @@ class InfoService:
         """
         identifier = identifier.strip()
 
+        # Yahoo's spelling of an A-share code, used by holdings and events
+        import re
+
+        if m := re.fullmatch(r"(\d{6})\.(?:SS|SH|SZ|BJ)", identifier.upper()):
+            return "CN", m.group(1)
+
         # HK first: codes, indices and names that have no A-share/US meaning today
         hk_hit = resolve_hk(identifier)
         if hk_hit:
@@ -148,8 +154,6 @@ class InfoService:
 
         # A股：中文名称（最先判断，避免纯中文被误判）
         # 如果包含中文字符，直接尝试A股转换
-        import re
-
         if re.search(r"[一-鿿]", identifier):
             try:
                 code = zh_stock.input2number(identifier)

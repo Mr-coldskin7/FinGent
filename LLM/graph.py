@@ -33,6 +33,7 @@ import contextvars
 
 from RAG.point_in_time import as_of_from_input, bind_as_of, reset_as_of
 from Data.hk_symbols import resolve_hk
+from LLM.holdings_note import holdings_note
 from LLM.language import language, language_note
 from LLM.workflow import Workflow, remaining_depth
 from LLM.voting import MAX_SINGLE_POSITION, vote_thresholds, weighted_vote
@@ -237,6 +238,11 @@ class GraphStatus(TypedDict):
 # =============================================================================
 # FinGraph — 配置驱动的 LangGraph
 # =============================================================================
+_ABOUT_HOLDINGS = re.compile(
+    r"我的?(?:持仓|仓位|组合|股票)|\bmy (?:holdings|portfolio|positions|stocks)\b", re.I
+)
+
+
 class FinGraph:
     def __init__(
         self,
@@ -345,6 +351,11 @@ class FinGraph:
             "多 Agent 投票决策、策略回测。如果用户问到具体股票，引导他直接说股票名称或代码。"
             "回答控制在几句话以内。"
         )
+        if _ABOUT_HOLDINGS.search(user_input):
+            system_prompt += holdings_note() or (
+                "\n\n用户在问自己的持仓，但没有让你看到。说明这一点，并告诉用户可以在"
+                "「我的持仓」里给股票勾选「让 Agent 知道」；不要猜测持仓内容。"
+            )
         try:
             resp = await model.ainvoke(
                 [
@@ -399,6 +410,7 @@ class FinGraph:
             "3) 明确说明'还能不能买'没有统一答案，取决于个人周期和风险承受能力，不构成投资建议；\n"
             "4) 最后一句引导：想看具体标的，直接说股票名称或代码（如「英伟达」「AAPL」），我会做多 Agent 完整分析。\n\n"
             + context_block
+            + holdings_note()
         )
         try:
             resp = await model.ainvoke(
@@ -568,6 +580,10 @@ class FinGraph:
             # 兜底：LLM 解析失败（网络/JSON 解析等）时走本地规则，保证请求不崩
             print(f"│  ⚠️ LLM 解析失败，启用本地兜底解析: {str(e)[:80]}")
             result = self._fallback_parse(state["input"])
+        named = self._pick_stock(result.get("entities") or {})
+        if _ABOUT_HOLDINGS.search(state["input"]) and named == "未知股票":
+            # "How risky are my holdings?" names no stock; asking for one would be silly.
+            result = {**result, "status": "ready", "intent": {"type": "CHAT"}}
         print(
             f"│  解析完成: intent={result.get('intent', {}).get('type')}, stock={result.get('stock')}"
         )
@@ -933,7 +949,7 @@ class FinGraph:
             prompt = agent.format_prompt(stock, state["input"])
         else:
             prompt = f"请分析股票：{stock}\n\n用户问题：{state['input']}"
-        prompt += context + language_note()
+        prompt += context + holdings_note() + language_note()
         agent_thread_id = f"{state['thread_id']}_{agent_name}_{id(state)}"
 
         emit_progress({"stage": "agent_start", "agent": agent_name})

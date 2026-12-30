@@ -73,6 +73,7 @@ export const FIELD_TEXT: Record<string, [string, string?]> = {
   API_PORT: ['端口'],
   CORS_ORIGINS: ['允许访问的网页地址', '多个地址用英文逗号分开'],
   FINGENT_API_TOKEN: ['访问令牌', '至少 16 位。保存后这个浏览器会自动使用新令牌'],
+  FINGENT_REQUIRE_LOGIN: ['必须登录账号', '关掉后所有人共用一份数据，已有账号里的数据不会丢，但要重新打开才能看到'],
   FINGENT_OTEL: ['记录运行追踪'],
   FINGENT_OTEL_INCLUDE_CONTENT: ['追踪里包含提问和回答原文'],
   FINGENT_OTEL_TRACE_DIR: ['追踪文件目录'],

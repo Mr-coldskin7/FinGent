@@ -1630,6 +1630,18 @@ class MemoryManager:
             conn.commit()
             return cur.rowcount > 0
 
+    def adopt_user(self, old: str, new: str) -> None:
+        """Hand feedback, rules and weights over to an account that was just created."""
+        with self._sync_conn() as conn:
+            for table in ("analysis_history", "agent_stats", "user_rules"):
+                conn.execute(
+                    f"UPDATE {table} SET user_id = ? WHERE user_id = ? "
+                    "AND user_id NOT IN ('global', 'anonymous') "
+                    "AND user_id NOT LIKE 'acct!_%' ESCAPE '!'",
+                    (new, old),
+                )
+            conn.commit()
+
 
 # Singleton instance
 _memory_manager: Optional[MemoryManager] = None

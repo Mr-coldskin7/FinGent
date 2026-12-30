@@ -50,6 +50,7 @@ from LLM.agentic.tools import (
     known_tool_names,
     tools_for,
 )
+from LLM.holdings_note import holdings_note
 from LLM.language import language_note
 from LLM.voting import vote_thresholds, weighted_vote
 from Risk.transcript import agent_scope, tell
@@ -283,7 +284,7 @@ async def build_task_prompt(
                 parts.append(f"【相关记忆背景】\n{ctx}")
         except Exception as e:
             print(f"⚠️ Memory injection failed: {e}")
-    return "\n\n".join(parts) + language_note()
+    return "\n\n".join(parts) + holdings_note() + language_note()
 
 
 def partial_evidence(messages: List[Any], limit: int = PARTIAL_EVIDENCE_CHARS) -> str:

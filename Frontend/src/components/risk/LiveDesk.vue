@@ -1,11 +1,12 @@
 <script setup lang="ts">
 /** 现场会诊：检查组合持仓的真实行情，选一只股票或粘贴消息，实时看到每个角色在做什么。 */
 import { tr, tx } from '../../utils/i18n';
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+import { holdingsVersion } from '../../utils/holdings';
 import { voteLabel } from '../../utils/chat';
 import { friendlyError } from '../../utils/errors';
 import {
-  STAGE_ORDER, TRIGGERS, applyMessage, clock, streamConsultation,
+  STAGE_ORDER, TRIGGERS, applyMessage, clock, requested, streamConsultation,
   type Alert, type Holding, type LiveRun,
 } from '../../utils/risk';
 import { call, loadWorkflows, workflows } from '../../utils/studio';
@@ -16,7 +17,7 @@ import ThoughtBox from '../dots/ThoughtBox.vue';
 import VoteGrid, { type VoteRow } from '../dots/VoteGrid.vue';
 import AlertReport from './AlertReport.vue';
 
-interface Scan { scanned_at: string; portfolios: string[]; holdings: Holding[]; failed: string[] }
+interface Scan { scanned_at: string; portfolios: string[]; own?: boolean; holdings: Holding[]; failed: string[] }
 
 const scan = ref<Scan | null>(null);
 const scanning = ref(false);
@@ -119,7 +120,19 @@ function reviewed(a: Alert) {
   void loadHistory().catch(() => {});
 }
 
+/** 从“我的持仓”点来的消息；正在会诊时不打断，只说明原因 */
+function takeRequest() {
+  const asked = requested.value;
+  if (!asked) return;
+  requested.value = null;
+  if (running.value) error.value = tx('上一场会诊还没结束，结束后再发起新的');
+  else void start(asked.event, asked.title);
+}
+watch(requested, takeRequest);
+watch(holdingsVersion, () => void loadScan());
+
 onMounted(() => {
+  takeRequest();
   void loadScan();
   void loadHistory().catch((e) => (error.value = friendlyError(e)));
   void loadWorkflows().catch(() => {});
@@ -134,7 +147,7 @@ onUnmounted(() => {
   <div class="live">
     <aside>
       <section>
-        <div class="title"><h3>{{ tx('组合持仓') }}</h3><button type="button" class="quiet small" :disabled="scanning" @click="loadScan(true)">{{ tx('重新扫描') }}</button></div>
+        <div class="title"><h3>{{ scan?.own ? tx('我的持仓') : tx('组合持仓') }}</h3><button type="button" class="quiet small" :disabled="scanning" @click="loadScan(true)">{{ tx('重新扫描') }}</button></div>
         <p v-if="scanning" class="small mute hint" role="status"><i class="dot run" />{{ tx('正在检查最新行情') }}</p>
         <p v-else-if="scanError" class="fault small">{{ scanError }}</p>
         <p v-else-if="scan" class="small mute hint">{{ tx('{0} 检查 {1} 只，{2}{3}', scan.scanned_at.slice(11, 16), scan.holdings.length, abnormal ? tx('{0} 只异动', abnormal) : tx('没有异动'), scan.failed.length ? tx('，{0} 只取数失败', scan.failed.length) : '') }}</p>
@@ -143,7 +156,7 @@ onUnmounted(() => {
           :title="tx('对{0}发起会诊', tr(a.name))" @click="start(a.event, tr(String(a.event.title)))"
         >
           <i class="dot" :class="a.triggers.length ? 'on' : 'off'" />
-          <span class="grow"><b>{{ tr(a.name) }}</b><span class="small mute">{{ a.triggers.length ? a.triggers.map((t) => tx(TRIGGERS[t] ?? t)).join(tx('、')) : tx('正常') }}</span></span>
+          <span class="grow"><b>{{ tr(a.name) }}</b><span class="small mute">{{ a.triggers.length ? a.triggers.map((t) => tx(TRIGGERS[t] ?? t)).join(tx('、')) : tx('正常') }}{{ tx('，{0} 收盘', a.as_of.slice(5)) }}</span></span>
           <span class="right"><span class="num move" :class="trend(a.return_1d)">{{ pct(a.return_1d) }}</span><span v-if="a.sigma !== null" class="small mute">{{ tx('{0} 倍波动', Math.abs(a.sigma).toFixed(1)) }}</span></span>
         </button>
       </section>
@@ -173,7 +186,8 @@ onUnmounted(() => {
         <div>
           <button v-for="t in IDEAS" :key="t" type="button" class="item" @click="text = tx(t)"><i class="dot off" />{{ tx(t) }}</button>
         </div>
-        <p v-if="scan" class="small mute">{{ tx('对照的样例组合：{0}。也可以直接点左边的股票。', scan.portfolios.map(tr).join(tx('、'))) }}</p>
+        <p v-if="scan?.own" class="small mute">{{ tx('影响按「我的持仓」计算。也可以直接点左边的股票。') }}</p>
+        <p v-else-if="scan" class="small mute">{{ tx('对照的样例组合：{0}。也可以直接点左边的股票。', scan.portfolios.map(tr).join(tx('、'))) }}</p>
       </div>
 
       <div v-else class="sheet">

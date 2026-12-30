@@ -8,6 +8,7 @@ watch a consultation while it happens.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import time
 from datetime import datetime, timezone
@@ -18,6 +19,9 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from sse_starlette import EventSourceResponse, ServerSentEvent
 
+from Data.accounts import owner
+from Data.positions import positions
+from LLM.holdings_note import set_note, write_note
 from LLM.workflow import Workflow
 from Risk.consult import RiskRequest, analyze
 from Risk.labels import TOOL_TITLES
@@ -28,9 +32,14 @@ from Sentinel.detector import (
     detect_symbol_anomaly,
     fetch_and_detect,
 )
-from Sentinel.portfolios import load_portfolios, load_relations, universe_symbols
+from Sentinel.portfolios import (
+    followed,
+    load_portfolios,
+    load_relations,
+    universe_symbols,
+)
 from Sentinel.runner import deterministic_alert_id
-from Sentinel.schemas import Event, RiskAlert
+from Sentinel.schemas import Event, Portfolio, RiskAlert
 from Sentinel.store import SentinelStore
 
 SCAN_TTL_S = 300
@@ -51,13 +60,18 @@ class LiveRequest(BaseModel):
     agents: Optional[list[str]] = None
     workflow: Optional[Workflow] = None
 
-    def risk_request(self) -> RiskRequest:
+    def risk_request(self, user_id: str = "") -> RiskRequest:
+        portfolios, own = followed(user_id)
+        if own:  # a stock that is only watched is no position
+            for p in portfolios:
+                p.holdings = [h for h in p.holdings if h.weight > 0]
+            portfolios = [p for p in portfolios if p.holdings]
         return RiskRequest.model_validate(
             {
                 "events": [self.event],
                 "agents": self.agents,
                 "workflow": self.workflow,
-                "portfolios": [p.model_dump(mode="json") for p in load_portfolios()],
+                "portfolios": [p.model_dump(mode="json") for p in portfolios],
                 "relations": [
                     r.model_dump(mode="json") for r in load_relations(RELATIONS)
                 ],
@@ -65,9 +79,11 @@ class LiveRequest(BaseModel):
         )
 
 
-async def scan() -> dict[str, Any]:
+async def scan(
+    portfolios: Optional[list[Portfolio]] = None, own: bool = False
+) -> dict[str, Any]:
     """Every holding with its latest completed day; `triggers` is empty when nothing is off."""
-    portfolios = load_portfolios()
+    portfolios = portfolios or load_portfolios()
     names = {h.symbol: h.name for p in portfolios for h in p.holdings}
     found, failed, frames = await fetch_and_detect(universe_symbols(portfolios))
     alarms = {e.symbol: e for e in found}
@@ -99,6 +115,7 @@ async def scan() -> dict[str, Any]:
     return {
         "scanned_at": iso(datetime.now(BEIJING)),
         "portfolios": [p.name for p in portfolios],
+        "own": own,
         "holdings": rows,
         "failed": failed,
     }
@@ -147,11 +164,15 @@ def store_result(result: dict[str, Any], store: SentinelStore) -> str:
     event = Event.model_validate(raw)
     alert = RiskAlert.model_validate(result["risk_alert"])
     alert.alert_id = deterministic_alert_id(event)
+    if store.owner:  # two people may consult about the same event
+        alert.alert_id += "_" + hashlib.sha256(store.owner.encode()).hexdigest()[:8]
     store.save_event(event)
     return store.replace_pending_alert(alert).alert_id
 
 
-async def stream(req: RiskRequest, run: Run) -> AsyncIterator[dict[str, Any]]:
+async def stream(
+    req: RiskRequest, run: Run, user_id: str = "", note: str = ""
+) -> AsyncIterator[dict[str, Any]]:
     queue: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
 
     def on_step(step: dict[str, Any]) -> None:
@@ -159,10 +180,11 @@ async def stream(req: RiskRequest, run: Run) -> AsyncIterator[dict[str, Any]]:
             queue.put_nowait(message)
 
     def on_result(result: dict[str, Any]) -> None:
-        alert_id = store_result(result, SentinelStore())
+        alert_id = store_result(result, SentinelStore(owner=user_id))
         queue.put_nowait({"type": "result", "alert_id": alert_id})
 
     async def work() -> None:
+        set_note(note)  # this task has its own context
         try:
             with listen(on_step):
                 out = await analyze(req, run, on_result)
@@ -185,26 +207,39 @@ async def stream(req: RiskRequest, run: Run) -> AsyncIterator[dict[str, Any]]:
 def build_router(run: Run) -> APIRouter:
     router = APIRouter(prefix="/api/v1/risk")
     lock = asyncio.Lock()
-    latest: tuple[float, dict[str, Any]] | None = None
+    # Per list of stocks, not per person: the prices are the same for everybody.
+    latest: dict[tuple[str, ...], tuple[float, dict[str, Any]]] = {}
 
     @router.get("/scan")
     async def get_scan(refresh: bool = False):
-        nonlocal latest
+        portfolios, own = await asyncio.to_thread(followed, owner())
+        key = (
+            str(own),
+            *(f"{h.symbol}|{h.name}" for p in portfolios for h in p.holdings),
+        )
         async with lock:
-            if refresh or latest is None or time.time() - latest[0] > SCAN_TTL_S:
+            now = time.time()
+            for old in [k for k, v in latest.items() if now - v[0] > SCAN_TTL_S]:
+                del latest[old]
+            if refresh or key not in latest:
                 try:
-                    found = await scan()
+                    found = await scan(portfolios, own)
                 except Exception as e:
                     raise HTTPException(502, f"行情扫描失败：{str(e)[:200]}") from e
                 if not found["holdings"]:
                     raise HTTPException(502, "没有取到行情数据，请稍后重试")
-                latest = (time.time(), found)
-            return {"success": True, **latest[1]}
+                latest[key] = (now, found)
+            return {"success": True, **latest[key][1]}
 
     @router.post("/stream")
     async def post_stream(req: LiveRequest):
+        user_id = owner()
+        # Today's prices first: the weights in the request follow from them.
+        note = write_note(await positions(user_id)) if user_id else ""
+        request = await asyncio.to_thread(req.risk_request, user_id)
+
         async def events():
-            async for m in stream(req.risk_request(), run):
+            async for m in stream(request, run, user_id, note):
                 yield {"data": json.dumps(m, ensure_ascii=False, default=str)}
 
         return EventSourceResponse(

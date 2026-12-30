@@ -45,7 +45,7 @@ export async function call<T = Record<string, unknown>>(path: string, method = '
     const text = Array.isArray(detail)
       ? detail.map((d: { msg?: string }) => (d.msg ?? '').replace(/^Value error, /, '')).join(tx('；'))
       : (detail ?? data?.error);
-    throw httpError(res.status, text);
+    throw Object.assign(httpError(res.status, text), { code: data?.code });
   }
   return data as T;
 }
