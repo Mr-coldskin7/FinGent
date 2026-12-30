@@ -9,6 +9,9 @@ from langchain_core.runnables import RunnableConfig
 import os
 import uuid
 import asyncio
+from pathlib import Path
+
+from LLM.skill_files import SOURCE, load_files
 
 # deepagents（create_deep_agent + skills），缺失时回退到 create_agent
 try:
@@ -55,7 +58,7 @@ if AgentMiddleware is not None:
 
 # 技能目录：LLM/skills/<skill_name>/SKILL.md
 SKILLS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "skills")
-SKILLS_SOURCE = "/skills/fingent/"
+SKILLS_SOURCE = SOURCE
 
 try:
     from Data.memory import get_memory_manager, MemoryManager
@@ -212,7 +215,11 @@ NEVER GUESS DATES. You are also a professional financial assistant."""
         # StateBackend 的 files 状态要求 FileData 结构（content 为行列表 + 时间戳）
         from deepagents.backends.utils import create_file_data
 
-        return {f"{SKILLS_SOURCE}{skill_name}/SKILL.md": create_file_data(content)}
+        extra = load_files(Path(skill_path).parent)
+        return {
+            f"{SKILLS_SOURCE}{skill_name}/{name}": create_file_data(text)
+            for name, text in {"SKILL.md": content, **extra}.items()
+        }
 
     def _get_config(self, thread_id: Optional[str] = None) -> RunnableConfig:
         tid = thread_id or self.thread_id
