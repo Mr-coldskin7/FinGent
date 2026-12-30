@@ -13,6 +13,7 @@ export const NAV: { id: string; name: Text }[] = [
 
 /** 长文页，地址是 #/tech 这样；正文在 pages/，写法见 pages/README.md */
 export const PAGES: { id: string; name: Text; lead: Text }[] = [
+  { id: 'monitor', name: ['实时监控', 'Live monitor'], lead: ['定时巡检持仓异动、监管与公告，全部数据经脱敏导出。', 'Scheduled patrol of holdings, filings and regulatory news, exported after privacy checks.'] },
   { id: 'tech', name: ['技术选择', 'Technical choices'], lead: ['为什么这样设计，放弃了什么。', 'Why it is built this way, and what was given up.'] },
   { id: 'story', name: ['思路历程', 'How it evolved'], lead: ['从最初的想法到现在的样子。', 'From the first idea to what it is today.'] },
 ];
