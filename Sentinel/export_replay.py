@@ -30,8 +30,10 @@ _SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("疑似 API Key (sk-...)", re.compile(r"\bsk-[A-Za-z0-9_-]{16,}\b")),
     ("疑似 Bearer Token", re.compile(r"\bBearer\s+[A-Za-z0-9._-]{16,}\b")),
     (
-        "疑似飞书 Webhook 地址",
-        re.compile(r"open\.feishu\.cn/open-apis/bot/v2/hook/[A-Za-z0-9_-]+"),
+        "疑似飞书/Lark Webhook 地址",
+        re.compile(
+            r"open\.(?:feishu\.cn|larksuite\.com)/open-apis/bot/v2/hook/[A-Za-z0-9_-]+"
+        ),
     ),
     (
         "疑似企业微信 Webhook 地址",

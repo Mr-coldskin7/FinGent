@@ -31,7 +31,7 @@ PUSHABLE_LEVELS = frozenset({"HIGH", "MEDIUM"})
 WebhookSender = Callable[[str, dict[str, Any]], Awaitable[tuple[bool, Optional[str]]]]
 
 _WEBHOOK_URL_RE = re.compile(
-    r"https?://(?:open\.feishu\.cn/open-apis/bot/v2/hook/[^\s\"']+|"
+    r"https?://(?:open\.(?:feishu\.cn|larksuite\.com)/open-apis/bot/v2/hook/[^\s\"']+|"
     r"qyapi\.weixin\.qq\.com/cgi-bin/webhook/send\?key=[^\s\"']+)",
     re.IGNORECASE,
 )
@@ -236,10 +236,11 @@ async def notify_alert(
         dry_run = True
 
     logs: list[PushLog] = []
+    skip_statuses = ("sent", "dry_run") if dry_run else ("sent",)
     completed = {
         log.push_id
         for log in (store.list_push_logs(alert.alert_id) if store else [])
-        if log.status in ("sent", "dry_run")
+        if log.status in skip_statuses
     }
 
     def record(channel: PushChannel, push_id: str, ok: bool, error: str | None) -> None:
