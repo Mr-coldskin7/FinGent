@@ -1079,7 +1079,7 @@ export const EN: Record<string, string> = {
   "最新": "Latest",
   "历史走势": "History",
   "受影响组合持仓": "Affected holdings",
-  "基于组合配置动态映射，点击「分析」直接发起单股诊断": "Mapped from the portfolio settings. Select Analyze to review a stock.",
+  "按行业经验规则匹配样例组合，未经历史数据验证。点击「分析」可诊断单只股票": "Matched to the sample portfolios by sector rules of thumb, not tested on past data. Select Analyze to review a stock.",
   "当前组合暂无直接关联持仓。": "No related holdings in the current portfolios.",
   "标的": "Symbol",
   "组合": "Portfolio",
