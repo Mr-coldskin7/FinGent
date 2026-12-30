@@ -30,6 +30,7 @@ FRED_OBSERVATIONS_URL = "https://api.stlouisfed.org/fred/series/observations"
 FRED_GRAPH_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 
 FredFetcher = Callable[[str], Awaitable[Optional[float]]]
+ReleaseFetcher = Callable[[str, date], Awaitable[Optional[float]]]
 
 # FRED observations API 的 units 转换口径：
 # - CPIAUCSL / CPILFESL 原始序列为消费物价指数水平（如 315.6），需用 pc1 转成年同比百分比（YoY %）；
@@ -408,6 +409,7 @@ async def detect_macro_events(
     calendar_path: Path = Path("config/macro_calendar.yaml"),
     detected_at: str | None = None,
     fred_fetcher: FredFetcher | None = None,
+    release_fetcher: ReleaseFetcher | None = None,
     include_upcoming: bool = True,
 ) -> list[Event]:
     """扫描窗口内的宏观事件（已公布 released / 到点待实际值 pending_actual / 即将公布 upcoming）。
@@ -463,13 +465,16 @@ async def detect_macro_events(
             enriched = dict(item)
             if (
                 enriched.get("actual") is None
-                and fred_fetcher is not None
+                and (fred_fetcher is not None or release_fetcher is not None)
                 and enriched.get("fred_series")
             ):
                 series_id = str(enriched["fred_series"])
-                if fred_fetcher is default_fred_latest_value:
+                val = None
+                if release_fetcher is not None:
+                    val = await release_fetcher(series_id, rdate)
+                elif fred_fetcher is default_fred_latest_value:
                     val = await default_fred_for_release(series_id, rdate)
-                else:
+                elif fred_fetcher is not None:
                     val = await fred_fetcher(series_id)
                 if val is not None and is_sane_fred_value(series_id, val):
                     enriched["actual"] = val

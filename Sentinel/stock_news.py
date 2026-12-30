@@ -10,9 +10,12 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import time
+from copy import deepcopy
 from datetime import datetime, timezone
 from typing import Any
 
+from Sentinel.intelligence import article_keys
+from Sentinel.markets import region_for
 from Sentinel.news_monitor import (
     NewsItem,
     default_yahoo_rss_fetcher,
@@ -30,9 +33,7 @@ _cache: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 
 
 def is_us(symbol: str) -> bool:
-    return not symbol.startswith("^") and not symbol.endswith(
-        (".HK", ".SS", ".SZ", ".BJ")
-    )
+    return region_for(symbol) == "US" and not symbol.strip().startswith("^")
 
 
 def _plain_event(item: NewsItem) -> Event:
@@ -55,6 +56,9 @@ def _plain_event(item: NewsItem) -> Event:
 
 def _news(item: NewsItem) -> dict[str, Any]:
     event = news_item_to_event(item) or _plain_event(item)
+    event.raw_data["region"] = region_for(item.symbol)
+    if len(item.published_at) == 10:
+        event.raw_data.update(time_precision="unknown", latency_eligible=False)
     return {
         "id": event.event_id,
         "kind": "news",
@@ -89,6 +93,42 @@ async def _news_of(symbol: str) -> list[dict[str, Any]] | None:
     return [_news(i) for i in items[:PER_SYMBOL]]
 
 
+def _merged_items(symbols: list[str]) -> list[dict[str, Any]]:
+    """Resolve article aliases within this watchlist, keeping the symbol cache untouched."""
+    aliases: dict[str, int] = {}
+    groups: dict[int, list[dict[str, Any]]] = {}
+    for symbol in symbols:
+        for item in _cache.get(symbol, (0.0, []))[1]:
+            keys = (
+                article_keys(Event.model_validate(item["event"]))
+                if item["kind"] == "news"
+                else ["filing:" + (item["url"] or item["id"])]
+            )
+            matches = sorted({aliases[key] for key in keys if key in aliases})
+            group = matches[0] if matches else len(aliases)
+            copies = groups.setdefault(group, [])
+            # A new copy may link one group's headline to another group's URL.
+            for other in matches[1:]:
+                copies.extend(groups.pop(other))
+                for key, owner in aliases.items():
+                    if owner == other:
+                        aliases[key] = group
+            copies.append(item)
+            aliases.update(dict.fromkeys(keys, group))
+
+    result = []
+    for copies in groups.values():
+        first = deepcopy(copies[0])
+        related = list(dict.fromkeys(s for copy in copies for s in copy["symbols"]))
+        ids = list(dict.fromkeys(copy["id"] for copy in copies))
+        first["risk"] = any(copy["risk"] for copy in copies)
+        first["symbols"] = related
+        first["event"]["related_symbols"] = related.copy()
+        first["event"]["raw_data"].update(merged_ids=ids, merged_count=len(ids))
+        result.append(first)
+    return result
+
+
 async def stock_news(
     symbols: list[str], refresh: bool = False
 ) -> tuple[list[dict[str, Any]], list[str]]:
@@ -119,11 +159,5 @@ async def stock_news(
             else:
                 _cache[symbol] = (now, found + own)
 
-    merged: dict[str, dict[str, Any]] = {}
-    for symbol in symbols:
-        for item in _cache.get(symbol, (0.0, []))[1]:
-            same = merged.setdefault(item["url"] or item["id"], {**item, "symbols": []})
-            same["symbols"].append(symbol)
-            same["risk"] = same["risk"] or item["risk"]
-    out = sorted(merged.values(), key=lambda i: i["published_at"], reverse=True)
+    out = sorted(_merged_items(symbols), key=lambda i: i["published_at"], reverse=True)
     return out[:LIMIT], failed

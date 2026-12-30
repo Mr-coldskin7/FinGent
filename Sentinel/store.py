@@ -29,7 +29,7 @@ from Sentinel.schemas import (
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB_PATH = PROJECT_ROOT / "memory" / "sentinel.db"
 SHANGHAI = ZoneInfo("Asia/Shanghai")
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 RunStatus = Literal["running", "completed", "failed", "recovered"]
 
@@ -76,6 +76,13 @@ CREATE TABLE IF NOT EXISTS sentinel_runs (
     failed_symbols TEXT NOT NULL,
     error TEXT
 );
+CREATE TABLE IF NOT EXISTS news_keys (
+    owner TEXT NOT NULL,
+    article_key TEXT NOT NULL,
+    event_id TEXT NOT NULL,
+    PRIMARY KEY (owner, article_key)
+);
+CREATE INDEX IF NOT EXISTS ix_alerts_event ON alerts(event_id);
 CREATE INDEX IF NOT EXISTS ix_events_symbol_day ON events(symbol, trading_day);
 CREATE INDEX IF NOT EXISTS ix_alerts_level_status ON alerts(risk_level, status, created_at);
 CREATE INDEX IF NOT EXISTS ix_push_alert_channel ON push_logs(alert_id, channel, status);
@@ -105,6 +112,8 @@ def _row_to_run(r: sqlite3.Row) -> dict[str, Any]:
         "pending_event_ids": json.loads(r["pending_event_ids"] or "[]"),
         "processed_event_ids": json.loads(r["processed_event_ids"] or "[]"),
         "failed_symbols": json.loads(r["failed_symbols"] or "[]"),
+        "failed_sources": json.loads(r["failed_sources"] or "[]"),
+        "market_quotes": json.loads(r["market_quotes"] or "[]"),
         "error": r["error"],
     }
 
@@ -127,6 +136,14 @@ class SentinelStore:
                 if "owner" not in columns:
                     conn.execute(
                         f"ALTER TABLE {table} ADD COLUMN owner TEXT NOT NULL DEFAULT ''"
+                    )
+            fields = {
+                r["name"] for r in conn.execute("PRAGMA table_info(sentinel_runs)")
+            }
+            for name in ("failed_sources", "market_quotes"):
+                if name not in fields:
+                    conn.execute(
+                        f"ALTER TABLE sentinel_runs ADD COLUMN {name} TEXT NOT NULL DEFAULT '[]'"
                     )
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
@@ -170,6 +187,38 @@ class SentinelStore:
                 (event.model_dump_json(), event.event_id),
             )
         return bool(cur.rowcount)
+
+    def resolve_article(self, keys: list[str], event_id: str) -> str:
+        """Persist URL and headline aliases so that single-feed reruns find the same event."""
+        with closing(self._conn()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            for key in keys:
+                existing = conn.execute(
+                    "SELECT event_id FROM news_keys WHERE owner = ? AND article_key = ?",
+                    (self.owner, key),
+                ).fetchone()
+                if existing:
+                    event_id = existing["event_id"]
+                    break
+            conn.executemany(
+                "INSERT OR IGNORE INTO news_keys(owner, article_key, event_id) VALUES (?,?,?)",
+                [(self.owner, key, event_id) for key in keys],
+            )
+        return event_id
+
+    def update_event(self, event: Event) -> None:
+        """Write enrichment without moving the first observation time or changing the owner."""
+        self._exec(
+            "UPDATE events SET payload = ? WHERE event_id = ? AND owner = ?",
+            (event.model_dump_json(), event.event_id, self.owner),
+        )
+
+    def alert_for_event(self, event_id: str) -> RiskAlert | None:
+        rows = self._query(
+            "SELECT payload FROM alerts WHERE owner = ? AND event_id = ? ORDER BY rowid LIMIT 1",
+            (self.owner, event_id),
+        )
+        return RiskAlert.model_validate_json(rows[0]["payload"]) if rows else None
 
     def get_event(self, event_id: str) -> Event | None:
         rows = self._query(
@@ -295,7 +344,7 @@ class SentinelStore:
         placeholders = ",".join("?" for _ in levels)
         rows = self._query(
             f"SELECT a.payload FROM alerts a "
-            f"WHERE a.owner = '' AND a.risk_level IN ({placeholders}) "
+            f"WHERE a.owner = '' AND a.status = 'pending' AND a.risk_level IN ({placeholders}) "
             "AND NOT EXISTS ("
             "  SELECT 1 FROM push_logs p "
             "  WHERE p.alert_id = a.alert_id AND p.status IN ('sent', 'dry_run')"
@@ -351,13 +400,10 @@ class SentinelStore:
         note: str = "",
         resolved_at: str | None = None,
     ) -> RiskAlert | None:
-        rows = self._query(
-            "SELECT payload FROM alerts WHERE alert_id = ? AND owner = ?",
-            (alert_id, self.owner),
-        )
-        if not rows:
+        # Patrol alerts are shared (owner ''): every account may handle them.
+        alert = self.get_alert(alert_id)
+        if alert is None:
             return None
-        alert = RiskAlert.model_validate_json(rows[0]["payload"])
         checked_set = set(checked_item_ids or [])
         for item in alert.human_confirm_items:
             if item.id in checked_set:
@@ -371,7 +417,8 @@ class SentinelStore:
             resolved_at=resolved_at or _now_iso(),
         )
         cur = self._exec(
-            "UPDATE alerts SET status = ?, payload = ? WHERE alert_id = ? AND owner = ?",
+            "UPDATE alerts SET status = ?, payload = ? "
+            "WHERE alert_id = ? AND owner IN ('', ?)",
             (alert.status, alert.model_dump_json(), alert.alert_id, self.owner),
         )
         return alert if cur.rowcount else None
@@ -384,13 +431,10 @@ class SentinelStore:
         operator: str = "风控经理",
         resolved_at: str | None = None,
     ) -> RiskAlert | None:
-        rows = self._query(
-            "SELECT payload FROM alerts WHERE alert_id = ? AND owner = ?",
-            (alert_id, self.owner),
-        )
-        if not rows:
+        # Patrol alerts are shared (owner ''): every account may handle them.
+        alert = self.get_alert(alert_id)
+        if alert is None:
             return None
-        alert = RiskAlert.model_validate_json(rows[0]["payload"])
         alert.status = "ignored"
         alert.resolution = ResolutionRecord(
             action="ignored",
@@ -399,7 +443,8 @@ class SentinelStore:
             resolved_at=resolved_at or _now_iso(),
         )
         cur = self._exec(
-            "UPDATE alerts SET status = ?, payload = ? WHERE alert_id = ? AND owner = ?",
+            "UPDATE alerts SET status = ?, payload = ? "
+            "WHERE alert_id = ? AND owner IN ('', ?)",
             (alert.status, alert.model_dump_json(), alert.alert_id, self.owner),
         )
         return alert if cur.rowcount else None
@@ -494,6 +539,8 @@ class SentinelStore:
         pending_event_ids: list[str] | None = None,
         processed_event_ids: list[str] | None = None,
         failed_symbols: list[str] | None = None,
+        failed_sources: list[dict] | None = None,
+        market_quotes: list[dict] | None = None,
         error: str | None = None,
     ) -> None:
         cur_run = self.get_run(run_id)
@@ -501,7 +548,7 @@ class SentinelStore:
             return
         self._exec(
             "UPDATE sentinel_runs SET updated_at = ?, stage = ?, "
-            "pending_event_ids = ?, processed_event_ids = ?, failed_symbols = ?, error = ? "
+            "pending_event_ids = ?, processed_event_ids = ?, failed_symbols = ?, failed_sources = ?, market_quotes = ?, error = ? "
             "WHERE run_id = ?",
             (
                 _now_iso(),
@@ -522,6 +569,18 @@ class SentinelStore:
                     failed_symbols
                     if failed_symbols is not None
                     else cur_run["failed_symbols"],
+                    ensure_ascii=False,
+                ),
+                json.dumps(
+                    failed_sources
+                    if failed_sources is not None
+                    else cur_run["failed_sources"],
+                    ensure_ascii=False,
+                ),
+                json.dumps(
+                    market_quotes
+                    if market_quotes is not None
+                    else cur_run["market_quotes"],
                     ensure_ascii=False,
                 ),
                 error if error is not None else cur_run["error"],

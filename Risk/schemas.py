@@ -21,10 +21,11 @@ from pydantic import (
 
 from Data.hk_symbols import resolve_hk
 from Data.symbol_alias import alias_symbol
+from Sentinel.markets import is_crypto
+from Sentinel.schemas import EventType as EventType
 
 RiskLevel = Literal["HIGH", "MEDIUM", "LOW"]
 AlertStatus = Literal["pending", "confirmed", "ignored"]
-EventType = Literal["price_volume_anomaly", "macro_event", "filing_event", "news_event"]
 Link = Literal["direct", "indirect"]
 ReasonType = Literal[
     "high_risk", "agent_disagreement", "low_confidence", "missing_data"
@@ -144,6 +145,8 @@ class MarketEvent(BaseModel):
         if self.occurred_at is None:
             return None
         s = self.symbol or ""
+        if self.event_type == "crypto_event" or is_crypto(s):
+            return self.occurred_at.astimezone(timezone.utc).date()
         asia = s.endswith(".HK") or s.isdigit() or s in {"^HSI", "^HSCE"}
         zone = BEIJING if asia else ZoneInfo("America/New_York")
         return self.occurred_at.astimezone(zone).date()

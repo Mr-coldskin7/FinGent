@@ -300,12 +300,13 @@ def test_sentinel_store_cross_tenant_isolation_for_events_and_mutations(tmp_path
     assert pub_still is not None and pub_still.impact_analysis == "public baseline"
     assert bob.get_alert("alt_pub_2") is None
 
-    # 已登录租户不可篡改公共哨兵预警或他人私有预警状态；本机无登录模式（owner=''）仍可确认公共预警
-    assert alice.confirm_alert("alt_pub", checked_item_ids=["hc_1"]) is None
-    assert alice.ignore_alert("alt_pub", reason="not mine") is None
+    # 公共哨兵预警由所有账号共同处理；他人的私有预警不可改动
     assert bob.confirm_alert("alt_pub_2") is None
+    assert bob.ignore_alert("alt_pub_2", reason="not mine") is None
     assert alice.confirm_alert("alt_pub_2") is not None
-    assert pub.confirm_alert("alt_pub", checked_item_ids=["hc_1"]) is not None
+    assert alice.confirm_alert("alt_pub", checked_item_ids=["hc_1"]) is not None
+    shared = pub.get_alert("alt_pub")
+    assert shared is not None and shared.status == "confirmed"
 
 
 async def test_dry_run_push_does_not_block_real_push_and_larksuite_redacts(
@@ -336,7 +337,7 @@ async def test_dry_run_push_does_not_block_real_push_and_larksuite_redacts(
     )
     assert len(dry_logs) == 1 and dry_logs[0].status == "dry_run"
     assert len(sent_calls) == 0
-    assert store.has_pushed(alert.alert_id, "feishu", dry_run=True) is True
+    assert store.has_pushed(alert.alert_id, "dry_run", dry_run=True) is True
     assert store.has_pushed(alert.alert_id, "feishu", dry_run=False) is False
 
     # 再次 dry_run 幂等跳过
@@ -347,7 +348,7 @@ async def test_dry_run_push_does_not_block_real_push_and_larksuite_redacts(
         == []
     )
 
-    # 切换为真实推送 dry_run=False：不应被先前的 dry_run 永久阻断，且状态升级为 sent
+    # 切换为真实推送 dry_run=False：不应被先前的 dry_run 永久阻断，演练与真实投递分别留痕
     real_logs = await notify_alert(
         alert, store, feishu_url=lark_hook, dry_run=False, sender=ok_sender
     )
@@ -355,7 +356,10 @@ async def test_dry_run_push_does_not_block_real_push_and_larksuite_redacts(
     assert sent_calls == [lark_hook]
     assert store.has_pushed(alert.alert_id, "feishu", dry_run=False) is True
     persisted = store.list_push_logs(alert.alert_id)
-    assert len(persisted) == 1 and persisted[0].status == "sent"
+    assert sorted((p.channel, p.status) for p in persisted) == [
+        ("dry_run", "dry_run"),
+        ("feishu", "sent"),
+    ]
 
     # 升级为 sent 后再次真实推送幂等跳过
     assert (

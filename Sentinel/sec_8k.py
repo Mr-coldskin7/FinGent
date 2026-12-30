@@ -374,14 +374,17 @@ async def fetch_8k_events(
         if not cik:
             failed.append(s)
             return
-        async with sem:
-            payload = await fetcher(cik)
-        if payload is None:
+        try:
+            async with sem:
+                payload = await fetcher(cik)
+            if not payload or "recent" not in payload.get("filings", {}):
+                raise ValueError("Missing SEC filings")
+            filings = parse_submissions_8k(
+                s, cik, payload, target_day=target_day, lookback_days=lookback_days
+            )
+        except Exception:
             failed.append(s)
             return
-        filings = parse_submissions_8k(
-            s, cik, payload, target_day=target_day, lookback_days=lookback_days
-        )
         for fl in filings:
             events.append(filing_to_event(fl, detected_at=detected_at))
 
