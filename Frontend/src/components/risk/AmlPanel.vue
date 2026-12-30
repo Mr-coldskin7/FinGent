@@ -4,9 +4,9 @@
  * 数据全部来自 /api/v1/aml/* 模拟香港银行交易流水，不含真实客户信息。
  */
 import { computed, onMounted, ref, watch } from 'vue';
-import { API_BASE, apiFetch } from '../utils/api';
-import { friendlyError, httpError } from '../utils/errors';
-import { tx } from '../utils/i18n';
+import { API_BASE, apiFetch } from '../../utils/api';
+import { friendlyError, httpError } from '../../utils/errors';
+import { tx } from '../../utils/i18n';
 
 type RuleCode = 'structuring' | 'rapid_pass_through' | 'late_night_large';
 type ReviewStatus = 'pending' | 'confirmed_suspicious' | 'escalated' | 'dismissed';
@@ -91,7 +91,6 @@ interface AmlDemoResponse {
   summary: AmlSummary;
   transactions: BankTransaction[];
   cases: SuspiciousCase[];
-  events: Record<string, unknown>[];
 }
 
 const DEFAULT_DISCLAIMER =
@@ -104,15 +103,12 @@ const STATUS_LABEL: Record<ReviewStatus, string> = {
   dismissed: '已标记误报',
 };
 
-const emit = defineEmits<{ consult: [event: Record<string, unknown>, title: string] }>();
-
 const loading = ref(false);
 const error = ref('');
 const disclaimer = ref(DEFAULT_DISCLAIMER);
 const rules = ref<RuleDefinition[]>([]);
 const transactions = ref<BankTransaction[]>([]);
 const cases = ref<SuspiciousCase[]>([]);
-const events = ref<Record<string, unknown>[]>([]);
 const filter = ref<'all' | RuleCode>('all');
 const selectedCaseId = ref('');
 
@@ -196,44 +192,6 @@ function shortTime(iso: string): string {
   return iso ? iso.slice(0, 16).replace('T', ' ') : '-';
 }
 
-function eventForCase(item: SuspiciousCase): Record<string, unknown> {
-  const found = events.value.find((ev) => {
-    const raw = ev.raw_data as Record<string, unknown> | undefined;
-    return raw?.case_id === item.case_id;
-  });
-  if (found) return found;
-  const dayCompact = item.occurred_at.slice(0, 10).replace(/-/g, '');
-  return {
-    event_id: `evt_${dayCompact}_${item.account_id}_${item.rule_code}`,
-    event_type: 'suspicious_transaction',
-    symbol: null,
-    related_symbols: [],
-    occurred_at: item.occurred_at,
-    detected_at: item.detected_at,
-    title: item.title,
-    summary: item.summary,
-    source_name: '银行反洗钱规则引擎（模拟数据）',
-    source_url: '',
-    raw_data: {
-      is_simulated: true,
-      region: 'HK',
-      case_id: item.case_id,
-      rule_code: item.rule_code,
-      rule_label: item.rule_label,
-      account_id: item.account_id,
-      total_amount_usd: item.total_amount_usd,
-      matched_tx_ids: item.matched_tx_ids,
-      requires_human_review: true,
-      human_confirm_items: item.human_confirm_items,
-      triggers: [`aml_${item.rule_code}`],
-    },
-  };
-}
-
-function consultCase(item: SuspiciousCase) {
-  emit('consult', eventForCase(item), item.title);
-}
-
 async function loadDemo() {
   loading.value = true;
   error.value = '';
@@ -247,7 +205,6 @@ async function loadDemo() {
     rules.value = body.rules ?? [];
     transactions.value = body.transactions ?? [];
     cases.value = body.cases ?? [];
-    events.value = body.events ?? [];
     if (cases.value.length && !cases.value.some((c) => c.case_id === selectedCaseId.value)) {
       selectedCaseId.value = cases.value[0]!.case_id;
     }
@@ -278,7 +235,6 @@ async function submitReview(action: ReviewAction) {
     const body = (await res.json().catch(() => null)) as {
       success?: boolean;
       case?: SuspiciousCase;
-      event?: Record<string, unknown>;
       detail?: unknown;
     } | null;
     if (!res.ok || !body?.success || !body.case) {
@@ -286,12 +242,6 @@ async function submitReview(action: ReviewAction) {
     }
     const updated = body.case;
     cases.value = cases.value.map((c) => (c.case_id === updated.case_id ? updated : c));
-    if (body.event) {
-      events.value = events.value.map((ev) => {
-        const raw = ev.raw_data as Record<string, unknown> | undefined;
-        return raw?.case_id === updated.case_id ? body.event! : ev;
-      });
-    }
     syncReviewForm(updated);
     reviewNotice.value = tx('已保存人工复核结论：{0}', tx(STATUS_LABEL[updated.review_status]));
   } catch (e) {
@@ -397,13 +347,6 @@ onMounted(loadDemo);
             </span>
             <span class="small mute" data-testid="detail-status">{{ tx(STATUS_LABEL[activeCase.review_status]) }}</span>
           </div>
-          <button
-            type="button"
-            class="btn slim push"
-            @click="consultCase(activeCase)"
-          >
-            {{ tx('转风险指挥中心会诊') }}
-          </button>
         </div>
 
         <h2>{{ activeCase.title }}</h2>

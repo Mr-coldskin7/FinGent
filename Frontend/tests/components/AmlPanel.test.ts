@@ -8,7 +8,7 @@ vi.mock('../../src/utils/api', () => ({
   apiFetch: (...args: unknown[]) => mockApiFetch(...args),
 }));
 
-import AmlPanel from '../../src/components/AmlPanel.vue';
+import AmlPanel from '../../src/components/risk/AmlPanel.vue';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -234,20 +234,4 @@ it('勾选合规核对项并提交人工复核会调用 POST /api/v1/aml/cases/.
   expect(w.get('[data-testid="detail-status"]').text()).toBe('已确认可疑');
   expect(w.get('[data-testid="pending-count"]').text()).toBe('2');
   expect(w.get('[data-testid="review-record"]').text()).toContain('陈合规');
-});
-
-it('点击「转风险指挥中心会诊」触发 consult 事件并携带 suspicious_transaction 事件体', async () => {
-  const w = mount(AmlPanel);
-  await flushPromises();
-
-  const consultBtn = w.findAll('button').find((b) => b.text() === '转风险指挥中心会诊')!;
-  await consultBtn.trigger('click');
-
-  const emitted = w.emitted('consult');
-  expect(emitted).toBeTruthy();
-  expect(emitted!).toHaveLength(1);
-  const [ev, title] = emitted![0] as [Record<string, unknown>, string];
-  expect(ev.event_type).toBe('suspicious_transaction');
-  expect((ev.raw_data as Record<string, unknown>).is_simulated).toBe(true);
-  expect(title).toContain('SIM-HK-8801');
 });
