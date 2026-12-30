@@ -60,6 +60,7 @@ from Sentinel.portfolios import (
     load_portfolios,
     load_relations,
     match_affected_holdings,
+    supplier_watchlist,
     universe_symbols,
 )
 from Sentinel.recovery import RecoveryReport, recover_interrupted_runs
@@ -362,6 +363,8 @@ async def run_sentinel_cycle(
     portfolios = load_portfolios(portfolios_path)
     relations = load_relations(relations_path) if relations_path else []
     symbols = universe_symbols(portfolios)
+    if data_dir is None:
+        symbols = supplier_watchlist(symbols, relations)
     db = store or SentinelStore()
     analyzer = brain_fn or default_rule_analyzer
 
