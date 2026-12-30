@@ -17,7 +17,7 @@ def test_undated_records_are_skipped_not_fatal(tmp_path, caplog, bad_date):
                 {"symbol": "AMD", "title": "AMD bankruptcy", **bad_date},
                 {
                     "symbol": "NVDA",
-                    "title": "NVDA faces fraud investigation",
+                    "title": "NVDA recall",
                     "published_at": "2026-12-10T10:00:00+08:00",
                 },
             ]
