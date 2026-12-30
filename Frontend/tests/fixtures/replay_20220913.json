@@ -7,7 +7,7 @@
     "start_time": "2022-09-13T20:30:00+08:00",
     "is_historical_replay": true,
     "replay_badge": "历史事件回放 · 真实系统运行记录",
-    "exported_at": "2026-12-30T11:13:38+08:00",
+    "exported_at": "2026-12-30T12:17:55+08:00",
     "disclaimer": "本页面为真实历史事件的系统运行回放，仅作技术演示，不构成任何投资建议。"
   },
   "acts": [
@@ -51,7 +51,7 @@
       "act": 7,
       "id": "evolve",
       "title": "到期打分与进化",
-      "start_time": "2022-09-13T20:36:00+08:00"
+      "start_time": "2022-09-14T04:00:15+08:00"
     }
   ],
   "portfolios": [
@@ -2960,7 +2960,73 @@
       "ref_id": "alt_20220913_NVDA_001",
       "alert_id": "alt_20220913_NVDA_001",
       "headline": "待人工确认 2 项核对事项（NVDA）"
+    },
+    {
+      "seq": 50,
+      "act": 7,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "evaluation",
+      "ref_id": "eval_summary",
+      "alert_id": null,
+      "headline": "到期打分成绩单（n=28）：误报率 57.1% / 漏报率 21.4%"
     }
   ],
-  "evaluation": null
+  "evaluation": {
+    "dataset_name": "FinGent 下行风险盲标集 v1 (f2d8bf59)",
+    "sample_size": 28,
+    "positive_samples": 14,
+    "negative_samples": 14,
+    "horizon_days": 5,
+    "methodology": "2022 年分层回溯选例，排除 CPI 演示日。按美东观察日截断，申报按 SEC 实际接收时点可用。先预测再关联冻结标签，HIGH 或 MEDIUM 记为推送。证据按官方机构 HTTPS 原址和事件摘要一致计，排除第三方行情。",
+    "metrics": {
+      "false_positive_rate": 0.571429,
+      "false_negative_rate": 0.214286,
+      "precision": 0.578947,
+      "recall": 0.785714,
+      "citation_valid_rate": 0.631579
+    },
+    "error_cases": [
+      {
+        "case_id": "B04",
+        "type": "false_positive",
+        "symbol": "US_CPI",
+        "date": "2022-08-10",
+        "what_happened": "CPI 同比 8.5%，低于预期 8.7%，仍被判 HIGH",
+        "root_cause": "宏观分级只检查偏离是否非零，未区分通胀降温与升温",
+        "candidate_rule": "CPI 低于预期且无独立利空时仅观察，高于预期时再评估下行敞口",
+        "rule_status": "pending_approval"
+      },
+      {
+        "case_id": "B07",
+        "type": "false_positive",
+        "symbol": "AMAT",
+        "date": "2022-03-14",
+        "what_happened": "AMAT 盘后仅披露股东大会投票，仍被判 MEDIUM",
+        "root_cause": "普通申报默认进入推送，未识别纯程序性 Item 5.07",
+        "candidate_rule": "仅含 5.07 且核实为例行投票时降为观察，混合事项或正文缺失时保留复核",
+        "rule_status": "pending_approval"
+      },
+      {
+        "case_id": "B26",
+        "type": "false_positive",
+        "symbol": "META",
+        "date": "2022-04-28",
+        "what_happened": "META 当日上涨 17.59%，波动与放量同时触发 MEDIUM",
+        "root_cause": "绝对波动和量比能双向触发，正收益未排除下行推送",
+        "candidate_rule": "多头正收益且仅触发波动或放量时改发信息提示，独立利空另行分级",
+        "rule_status": "pending_approval"
+      },
+      {
+        "case_id": "B15",
+        "type": "false_negative",
+        "symbol": "MSFT",
+        "date": "2022-04-05",
+        "what_happened": "MSFT 当日下跌 1.30% 未触发事件，随后五日相对 SPY 亏损 5.65 个百分点",
+        "root_cause": "当日未触发波动、放量或均线下穿，检测器缺少累计相对弱势信号",
+        "candidate_rule": "逐日计算截至当日的 5 日相对 SPY 收益，低于过去 60 个窗口的第 10 百分位时提请复核",
+        "rule_status": "pending_approval"
+      }
+    ]
+  }
 }

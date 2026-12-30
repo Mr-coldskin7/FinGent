@@ -259,6 +259,7 @@ async def test_cpi_cycle_repeat_and_story(tmp_path):
             dry_run_push=True,
             store=store,
             export_replay_path=original,
+            evaluation_path=ROOT / "Eval/risk_blind/evaluation_report.json",
         )
         assert report.scanned_symbols == 12 and not report.failed_symbols
         assert report.detected_events == 15
@@ -283,6 +284,7 @@ async def test_cpi_cycle_repeat_and_story(tmp_path):
     )
     pack.export_cpi_story(full, original)
     story = checked_replay(original)
+    assert story.evaluation is not None and story.evaluation == raw.evaluation
     assert {e.event_id for e in story.events} == {
         "evt_20220913_US_CPI",
         *(f"evt_20220913_{s}_anomaly" for s in DIRECT),

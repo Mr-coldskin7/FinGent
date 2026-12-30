@@ -5,6 +5,7 @@ import type { ContractReplay } from '../../src/replay/contract'
 import Replay from '../../src/replay/Replay.vue'
 import cpiNight from '../fixtures/replay_20220913.json'
 import fullCycle from '../fixtures/replay_20220913_full.json'
+import benchmark from '../../../Eval/risk_blind/full_results_v1.json'
 
 // Market figures are the real 2022-09-13 session; portfolios, votes and scores are made up.
 function contract(): ContractReplay {
@@ -173,6 +174,30 @@ describe('team contract replay.json', () => {
       scroll.mockRestore()
     }
   })
+})
+
+it('recovers the exact blind matrix in both exports and renders scene six', async () => {
+  const expected = benchmark.medium_plus.matrix
+  expect(expected).toEqual({ tp: 11, fp: 8, fn: 3, tn: 6 })
+  for (const fixture of [cpiNight, fullCycle]) {
+    const score = parseReplay(fixture).evaluation!
+    const { tp, fp, fn, tn } = score
+    expect({ tp, fp, fn, tn }).toEqual(expected)
+    expect(score.errors.map((e) => e.kind)).toEqual(['FP', 'FP', 'FP', 'FN'])
+  }
+
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  const app = mount(Replay, { props: { run: parseReplay(cpiNight) } })
+  try {
+    await app.findAll('nav button')[5]!.trigger('click')
+    expect(app.text()).toContain('没有风险的 14 个里，8 个报了警')
+    expect(app.text()).toContain('有风险的 14 个里，3 个没报')
+    expect(app.text()).toContain('MSFT 2022-04-05')
+    expect(app.text()).toContain('模拟批准')
+  } finally {
+    app.unmount()
+    scroll.mockRestore()
+  }
 })
 
 // Regenerate with scripts/build_cpi_pack.py --verify --replay-dir Frontend/tests/fixtures.
