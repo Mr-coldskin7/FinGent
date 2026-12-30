@@ -11,8 +11,10 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import math
 import os
+import sqlite3
 import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -22,6 +24,7 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from Data.providers import macro_sources as sources
+from Data.providers import macro_store
 from Data.providers.ak_isolated import ak_call
 from Data.providers.macro_sources import Feeds, LiveSeries, Point, Source
 from Data.providers.yahoo_us import fetch_daily_bars
@@ -32,10 +35,16 @@ from Sentinel.schemas import Portfolio
 Region = Literal["US", "HK", "CN"]
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
+logger = logging.getLogger(__name__)
 CACHE_TTL_SECONDS = 300.0
 # The endpoint is public: a forced refresh must not become an outbound request amplifier.
 MIN_REFRESH_SECONDS = 30.0
 AK_TIMEOUT = 12.0
+# How long a stored series is used before its sources are asked again.
+DAILY_TTL_SECONDS = 600.0
+MONTHLY_TTL_SECONDS = 3600.0
+# With stored numbers at hand, nobody waits longer than this for newer ones.
+REFRESH_WAIT_SECONDS = 3.0
 
 FRED_OBSERVATIONS_URL = "https://api.stlouisfed.org/fred/series/observations"
 HKMA_HIBOR_URL = (
@@ -357,6 +366,8 @@ _SPEC_BY_ID: dict[str, dict[str, Any]] = {s["id"]: s for s in _INDICATOR_SPECS}
 # ───────────────────────── 缓存管理 ─────────────────────────
 _overview_cache: tuple[float, dict[str, Any]] | None = None
 _loop_locks: dict[int, asyncio.Lock] = {}
+_tried: dict[str, float] = {}  # last attempt by indicator, also failed ones
+_refreshing: set[asyncio.Task[Any]] = set()  # keeps running tasks alive
 
 
 def _get_lock() -> asyncio.Lock:
@@ -372,6 +383,7 @@ def clear_macro_cache() -> None:
     """清空宏观概览内存缓存（便于强制刷新或单测隔离）。"""
     global _overview_cache
     _overview_cache = None
+    _tried.clear()
 
 
 # ───────────────────────── 纯函数解析与变换 ─────────────────────────
@@ -1153,8 +1165,10 @@ def _sources_for(feeds: Feeds, spec: dict[str, Any]) -> tuple[list[Source], int]
     return _cn_sources(feeds, kind), 80 if kind == "cn_cpi" else 45
 
 
-async def _fetch_all_live_series() -> dict[str, LiveSeries]:
-    """Load all indicators at once. One without a working source is left out."""
+async def _fetch_live_series(
+    specs: list[dict[str, Any]],
+) -> dict[str, LiveSeries]:
+    """Load these indicators at once. One without a working source is left out."""
     async with httpx.AsyncClient(
         timeout=sources.TIMEOUT, follow_redirects=True
     ) as client:
@@ -1163,16 +1177,64 @@ async def _fetch_all_live_series() -> dict[str, LiveSeries]:
             found = await asyncio.gather(
                 *(
                     sources.first_available(chain, max_age_days=age)
-                    for chain, age in (_sources_for(feeds, s) for s in _INDICATOR_SPECS)
+                    for chain, age in (_sources_for(feeds, s) for s in specs)
                 )
             )
         finally:
             await feeds.close()
     return {
         spec["id"]: live
-        for spec, live in zip(_INDICATOR_SPECS, found, strict=True)
+        for spec, live in zip(specs, found, strict=True)
         if live is not None
     }
+
+
+def _ttl(spec: dict[str, Any]) -> float:
+    monthly = "bls_series" in spec or "ak_kind" in spec
+    return MONTHLY_TTL_SECONDS if monthly else DAILY_TTL_SECONDS
+
+
+async def _refresh(specs: list[dict[str, Any]]) -> dict[str, LiveSeries]:
+    global _overview_cache
+    found = await _fetch_live_series(specs)
+    try:
+        await asyncio.to_thread(macro_store.save, found)
+    except (sqlite3.Error, OSError) as e:
+        logger.warning("macro series were not stored: %s", e)
+    _overview_cache = None  # it may have been built while this was still running
+    return found
+
+
+async def _current_series(force: bool) -> dict[str, LiveSeries]:
+    """Stored series, after asking the sources of those that are due."""
+    stored = await asyncio.to_thread(macro_store.load)
+    now = time.time()
+    due = [
+        spec
+        for spec in _INDICATOR_SPECS
+        if now - _tried.get(spec["id"], 0.0) >= MIN_REFRESH_SECONDS
+        and (
+            force
+            or spec["id"] not in stored
+            or now - stored[spec["id"]].checked_at >= _ttl(spec)
+        )
+    ]
+    current = {key: entry.series for key, entry in stored.items()}
+    if not due:
+        return current
+    _tried.update((spec["id"], now) for spec in due)
+    task = asyncio.create_task(_refresh(due))
+    _refreshing.add(task)
+    task.add_done_callback(_refreshing.discard)
+    all_stored = all(spec["id"] in stored for spec in due)
+    wait = REFRESH_WAIT_SECONDS if all_stored and not force else None
+    done, _ = await asyncio.wait({task}, timeout=wait)
+    if done:
+        for key, live in task.result().items():
+            old = current.get(key)
+            if old is None or live.points[-1]["date"] >= old.points[-1]["date"]:
+                current[key] = live
+    return current
 
 
 def build_rate_timeline(live: LiveSeries | None) -> list[dict[str, Any]]:
@@ -1204,25 +1266,33 @@ def build_rate_timeline(live: LiveSeries | None) -> list[dict[str, Any]]:
     return steps
 
 
+def _cached_overview(force_refresh: bool) -> dict[str, Any] | None:
+    if _overview_cache is None:
+        return None
+    built_at, overview = _overview_cache
+    # A missing number is worth another try soon.
+    complete = overview["live_count"] == overview["total_count"]
+    short = force_refresh or not complete
+    max_age = MIN_REFRESH_SECONDS if short else CACHE_TTL_SECONDS
+    return overview if time.monotonic() - built_at < max_age else None
+
+
 async def get_macro_overview(force_refresh: bool = False) -> dict[str, Any]:
     """获取宏观监测完整概览（含 5 分钟内存 TTL 缓存与逐源容错降级）。"""
     global _overview_cache
-    max_age = MIN_REFRESH_SECONDS if force_refresh else CACHE_TTL_SECONDS
-    now_mono = time.monotonic()
-    if _overview_cache is not None and (now_mono - _overview_cache[0]) < max_age:
-        return _overview_cache[1]
+    if (cached := _cached_overview(force_refresh)) is not None:
+        return cached
 
     async with _get_lock():
-        now_mono = time.monotonic()
-        if _overview_cache is not None and (now_mono - _overview_cache[0]) < max_age:
-            return _overview_cache[1]
+        if (cached := _cached_overview(force_refresh)) is not None:
+            return cached
 
         try:
             portfolios = load_portfolios(DEFAULT_PORTFOLIOS_PATH)
         except Exception:
             portfolios = []
 
-        live_map = await _fetch_all_live_series()
+        live_map = await _current_series(force_refresh)
         indicators = [
             _build_indicator(spec, live_map.get(spec["id"]), portfolios)
             for spec in _INDICATOR_SPECS

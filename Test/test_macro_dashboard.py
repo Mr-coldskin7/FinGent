@@ -17,7 +17,8 @@ SHANGHAI = ZoneInfo("Asia/Shanghai")
 
 
 @pytest.fixture(autouse=True)
-def _reset_cache():
+def _reset_cache(monkeypatch, tmp_path):
+    monkeypatch.setenv("FINGENT_MACRO_DB", str(tmp_path / "macro.db"))
     md.clear_macro_cache()
     yield
     md.clear_macro_cache()
@@ -292,12 +293,12 @@ async def test_forced_refresh_is_rate_limited(monkeypatch):
     """The endpoint is public, so refresh=true must not reach the sources every time."""
     calls = 0
 
-    async def fetch_all():
+    async def fetch_all(specs):
         nonlocal calls
         calls += 1
         return {}
 
-    monkeypatch.setattr(md, "_fetch_all_live_series", fetch_all)
+    monkeypatch.setattr(md, "_fetch_live_series", fetch_all)
     md.clear_macro_cache()
     try:
         await md.get_macro_overview(force_refresh=True)
