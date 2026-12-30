@@ -124,6 +124,6 @@
 
 - 风险会诊只支持 LangGraph 引擎。
 - 单只股票建议仓位统一不超过 30%，两个引擎和回测都受影响，旧的回测结果不能直接对比。
-- 会诊历史事件时，10-K 检索、宏观快照、压力测试只用事件日期及之前的数据；网页搜索和 `get_stock_price` 没有这个限制，因此会自动加上 `HISTORICAL_REPLAY` 确认项。
+- 会诊历史事件时，10-K 检索、宏观快照、压力测试、`get_stock_price` 和 `get_full_stock_analysis` 均强制遵循绑定的事件日期（`effective_as_of`），实时网络搜索 `bocha_search` 在历史截断模式下自动禁用，并保留 `HISTORICAL_REPLAY` 确认项以提示日级粒度边界。
 - 时点精确到天：盘前发生的事件，也会看到当天收盘数据。
 - `consultation_steps` 的时间是系统真实运行时间，不是历史事件的时间。
