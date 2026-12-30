@@ -7,13 +7,16 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --group 
 FROM python:3.12-slim-trixie AS runtime
 ENV PATH=/opt/venv/bin:/usr/local/bin:/usr/bin:/bin \
     PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    HOME=/home/fingent USER=fingent LOGNAME=fingent \
     FORWARDED_ALLOW_IPS=""
-RUN groupadd --gid 10001 fingent && useradd --uid 10001 --gid 10001 --create-home fingent
 COPY --from=deps /opt/venv /opt/venv
 WORKDIR /app
 COPY . .
-# Docker seeds new volumes with these permissions. Keep application code read-only.
-RUN mkdir -p memory .cache logs && chown -R 10001:10001 memory .cache logs
+# Seed the non-root NSS entries and writable directories without account tools on trixie-slim.
+RUN printf 'fingent:x:10001:10001:FinGent:/home/fingent:/usr/sbin/nologin\n' >> /etc/passwd \
+    && printf 'fingent:x:10001:\n' >> /etc/group \
+    && mkdir -p /home/fingent memory .cache logs \
+    && chown -R 10001:10001 /home/fingent memory .cache logs
 USER 10001:10001
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]

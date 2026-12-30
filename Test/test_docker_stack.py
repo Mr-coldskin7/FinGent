@@ -114,6 +114,8 @@ def test_build_context_and_images():
         "Frontend/dist",
     } <= rules
     runtime = read("Dockerfile").rsplit("FROM ", 1)[1]
+    assert not re.search(r"\b(?:useradd|groupadd|adduser|addgroup)\b", runtime)
+    assert "HOME=/home/fingent" in runtime and "/home/fingent" in runtime
     assert re.findall(r"^USER (.+)$", runtime, re.M) == ["10001:10001"]
     assert "http://127.0.0.1:8000/health" in runtime
     frontend = read("Frontend/Dockerfile")
