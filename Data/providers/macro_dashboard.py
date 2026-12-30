@@ -1,11 +1,11 @@
 """宏观监测仪表盘数据提供层（US / HK / CN 多源实时拉取 + 持仓传导映射）。
 
-数据源策略（单源失败时该指标返回空值，不用写死的数字代替）：
-- 美联储 FRED API（配置 FRED_API_KEY 时实时拉取 DFEDTARU / PAYEMS / UNRATE / CPIAUCSL）
-- Yahoo Finance 直连（无需 Key，通过 Data/providers/yahoo_us.py::fetch_daily_bars 拉取 ^TNX / ^IRX）
-- 香港金融管理局 HKMA Open API（免费免 Key，实时拉取 1M / 3M HIBOR）
-- AKShare 进程隔离层（可选拉取中国 CPI 与 1Y / 5Y LPR，超时则为空）
-- 宏观日历（config/macro_calendar.yaml）与机构组合持仓影响映射（config/portfolios.yaml）
+数据源策略：每项指标按顺序尝试多个来源（见 macro_sources.py），全部失败时返回空值，
+不用写死的数字代替。返回的 source_name 是这次实际用到的来源。
+- 美国利率 / CPI / 非农 / 失业率：FRED API（有 FRED_API_KEY 时）→ FRED CSV → 纽约联储或劳工统计局
+- 美债收益率：Yahoo → 美国财政部 → FRED CSV
+- HIBOR：1M 先用金管局每日数据；3M 金管局每日接口没有，先用东方财富，再用金管局月报
+- 中国 LPR：中国货币网 → 东方财富 → AKShare；中国 CPI：东方财富 → OECD → AKShare
 """
 
 from __future__ import annotations
@@ -21,7 +21,9 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
+from Data.providers import macro_sources as sources
 from Data.providers.ak_isolated import ak_call
+from Data.providers.macro_sources import Feeds, LiveSeries, Point, Source
 from Data.providers.yahoo_us import fetch_daily_bars
 from Sentinel.macro_calendar import DEFAULT_CALENDAR_PATH, load_macro_calendar
 from Sentinel.portfolios import DEFAULT_PORTFOLIOS_PATH, load_portfolios
@@ -33,6 +35,7 @@ SHANGHAI = ZoneInfo("Asia/Shanghai")
 CACHE_TTL_SECONDS = 300.0
 # The endpoint is public: a forced refresh must not become an outbound request amplifier.
 MIN_REFRESH_SECONDS = 30.0
+AK_TIMEOUT = 12.0
 
 FRED_OBSERVATIONS_URL = "https://api.stlouisfed.org/fred/series/observations"
 HKMA_HIBOR_URL = (
@@ -210,6 +213,7 @@ _INDICATOR_SPECS: list[dict[str, Any]] = [
         "source_name": "U.S. Bureau of Labor Statistics (FRED CPIAUCSL)",
         "source_url": "https://fred.stlouisfed.org/series/CPIAUCSL",
         "fred_series": "CPIAUCSL",
+        "bls_series": "CUSR0000SA0",
         "fred_units": "pc1",
         "impact_summary": (
             "直接牵动美联储利率路径与长端美债收益率。CPI 超预期上行往往引发"
@@ -225,6 +229,7 @@ _INDICATOR_SPECS: list[dict[str, Any]] = [
         "source_name": "U.S. Bureau of Labor Statistics (FRED PAYEMS)",
         "source_url": "https://fred.stlouisfed.org/series/PAYEMS",
         "fred_series": "PAYEMS",
+        "bls_series": "CES0000000001",
         "fred_units": "chg",
         "impact_summary": (
             "衡量美国劳动力市场景气的核心高频指标。新增就业过热推迟降息预期；"
@@ -240,6 +245,7 @@ _INDICATOR_SPECS: list[dict[str, Any]] = [
         "source_name": "U.S. Bureau of Labor Statistics (FRED UNRATE)",
         "source_url": "https://fred.stlouisfed.org/series/UNRATE",
         "fred_series": "UNRATE",
+        "bls_series": "LNS14000000",
         "fred_units": "lin",
         "impact_summary": (
             "监测美国经济软着陆与萨姆规则风险的关键指标。温和抬升为宽松留出空间，"
@@ -308,7 +314,7 @@ _INDICATOR_SPECS: list[dict[str, Any]] = [
         "region": "CN",
         "category": "通胀",
         "unit": "%",
-        "source_name": "国家统计局 / AKShare",
+        "source_name": "国家统计局",
         "source_url": "https://data.stats.gov.cn/",
         "ak_kind": "cn_cpi",
         "impact_summary": (
@@ -416,6 +422,10 @@ def _normalize_date(raw: Any) -> str | None:
     return None
 
 
+def _month_number(day: str) -> int:
+    return int(day[:4]) * 12 + int(day[5:7])
+
+
 def transform_fred_series(
     points: list[dict[str, Any]], units: str = "lin"
 ) -> list[dict[str, Any]]:
@@ -423,7 +433,7 @@ def transform_fred_series(
 
     - lin: 保持原值
     - chg: 相邻观测值差值（适用于 PAYEMS → 月度非农新增就业）
-    - pc1: 同比增长率 %（适用于 CPIAUCSL → CPI 同比；优先匹配同月前一年，否则回退至 12 期前）
+    - pc1: 同比增长率 %（适用于 CPIAUCSL → CPI 同比；只和前一年同月比，那个月没有发布就跳过）
     """
     dedup: dict[str, float] = {}
     for p in points:
@@ -440,8 +450,11 @@ def transform_fred_series(
     if mode == "chg":
         out: list[dict[str, Any]] = []
         for i in range(1, len(ordered)):
-            prev_val = ordered[i - 1][1]
+            prev_date, prev_val = ordered[i - 1]
             curr_date, curr_val = ordered[i]
+            # Across an unpublished month this would be a change of several months.
+            if _month_number(curr_date) - _month_number(prev_date) != 1:
+                continue
             out.append({"date": curr_date, "value": round(curr_val - prev_val, 3)})
         return out
 
@@ -450,11 +463,9 @@ def transform_fred_series(
         for d, v in ordered:
             by_ym[(int(d[:4]), int(d[5:7]))] = v
         out_pc1: list[dict[str, Any]] = []
-        for idx, (d, v) in enumerate(ordered):
+        for d, v in ordered:
             yr, mo = int(d[:4]), int(d[5:7])
             prev = by_ym.get((yr - 1, mo))
-            if prev is None and idx >= 12:
-                prev = ordered[idx - 12][1]
             if prev is not None and prev != 0:
                 pct = (v / prev - 1.0) * 100.0
                 out_pc1.append({"date": d, "value": round(pct, 2)})
@@ -529,7 +540,7 @@ async def fetch_fred_series(
     *,
     units: str = "lin",
     limit: int = 24,
-    timeout: float = 8.0,
+    timeout: float = sources.TIMEOUT,
 ) -> list[dict[str, Any]]:
     """通过美联储 FRED API 拉取宏观序列；未配置 FRED_API_KEY 或网络异常时返回空列表。"""
     api_key = os.environ.get("FRED_API_KEY", "").strip()
@@ -613,43 +624,20 @@ def _extract_dataframe_series(
     return ordered[-tail_n:]
 
 
-async def fetch_cn_macro_akshare(
-    timeout: float = 8.0,
-) -> dict[str, list[dict[str, Any]]]:
-    """可选通过 ak_isolated.ak_call 拉取中国 CPI 与 LPR；超时或异常时返回空字典。"""
-    out: dict[str, list[dict[str, Any]]] = {}
-    try:
-        cpi_df = await ak_call("macro_china_cpi_yearly", timeout=timeout)
-        cpi_pts = _extract_dataframe_series(
-            cpi_df,
-            date_candidates=("日期", "月份", "发布日期", "date"),
-            value_candidates=("今值", "全国-同比增长", "同比增长", "value"),
-        )
-        if cpi_pts:
-            out["cn_cpi"] = cpi_pts
-    except Exception:
-        pass
+async def fetch_cn_cpi_akshare() -> list[Point]:
+    frame = await ak_call("macro_china_cpi_yearly", timeout=AK_TIMEOUT)
+    return _extract_dataframe_series(
+        frame,
+        date_candidates=("日期", "月份", "发布日期", "date"),
+        value_candidates=("今值", "全国-同比增长", "同比增长", "value"),
+    )
 
-    try:
-        lpr_df = await ak_call("macro_china_lpr", timeout=timeout)
-        lpr_1y = _extract_dataframe_series(
-            lpr_df,
-            date_candidates=("TRADE_DATE", "日期", "date"),
-            value_candidates=("LPR1Y", "1年期", "LPR_1Y"),
-        )
-        lpr_5y = _extract_dataframe_series(
-            lpr_df,
-            date_candidates=("TRADE_DATE", "日期", "date"),
-            value_candidates=("LPR5Y", "5年期", "LPR_5Y"),
-        )
-        if lpr_1y:
-            out["cn_lpr_1y"] = lpr_1y
-        if lpr_5y:
-            out["cn_lpr_5y"] = lpr_5y
-    except Exception:
-        pass
 
-    return out
+async def fetch_lpr_akshare(column: str) -> list[Point]:
+    frame = await ak_call("macro_china_lpr", timeout=AK_TIMEOUT)
+    return _extract_dataframe_series(
+        frame, date_candidates=("TRADE_DATE", "日期"), value_candidates=(column,)
+    )
 
 
 # ───────────────────────── 持仓传导影响匹配 ─────────────────────────
@@ -969,11 +957,11 @@ def build_macro_calendar(
 # ───────────────────────── 指标构建与总览聚合 ─────────────────────────
 def _build_indicator(
     spec: dict[str, Any],
-    live_history: list[dict[str, Any]] | None,
+    live: LiveSeries | None,
     portfolios: list[Portfolio],
 ) -> dict[str, Any]:
     # Never substitute stored numbers: the page names official sources.
-    history = (live_history or [])[-30:]
+    history = live.points[-30:] if live else []
     value = round(float(history[-1]["value"]), 4) if history else None
     previous = round(float(history[-2]["value"]), 4) if len(history) >= 2 else None
     change = (
@@ -993,8 +981,8 @@ def _build_indicator(
         "unit": spec["unit"],
         "as_of": str(history[-1]["date"]) if history else None,
         "live": bool(history),
-        "source_name": spec["source_name"],
-        "source_url": spec["source_url"],
+        "source_name": live.source_name if live else spec["source_name"],
+        "source_url": live.source_url if live else spec["source_url"],
         "history": history,
         "impact_summary": spec["impact_summary"],
         "affected_holdings": match_indicator_holdings(spec["id"], portfolios),
@@ -1020,53 +1008,200 @@ def _compute_yield_spread(indicators: list[dict[str, Any]]) -> dict[str, Any] | 
     }
 
 
-async def _fetch_all_live_series() -> dict[str, list[dict[str, Any]]]:
-    """并发拉取所有外部宏观数据源，任意单源超时/失败自动隔离返回空。"""
-    fred_specs = [s for s in _INDICATOR_SPECS if "fred_series" in s]
-    yahoo_specs = [s for s in _INDICATOR_SPECS if "yahoo_symbol" in s]
+def _fred_sources(feeds: Feeds, spec: dict[str, Any]) -> list[Source]:
+    series_id, units = spec["fred_series"], spec["fred_units"]
+    page = f"https://fred.stlouisfed.org/series/{series_id}"
+    daily = series_id == "DFEDTARU"
 
-    tasks: list[Any] = [
-        *(
-            fetch_fred_series(s["fred_series"], units=s.get("fred_units", "lin"))
-            for s in fred_specs
-        ),
-        *(fetch_yahoo_yield_series(s["yahoo_symbol"]) for s in yahoo_specs),
-        fetch_hkma_hibor(),
-        fetch_cn_macro_akshare(),
+    async def with_key() -> list[Point]:
+        points = await fetch_fred_series(
+            series_id, units=units, limit=1000 if daily else 24
+        )
+        return sources.rate_changes(points) if daily else points
+
+    async def from_csv() -> list[Point]:
+        # Rates: back to the last curated step, so no later change is missed.
+        # Others: three years, a yearly change needs the same month one year earlier.
+        last_step = date.fromisoformat(FOMC_RATE_TIMELINE[-1]["date"])
+        days = (sources.today() - last_step).days + 60 if daily else 1100
+        points = await feeds.fred_csv(series_id, days)
+        if daily:
+            return sources.rate_changes(points)
+        return transform_fred_series(points, units=units)
+
+    chain = [
+        Source(f"FRED {series_id}", page, with_key),
+        Source(f"FRED {series_id}", page, from_csv),
     ]
-    results = await asyncio.gather(*tasks, return_exceptions=True)
+    if daily:
 
-    live_map: dict[str, list[dict[str, Any]]] = {}
-    idx = 0
+        async def from_nyfed() -> list[Point]:
+            return sources.rate_changes(await feeds.nyfed_target())
 
-    for s in fred_specs:
-        res = results[idx]
-        idx += 1
-        if isinstance(res, list) and res:
-            live_map[s["id"]] = res
+        url = "https://www.newyorkfed.org/markets/reference-rates/effr"
+        chain.append(Source("纽约联储 (New York Fed)", url, from_nyfed))
+    else:
+        bls_id = spec["bls_series"]
 
-    for s in yahoo_specs:
-        res = results[idx]
-        idx += 1
-        if isinstance(res, list) and res:
-            live_map[s["id"]] = res
+        async def from_bls() -> list[Point]:
+            return transform_fred_series(await feeds.bls(bls_id), units=units)
 
-    hkma_res = results[idx]
-    idx += 1
-    if isinstance(hkma_res, dict):
-        for key in ("hk_hibor_1m", "hk_hibor_3m"):
-            pts = hkma_res.get(key)
-            if isinstance(pts, list) and pts:
-                live_map[key] = pts
+        url = f"https://data.bls.gov/timeseries/{bls_id}"
+        chain.append(Source("美国劳工统计局 (BLS)", url, from_bls))
+    return chain
 
-    cn_res = results[idx]
-    if isinstance(cn_res, dict):
-        for key in ("cn_cpi", "cn_lpr_1y", "cn_lpr_5y"):
-            pts = cn_res.get(key)
-            if isinstance(pts, list) and pts:
-                live_map[key] = pts
 
-    return live_map
+def _yield_sources(feeds: Feeds, spec: dict[str, Any]) -> list[Source]:
+    symbol = spec["yahoo_symbol"]
+    # ^IRX quotes the discount rate, so the other sources must use it as well.
+    kind, column, series_id = (
+        ("daily_treasury_yield_curve", "10 Yr", "DGS10")
+        if symbol == "^TNX"
+        else ("daily_treasury_bill_rates", "13 WEEKS BANK DISCOUNT", "DTB3")
+    )
+    return [
+        Source(
+            f"Yahoo Finance ({symbol})",
+            spec["source_url"],
+            lambda: fetch_yahoo_yield_series(symbol),
+        ),
+        Source(
+            "美国财政部 (U.S. Treasury)",
+            "https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics",
+            lambda: feeds.treasury(kind, column),
+        ),
+        Source(
+            f"FRED {series_id}",
+            f"https://fred.stlouisfed.org/series/{series_id}",
+            lambda: feeds.fred_csv(series_id, 90),
+        ),
+    ]
+
+
+def _hibor_sources(feeds: Feeds, tenor: str) -> list[Source]:
+    async def daily() -> list[Point]:
+        return (await fetch_hkma_hibor()).get(f"hk_hibor_{tenor}", [])
+
+    page = "https://apidocs.hkma.gov.hk/documentation/market-data-and-statistics/"
+    hkma = Source(
+        "香港金融管理局 (HKMA)",
+        page + "daily-monetary-statistics/daily-figures-interbank-liquidity/",
+        daily,
+    )
+    eastmoney = Source(
+        "东方财富（非官方）",
+        "https://data.eastmoney.com/shibor/shibor/005,HKD,203.html",
+        lambda: feeds.hibor_eastmoney("201" if tenor == "1m" else "203"),
+    )
+    bulletin = Source(
+        "香港金融管理局月报 (HKMA)",
+        page + "monthly-statistical-bulletin/er-ir/hk-interbank-ir-daily/",
+        lambda: feeds.hibor_bulletin(tenor),
+    )
+    # The daily HKMA feed has no 3-month rate, and the bulletin lags by up to a month.
+    return [hkma, eastmoney, bulletin] if tenor == "1m" else [eastmoney, bulletin]
+
+
+def _cn_sources(feeds: Feeds, kind: str) -> list[Source]:
+    if kind == "cn_cpi":
+        return [
+            Source(
+                "东方财富（国家统计局数据）",
+                "https://data.eastmoney.com/cjsj/cpi.html",
+                feeds.cn_cpi_eastmoney,
+            ),
+            Source("OECD", "https://data-explorer.oecd.org/", feeds.cn_cpi_oecd),
+            Source(
+                "AKShare",
+                "https://akshare.akfamily.xyz/",
+                fetch_cn_cpi_akshare,
+                AK_TIMEOUT,
+            ),
+        ]
+    tenor, column = ("1Y", "LPR1Y") if kind == "cn_lpr_1y" else ("5Y", "LPR5Y")
+    return [
+        Source(
+            "中国货币网（全国银行间同业拆借中心）",
+            "https://www.chinamoney.com.cn/chinese/bklpr/",
+            lambda: feeds.lpr_chinamoney(tenor),
+        ),
+        Source(
+            "东方财富（非官方）",
+            "https://data.eastmoney.com/cjsj/globalRateLPR.html",
+            lambda: feeds.lpr_eastmoney(column),
+        ),
+        Source(
+            "AKShare",
+            "https://akshare.akfamily.xyz/",
+            lambda: fetch_lpr_akshare(column),
+            AK_TIMEOUT,
+        ),
+    ]
+
+
+def _sources_for(feeds: Feeds, spec: dict[str, Any]) -> tuple[list[Source], int]:
+    """The sources of an indicator, and how old its latest point may be in days."""
+    if "fred_series" in spec:
+        daily = spec["fred_series"] == "DFEDTARU"
+        # A month is dated on its first day and published up to six weeks after it ends.
+        return _fred_sources(feeds, spec), 10 if daily else 80
+    if "yahoo_symbol" in spec:
+        return _yield_sources(feeds, spec), 10
+    if "hkma_key" in spec:
+        return _hibor_sources(feeds, spec["hkma_key"].rsplit("_", 1)[1]), 10
+    kind = spec["ak_kind"]
+    return _cn_sources(feeds, kind), 80 if kind == "cn_cpi" else 45
+
+
+async def _fetch_all_live_series() -> dict[str, LiveSeries]:
+    """Load all indicators at once. One without a working source is left out."""
+    async with httpx.AsyncClient(
+        timeout=sources.TIMEOUT, follow_redirects=True
+    ) as client:
+        feeds = Feeds(client)
+        try:
+            found = await asyncio.gather(
+                *(
+                    sources.first_available(chain, max_age_days=age)
+                    for chain, age in (_sources_for(feeds, s) for s in _INDICATOR_SPECS)
+                )
+            )
+        finally:
+            await feeds.close()
+    return {
+        spec["id"]: live
+        for spec, live in zip(_INDICATOR_SPECS, found, strict=True)
+        if live is not None
+    }
+
+
+def build_rate_timeline(live: LiveSeries | None) -> list[dict[str, Any]]:
+    """The curated steps, then every later change found in the live target rate."""
+    steps = [dict(step) for step in FOMC_RATE_TIMELINE]
+    level = float(steps[-1]["rate_after"])
+    known_until = steps[-1]["date"]
+    points = live.points if live else []
+    for index, point in enumerate(points):
+        value = float(point["value"])
+        # The last point carries today's date, not the date of the change.
+        day = point.get("since", point["date"])
+        if day <= known_until or value == level:
+            continue
+        if index == 0:  # changed before this series starts: the date is unknown
+            level = value
+            continue
+        bps = round((value - level) * 100)
+        steps.append(
+            {
+                "date": day,
+                "action": "hike" if bps > 0 else "cut",
+                "bps": bps,
+                "rate_after": value,
+                "summary": f"目标上限由 {level:.2f}% 调整至 {value:.2f}%（按生效日，来自实时数据）",
+            }
+        )
+        level = value
+    return steps
 
 
 async def get_macro_overview(force_refresh: bool = False) -> dict[str, Any]:
@@ -1103,7 +1238,7 @@ async def get_macro_overview(force_refresh: bool = False) -> dict[str, Any]:
             "indicators": indicators,
             "upcoming_releases": calendar["upcoming_releases"],
             "recent_releases": calendar["recent_releases"],
-            "rate_timeline": [dict(step) for step in FOMC_RATE_TIMELINE],
+            "rate_timeline": build_rate_timeline(live_map.get("us_rate")),
         }
         _overview_cache = (time.monotonic(), overview)
         return overview

@@ -563,7 +563,7 @@ const activePoint = computed<ChartPoint | null>(() => {
           <div class="holdings-block">
             <div class="flex section-head">
               <h3>{{ tx('受影响组合持仓') }}</h3>
-              <span class="small mute">{{ tx('基于组合配置动态映射，点击「分析」直接发起单股诊断') }}</span>
+              <span class="small mute">{{ tx('按行业经验规则匹配样例组合，未经历史数据验证。点击「分析」可诊断单只股票') }}</span>
             </div>
             <p v-if="!selectedIndicator.affected_holdings.length" class="small mute">
               {{ tx('当前组合暂无直接关联持仓。') }}

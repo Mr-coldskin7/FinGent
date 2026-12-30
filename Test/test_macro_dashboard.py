@@ -10,6 +10,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from Data.providers import macro_dashboard as md
+from Data.providers.macro_sources import LiveSeries, Source
 from routers.macro import router as macro_router
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
@@ -94,10 +95,8 @@ def test_fred_series_transform_chg_and_missing_dots():
         ]
     }
     changed = md.parse_fred_observations(payload, apply_units="chg")
-    assert changed == [
-        {"date": "2026-01-01", "value": 150.0},
-        {"date": "2026-02-01", "value": 150.0},
-    ]
+    # December is missing, so January has no monthly change.
+    assert changed == [{"date": "2026-02-01", "value": 150.0}]
 
 
 def test_fred_series_transform_pc1_yoy_percent():
@@ -117,22 +116,12 @@ def test_fred_series_transform_pc1_yoy_percent():
 # ───────────────────────── 3. 全源失败为空与部分实时测试 ─────────────────────────
 @pytest.mark.asyncio
 async def test_overview_has_no_values_when_all_live_fetchers_fail(monkeypatch):
-    async def fail_fred(*args, **kwargs):
-        raise RuntimeError("FRED offline")
+    async def offline():
+        raise RuntimeError("offline")
 
-    async def fail_yahoo(*args, **kwargs):
-        raise RuntimeError("Yahoo offline")
-
-    async def fail_hkma(*args, **kwargs):
-        raise RuntimeError("HKMA offline")
-
-    async def fail_cn(*args, **kwargs):
-        raise RuntimeError("AKShare offline")
-
-    monkeypatch.setattr(md, "fetch_fred_series", fail_fred)
-    monkeypatch.setattr(md, "fetch_yahoo_yield_series", fail_yahoo)
-    monkeypatch.setattr(md, "fetch_hkma_hibor", fail_hkma)
-    monkeypatch.setattr(md, "fetch_cn_macro_akshare", fail_cn)
+    monkeypatch.setattr(
+        md, "_sources_for", lambda feeds, spec: ([Source("x", "", offline)] * 2, 10)
+    )
 
     overview = await md.get_macro_overview(force_refresh=True)
 
@@ -175,36 +164,28 @@ async def test_overview_has_no_values_when_all_live_fetchers_fail(monkeypatch):
 async def test_overview_marks_live_when_hkma_succeeds_and_uses_ttl_cache(monkeypatch):
     calls = {"hkma": 0}
 
-    async def empty_list(*args, **kwargs):
+    async def nothing():
         return []
 
-    async def empty_dict(*args, **kwargs):
-        return {}
-
-    async def live_hkma(*args, **kwargs):
+    async def hibor():
         calls["hkma"] += 1
-        return {
-            "hk_hibor_1m": [
-                {"date": f"2026-03-0{i}", "value": 3.4 + i * 0.01} for i in range(1, 8)
-            ],
-            "hk_hibor_3m": [
-                {"date": f"2026-03-0{i}", "value": 3.5 + i * 0.01} for i in range(1, 8)
-            ],
-        }
+        return [{"date": f"2026-03-0{i}", "value": 3.4 + i * 0.01} for i in range(1, 8)]
 
-    monkeypatch.setattr(md, "fetch_fred_series", empty_list)
-    monkeypatch.setattr(md, "fetch_yahoo_yield_series", empty_list)
-    monkeypatch.setattr(md, "fetch_hkma_hibor", live_hkma)
-    monkeypatch.setattr(md, "fetch_cn_macro_akshare", empty_dict)
+    def only_hibor(feeds, spec):
+        fetch = hibor if spec["id"] == "hk_hibor_1m" else nothing
+        return [Source("HKMA", "https://hkma.example", fetch)], 10
+
+    monkeypatch.setattr(md, "_sources_for", only_hibor)
 
     first = await md.get_macro_overview(force_refresh=False)
     second = await md.get_macro_overview(force_refresh=False)
     assert calls["hkma"] == 1
     assert first is second
-    assert first["live_count"] == 2
+    assert first["live_count"] == 1
     by_id = {i["id"]: i for i in first["indicators"]}
     assert by_id["hk_hibor_1m"]["live"] is True
     assert by_id["hk_hibor_1m"]["value"] == 3.47
+    assert by_id["hk_hibor_1m"]["source_name"] == "HKMA"
     assert by_id["us_cpi"]["live"] is False
 
     monkeypatch.setattr(md, "MIN_REFRESH_SECONDS", 0.0)
@@ -259,16 +240,12 @@ def test_match_indicator_holdings_reads_config_portfolios_yaml():
 
 # ───────────────────────── 6. 三个 HTTP 路由集成测试 ─────────────────────────
 def test_macro_router_endpoints(monkeypatch):
-    async def empty_list(*args, **kwargs):
+    async def nothing():
         return []
 
-    async def empty_dict(*args, **kwargs):
-        return {}
-
-    monkeypatch.setattr(md, "fetch_fred_series", empty_list)
-    monkeypatch.setattr(md, "fetch_yahoo_yield_series", empty_list)
-    monkeypatch.setattr(md, "fetch_hkma_hibor", empty_dict)
-    monkeypatch.setattr(md, "fetch_cn_macro_akshare", empty_dict)
+    monkeypatch.setattr(
+        md, "_sources_for", lambda feeds, spec: ([Source("x", "", nothing)], 10)
+    )
 
     app = FastAPI()
     app.include_router(macro_router)
@@ -347,7 +324,9 @@ def test_yield_spread_needs_both_live_yields():
 
 def test_short_live_history_is_not_padded():
     spec = md._SPEC_BY_ID["us_cpi"]
-    ind = md._build_indicator(spec, [{"date": "2026-11-01", "value": 2.5}], [])
+    ind = md._build_indicator(
+        spec, LiveSeries([{"date": "2026-11-01", "value": 2.5}], "BLS", ""), []
+    )
     assert ind["live"] is True
     assert ind["history"] == [{"date": "2026-11-01", "value": 2.5}]
     assert ind["previous"] is None
