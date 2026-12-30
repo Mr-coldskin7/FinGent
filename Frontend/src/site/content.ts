@@ -13,6 +13,7 @@ export const NAV: { id: string; name: Text }[] = [
 
 /** 长文页，地址是 #/tech 这样；正文在 pages/，写法见 pages/README.md */
 export const PAGES: { id: string; name: Text; lead: Text }[] = [
+  { id: 'risk', name: ['风险指挥中心', 'Risk centre'], lead: ['可疑交易、信息源和多 Agent 会诊，都在这一页，可以直接操作。', 'Suspicious transactions, feeds and agent consultations on one page. Try them here.'] },
   { id: 'monitor', name: ['实时监控', 'Live monitor'], lead: ['定时巡检持仓异动、监管与公告，全部数据经脱敏导出。', 'Scheduled patrol of holdings, filings and regulatory news, exported after privacy checks.'] },
   { id: 'eval', name: ['评测成绩', 'Evaluation'], lead: ['公开误报率、漏报率、关键词与大模型对比及发现时延。', 'Public false-positive and false-negative rates, keyword vs LLM comparison, and discovery latency.'] },
   { id: 'tech', name: ['技术选择', 'Technical choices'], lead: ['为什么这样设计，放弃了什么。', 'Why it is built this way, and what was given up.'] },

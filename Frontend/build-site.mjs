@@ -22,7 +22,7 @@ await build({
 await rename('dist/site/site.html', 'dist/site/index.html')
 await mkdir('dist/site/replay', { recursive: true })
 await cp('dist/replay/index.html', 'dist/site/replay/index.html')
-for (const file of ['monitor.json', 'eval-news.json']) {
+for (const file of ['monitor.json', 'eval-news.json', 'rss.json']) {
   if (existsSync(`public/${file}`)) await cp(`public/${file}`, `dist/site/${file}`)
 }
 console.log('Built dist/site/')

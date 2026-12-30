@@ -2,6 +2,7 @@
 /**
  * 银行反洗钱（AML）可疑交易监测与人工合规复核演示面板。
  * 数据全部来自 /api/v1/aml/* 模拟香港银行交易流水，不含真实客户信息。
+ * 官网没有后端：传入 demo 后数据和复核结论都只留在页面里。
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { API_BASE, apiFetch } from '../../utils/api';
@@ -92,6 +93,8 @@ interface AmlDemoResponse {
   transactions: BankTransaction[];
   cases: SuspiciousCase[];
 }
+
+const props = defineProps<{ demo?: { rules: unknown[]; transactions: unknown[]; cases: unknown[] } }>();
 
 const DEFAULT_DISCLAIMER =
   '模拟数据 · 本页面使用合成银行流水演示反洗钱（AML）可疑交易监测与人工合规审查流程，不含真实客户数据。';
@@ -192,7 +195,20 @@ function shortTime(iso: string): string {
   return iso ? iso.slice(0, 16).replace('T', ' ') : '-';
 }
 
+function show(body: Pick<AmlDemoResponse, 'rules' | 'transactions' | 'cases'>) {
+  rules.value = body.rules ?? [];
+  transactions.value = body.transactions ?? [];
+  cases.value = body.cases ?? [];
+  if (cases.value.length && !cases.value.some((c) => c.case_id === selectedCaseId.value)) {
+    selectedCaseId.value = cases.value[0]!.case_id;
+  }
+}
+
 async function loadDemo() {
+  if (props.demo) {
+    show(structuredClone(props.demo) as AmlDemoResponse);
+    return;
+  }
   loading.value = true;
   error.value = '';
   try {
@@ -202,12 +218,7 @@ async function loadDemo() {
       throw httpError(res.status, body?.detail);
     }
     disclaimer.value = DEFAULT_DISCLAIMER;
-    rules.value = body.rules ?? [];
-    transactions.value = body.transactions ?? [];
-    cases.value = body.cases ?? [];
-    if (cases.value.length && !cases.value.some((c) => c.case_id === selectedCaseId.value)) {
-      selectedCaseId.value = cases.value[0]!.case_id;
-    }
+    show(body);
   } catch (e) {
     error.value = friendlyError(e);
   } finally {
@@ -215,9 +226,29 @@ async function loadDemo() {
   }
 }
 
+function reviewed(updated: SuspiciousCase) {
+  cases.value = cases.value.map((c) => (c.case_id === updated.case_id ? updated : c));
+  syncReviewForm(updated);
+  reviewNotice.value = tx('已保存人工复核结论：{0}', tx(STATUS_LABEL[updated.review_status]));
+}
+
 async function submitReview(action: ReviewAction) {
   const target = activeCase.value;
   if (!target || submitting.value) return;
+  if (props.demo) {
+    reviewed({
+      ...target,
+      review_status: action,
+      review_record: {
+        action,
+        checked_item_ids: [...checkedIds.value],
+        operator: operator.value.trim() || '合规复核员',
+        note: note.value.trim(),
+        reviewed_at: new Date(Date.now() + 8 * 3600_000).toISOString().replace(/\.\d+Z$/, '+08:00'),
+      },
+    });
+    return;
+  }
   submitting.value = true;
   reviewError.value = '';
   reviewNotice.value = '';
@@ -240,10 +271,7 @@ async function submitReview(action: ReviewAction) {
     if (!res.ok || !body?.success || !body.case) {
       throw httpError(res.status, body?.detail);
     }
-    const updated = body.case;
-    cases.value = cases.value.map((c) => (c.case_id === updated.case_id ? updated : c));
-    syncReviewForm(updated);
-    reviewNotice.value = tx('已保存人工复核结论：{0}', tx(STATUS_LABEL[updated.review_status]));
+    reviewed(body.case);
   } catch (e) {
     reviewError.value = friendlyError(e);
   } finally {
@@ -296,7 +324,7 @@ onMounted(loadDemo);
             <i class="dot" />{{ tab.label }} {{ tab.count }}
           </button>
         </div>
-        <button type="button" class="btn slim push" :disabled="loading" @click="loadDemo">
+        <button v-if="!demo" type="button" class="btn slim push" :disabled="loading" @click="loadDemo">
           {{ loading ? tx('加载中') : tx('刷新') }}
         </button>
       </div>

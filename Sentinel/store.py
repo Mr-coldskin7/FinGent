@@ -31,6 +31,9 @@ DEFAULT_DB_PATH = PROJECT_ROOT / "memory" / "sentinel.db"
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 SCHEMA_VERSION = 3
 
+# Alerts of feeds that people follow; each feed decides itself whether it pushes.
+RSS_EVENT_PREFIX = "evt_rss_"
+
 RunStatus = Literal["running", "completed", "failed", "recovered"]
 
 _SCHEMA = """
@@ -282,12 +285,13 @@ class SentinelStore:
         rows = self._query(
             f"SELECT a.payload FROM alerts a "
             f"WHERE a.owner = '' AND a.risk_level IN ({placeholders}) "
+            "AND substr(a.event_id, 1, ?) != ? "
             "AND NOT EXISTS ("
             "  SELECT 1 FROM push_logs p "
             "  WHERE p.alert_id = a.alert_id AND p.status IN ('sent', 'dry_run')"
             ") "
             "ORDER BY a.created_at ASC, a.alert_id ASC",
-            tuple(levels),
+            (*levels, len(RSS_EVENT_PREFIX), RSS_EVENT_PREFIX),
         )
         return [RiskAlert.model_validate_json(r["payload"]) for r in rows]
 

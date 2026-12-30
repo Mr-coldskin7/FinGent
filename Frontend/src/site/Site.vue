@@ -8,6 +8,7 @@ import { theme } from '../utils/theme';
 import LiveDemo from './LiveDemo.vue';
 import MonitorPage from './MonitorPage.vue';
 import EvalPage from './EvalPage.vue';
+import RiskPage from './RiskPage.vue';
 import WordMark from './WordMark.vue';
 import { COMMANDS, DOCS, FEATURES, FILM, NAV, PAGES, PITCH, REPO, SKILL_SAMPLE, STEPS, TAGLINE, TEAM, TRAITS, doc, type Text } from './content';
 
@@ -70,11 +71,12 @@ async function copy() {
     <a class="btn slim" :href="REPO">GitHub</a>
   </header>
 
-  <main v-if="page" class="page" :class="{ wide: page.id === 'monitor' || page.id === 'eval' }">
+  <main v-if="page" class="page" :class="{ wide: ['risk', 'monitor', 'eval'].includes(page.id) }">
     <a class="quiet" href="#top">{{ t(['回到首页', 'Back to the front page']) }}</a>
     <h1>{{ t(page.name) }}</h1>
     <p class="lead mute">{{ t(page.lead) }}</p>
-    <EvalPage v-if="page.id === 'eval'" />
+    <RiskPage v-if="page.id === 'risk'" />
+    <EvalPage v-else-if="page.id === 'eval'" />
     <MonitorPage v-else-if="page.id === 'monitor'" />
     <article v-else-if="article" class="text" v-html="article" />
     <p v-else class="unwritten">{{ t(['这一页还在写。', 'This page is still being written.']) }}</p>
@@ -89,7 +91,7 @@ async function copy() {
     <section id="meet" class="meet">
       <h2>{{ t(PITCH.title) }}</h2>
       <p class="lead">{{ t(PITCH.lead) }}</p>
-      <div class="flex"><a class="btn main" href="#try">{{ t(['在线体验', 'Try it online']) }}</a><a class="btn" href="#/monitor">{{ t(['查看实时监控', 'Live monitor']) }}</a><a class="btn" :href="REPO">{{ t(['到 GitHub 看源码和文档', 'Code and docs on GitHub']) }}</a></div>
+      <div class="flex"><a class="btn main" href="#try">{{ t(['在线体验', 'Try it online']) }}</a><a class="btn" href="#/risk">{{ t(['风险指挥中心', 'Risk command centre']) }}</a><a class="btn" href="#/monitor">{{ t(['查看实时监控', 'Live monitor']) }}</a><a class="btn" :href="REPO">{{ t(['到 GitHub 看源码和文档', 'Code and docs on GitHub']) }}</a></div>
       <div class="faces"><AgentAvatar v-for="a in TEAM" :key="a.name" :name="a.name" :size="260" follow /></div>
     </section>
 

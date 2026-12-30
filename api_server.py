@@ -164,9 +164,11 @@ app.add_middleware(
 # 全天候哨兵预警路由（独立 router，避免与核心对话接口耦合）
 from routers.alerts import router as sentinel_alerts_router
 from routers.aml import router as aml_router
+from routers.rss import router as rss_router
 
 app.include_router(sentinel_alerts_router)
 app.include_router(aml_router)
+app.include_router(rss_router)
 
 from Data import history
 from routers.history import router as history_router
