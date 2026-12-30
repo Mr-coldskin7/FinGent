@@ -7,11 +7,13 @@ import { friendlyError } from '../../utils/errors';
 import { call } from '../../utils/studio';
 import BrowserSettings from './BrowserSettings.vue';
 import EnvForm from './EnvForm.vue';
+import PushSettings from './PushSettings.vue';
 
 const emit = defineEmits<{ studio: [] }>();
 const LOCAL = 'local';
 
 const fields = ref<EnvField[]>([]);
+const pushPanel = ref<InstanceType<typeof PushSettings>>();
 const presets = ref<Record<string, { base_url: string; model_name: string }>>({});
 const roles = ref<string[]>([]);
 const error = ref('');
@@ -37,6 +39,7 @@ async function load() {
 }
 function saved(next: EnvField[], restart: string[]) {
   fields.value = next;
+  void pushPanel.value?.refresh();
   waiting.value = [...new Set([...waiting.value, ...restart])];
 }
 onMounted(load);
@@ -58,6 +61,7 @@ onMounted(load);
           <p v-if="error" class="fault" role="alert">{{ error }} <button type="button" class="quiet" @click="load">{{ tx('重试') }}</button></p>
           <p v-else-if="loading && !fields.length" class="mute"><i class="dot run" /> {{ tx('正在读取设置') }}</p>
           <EnvForm v-else :key="group" :group="group" :fields="shown" :presets="presets" :roles="roles" @saved="saved" />
+          <PushSettings v-if="group === 'push'" ref="pushPanel" @refresh="load" />
         </template>
       </div>
     </div>

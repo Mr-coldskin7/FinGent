@@ -19,7 +19,7 @@ export const GROUPS: Record<string, { title: string; about: string }> = {
   risk: { title: '会诊与投票', about: '谁参加会诊，投票怎样变成结论。' },
   backtest: { title: '回测', about: 'Agent 回测的用量上限和防作弊依据。' },
   engine: { title: '编排引擎', about: '谁来决定分析流程。' },
-  push: { title: '推送通知', about: '哨兵发现异动后发到哪个群。' },
+  push: { title: '推送通知', about: '配置飞书、企业微信和微信 ClawBot 的预警接收渠道。' },
   rag: { title: '财报检索', about: '年报原文检索用的本地向量模型。' },
   storage: { title: '缓存与存储', about: '结果缓存多久，数据存在哪里。' },
   server: { title: '服务器与安全', about: '后端监听的地址和访问控制。改错可能连不上后端，那时直接改 .env。' },

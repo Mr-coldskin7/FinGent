@@ -18,7 +18,7 @@ from dotenv import dotenv_values
 
 from Sentinel.schemas import RiskAlert
 
-MONITOR = "实时监控台：https://leesanyee.me/FinGent/#/monitor"
+DEFAULT_MONITOR = "https://mr-coldskin7.github.io/FinGent/#/monitor"
 CONTEXT_TTL = 16_200
 REFRESH = (
     "iLink context_token 可能已过期（约 4.5h），请在微信向机器人发送任意一条消息刷新"
@@ -32,6 +32,13 @@ ERRORS = {
     "LEDGER_ERROR": "iLink 发送记录写入失败",
     "KEY_BINDING_MISMATCH": "iLink 幂等键冲突",
 }
+
+
+def monitor_link() -> str:
+    url = os.getenv("FINGENT_MONITOR_URL", "").strip()
+    if not re.fullmatch(r"https://[^/\s]+[^\s<>]*", url):
+        url = DEFAULT_MONITOR
+    return f"实时监控台：{url}"
 
 
 def build_ilink_text(alert: RiskAlert) -> str:
@@ -57,7 +64,7 @@ def build_ilink_text(alert: RiskAlert) -> str:
     if not alert.human_confirm_items:
         lines.append("暂无")
     lines.extend(
-        ["", f"预警编号：{alert.alert_id} | 事件编号：{alert.event_id}", MONITOR]
+        ["", f"预警编号：{alert.alert_id} | 事件编号：{alert.event_id}", monitor_link()]
     )
     return re.sub(r"</?[a-zA-Z][^>\n]*>", "", "\n".join(lines))
 
@@ -100,6 +107,19 @@ def _read_object(path: Path) -> dict[str, Any]:
     return obj if isinstance(obj, dict) else {}
 
 
+def has_ilink_files(data: Path) -> bool:
+    """Recognize a legacy iLink directory before removing common JSON filenames."""
+    return (
+        "bot_token" in _read_object(data / "session.json")
+        or bool({"owner_id", "owner_ids"} & _read_object(data / "owner.json").keys())
+        or "owner_id" in _read_object(data / "bind_state.json")
+        or any(
+            isinstance(contact, dict) and "context_token" in contact
+            for contact in _read_object(data / "contacts.json").values()
+        )
+    )
+
+
 def _nonempty(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
@@ -132,6 +152,12 @@ def inspect_ilink_state(data_dir: Path, *, now_ts: float | None = None) -> ILink
     return ILinkState(logged_in, owners, ages)
 
 
+def driver_dir(data: Path) -> Path:
+    return Path(
+        os.getenv("ILINK_HOOK_STATE_DIR") or os.getenv("ILINK_HOOK_STATE") or data
+    )
+
+
 async def run_bridge(
     script: Path,
     data_dir: Path,
@@ -142,22 +168,32 @@ async def run_bridge(
 ) -> tuple[int, bytes]:
     """Capture machine output privately. Negative codes are local execution failures."""
     try:
+        # Windows venv executables are launchers. Spawn the interpreter directly
+        # so kill/wait and bind.lock refer to the actual bridge process.
+        env = os.environ.copy()
+        if sys.platform == "win32" and python_executable == sys.executable:
+            env["__PYVENV_LAUNCHER__"] = sys.executable
+            python_executable = getattr(sys, "_base_executable", sys.executable)
         proc = await asyncio.create_subprocess_exec(
             python_executable,
+            str(Path(__file__).with_name("ilink_child.py")),
             str(script.resolve()),
-            *args,
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.DEVNULL,
             env={
-                **os.environ,
+                **env,
                 "ILINK_DATA_DIR": str(data_dir.resolve()),
+                "ILINK_HOOK_STATE_DIR": str(driver_dir(data_dir).resolve()),
                 "PYTHONUTF8": "1",
             },
         )
         try:
             out, _ = await asyncio.wait_for(
-                proc.communicate(input=text.encode("utf-8")), timeout=timeout_s
+                proc.communicate(
+                    input=(json.dumps(args) + "\n" + text).encode("utf-8")
+                ),
+                timeout=timeout_s,
             )
             return await proc.wait(), out
         finally:
@@ -165,6 +201,10 @@ async def run_bridge(
                 with suppress(ProcessLookupError):
                     proc.kill()
                 await proc.wait()
+                if args[0] == "bind":
+                    lock = data_dir / "bind.lock"
+                    if _read_object(lock).get("pid") == proc.pid:
+                        lock.unlink(missing_ok=True)
     except TimeoutError:
         return -1, b""
     except (OSError, ValueError, RuntimeError):

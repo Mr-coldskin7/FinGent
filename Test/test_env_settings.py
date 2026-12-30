@@ -95,6 +95,9 @@ def test_empty_value_restores_the_default(env_file):
     "key,value",
     [
         ("PATH", "/tmp"),
+        ("ILINK_BRIDGE_PATH", "evil.py"),
+        ("ILINK_DATA_DIR", "data\n"),
+        ("ILINK_DATA_DIR", "\t"),
         ("QIANWEN_API_KEY", ""),
         ("MODEL_BASE_URL", "https://elsewhere.example/v1"),
         ("API_PORT", "99999"),

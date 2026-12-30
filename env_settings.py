@@ -16,6 +16,7 @@ import subprocess
 import threading
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
 from typing import Any, Mapping, Optional
 from urllib.parse import urlsplit
 
@@ -172,7 +173,10 @@ def describe() -> list[dict[str, Any]]:
 def _check(f: Field, raw: str) -> str:
     """Normalised value, or SettingsError with a reason a person can act on."""
     value = raw.strip()
-    if any(ord(c) < 32 or ord(c) == 127 for c in value):
+    if f.key == "ILINK_BRIDGE_PATH" and Path(value).name != "ilink.py":
+        raise SettingsError(f.key, "请指定文件名为 ilink.py 的桥接脚本")
+    checked = raw if f.key in ("ILINK_DATA_DIR", "ILINK_BRIDGE_PATH") else value
+    if any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in checked):
         raise SettingsError(f.key, "不能包含换行或控制字符")
     if f.kind in ("number", "int"):
         try:
@@ -242,7 +246,11 @@ def save(changes: Mapping[str, Optional[str]]) -> list[str]:
     for key, raw in changes.items():
         if key not in BY_KEY:
             raise SettingsError(key, "不是可以修改的设置")
-        clean[key] = _check(BY_KEY[key], raw) if raw and raw.strip() else None
+        clean[key] = (
+            (_check(BY_KEY[key], raw) or None)
+            if raw and (raw.strip() or key == "ILINK_DATA_DIR")
+            else None
+        )
     if "QIANWEN_API_KEY" in clean and clean["QIANWEN_API_KEY"] is None:
         raise SettingsError("QIANWEN_API_KEY", "不能清空，请直接填新的")
     if "MODEL_BASE_URL" in clean and not clean.get("QIANWEN_API_KEY"):

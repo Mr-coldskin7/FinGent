@@ -186,6 +186,7 @@ async def notify_alert(
     ilink_bridge_path: str | Path | None = None,
     ilink_data_dir: str | Path | None = None,
     dry_run: bool = False,
+    preview_all: bool = False,
     sender: WebhookSender | None = None,
     now_iso: str | None = None,
 ) -> list[PushLog]:
@@ -228,7 +229,7 @@ async def notify_alert(
 
     script, data_dir = ilink_paths(ilink_bridge_path, ilink_data_dir)
     # Keep the existing one-webhook preview. iLink gets its own preview and key.
-    if dry_run:
+    if dry_run and not preview_all:
         targets = targets[:1]
     if not targets and script is None:
         targets.append(("dry_run", "", {}))

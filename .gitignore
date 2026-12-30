@@ -23,6 +23,17 @@ logs/
 # 记忆库备份（迁移/清理前自动备份，不入库）
 memory/backups/
 memory/ilink/
+# iLink credentials in custom session directories
+.fingent-ilink
+session.json
+contacts.json
+owner.json
+bind_state.json
+qrcode.png
+qrcode.jpg
+qrcode.jpeg
+qrcode.webp
+qrcode.gif
 # 运行时用户数据库（含用户分析历史，不入库）
 memory/*.db
 *.bak

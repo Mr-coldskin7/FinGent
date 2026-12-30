@@ -78,7 +78,8 @@ def bridge(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return script
 
 
-def test_text():
+def test_text(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("FINGENT_MONITOR_URL", "http://invalid.example")
     alert = demo_alert()
     alert.title = '<font color="red">风险</font>'
     text = build_ilink_text(alert)
@@ -93,9 +94,11 @@ def test_text():
         alert.impact_analysis,
         alert.event_id,
         alert.alert_id,
-        "https://leesanyee.me/FinGent/#/monitor",
+        "https://mr-coldskin7.github.io/FinGent/#/monitor",
     ):
         assert item in text
+    monkeypatch.setenv("FINGENT_MONITOR_URL", "https://example.org/monitor")
+    assert "https://example.org/monitor" in build_ilink_text(alert)
 
 
 def test_state_and_legacy_owners(bridge: Path):
