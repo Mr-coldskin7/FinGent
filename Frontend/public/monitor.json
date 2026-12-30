@@ -1,0 +1,2511 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "offline-pack",
+  "last_checked_at": "2022-09-14T04:00:15+08:00",
+  "interval_minutes": 25,
+  "is_fallback_replay": true,
+  "disclaimer": "本页面仅展示样例机构组合的公开市场风险监测结果，供技术演示使用，不构成任何投资建议。",
+  "summary": {
+    "scanned_portfolios": 2,
+    "scanned_symbols": 12,
+    "total_alerts": 15,
+    "counts_by_level": {
+      "HIGH": 14,
+      "MEDIUM": 1,
+      "LOW": 0
+    },
+    "sources_ok": 0,
+    "sources_total": 10
+  },
+  "sources": [
+    {
+      "source_id": "yahoo_chart",
+      "name_zh": "雅虎行情",
+      "name_en": "Yahoo Finance",
+      "region": "US",
+      "category": "market",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=5d&interval=1d",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "yahoo_crypto",
+      "name_zh": "雅虎加密行情",
+      "name_en": "Yahoo Crypto",
+      "region": "CRYPTO",
+      "category": "crypto",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/BTC-USD?range=5d&interval=1d",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "yahoo_rss",
+      "name_zh": "雅虎财经新闻",
+      "name_en": "Yahoo RSS",
+      "region": "US",
+      "category": "news",
+      "url": "https://feeds.finance.yahoo.com/rss/2.0/headline?s=NVDA&region=US&lang=en-US",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "sec_edgar",
+      "name_zh": "美国 SEC 公告",
+      "name_en": "SEC EDGAR",
+      "region": "US",
+      "category": "filing",
+      "url": "https://data.sec.gov/submissions/CIK0001045810.json",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "sec_press",
+      "name_zh": "美国 SEC 新闻稿",
+      "name_en": "SEC Press Releases",
+      "region": "US",
+      "category": "regulatory",
+      "url": "https://www.sec.gov/news/pressreleases.rss",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "fred_macro",
+      "name_zh": "FRED 宏观指标",
+      "name_en": "FRED Macro",
+      "region": "MACRO",
+      "category": "macro",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "hkex_news",
+      "name_zh": "港交所披露易",
+      "name_en": "HKEXnews",
+      "region": "HK",
+      "category": "filing",
+      "url": "https://www1.hkexnews.hk/ncms/json/eds/lcisehk1relsdc_1.json",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "hkma_press",
+      "name_zh": "香港金管局新闻稿",
+      "name_en": "HKMA Press Releases",
+      "region": "HK",
+      "category": "regulatory",
+      "url": "https://api.hkma.gov.hk/public/press-releases?lang=tc&pagesize=5",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "sfc_press",
+      "name_zh": "香港证监会新闻稿",
+      "name_en": "SFC Press Releases",
+      "region": "HK",
+      "category": "regulatory",
+      "url": "https://apps.sfc.hk/edistributionWeb/gateway/TC/news-and-announcements/news/",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "eastmoney_7x24",
+      "name_zh": "东方财富快讯（非官方）",
+      "name_en": "Eastmoney (unofficial)",
+      "region": "CN",
+      "category": "news",
+      "url": "https://np-anotice-stock.eastmoney.com/api/security/ann?page_size=1&page_index=1&ann_type=A",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    }
+  ],
+  "alerts": [
+    {
+      "alert_id": "alt_20220913_TSM_001",
+      "event_id": "evt_20220913_TSM_anomaly",
+      "symbol": "TSM",
+      "related_symbols": [
+        "TSM"
+      ],
+      "region": "US",
+      "event_type": "price_volume_anomaly",
+      "risk_level": "HIGH",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "HIGH：TSM 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "TSM 当日下跌 -4.07%；超过近 20 日日波动（1.50%）的 2.72 倍。",
+      "impact_analysis": "TSM 当日下跌 -4.07%；超过近 20 日日波动（1.50%）的 2.72 倍。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击"
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 11 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "direct",
+          "weight": 0.13,
+          "transmission_path": [
+            "TSM",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "MSFT",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "MSFT",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "META",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "META",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "MU",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "MU",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-14T04:00:00+08:00",
+        "detected_at": "2022-09-14T04:00:15+08:00",
+        "pushed_at": "2022-09-14T04:00:15+08:00",
+        "discovery_delay_sec": 15
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/TSM"
+    },
+    {
+      "alert_id": "alt_20220913_NVDA_001",
+      "event_id": "evt_20220913_NVDA_anomaly",
+      "symbol": "NVDA",
+      "related_symbols": [
+        "NVDA"
+      ],
+      "region": "US",
+      "event_type": "price_volume_anomaly",
+      "risk_level": "HIGH",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "HIGH：NVDA 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "NVDA 当日下跌 -9.47%；超过近 20 日日波动（3.61%）的 2.63 倍。",
+      "impact_analysis": "NVDA 当日下跌 -9.47%；超过近 20 日日波动（3.61%）的 2.63 倍。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击"
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 11 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "direct",
+          "weight": 0.14,
+          "transmission_path": [
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "MSFT",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "NVDA",
+            "MSFT",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "META",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "NVDA",
+            "META",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "MU",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "NVDA",
+            "MU",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-14T04:00:00+08:00",
+        "detected_at": "2022-09-14T04:00:15+08:00",
+        "pushed_at": "2022-09-14T04:00:15+08:00",
+        "discovery_delay_sec": 15
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/NVDA"
+    },
+    {
+      "alert_id": "alt_20220913_MU_001",
+      "event_id": "evt_20220913_MU_anomaly",
+      "symbol": "MU",
+      "related_symbols": [
+        "MU"
+      ],
+      "region": "US",
+      "event_type": "price_volume_anomaly",
+      "risk_level": "HIGH",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "HIGH：MU 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "MU 当日下跌 -7.46%；超过近 20 日日波动（2.61%）的 2.86 倍。",
+      "impact_analysis": "MU 当日下跌 -7.46%；超过近 20 日日波动（2.61%）的 2.86 倍。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击"
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 4 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "MU",
+          "relation": "direct",
+          "weight": 0.08,
+          "transmission_path": [
+            "MU",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "MU",
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "MSFT",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "MU",
+            "NVDA",
+            "MSFT",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "META",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "MU",
+            "NVDA",
+            "META",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "MU",
+            "NVDA",
+            "TSM",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-14T04:00:00+08:00",
+        "detected_at": "2022-09-14T04:00:15+08:00",
+        "pushed_at": "2022-09-14T04:00:15+08:00",
+        "discovery_delay_sec": 15
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/MU"
+    },
+    {
+      "alert_id": "alt_20220913_MSFT_001",
+      "event_id": "evt_20220913_MSFT_anomaly",
+      "symbol": "MSFT",
+      "related_symbols": [
+        "MSFT"
+      ],
+      "region": "US",
+      "event_type": "price_volume_anomaly",
+      "risk_level": "HIGH",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "HIGH：MSFT 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "MSFT 当日下跌 -5.50%；超过近 20 日日波动（1.46%）的 3.77 倍。",
+      "impact_analysis": "MSFT 当日下跌 -5.50%；超过近 20 日日波动（1.46%）的 3.77 倍。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击"
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 4 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "MSFT",
+          "relation": "direct",
+          "weight": 0.12,
+          "transmission_path": [
+            "MSFT",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "MSFT",
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "META",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "MSFT",
+            "NVDA",
+            "META",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "MSFT",
+            "NVDA",
+            "TSM",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "MU",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "MSFT",
+            "NVDA",
+            "MU",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-14T04:00:00+08:00",
+        "detected_at": "2022-09-14T04:00:15+08:00",
+        "pushed_at": "2022-09-14T04:00:15+08:00",
+        "discovery_delay_sec": 15
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/MSFT"
+    },
+    {
+      "alert_id": "alt_20220913_META_001",
+      "event_id": "evt_20220913_META_anomaly",
+      "symbol": "META",
+      "related_symbols": [
+        "META"
+      ],
+      "region": "US",
+      "event_type": "price_volume_anomaly",
+      "risk_level": "HIGH",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "HIGH：META 触发异动预警：涨跌幅超近20日日波动2倍 + 成交量异常放大 + 向下跌破MA20 + 向下跌破MA50",
+      "summary": "META 当日下跌 -9.37%；超过近 20 日日波动（2.43%）的 3.85 倍；成交量达近 20 日均量 2.03 倍；向下跌破 MA20（164.60）；向下跌破 MA50（167.24）。",
+      "impact_analysis": "META 当日下跌 -9.37%；超过近 20 日日波动（2.43%）的 3.85 倍；成交量达近 20 日均量 2.03 倍；向下跌破 MA20（164.60）；向下跌破 MA50（167.24）。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击"
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 4 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "META",
+          "relation": "direct",
+          "weight": 0.08,
+          "transmission_path": [
+            "META",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "META",
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "MSFT",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "META",
+            "NVDA",
+            "MSFT",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "META",
+            "NVDA",
+            "TSM",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "MU",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "META",
+            "NVDA",
+            "MU",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-14T04:00:00+08:00",
+        "detected_at": "2022-09-14T04:00:15+08:00",
+        "pushed_at": "2022-09-14T04:00:15+08:00",
+        "discovery_delay_sec": 15
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/META"
+    },
+    {
+      "alert_id": "alt_20220913_LRCX_001",
+      "event_id": "evt_20220913_LRCX_anomaly",
+      "symbol": "LRCX",
+      "related_symbols": [
+        "LRCX"
+      ],
+      "region": "US",
+      "event_type": "price_volume_anomaly",
+      "risk_level": "HIGH",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "HIGH：LRCX 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "LRCX 当日下跌 -6.00%；超过近 20 日日波动（2.35%）的 2.55 倍。",
+      "impact_analysis": "LRCX 当日下跌 -6.00%；超过近 20 日日波动（2.35%）的 2.55 倍。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击"
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "direct",
+          "weight": 0.09,
+          "transmission_path": [
+            "LRCX",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-14T04:00:00+08:00",
+        "detected_at": "2022-09-14T04:00:15+08:00",
+        "pushed_at": "2022-09-14T04:00:15+08:00",
+        "discovery_delay_sec": 15
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/LRCX"
+    },
+    {
+      "alert_id": "alt_20220913_KLAC_001",
+      "event_id": "evt_20220913_KLAC_anomaly",
+      "symbol": "KLAC",
+      "related_symbols": [
+        "KLAC"
+      ],
+      "region": "US",
+      "event_type": "price_volume_anomaly",
+      "risk_level": "HIGH",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "HIGH：KLAC 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50",
+      "summary": "KLAC 当日下跌 -4.70%；超过近 20 日日波动（2.27%）的 2.07 倍；向下跌破 MA50（35.40）。",
+      "impact_analysis": "KLAC 当日下跌 -4.70%；超过近 20 日日波动（2.27%）的 2.07 倍；向下跌破 MA50（35.40）。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击"
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "direct",
+          "weight": 0.08,
+          "transmission_path": [
+            "KLAC",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-14T04:00:00+08:00",
+        "detected_at": "2022-09-14T04:00:15+08:00",
+        "pushed_at": "2022-09-14T04:00:15+08:00",
+        "discovery_delay_sec": 15
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/KLAC"
+    },
+    {
+      "alert_id": "alt_20220913_AVGO_001",
+      "event_id": "evt_20220913_AVGO_anomaly",
+      "symbol": "AVGO",
+      "related_symbols": [
+        "AVGO"
+      ],
+      "region": "US",
+      "event_type": "price_volume_anomaly",
+      "risk_level": "HIGH",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "HIGH：AVGO 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA20 + 向下跌破MA50",
+      "summary": "AVGO 当日下跌 -4.80%；超过近 20 日日波动（2.28%）的 2.10 倍；向下跌破 MA20（52.20）；向下跌破 MA50（51.99）。",
+      "impact_analysis": "AVGO 当日下跌 -4.80%；超过近 20 日日波动（2.28%）的 2.10 倍；向下跌破 MA20（52.20）；向下跌破 MA50（51.99）。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击"
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "direct",
+          "weight": 0.09,
+          "transmission_path": [
+            "AVGO",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "AVGO",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "AVGO",
+            "AAPL",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "AVGO",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "AVGO",
+            "TSM",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "AVGO",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "AVGO",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AVGO",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "AVGO",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-14T04:00:00+08:00",
+        "detected_at": "2022-09-14T04:00:15+08:00",
+        "pushed_at": "2022-09-14T04:00:15+08:00",
+        "discovery_delay_sec": 15
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/AVGO"
+    },
+    {
+      "alert_id": "alt_20220913_ASML_001",
+      "event_id": "evt_20220913_ASML_anomaly",
+      "symbol": "ASML",
+      "related_symbols": [
+        "ASML"
+      ],
+      "region": "US",
+      "event_type": "price_volume_anomaly",
+      "risk_level": "HIGH",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "HIGH：ASML 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "ASML 当日下跌 -6.70%；超过近 20 日日波动（2.41%）的 2.78 倍。",
+      "impact_analysis": "ASML 当日下跌 -6.70%；超过近 20 日日波动（2.41%）的 2.78 倍。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击"
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "direct",
+          "weight": 0.12,
+          "transmission_path": [
+            "ASML",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-14T04:00:00+08:00",
+        "detected_at": "2022-09-14T04:00:15+08:00",
+        "pushed_at": "2022-09-14T04:00:15+08:00",
+        "discovery_delay_sec": 15
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/ASML"
+    },
+    {
+      "alert_id": "alt_20220913_AMD_001",
+      "event_id": "evt_20220913_AMD_anomaly",
+      "symbol": "AMD",
+      "related_symbols": [
+        "AMD"
+      ],
+      "region": "US",
+      "event_type": "price_volume_anomaly",
+      "risk_level": "HIGH",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "HIGH：AMD 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "AMD 当日下跌 -8.99%；超过近 20 日日波动（2.84%）的 3.16 倍。",
+      "impact_analysis": "AMD 当日下跌 -8.99%；超过近 20 日日波动（2.84%）的 3.16 倍。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击"
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "direct",
+          "weight": 0.07,
+          "transmission_path": [
+            "AMD",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-14T04:00:00+08:00",
+        "detected_at": "2022-09-14T04:00:15+08:00",
+        "pushed_at": "2022-09-14T04:00:15+08:00",
+        "discovery_delay_sec": 15
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/AMD"
+    },
+    {
+      "alert_id": "alt_20220913_AMAT_001",
+      "event_id": "evt_20220913_AMAT_anomaly",
+      "symbol": "AMAT",
+      "related_symbols": [
+        "AMAT"
+      ],
+      "region": "US",
+      "event_type": "price_volume_anomaly",
+      "risk_level": "HIGH",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "HIGH：AMAT 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "AMAT 当日下跌 -6.14%；超过近 20 日日波动（2.41%）的 2.54 倍。",
+      "impact_analysis": "AMAT 当日下跌 -6.14%；超过近 20 日日波动（2.41%）的 2.54 倍。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击"
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "direct",
+          "weight": 0.1,
+          "transmission_path": [
+            "AMAT",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-14T04:00:00+08:00",
+        "detected_at": "2022-09-14T04:00:15+08:00",
+        "pushed_at": "2022-09-14T04:00:15+08:00",
+        "discovery_delay_sec": 15
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/AMAT"
+    },
+    {
+      "alert_id": "alt_20220913_AAPL_001",
+      "event_id": "evt_20220913_AAPL_anomaly",
+      "symbol": "AAPL",
+      "related_symbols": [
+        "AAPL"
+      ],
+      "region": "US",
+      "event_type": "price_volume_anomaly",
+      "risk_level": "HIGH",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "HIGH：AAPL 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50",
+      "summary": "AAPL 当日下跌 -5.87%；超过近 20 日日波动（1.66%）的 3.53 倍；向下跌破 MA50（158.92）。",
+      "impact_analysis": "AAPL 当日下跌 -5.87%；超过近 20 日日波动（1.66%）的 3.53 倍；向下跌破 MA50（158.92）。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击"
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "direct",
+          "weight": 0.1,
+          "transmission_path": [
+            "AAPL",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "AAPL",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AAPL",
+            "AVGO",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "AAPL",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "AAPL",
+            "TSM",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "AAPL",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "AAPL",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AAPL",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "AAPL",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-14T04:00:00+08:00",
+        "detected_at": "2022-09-14T04:00:15+08:00",
+        "pushed_at": "2022-09-14T04:00:15+08:00",
+        "discovery_delay_sec": 15
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/AAPL"
+    },
+    {
+      "alert_id": "alt_20220913_CPI_001",
+      "event_id": "evt_20220913_US_CPI",
+      "symbol": null,
+      "related_symbols": [
+        "META",
+        "NVDA",
+        "MSFT",
+        "AAPL",
+        "AVGO",
+        "AMD"
+      ],
+      "region": "MACRO",
+      "event_type": "macro_event",
+      "risk_level": "HIGH",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "HIGH：美国 2022 年 8 月 CPI 同比公布（CPI 之夜）",
+      "summary": "美国 2022 年 8 月 CPI 同比公布（CPI 之夜）：公布值 8.3%，预期 8.1%，前值 8.5%，（高于预期 +0.20%），可能引发长端利率重定价与科技股估值波动。",
+      "impact_analysis": "美国 2022 年 8 月 CPI 同比公布（CPI 之夜）：公布值 8.3%，预期 8.1%，前值 8.5%，（高于预期 +0.20%），可能引发长端利率重定价与科技股估值波动。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击"
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 6 处直接持仓与 6 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "direct",
+          "weight": 0.14,
+          "transmission_path": [
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "MSFT",
+          "relation": "direct",
+          "weight": 0.12,
+          "transmission_path": [
+            "MSFT",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "direct",
+          "weight": 0.1,
+          "transmission_path": [
+            "AAPL",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "direct",
+          "weight": 0.09,
+          "transmission_path": [
+            "AVGO",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "direct",
+          "weight": 0.07,
+          "transmission_path": [
+            "AMD",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "META",
+          "relation": "direct",
+          "weight": 0.08,
+          "transmission_path": [
+            "META",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "MU",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "NVDA",
+            "MU",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-13T20:30:00+08:00",
+        "detected_at": "2022-09-13T20:36:00+08:00",
+        "pushed_at": "2022-09-13T20:36:00+08:00",
+        "discovery_delay_sec": 360
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "U.S. Bureau of Labor Statistics",
+      "source_url": "https://www.bls.gov/news.release/archives/cpi_09132022.htm"
+    },
+    {
+      "alert_id": "alt_20220908_TSM_031240",
+      "event_id": "evt_20220908_TSM_6-k_22031240",
+      "symbol": "TSM",
+      "related_symbols": [
+        "TSM"
+      ],
+      "region": "US",
+      "event_type": "filing_event",
+      "risk_level": "MEDIUM",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "MEDIUM：TSM 发布 SEC 6-K 公告：6-K",
+      "summary": "TSM 于 2022-09-08 向 SEC 披露 6-K 公告（6-K），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+      "impact_analysis": "TSM 于 2022-09-08 向 SEC 披露 6-K 公告（6-K），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_2",
+          "reason_type": "low_confidence",
+          "text": "确认受影响的 1 处直接持仓与 11 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "direct",
+          "weight": 0.13,
+          "transmission_path": [
+            "TSM",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "MSFT",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "MSFT",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "META",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "META",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "MU",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "MU",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-08T20:30:00+08:00",
+        "detected_at": "2022-09-08T20:32:00+08:00",
+        "pushed_at": "2022-09-08T20:32:00+08:00",
+        "discovery_delay_sec": 120
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "SEC EDGAR (Offline Pack)",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022031240/tsm-6k_20220908.htm"
+    },
+    {
+      "alert_id": "alt_20220906_AMAT_238999",
+      "event_id": "evt_20220906_AMAT_8-k_22238999",
+      "symbol": "AMAT",
+      "related_symbols": [
+        "AMAT"
+      ],
+      "region": "US",
+      "event_type": "filing_event",
+      "risk_level": "HIGH",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "HIGH：AMAT 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)",
+      "summary": "AMAT 于 2022-09-06 向 SEC 披露 8-K 公告（Item 5.02(董事或核心高管离任/任命)），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+      "impact_analysis": "AMAT 于 2022-09-06 向 SEC 披露 8-K 公告（Item 5.02(董事或核心高管离任/任命)），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击"
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "direct",
+          "weight": 0.1,
+          "transmission_path": [
+            "AMAT",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-06T20:30:00+08:00",
+        "detected_at": "2022-09-06T20:32:00+08:00",
+        "pushed_at": "2022-09-06T20:32:00+08:00",
+        "discovery_delay_sec": 120
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "SEC EDGAR (Offline Pack)",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/6951/000119312522238999/d346046d8k.htm"
+    }
+  ],
+  "failed_symbols": [],
+  "failed_sources": []
+}

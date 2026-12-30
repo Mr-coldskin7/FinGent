@@ -1,0 +1,107 @@
+name: Patrol and publish FinGent
+on:
+  schedule:
+    - cron: '*/25 * * * *'
+  workflow_dispatch:
+    inputs:
+      allow_real_push:
+        description: "向飞书群推送本轮 HIGH 和 MEDIUM（默认仅试运行）"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.31"
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Check reachability from GitHub
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          uv run python scripts/probe_sources.py --output /tmp/sources.json --markdown /tmp/sources.md
+          cat /tmp/sources.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-reachability-report
+          path: |
+            /tmp/sources.json
+            /tmp/sources.md
+          if-no-files-found: error
+      - name: Restore delivered HIGH alert IDs
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .monitor/sent.json
+          key: monitor-high-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: monitor-high-v1-
+      - name: Patrol sample portfolios and audit public output
+        env:
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          ALLOW_REAL_PUSH: ${{ inputs.allow_real_push }}
+        run: |
+          push=()
+          if [[ -n "$FEISHU_WEBHOOK_URL" ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+              push=(--push-new-high .monitor/sent.json)
+            elif [[ "$ALLOW_REAL_PUSH" == "true" ]]; then
+              push=(--allow-real-push)
+            fi
+          fi
+          uv run python scripts/export_live_monitor.py --live --sources-file /tmp/sources.json --output Frontend/public/monitor.json "${push[@]}"
+      - name: Remember successful deliveries before building the site
+        if: github.event_name == 'schedule' && hashFiles('.monitor/sent.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .monitor/sent.json
+          key: monitor-high-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: Frontend
+      - run: npm test -- tests/components/Site.test.ts tests/components/MonitorPage.test.ts
+        working-directory: Frontend
+      - run: node build-site.mjs
+        working-directory: Frontend
+        env:
+          VITE_FREE_API: ${{ vars.FREE_API }}
+      - name: Verify published patrol and historical fallback
+        run: |
+          cmp Frontend/public/monitor.json Frontend/dist/site/monitor.json
+          uv run python scripts/export_live_monitor.py --check Frontend/dist/site/monitor.json
+          uv run python scripts/export_live_monitor.py --check Frontend/src/site/monitor-seed.json
+          test -s Frontend/dist/site/index.html && test -s Frontend/dist/site/replay/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: Frontend/dist/site
+
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

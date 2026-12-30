@@ -1,0 +1,347 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "offline-pack",
+  "last_checked_at": "2022-09-14T04:00:15+08:00",
+  "interval_minutes": 25,
+  "is_fallback_replay": true,
+  "disclaimer": "本页面仅展示样例机构组合的公开市场风险监测结果，供技术演示使用，不构成任何投资建议。",
+  "summary": {
+    "scanned_portfolios": 2,
+    "scanned_symbols": 12,
+    "total_alerts": 1,
+    "counts_by_level": {
+      "HIGH": 1,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "sources_ok": 0,
+    "sources_total": 10
+  },
+  "sources": [
+    {
+      "source_id": "yahoo_chart",
+      "name_zh": "雅虎行情",
+      "name_en": "Yahoo Finance",
+      "region": "US",
+      "category": "market",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=5d&interval=1d",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "yahoo_crypto",
+      "name_zh": "雅虎加密行情",
+      "name_en": "Yahoo Crypto",
+      "region": "CRYPTO",
+      "category": "crypto",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/BTC-USD?range=5d&interval=1d",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "yahoo_rss",
+      "name_zh": "雅虎财经新闻",
+      "name_en": "Yahoo RSS",
+      "region": "US",
+      "category": "news",
+      "url": "https://feeds.finance.yahoo.com/rss/2.0/headline?s=NVDA&region=US&lang=en-US",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "sec_edgar",
+      "name_zh": "美国 SEC 公告",
+      "name_en": "SEC EDGAR",
+      "region": "US",
+      "category": "filing",
+      "url": "https://data.sec.gov/submissions/CIK0001045810.json",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "sec_press",
+      "name_zh": "美国 SEC 新闻稿",
+      "name_en": "SEC Press Releases",
+      "region": "US",
+      "category": "regulatory",
+      "url": "https://www.sec.gov/news/pressreleases.rss",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "fred_macro",
+      "name_zh": "FRED 宏观指标",
+      "name_en": "FRED Macro",
+      "region": "MACRO",
+      "category": "macro",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "hkex_news",
+      "name_zh": "港交所披露易",
+      "name_en": "HKEXnews",
+      "region": "HK",
+      "category": "filing",
+      "url": "https://www1.hkexnews.hk/ncms/json/eds/lcisehk1relsdc_1.json",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "hkma_press",
+      "name_zh": "香港金管局新闻稿",
+      "name_en": "HKMA Press Releases",
+      "region": "HK",
+      "category": "regulatory",
+      "url": "https://api.hkma.gov.hk/public/press-releases?lang=tc&pagesize=5",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "sfc_press",
+      "name_zh": "香港证监会新闻稿",
+      "name_en": "SFC Press Releases",
+      "region": "HK",
+      "category": "regulatory",
+      "url": "https://apps.sfc.hk/edistributionWeb/gateway/TC/news-and-announcements/news/",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    },
+    {
+      "source_id": "eastmoney_7x24",
+      "name_zh": "东方财富快讯（非官方）",
+      "name_en": "Eastmoney (unofficial)",
+      "region": "CN",
+      "category": "news",
+      "url": "https://np-anotice-stock.eastmoney.com/api/security/ann?page_size=1&page_index=1&ann_type=A",
+      "status": "degraded",
+      "http_status": null,
+      "latency_ms": null,
+      "checked_at": null,
+      "note": "Offline replay: not probed"
+    }
+  ],
+  "alerts": [
+    {
+      "alert_id": "alt_20220913_TSM_001",
+      "event_id": "evt_20220913_TSM_anomaly",
+      "symbol": "TSM",
+      "related_symbols": [
+        "TSM"
+      ],
+      "region": "US",
+      "event_type": "price_volume_anomaly",
+      "risk_level": "HIGH",
+      "is_simulated": false,
+      "sentiment": "",
+      "title": "HIGH：TSM 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "TSM 当日下跌 -4.07%；超过近 20 日日波动（1.50%）的 2.72 倍。",
+      "impact_analysis": "TSM 当日下跌 -4.07%；超过近 20 日日波动（1.50%）的 2.72 倍。",
+      "llm_reason": "",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击"
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 11 处间接传导敞口是否需要调整仓位上限或增加对冲"
+        }
+      ],
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "direct",
+          "weight": 0.13,
+          "transmission_path": [
+            "TSM",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "MSFT",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "MSFT",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "META",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "META",
+            "pf_tech_growth"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "MU",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "MU",
+            "pf_semi_supply"
+          ]
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ]
+        }
+      ],
+      "timestamps": {
+        "occurred_at": "2022-09-14T04:00:00+08:00",
+        "detected_at": "2022-09-14T04:00:15+08:00",
+        "pushed_at": "2022-09-14T04:00:15+08:00",
+        "discovery_delay_sec": 15
+      },
+      "push_status": "dry_run",
+      "push_channel": "dry_run",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/TSM"
+    }
+  ],
+  "failed_symbols": [],
+  "failed_sources": []
+}

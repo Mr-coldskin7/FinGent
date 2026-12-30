@@ -6,6 +6,7 @@ import AgentAvatar from '../components/studio/AgentAvatar.vue';
 import { lang } from '../utils/i18n';
 import { theme } from '../utils/theme';
 import LiveDemo from './LiveDemo.vue';
+import MonitorPage from './MonitorPage.vue';
 import WordMark from './WordMark.vue';
 import { COMMANDS, DOCS, FEATURES, FILM, NAV, PAGES, PITCH, REPO, SKILL_SAMPLE, STEPS, TAGLINE, TEAM, TRAITS, doc, type Text } from './content';
 
@@ -68,11 +69,12 @@ async function copy() {
     <a class="btn slim" :href="REPO">GitHub</a>
   </header>
 
-  <main v-if="page" class="page">
+  <main v-if="page" class="page" :class="{ wide: page.id === 'monitor' }">
     <a class="quiet" href="#top">{{ t(['回到首页', 'Back to the front page']) }}</a>
     <h1>{{ t(page.name) }}</h1>
     <p class="lead mute">{{ t(page.lead) }}</p>
-    <article v-if="article" class="text" v-html="article" />
+    <MonitorPage v-if="page.id === 'monitor'" />
+    <article v-else-if="article" class="text" v-html="article" />
     <p v-else class="unwritten">{{ t(['这一页还在写。', 'This page is still being written.']) }}</p>
   </main>
   <main v-else id="top">
@@ -85,7 +87,7 @@ async function copy() {
     <section id="meet" class="meet">
       <h2>{{ t(PITCH.title) }}</h2>
       <p class="lead">{{ t(PITCH.lead) }}</p>
-      <div class="flex"><a class="btn main" href="#try">{{ t(['在线体验', 'Try it online']) }}</a><a class="btn" :href="REPO">{{ t(['到 GitHub 看源码和文档', 'Code and docs on GitHub']) }}</a></div>
+      <div class="flex"><a class="btn main" href="#try">{{ t(['在线体验', 'Try it online']) }}</a><a class="btn" href="#/monitor">{{ t(['查看实时监控', 'Live monitor']) }}</a><a class="btn" :href="REPO">{{ t(['到 GitHub 看源码和文档', 'Code and docs on GitHub']) }}</a></div>
       <div class="faces"><AgentAvatar v-for="a in TEAM" :key="a.name" :name="a.name" :size="260" follow /></div>
     </section>
 
@@ -194,6 +196,8 @@ a.btn { text-decoration: none; }
 .film p { justify-content: center; margin-top: 24px; }
 
 .page { min-height: 90svh; max-width: 860px; margin-inline: auto; padding: clamp(120px, 20vh, 200px) max(5vw, 18px) 120px; }
+.page.wide { max-width: 1200px; padding-top: clamp(80px, 10vh, 110px); }
+.page.wide h1 { margin-top: 14px; font-size: clamp(38px, 5vw, 62px); }
 .page h1 { font-size: clamp(42px, 6vw, 80px); line-height: 1.1; margin-block: 28px 14px; }
 .unwritten { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
 .text { margin-top: 56px; font-size: 18px; line-height: 1.8; }
@@ -262,7 +266,7 @@ footer p { flex: 1 1 260px; }
 }
 @keyframes recede { to { transform: scale(0.72); opacity: 0; } }
 
-@media (max-width: 960px) {
+@media (max-width: 1150px) {
   .top { gap: 16px; }
   nav { flex: 1; min-width: 0; margin: 0; gap: 20px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
   nav a { display: inline-flex; align-items: center; min-height: 44px; }
