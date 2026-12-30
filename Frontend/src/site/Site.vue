@@ -13,6 +13,7 @@ const shots = import.meta.glob<string>('./shots/*.webp', { eager: true, query: '
 const t = (text: Text) => text[lang.value === 'en' ? 1 : 0];
 const shot = (name: string) => shots[`./shots/${name}-${lang.value}.webp`];
 const copied = ref(false);
+const taglineSize = (width: number) => Math.min(54, Math.max(27, width * 0.036));
 /** Long pages live at #/name; every other hash is a place on the front page. */
 const texts = import.meta.glob<string>('./pages/*.*.md', { eager: true, query: '?raw', import: 'default' });
 const hash = ref(location.hash);
@@ -77,7 +78,7 @@ async function copy() {
   <main v-else id="top">
     <section class="hero">
       <h1><span class="hidden">FinGent</span><WordMark word="FinGent" /></h1>
-      <p class="tagline">{{ t(TAGLINE) }}</p>
+      <p class="tagline"><span class="hidden">{{ t(TAGLINE) }}</span><WordMark :word="t(TAGLINE)" :size="taglineSize" /></p>
       <a class="down" href="#meet" :aria-label="t(['往下看', 'Scroll down'])"><i class="dot on" /><i class="dot on" /><i class="dot on" /></a>
     </section>
 
@@ -187,7 +188,7 @@ a.btn { text-decoration: none; }
 .lead { max-width: 62ch; font-size: 18px; text-wrap: pretty; }
 .meet .lead { text-wrap: balance; }
 
-.tagline { text-align: center; font: 400 clamp(19px, 2.3vw, 34px)/1.4 var(--serif); letter-spacing: 0.04em; text-wrap: balance; }
+.tagline { width: 100%; }
 .film { border-top: 0; padding-top: 40px; }
 .film :is(iframe, video) { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 18px; background: #000; }
 .film p { justify-content: center; margin-top: 24px; }
