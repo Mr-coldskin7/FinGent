@@ -1,0 +1,213 @@
+{
+  "schema_version": "news-v1",
+  "meta": {
+    "pool_sha256": "15c7bdb6abfe80191237f57db9ad236dd79e2889592f2345aef8c041fb61f9b3",
+    "sample_size": 20,
+    "positive_samples": 5,
+    "label_mode": "conservative_union",
+    "reference_sha256": "e694b3a9ebf0f628e748a348666043cf5fd023b846af41f94517e19850225b84",
+    "llm_status": "live_cached",
+    "models": {
+      "llm_judge": "qwen-max",
+      "local_llm": "Qwen2.5-1.5B-Instruct Q4_K_M"
+    },
+    "events": 20,
+    "cross_symbol_samples": 4,
+    "lookback_days": 14
+  },
+  "methods": {
+    "keyword_rule": {
+      "raw_alert_count": 16,
+      "duplicate_alerts": 5,
+      "deduplicated_alerts": 11,
+      "matrix": {
+        "tp": 4,
+        "fp": 7,
+        "fn": 1,
+        "tn": 8
+      },
+      "false_positive_rate": 0.466667,
+      "false_negative_rate": 0.2,
+      "precision": 0.363636,
+      "recall": 0.8
+    },
+    "llm_judge": {
+      "raw_alert_count": 12,
+      "duplicate_alerts": 0,
+      "deduplicated_alerts": 12,
+      "matrix": {
+        "tp": 5,
+        "fp": 7,
+        "fn": 0,
+        "tn": 8
+      },
+      "false_positive_rate": 0.466667,
+      "false_negative_rate": 0.0,
+      "precision": 0.416667,
+      "recall": 1.0
+    },
+    "local_llm": {
+      "raw_alert_count": 19,
+      "duplicate_alerts": 0,
+      "deduplicated_alerts": 19,
+      "matrix": {
+        "tp": 5,
+        "fp": 14,
+        "fn": 0,
+        "tn": 1
+      },
+      "false_positive_rate": 0.933333,
+      "false_negative_rate": 0.0,
+      "precision": 0.263158,
+      "recall": 1.0
+    }
+  },
+  "live_discovery_latency": {
+    "unit": "seconds",
+    "basis": "fetched_at - published_at",
+    "watch_seconds": 900,
+    "actions_cron": "*/25 * * * *",
+    "excluded": 0,
+    "stats": {
+      "n": 20,
+      "min": 12412.0,
+      "p50": 48999.0,
+      "p95": 992620.0,
+      "max": 1189555.0
+    }
+  },
+  "analyzer_processing_ms": {
+    "keyword_rule": {
+      "n": 20,
+      "min": 0.0065,
+      "p50": 0.0186,
+      "p95": 0.0404,
+      "max": 0.1303
+    },
+    "llm_judge": {
+      "n": 20,
+      "min": 1536.7301,
+      "p50": 1877.5124,
+      "p95": 2626.524,
+      "max": 3661.3875
+    },
+    "local_llm": {
+      "n": 20,
+      "min": 3912.2228,
+      "p50": 6418.6748,
+      "p95": 9702.4674,
+      "max": 10448.8743
+    }
+  },
+  "push_delivery_ms": null,
+  "historical": {
+    "sample_size": 28,
+    "matrix": {
+      "tp": 11,
+      "fp": 8,
+      "fn": 3,
+      "tn": 6
+    },
+    "false_positive_rate": 0.571429,
+    "false_negative_rate": 0.214286,
+    "precision": 0.578947,
+    "recall": 0.785714,
+    "error_cases": [
+      {
+        "case_id": "B04",
+        "type": "false_positive",
+        "symbol": "US_CPI",
+        "date": "2022-08-10",
+        "what_happened": "CPI 同比 8.5%，低于预期 8.7%，仍被判 HIGH",
+        "root_cause": "宏观分级只检查偏离是否非零，未区分通胀降温与升温",
+        "candidate_rule": "CPI 低于预期且无独立利空时仅观察，高于预期时再评估下行敞口",
+        "rule_status": "pending_approval"
+      },
+      {
+        "case_id": "B07",
+        "type": "false_positive",
+        "symbol": "AMAT",
+        "date": "2022-03-14",
+        "what_happened": "AMAT 盘后仅披露股东大会投票，仍被判 MEDIUM",
+        "root_cause": "普通申报默认进入推送，未识别纯程序性 Item 5.07",
+        "candidate_rule": "仅含 5.07 且核实为例行投票时降为观察，混合事项或正文缺失时保留复核",
+        "rule_status": "pending_approval"
+      },
+      {
+        "case_id": "B26",
+        "type": "false_positive",
+        "symbol": "META",
+        "date": "2022-04-28",
+        "what_happened": "META 当日上涨 17.59%，波动与放量同时触发 MEDIUM",
+        "root_cause": "绝对波动和量比能双向触发，正收益未排除下行推送",
+        "candidate_rule": "多头正收益且仅触发波动或放量时改发信息提示，独立利空另行分级",
+        "rule_status": "pending_approval"
+      },
+      {
+        "case_id": "B15",
+        "type": "false_negative",
+        "symbol": "MSFT",
+        "date": "2022-04-05",
+        "what_happened": "MSFT 当日下跌 1.30% 未触发事件，随后五日相对 SPY 亏损 5.65 个百分点",
+        "root_cause": "当日未触发波动、放量或均线下穿，检测器缺少累计相对弱势信号",
+        "candidate_rule": "逐日计算截至当日的 5 日相对 SPY 收益，低于过去 60 个窗口的第 10 百分位时提请复核",
+        "rule_status": "pending_approval"
+      }
+    ]
+  },
+  "agreement": {
+    "exact_agreement": 0.85,
+    "binary_agreement": 0.95,
+    "cohen_kappa": 0.857143
+  },
+  "cases": [
+    {
+      "sample_id": "N03",
+      "reference": "NONE",
+      "levels": {
+        "keyword_rule": "NONE",
+        "llm_judge": "NONE",
+        "local_llm": "HIGH"
+      },
+      "related_symbols": []
+    },
+    {
+      "sample_id": "N06",
+      "reference": "HIGH",
+      "levels": {
+        "keyword_rule": "HIGH",
+        "llm_judge": "MEDIUM",
+        "local_llm": "HIGH"
+      },
+      "related_symbols": [
+        "AMAT",
+        "LRCX",
+        "KLAC"
+      ]
+    },
+    {
+      "sample_id": "N08",
+      "reference": "MEDIUM",
+      "levels": {
+        "keyword_rule": "NONE",
+        "llm_judge": "MEDIUM",
+        "local_llm": "HIGH"
+      },
+      "related_symbols": [
+        "META"
+      ]
+    },
+    {
+      "sample_id": "N09",
+      "reference": "MEDIUM",
+      "levels": {
+        "keyword_rule": "HIGH",
+        "llm_judge": "MEDIUM",
+        "local_llm": "HIGH"
+      },
+      "related_symbols": [
+        "ASML"
+      ]
+    }
+  ]
+}

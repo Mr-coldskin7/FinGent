@@ -7,6 +7,7 @@ import { lang } from '../utils/i18n';
 import { theme } from '../utils/theme';
 import LiveDemo from './LiveDemo.vue';
 import MonitorPage from './MonitorPage.vue';
+import EvalPage from './EvalPage.vue';
 import WordMark from './WordMark.vue';
 import { COMMANDS, DOCS, FEATURES, FILM, NAV, PAGES, PITCH, REPO, SKILL_SAMPLE, STEPS, TAGLINE, TEAM, TRAITS, doc, type Text } from './content';
 
@@ -69,11 +70,12 @@ async function copy() {
     <a class="btn slim" :href="REPO">GitHub</a>
   </header>
 
-  <main v-if="page" class="page" :class="{ wide: page.id === 'monitor' }">
+  <main v-if="page" class="page" :class="{ wide: page.id === 'monitor' || page.id === 'eval' }">
     <a class="quiet" href="#top">{{ t(['回到首页', 'Back to the front page']) }}</a>
     <h1>{{ t(page.name) }}</h1>
     <p class="lead mute">{{ t(page.lead) }}</p>
-    <MonitorPage v-if="page.id === 'monitor'" />
+    <EvalPage v-if="page.id === 'eval'" />
+    <MonitorPage v-else-if="page.id === 'monitor'" />
     <article v-else-if="article" class="text" v-html="article" />
     <p v-else class="unwritten">{{ t(['这一页还在写。', 'This page is still being written.']) }}</p>
   </main>

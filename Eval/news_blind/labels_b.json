@@ -1,0 +1,341 @@
+[
+  {
+    "sample_id": "N01",
+    "queried_symbols": [
+      "TSM"
+    ],
+    "published_at": "2026-12-30T04:47:32+08:00",
+    "fetched_at": "2026-12-30T16:56:17+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/tsmc-stock-reported-10-price-204732401.html?.tsrc=rss",
+    "title": "TSMC Stock: Reported 10% Price Hike Comes With Factories 97% Full",
+    "summary": "Shares move lower 0.56% as unconfirmed reports point to higher prices for advanced chips in early 2027.",
+    "is_relevant": true,
+    "sentiment": "bullish",
+    "gold_risk_level": "NONE",
+    "duplicate_group": "G01",
+    "annotator_note": "直接涉及持仓 TSM，产能利用率达 97% 且传闻先进制程涨价 10% 反映旺盛需求与定价权，虽未获证实但整体偏利好，无需风险预警。"
+  },
+  {
+    "sample_id": "N02",
+    "queried_symbols": [
+      "AMAT",
+      "LRCX"
+    ],
+    "published_at": "2026-12-27T23:08:37+08:00",
+    "fetched_at": "2026-12-30T16:56:17+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://finance.yahoo.com/technology/ai/articles/broadcom-stock-2-ai-chip-150837510.html?.tsrc=rss",
+    "title": "Broadcom Stock and 2 AI Chip Picks Riding The Next Hardware Buildout",
+    "summary": "AI hardware has moved from buzzword to real capital spending, just as global trade rules are being rewritten by courts, tariffs and fragile truces. That mix of stronger merchandise trade forecasts and shifting protectionism is creating winners and complicating life for others. This article walks through three large, financially solid stocks from an AI Hardware and Semiconductor Beneficiaries screener that appear exposed to these cross currents, and explains how the same headlines can shape...",
+    "is_relevant": true,
+    "sentiment": "bullish",
+    "gold_risk_level": "NONE",
+    "duplicate_group": "G02",
+    "annotator_note": "提及持仓 AVGO 及 AI 硬件资本开支受益标的，属偏正面的选股盘点文章，未提供新增下行风险证据，无需预警。"
+  },
+  {
+    "sample_id": "N03",
+    "queried_symbols": [],
+    "published_at": "2026-12-22T00:52:41+08:00",
+    "fetched_at": "2026-12-30T16:56:19+08:00",
+    "source_name": "U.S. SEC",
+    "url": "https://www.sec.gov/newsroom/press-releases/2026-137-sec-charges-broad-street-capital-markets-its-ceo-head-trader-srn-advisors-its-co-founders-68-million",
+    "title": "SEC Charges Broad Street Capital Markets, Its CEO, and Head Trader, and SRN Advisors and Its Co-Founders in $68 Million Fraud Scheme",
+    "summary": "The Securities and Exchange Commission today charged Holmdel, New Jersey-based Broad Street Capital Markets LLC, its founder and CEO Andrew Adderly, as well as registered Huntingdon Valley, Pennsylvania-based investment adviser SRN Advisors LLC and its…",
+    "is_relevant": false,
+    "sentiment": "neutral",
+    "gold_risk_level": "NONE",
+    "duplicate_group": "G03",
+    "annotator_note": "SEC 对小型无关券商与投顾（Broad Street Capital Markets、SRN Advisors）的欺诈指控，与两个组合持仓及供应链无任何关联。"
+  },
+  {
+    "sample_id": "N04",
+    "queried_symbols": [
+      "AMD"
+    ],
+    "published_at": "2026-12-30T05:47:57+08:00",
+    "fetched_at": "2026-12-30T16:56:16+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://finance.yahoo.com/technology/ai/articles/baidu-bidu-stock-slides-nearly-214757290.html?.tsrc=rss",
+    "title": "Baidu (BIDU) Stock Slides Nearly 4% as Trump’s Chip Decision Puts AI Growth at Risk",
+    "summary": "Baidu Inc. (BIDU) shares fell 3.96% to $60.90 on Monday, approaching their 52-week low, as investors sold Chinese technology stocks ahead of tighter U.S. restrictions on advanced AI chip exports. The sell-off followed President Donald Trump’s announcement on Sunday that he would allow the Export Controls Modernization Act of 2026 to become law without his signature. The legislation, which passed unanimously in both chambers of Congress, is set to become law on January 1, 2027. The timing is far",
+    "is_relevant": true,
+    "sentiment": "bearish",
+    "gold_risk_level": "MEDIUM",
+    "duplicate_group": "G04",
+    "annotator_note": "虽主标的是非持仓股百度，但正文确认美国《2026 出口管制现代化法案》将于 2027 年 1 月 1 日生效并收紧先进 AI 芯片对华出口，沿客户需求与出口合规链条利空 NVDA、AMD、AVGO 及半导体设备持仓，需及时核查。"
+  },
+  {
+    "sample_id": "N05",
+    "queried_symbols": [
+      "MSFT"
+    ],
+    "published_at": "2026-12-30T05:08:32+08:00",
+    "fetched_at": "2026-12-30T16:56:28+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/microsoft-stock-azures-lead-over-210832117.html?.tsrc=rss",
+    "title": "Microsoft Stock: Azure's Lead Over Google Cloud Shrinks to $2.5 Billion",
+    "summary": "Shares move lower 0.29% as a projection has Microsoft's cloud business losing second place as soon as this quarter.",
+    "is_relevant": true,
+    "sentiment": "bearish",
+    "gold_risk_level": "LOW",
+    "duplicate_group": "G05",
+    "annotator_note": "直接涉及重仓股 MSFT 的 Azure 份额竞争压力，但仅为第三方机构预测且股价仅微跌 0.29%，缺乏官方财报实证，属弱信号日常观察。"
+  },
+  {
+    "sample_id": "N06",
+    "queried_symbols": [
+      "AMAT",
+      "LRCX",
+      "KLAC"
+    ],
+    "published_at": "2026-12-28T22:12:03+08:00",
+    "fetched_at": "2026-12-30T16:56:17+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://finance.yahoo.com/technology/articles/shares-us-chipmakers-fall-rare-141203027.html?.tsrc=rss",
+    "title": "Update: Shares of US Chipmakers Fall, Rare Earth Stocks Rise Premarket as Trump to Allow Export Controls Modernization Act to Become Law",
+    "summary": "(Updates with additional context in the second paragraph and details about rare earth stocks in the",
+    "is_relevant": true,
+    "sentiment": "bearish",
+    "gold_risk_level": "HIGH",
+    "duplicate_group": "G06",
+    "annotator_note": "特朗普决定放行《出口管制现代化法案》正式生效，已直接引发美国芯片股盘前普跌，对组合 1（NVDA/AMD/AVGO）与组合 2（ASML/AMAT/LRCX/KLAC/TSM）构成重大紧急监管与盈利冲击。"
+  },
+  {
+    "sample_id": "N07",
+    "queried_symbols": [
+      "MU"
+    ],
+    "published_at": "2026-12-30T07:25:01+08:00",
+    "fetched_at": "2026-12-30T16:56:18+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://www.fool.com/investing/2026/12/29/why-micron-stock-keeps-falling/?.tsrc=rss",
+    "title": "Why Micron Stock Keeps Falling",
+    "summary": "The memory shortage has been great for Micron. Investors are wondering how much longer it will last.",
+    "is_relevant": true,
+    "sentiment": "bearish",
+    "gold_risk_level": "LOW",
+    "duplicate_group": "G07",
+    "annotator_note": "涉及持仓 MU 股价走弱及市场对存储供不应求周期可持续性的担忧，但属媒体评论文章、无新增基本面突变证据，仅需日常观察。"
+  },
+  {
+    "sample_id": "N08",
+    "queried_symbols": [
+      "META"
+    ],
+    "published_at": "2026-12-30T04:06:16+08:00",
+    "fetched_at": "2026-12-30T16:56:16+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/meta-stock-faces-45-8-200616056.html?.tsrc=rss",
+    "title": "Meta Stock Faces a $45.8 Billion Legal Tally, 2.3 Times Its Reserve",
+    "summary": "Shares edge 0.19% lower as a count of 2026 penalties and settlements exceeds the money Meta has set aside.",
+    "is_relevant": true,
+    "sentiment": "bearish",
+    "gold_risk_level": "MEDIUM",
+    "duplicate_group": "G08",
+    "annotator_note": "直接涉及持仓 META，2026 年累计罚金与和解金额达 458 亿美元且为已计提准备金的 2.3 倍，存在明确的拨备不足与现金流冲击路径，值得及时核查。"
+  },
+  {
+    "sample_id": "N09",
+    "queried_symbols": [
+      "ASML"
+    ],
+    "published_at": "2026-12-28T06:15:12+08:00",
+    "fetched_at": "2026-12-30T16:56:17+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://finance.yahoo.com/markets/article/trump-wont-sign-chip-export-control-bill-saying-it-does-serious-damage-to-us-china-relations-221512574.html?.tsrc=rss",
+    "title": "Trump won't sign chip export control bill, saying it 'does serious damage' to US-China relations",
+    "summary": "President Trump called the chip export control legislation unnecessary.",
+    "is_relevant": true,
+    "sentiment": "neutral",
+    "gold_risk_level": "LOW",
+    "duplicate_group": "G06",
+    "annotator_note": "与出口管制法案同属一事件，但单看本条仅报道特朗普口头批评并拒签法案、未说明是否行使否决权或任其自动生效，方向尚不明确，属待确认弱信号而非高危利空。"
+  },
+  {
+    "sample_id": "N10",
+    "queried_symbols": [
+      "AVGO"
+    ],
+    "published_at": "2026-12-30T04:53:36+08:00",
+    "fetched_at": "2026-12-30T16:56:15+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/erste-upgrades-broadcom-stock-buy-205336179.html?.tsrc=rss",
+    "title": "Erste Upgrades Broadcom Stock to Buy as Contracted Revenue Reaches $186 Billion",
+    "summary": "Shares edge 0.18% higher a day after the rating change, with AI chips approaching two-thirds of Broadcom's sales.",
+    "is_relevant": true,
+    "sentiment": "bullish",
+    "gold_risk_level": "NONE",
+    "duplicate_group": "G10",
+    "annotator_note": "直接涉及持仓 AVGO，机构上调评级至买入且在手合同收入达 1860 亿美元、AI 芯片占比近三分之二，属正面消息无需风险预警。"
+  },
+  {
+    "sample_id": "N11",
+    "queried_symbols": [
+      "KLAC"
+    ],
+    "published_at": "2026-12-30T09:07:54+08:00",
+    "fetched_at": "2026-12-30T16:56:19+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/kla-klac-stock-could-44-010754620.html?.tsrc=rss",
+    "title": "KLA (KLAC) Stock Could Be 44% Overvalued Following Export Curbs",
+    "summary": "KLA Corporation has ridden a powerful multi year upswing in its share price, and recent swings around fresh export controls on chip equipment now put the focus squarely on whether that market value lines up with the cash the business can generate. For anyone looking at KLA stock today, the core issue is whether the current price reflects its underlying cash flows or expectations that have run ahead of them. Over the past 5 years KLA has delivered a total return of 239.1%, which puts a lot of...",
+    "is_relevant": true,
+    "sentiment": "bearish",
+    "gold_risk_level": "LOW",
+    "duplicate_group": "G11",
+    "annotator_note": "涉及持仓 KLAC 在出口管制背景下的高估讨论，但属第三方定量估值模型评论文章，未披露新增基本面或订单受损证据，仅作日常观察。"
+  },
+  {
+    "sample_id": "N12",
+    "queried_symbols": [],
+    "published_at": "2026-12-19T05:12:39+08:00",
+    "fetched_at": "2026-12-30T16:56:19+08:00",
+    "source_name": "U.S. SEC",
+    "url": "https://www.sec.gov/newsroom/press-releases/2026-136-sec-rescinds-regulation-nms-rules-611-610e",
+    "title": "SEC Rescinds Regulation NMS Rules 611 and 610(e)",
+    "summary": "The Securities and Exchange Commission today adopted amendments to rescind Rules 611 and 610(e) of Regulation NMS.Rule 611 of Regulation NMS restricted trade-throughs for all national market system stocks. Rule 610(e) contains restrictions on locking and…",
+    "is_relevant": true,
+    "sentiment": "neutral",
+    "gold_risk_level": "LOW",
+    "duplicate_group": "G12",
+    "annotator_note": "SEC 废除适用于全部美股 NMS 标的的 Reg NMS 第 611 与 610(e) 条款，影响两个美股组合的交易执行与最佳执行合规流程，但非公司基本面利空，属日常交易合规观察。"
+  },
+  {
+    "sample_id": "N13",
+    "queried_symbols": [
+      "AAPL"
+    ],
+    "published_at": "2026-12-29T23:53:41+08:00",
+    "fetched_at": "2026-12-30T16:56:26+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://247wallst.com/investing/2026/12/29/the-last-time-nvidia-stock-was-the-magnificent-sevens-worst-it-gained-76-the-next-year/?.tsrc=rss",
+    "title": "The Last Time Nvidia Stock Was the Magnificent Seven’s Worst, It Gained 76% the Next Year",
+    "summary": "Nvidia is on pace to finish dead last among the Magnificent Seven, yet its sales are doubling. The only other time it sank this low, revenue was shrinking, so what separates today's slump from the one that came before?",
+    "is_relevant": true,
+    "sentiment": "bullish",
+    "gold_risk_level": "NONE",
+    "duplicate_group": "G13",
+    "annotator_note": "虽经 AAPL 入口抓取，但正文核心标的为重仓股 NVDA，强调营收翻倍与历史逆向反弹机会，整体观点偏多，无需风险预警。"
+  },
+  {
+    "sample_id": "N14",
+    "queried_symbols": [
+      "LRCX"
+    ],
+    "published_at": "2026-12-30T03:19:42+08:00",
+    "fetched_at": "2026-12-30T16:56:21+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/lam-research-lrcx-stock-may-191942395.html?.tsrc=rss",
+    "title": "Lam Research (LRCX) Stock May Be Near Fair Value After Export Control Law",
+    "summary": "Lam Research has enjoyed a powerful run over the past few years, and recent policy headlines have added fresh volatility, so the question now is whether the current share price lines up with the cash flows the business is expected to produce. Over the past 5 years, Lam Research has returned about 169.4%, which puts a lot of accumulated optimism on the line when you ask what its cash flows are really worth. New US export control legislation targeting advanced chip and equipment sales into...",
+    "is_relevant": true,
+    "sentiment": "neutral",
+    "gold_risk_level": "LOW",
+    "duplicate_group": "G14",
+    "annotator_note": "涉及持仓 LRCX 在出口管制立法后的估值复核，结论认为接近公允价值，属常规估值评论而非新增冲击，仅需日常观察。"
+  },
+  {
+    "sample_id": "N15",
+    "queried_symbols": [
+      "NVDA"
+    ],
+    "published_at": "2026-12-30T13:29:23+08:00",
+    "fetched_at": "2026-12-30T16:56:15+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://stocktwits.com/news-articles/markets/equity/nvda-be-gev-eose-trump-ai-ambitions-power-snag-america-largest-grid-operator-2027-risks/cNdyoEgRaft?.tsrc=rss",
+    "title": "NVDA, BE, GEV, EOSE In Focus As Trump’s AI Ambitions Hit A Power Snag — America’s Largest Grid Operator Flags 2027 Risks",
+    "summary": "PJM said even 4 gigawatts of new generating capacity in 2026 won’t keep pace with rising electricity demand, challenging Trump’s AI ambitions.",
+    "is_relevant": true,
+    "sentiment": "bearish",
+    "gold_risk_level": "LOW",
+    "duplicate_group": "G15",
+    "annotator_note": "美国最大电网运营商 PJM 预警 2027 年电力缺口或制约 AI 算力扩建，对 NVDA 及云厂商持仓构成中长期基建瓶颈，但尚无即时订单削减证据，仅日常观察。"
+  },
+  {
+    "sample_id": "N16",
+    "queried_symbols": [
+      "AMAT",
+      "LRCX"
+    ],
+    "published_at": "2026-12-28T18:33:16+08:00",
+    "fetched_at": "2026-12-30T16:56:17+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://www.tikr.com/blog/trump-lets-the-chip-bill-pass-warns-china-will-greatly-accelerate-their-chipmaking-nvidias-china-sales-arent-coming-back?ref=yahoofinance&tlnk=yf-261228-pq7pxh3x&.tsrc=rss",
+    "title": "Trump Lets the Chip Bill Pass, Warns China Will “Greatly Accelerate Their Chipmaking.” Nvidia’s China Sales Aren’t Coming Back",
+    "summary": "Key TakeawaysPresident Trump said he won’t sign the Export Controls Modernization Act but will let it become law, and warned China will “greatly accelerate” its own chipmaking. Nvidia’s China data center sales should be treated as gone for good, but Nvidia and AMD already grow without them.",
+    "is_relevant": true,
+    "sentiment": "bearish",
+    "gold_risk_level": "MEDIUM",
+    "duplicate_group": "G06",
+    "annotator_note": "与 N06 同属特朗普放行《出口管制现代化法案》生效事件，明确指出 NVDA 在华数据中心业务难以恢复且将刺激国产替代，直接波及组合 1/2 芯片与设备标的，但文章同时提示 NVDA/AMD 已在去中化下保持增长，定为中风险复核。"
+  },
+  {
+    "sample_id": "N17",
+    "queried_symbols": [
+      "TSM"
+    ],
+    "published_at": "2026-12-29T23:00:00+08:00",
+    "fetched_at": "2026-12-30T16:56:17+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://finance.yahoo.com/small-business/articles/active-thermal-solutions-purchases-key-150000058.html?.tsrc=rss",
+    "title": "Active Thermal Solutions Purchases Key Assets of Thermal Solutions Manufacturing Including its Heavy Duty Division",
+    "summary": "Active Thermal Solutions (\"Active\"), a national leader in heavy-duty heat exchanger aftermarket and service, today announced that its operating company, Active Radiator, has acquired key assets of Thermal Solutions Manufacturing (\"TSM\"), one of the most established names in heavy-duty aftermarket cooling. Active Radiator is the consolidated operating company and customer-facing brand of the Active platform, serving customers alongside its family of established brands. The transaction was support",
+    "is_relevant": false,
+    "sentiment": "neutral",
+    "gold_risk_level": "NONE",
+    "duplicate_group": "G17",
+    "annotator_note": "典型代码碰撞误抓：文中 TSM 指散热器公司 Thermal Solutions Manufacturing，与组合持仓台积电（TSMC）毫无关联。"
+  },
+  {
+    "sample_id": "N18",
+    "queried_symbols": [
+      "MU"
+    ],
+    "published_at": "2026-12-30T05:11:17+08:00",
+    "fetched_at": "2026-12-30T16:56:18+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/cxmt-five-market-impact-samsung-211117710.html?.tsrc=rss",
+    "title": "CXMT’s five-year market impact on Samsung, SK Hynix and Micron",
+    "summary": "Investing.com -- CXMT (ChangXin Memory Technologies) looks like a pricing threat first and a volume threat later. Its 5-year impact depends mainly on three things: yields, capacity and how long the AI-driven shortage lasts. The scenarios below are a framework. The inputs come from the coverage cited.",
+    "is_relevant": true,
+    "sentiment": "bearish",
+    "gold_risk_level": "LOW",
+    "duplicate_group": "G18",
+    "annotator_note": "直接讨论长鑫存储对持仓 MU 的潜在定价与产能竞争，但属于 5 年维度情景框架分析、无即时突发利空，仅作中长期日常跟踪。"
+  },
+  {
+    "sample_id": "N19",
+    "queried_symbols": [],
+    "published_at": "2026-12-16T22:30:24+08:00",
+    "fetched_at": "2026-12-30T16:56:19+08:00",
+    "source_name": "U.S. SEC",
+    "url": "https://www.sec.gov/newsroom/press-releases/2026-134-sec-charges-investment-adviser-rtw-repeat-beneficial-ownership-reporting-violations-during-contested",
+    "title": "SEC Charges Investment Adviser RTW with Repeat Beneficial Ownership Reporting Violations During Contested Director Election",
+    "summary": "The Securities and Exchange Commission today announced settled charges against RTW Investments LP, a registered investment adviser, for failing to disclose significant beneficial ownership positions in Masimo Corporation that it acquired for the purpose…",
+    "is_relevant": false,
+    "sentiment": "neutral",
+    "gold_risk_level": "NONE",
+    "duplicate_group": "G19",
+    "annotator_note": "SEC 对医疗对冲基金 RTW 涉及 Masimo 的权益披露违规处罚，与两个组合持仓及半导体/科技供应链完全无关。"
+  },
+  {
+    "sample_id": "N20",
+    "queried_symbols": [
+      "ASML",
+      "AMAT"
+    ],
+    "published_at": "2026-12-29T06:50:34+08:00",
+    "fetched_at": "2026-12-30T16:56:17+08:00",
+    "source_name": "Yahoo Finance RSS",
+    "url": "https://finance.yahoo.com/video/us-chip-controls-are-at-a-crossroads-is-washington-ready-for-whats-next-225034759.html?.tsrc=rss",
+    "title": "US Chip Controls Are at a Crossroads. Is Washington Ready for What's Next?",
+    "summary": "Recursive self-denial: Deirdre Bosa breaks down why US tech controls are at a crossroads. Plus, new data suggest cybersecurity may not be fueling AI growth as we assumed. And stocks close lower as chip export controls and a US strike on Cuba weigh on sentiment, with more to digest on OpenAI's (OPAI.PVT) revenue problem. Joining the show are the CEOs of Eon.io and Axiom Math, Ramp's (RAMP.PVT) chief economist, and Navan (NAVN) CFO Aurelien Nolf.",
+    "is_relevant": true,
+    "sentiment": "bearish",
+    "gold_risk_level": "LOW",
+    "duplicate_group": "G20",
+    "annotator_note": "提及芯片出口管制压制收跌及 OpenAI 营收担忧（关联半导体设备与 AI 产业链持仓），但属多议题混杂的视频盘后访谈综述，缺乏独立一手增量证据，属日常观察。"
+  }
+]
