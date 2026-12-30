@@ -106,4 +106,4 @@ jobs:
       - run: npm test
       - run: npm run typecheck:tests
       - run: npm run build # vue-tsc, then vite
-      - run: node build-replay.mjs
+      - run: npm run build:site # the website, with the replay page inside
