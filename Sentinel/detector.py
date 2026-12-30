@@ -365,7 +365,11 @@ async def fetch_and_detect(
     """实时拉取行情（自动丢弃未收盘 bar）并执行异动检测。"""
     now = now_utc or datetime.now(timezone.utc)
     frames, failed = await collect(symbols, now, lookback_days, fetch)
-    detected_at = now.astimezone(SHANGHAI).isoformat(timespec="seconds")
+    detected_at = (
+        (now_utc or datetime.now(timezone.utc))
+        .astimezone(SHANGHAI)
+        .isoformat(timespec="seconds")
+    )
     events = detect_anomalies_batch(
         frames,
         target_day=target_day,

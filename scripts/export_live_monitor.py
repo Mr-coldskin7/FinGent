@@ -94,11 +94,25 @@ def is_simulated(event: Event) -> bool:
     )
 
 
+def _publication_time(value: str) -> datetime | None:
+    if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        # Validate the calendar date without assuming midnight.
+        date.fromisoformat(value)
+        return None
+    return stamp(value, "occurred")
+
+
+def _discovery_delay(occurred_at: str, detected_at: str) -> int | None:
+    occurred = _publication_time(occurred_at)
+    detected = stamp(detected_at, "detected")
+    if occurred is None or detected < occurred:
+        return None
+    return int((detected - occurred).total_seconds())
+
+
 def public_alert(event: Event, alert: RiskAlert, push: PushLog | None) -> Row:
     # Positive field list: never serialize raw provider responses, push errors or account details.
     raw = {**(getattr(alert, "raw_data", None) or {}), **event.raw_data}
-    occurred = stamp(event.occurred_at, "occurred")
-    detected = stamp(event.detected_at, "detected")
     return dict(
         alert_id=alert.alert_id,
         event_id=event.event_id,
@@ -138,9 +152,7 @@ def public_alert(event: Event, alert: RiskAlert, push: PushLog | None) -> Row:
             pushed_at=push.sent_at
             if push and push.status in ("sent", "dry_run")
             else None,
-            discovery_delay_sec=int((detected - occurred).total_seconds())
-            if detected >= occurred
-            else None,
+            discovery_delay_sec=_discovery_delay(event.occurred_at, event.detected_at),
         ),
         push_status=push.status if push else "skipped",
         push_channel=push.channel if push else None,
@@ -230,7 +242,13 @@ def audit_monitor(data: Row) -> None:
             )
         for key in ("occurred_at", "detected_at", "pushed_at"):
             value = a["timestamps"][key]
-            if key != "pushed_at" or value is not None:
+            if key == "occurred_at":
+                if _publication_time(value) is None:
+                    require(
+                        a["timestamps"].get("discovery_delay_sec") is None,
+                        "day-only latency",
+                    )
+            elif key != "pushed_at" or value is not None:
                 stamp(value, key)
 
 
@@ -271,11 +289,8 @@ async def push_new_high(data: Row, alerts: list[RiskAlert], state: Path):
         times = row["timestamps"]
         times["pushed_at"] = sent[key]["pushed_at"]
         times["detected_at"] = sent[key]["detected_at"]
-        delay = stamp(times["detected_at"], "detected") - stamp(
-            times["occurred_at"], "occurred"
-        )
-        times["discovery_delay_sec"] = (
-            int(delay.total_seconds()) if delay.total_seconds() >= 0 else None
+        times["discovery_delay_sec"] = _discovery_delay(
+            times["occurred_at"], times["detected_at"]
         )
     audit_monitor(data)
     write_checked(state, dict(list(sent.items())[-2000:]))
