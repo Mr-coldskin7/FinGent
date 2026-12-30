@@ -175,8 +175,10 @@ from Data import accounts
 from Data.positions import positions
 from LLM.holdings_note import set_note, write_note
 from routers.accounts import router as accounts_router
+from routers.strategies import router as strategies_router
 
 app.include_router(accounts_router)
+app.include_router(strategies_router)
 
 # 鉴权：判定逻辑见 api_auth.py（默认拒绝；公开接口清单也在那里）
 validate_token(settings.api_token)  # token 过短则拒绝启动
@@ -1265,10 +1267,11 @@ class BacktestRequest(BaseModel):
     max_model_calls: Optional[int] = None
 
 
-def backtest_config(req: BacktestRequest):
-    """把请求转成回测配置；参数不合法抛 ValueError。"""
+def backtest_config(req: BacktestRequest, user: str = ""):
+    """把请求转成回测配置；参数不合法抛 ValueError。user 决定能用谁新增的策略。"""
     from datetime import date
 
+    from Trade import saved_strategies
     from Trade.engine import EngineConfig
     from Trade.runner import CADENCE_DAYS, BacktestConfig
 
@@ -1300,6 +1303,9 @@ def backtest_config(req: BacktestRequest):
             decide_every=CADENCE_DAYS[interval],
         ),
         strategy=req.strategy,
+        own_strategy=saved_strategies.find(req.strategy, user)
+        if req.mode == "strategy"
+        else None,
         params=dict(req.params),
         split=req.split,
         oos_start=day(req.oos_start),
@@ -1349,13 +1355,13 @@ def get_or_create_session(
     return sid, session
 
 
-def _execute_backtest(req: BacktestRequest, emit, cancelled) -> dict:
+def _execute_backtest(req: BacktestRequest, emit, cancelled, user: str) -> dict:
     """在工作线程里运行（该线程没有事件循环），并写审计文件。"""
     from Trade.runner import audit_file, run_backtest, write_audit
 
     path = audit_file(req.audit_path)
     result = asyncio.run(
-        run_backtest(backtest_config(req), emit=emit, cancelled=cancelled)
+        run_backtest(backtest_config(req, user), emit=emit, cancelled=cancelled)
     )
     write_audit(path, result)
     result.pop("daily")  # 已逐日推送 / 写入审计文件，不重复返回
@@ -1364,9 +1370,10 @@ def _execute_backtest(req: BacktestRequest, emit, cancelled) -> dict:
 
 @app.get("/api/v1/backtest-options")
 async def backtest_options():
-    """前端表单选项：内置策略及参数、可回测的角色、当前模型的知识截止日。"""
+    """前端表单选项：内置和自己新增的策略及参数、可回测的角色、当前模型的知识截止日。"""
     from LLM.registry import all_agents
     from Trade.agent_mode import resolve_roles
+    from Trade import saved_strategies
     from Trade.strategies import describe_strategies
 
     agents = []
@@ -1376,11 +1383,16 @@ async def backtest_options():
             agents.append({"name": name, "description": info.description})
         except ValueError:  # 只依赖实时数据的角色不能回测
             continue
+    try:
+        own = await asyncio.to_thread(saved_strategies.list_all, accounts.owner())
+    except Exception as e:  # the built-in ones work without the database
+        print(f"⚠️ 自己新增的策略没有读到: {type(e).__name__}: {str(e)[:200]}")
+        own = []
     limits = get_backtest_settings()
     model_name = get_model_config().model_name
     cutoff = limits.model_cutoffs.get(model_name)
     return {
-        "strategies": describe_strategies(),
+        "strategies": describe_strategies() + own,
         "agents": agents,
         "default_agents": list(BACKTEST_AGENT_NAMES),
         "model": model_name,
@@ -1395,7 +1407,11 @@ async def backtest(req: BacktestRequest):
     """同步回测接口。Agent 模式很慢，前端使用 /api/v1/backtest-stream（流式进度 + 可取消）。"""
     try:
         result = await asyncio.to_thread(
-            _execute_backtest, req, lambda event, data: None, lambda: False
+            _execute_backtest,
+            req,
+            lambda event, data: None,
+            lambda: False,
+            accounts.owner(),
         )
         return {
             "success": True,
@@ -1441,7 +1457,7 @@ async def backtest_stream(req: BacktestRequest):
 
     def work() -> None:
         try:
-            result = _execute_backtest(req, emit, lambda: session.cancelled)
+            result = _execute_backtest(req, emit, lambda: session.cancelled, user)
             config = req.model_dump(mode="json", exclude={"session_id"})
             history.save(
                 "backtest",

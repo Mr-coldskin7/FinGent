@@ -2,7 +2,8 @@
 
 A strategy is a class with `params` specs and `decide(ctx) -> target weight | None`. It only ever
 receives `Context`, whose price tables are copies ending at the decision day, so there is no future
-row to look at. The API picks strategies by name; it never runs submitted code.
+row to look at. The API picks strategies by name; it never runs submitted code. Strategies that
+users add are data, see `Trade/rules.py`.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from Quant.features import compute_features
 from Quant.params import QuantParams
 from Quant.risk import apply_risk
 from Quant.signal import base_signal
-from Trade.engine import Context
+from Trade.engine import Context, DecideResult
 
 TRADING_DAYS = 252
 
@@ -59,7 +60,7 @@ class Strategy:
     def check(self) -> None:
         """Constraints between parameters."""
 
-    def decide(self, ctx: Context) -> Optional[float]:
+    def decide(self, ctx: Context) -> DecideResult:
         raise NotImplementedError
 
 
@@ -155,17 +156,24 @@ STRATEGIES: dict[str, type[Strategy]] = {
 }
 
 
+def find_strategy(which: str | type[Strategy]) -> type[Strategy]:
+    """A built-in strategy by name; a class (a user's own strategy) is returned as it is."""
+    if not isinstance(which, str):
+        return which
+    if which not in STRATEGIES:
+        raise ValueError(f"未知策略: {which}（可选: {', '.join(STRATEGIES)}）")
+    return STRATEGIES[which]
+
+
 def create_strategy(
-    name: str, params: Optional[Mapping[str, float]] = None
+    which: str | type[Strategy], params: Optional[Mapping[str, float]] = None
 ) -> Strategy:
-    if name not in STRATEGIES:
-        raise ValueError(f"未知策略: {name}（可选: {', '.join(STRATEGIES)}）")
-    return STRATEGIES[name](**dict(params or {}))
+    return find_strategy(which)(**dict(params or {}))
 
 
-def parameter_grid(name: str) -> list[Strategy]:
+def parameter_grid(which: str | type[Strategy]) -> list[Strategy]:
     """Every valid combination of the declared grid values."""
-    cls = STRATEGIES[name]
+    cls = find_strategy(which)
     out: list[Strategy] = []
     axes: Iterable[tuple[float, ...]] = [p.grid for p in cls.params]
     for combo in itertools.product(*axes):
@@ -176,23 +184,24 @@ def parameter_grid(name: str) -> list[Strategy]:
     return out
 
 
+def describe_strategy(s: type[Strategy]) -> dict[str, Any]:
+    return {
+        "name": s.name,
+        "label": s.label,
+        "description": s.description,
+        "params": [
+            {
+                "name": p.name,
+                "label": p.label,
+                "default": p.default,
+                "min": p.low,
+                "max": p.high,
+                "integer": p.integer,
+            }
+            for p in s.params
+        ],
+    }
+
+
 def describe_strategies() -> list[dict[str, Any]]:
-    return [
-        {
-            "name": s.name,
-            "label": s.label,
-            "description": s.description,
-            "params": [
-                {
-                    "name": p.name,
-                    "label": p.label,
-                    "default": p.default,
-                    "min": p.low,
-                    "max": p.high,
-                    "integer": p.integer,
-                }
-                for p in s.params
-            ],
-        }
-        for s in STRATEGIES.values()
-    ]
+    return [describe_strategy(s) for s in STRATEGIES.values()]

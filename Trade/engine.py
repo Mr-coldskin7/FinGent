@@ -60,6 +60,7 @@ class Context:
     position: float  # current weight, 0..1
     equity: float
     drawdown: float  # from the running equity peak, <= 0
+    gain: float = 0.0  # of the open position against its cost, fees included
 
 
 @dataclass
@@ -199,6 +200,7 @@ async def run_engine(
                     position,
                     equity,
                     equity / peak - 1,
+                    close / avg_cost - 1 if shares and avg_cost > 0 else 0.0,
                 )
             )
             if inspect.isawaitable(outcome):

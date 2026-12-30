@@ -30,6 +30,7 @@ from Trade.engine import (
     MIN_RELIABLE_DAYS,
     Cancelled,
     Context,
+    DecideResult,
     EngineConfig,
     RunResult,
     buy_and_hold,
@@ -68,6 +69,9 @@ class BacktestConfig:
     engine: EngineConfig = field(default_factory=EngineConfig)
     # strategy mode
     strategy: str = "ma_cross"
+    own_strategy: Optional[type[Strategy]] = (
+        None  # a user's strategy, instead of a name
+    )
     params: dict[str, float] = field(default_factory=dict)
     split: str = "none"
     oos_start: Optional[date] = None
@@ -185,7 +189,7 @@ async def run_backtest(
 # ───────────────────────── strategy mode ─────────────────────────
 async def _strategy_mode(run: _Run) -> dict[str, Any]:
     cfg = run.config
-    strategy = create_strategy(cfg.strategy, cfg.params)
+    strategy = create_strategy(cfg.own_strategy or cfg.strategy, cfg.params)
     run.emit("start", _start_payload(run, None))
     if cfg.split == "walk_forward":
         return await _walk_forward(run)
@@ -221,9 +225,11 @@ async def _walk_forward(run: _Run) -> dict[str, Any]:
     every reported day was traded with parameters chosen before it.
     """
     cfg = run.config
-    grid = parameter_grid(cfg.strategy)
+    grid = parameter_grid(cfg.own_strategy or cfg.strategy)
     if len(grid) < 2:
-        raise ValueError(f"策略 {cfg.strategy} 没有可选参数，不适用滚动窗口检验")
+        raise ValueError(
+            f"策略 {cfg.own_strategy.label if cfg.own_strategy else cfg.strategy} 没有可选参数，不适用滚动窗口检验"
+        )
     days = run.days
     size = len(days) // (cfg.folds + 1)
     if size < 21:
@@ -257,7 +263,7 @@ async def _walk_forward(run: _Run) -> dict[str, Any]:
         )
         run.emit("progress", {"message": f"已完成第 {k + 1}/{cfg.folds} 段选参"})
 
-    def decide(ctx: Context) -> Optional[float]:
+    def decide(ctx: Context) -> DecideResult:
         current = [s for begin, s in schedule if begin <= ctx.day][-1]
         return current.decide(ctx)
 

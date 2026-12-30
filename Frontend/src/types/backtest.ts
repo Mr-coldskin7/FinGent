@@ -40,8 +40,13 @@ export interface StrategyParam {
   integer: boolean;
 }
 
+export type RuleLines = Record<'zh' | 'en', string[]>;
+export interface StrategyInfo { name: string; label: string; description: string; params: StrategyParam[]; own?: boolean }
+/** 用户自己新增的策略：spec 是规则数据，lines 是它的文字说明 */
+export interface OwnStrategy extends StrategyInfo { own: true; spec: Record<string, unknown>; lines: RuleLines }
+
 export interface BacktestOptions {
-  strategies: { name: string; label: string; description: string; params: StrategyParam[] }[];
+  strategies: (StrategyInfo | OwnStrategy)[];
   agents: { name: string; description: string }[];
   default_agents: string[];
   model: string;

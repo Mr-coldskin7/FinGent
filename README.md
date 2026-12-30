@@ -96,7 +96,7 @@ Create an account on first use. Its data stays in the local database.
 | 我的持仓 (My holdings) | Add stocks by share count or amount, read their news and filings, and choose which ones the agents may know about |
 | 风险指挥中心 (Risk command centre) | Pick a holding or paste news to start a consultation, then handle the alert |
 | Agent 编排 (Agent studio) | Design agents and workflows |
-| 行情, 回测 (Market, Backtest) | View quotes and run backtests |
+| 行情, 回测 (Market, Backtest) | View quotes, run backtests, and add your own backtest strategies in plain words |
 | 评测, 规则 (Evaluation, Rules) | View reliability reports and manage rules learned from feedback |
 
 ### Command line

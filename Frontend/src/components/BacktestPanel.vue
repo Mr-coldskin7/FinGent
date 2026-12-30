@@ -32,7 +32,7 @@ onMounted(load);
       </button>
     </div>
     <p v-if="failed" class="fault load" role="alert">{{ tx('策略和角色列表加载失败：{0}', failed) }} <button type="button" class="quiet" @click="load">{{ tx('重试') }}</button></p>
-    <BacktestRun v-for="(_, m) in MODES" v-show="mode === m" :key="m" v-model:running="running[m]" :mode="m" :options="options" :data-mode="m" />
+    <BacktestRun v-for="(_, m) in MODES" v-show="mode === m" :key="m" v-model:running="running[m]" :mode="m" :options="options" :data-mode="m" @strategies="load" />
   </div>
 </template>
 
