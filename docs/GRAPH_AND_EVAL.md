@@ -5,7 +5,7 @@
 | 资产 | 用途 |
 |---|---|
 | [config/relations.yaml](../config/relations.yaml) | 39 条静态关系及出处。1、2 号配合 config/portfolios.yaml 的两份公开样例组合使用 |
-| [data/cpi_20220913_pack/](../data/cpi_20220913_pack/) | 14 份行情、7 份 SEC 申报和校验清单。9 月 13 日用于演示，已排除在盲测外 |
+| [Data/cpi_20220913_pack/](../Data/cpi_20220913_pack/) | 14 份行情、7 份 SEC 申报和校验清单。9 月 13 日用于演示，已排除在盲测外 |
 | [Eval/risk_blind/](../Eval/risk_blind/) | 冻结标签、离线评测器、逐样本结果和契约成绩单 |
 | [scripts/audit_release_replay.py](../scripts/audit_release_replay.py) | 检查回放或注入图谱和成绩单。失败退出非零，不写目标文件 |
 

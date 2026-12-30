@@ -28,7 +28,7 @@ from Sentinel.detector import detect_anomalies_batch, load_bars_from_dir
 from Sentinel.portfolios import load_portfolios, universe_symbols
 from Sentinel.sec_8k import build_sec_filing_url, load_cik_map, parse_submissions_8k
 
-PACK = ROOT / "data/cpi_20220913_pack"
+PACK = ROOT / "Data/cpi_20220913_pack"
 START, DAY, END = date(2021, 9, 1), date(2022, 9, 13), date(2022, 10, 14)
 SINCE = date(2022, 8, 25)
 COLUMNS = ["date", "open", "high", "low", "close", "volume"]

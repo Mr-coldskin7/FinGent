@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT))
 
 from Data.outcome import compute_outcome
 
-PRICES = ROOT / "data/cpi_20220913_pack"
+PRICES = ROOT / "Data/cpi_20220913_pack"
 CALENDAR = ROOT / "config/macro_calendar.yaml"
 FILINGS = HERE / "filings_2022.json"
 OUTPUT = HERE / "blind_set_v1.json"

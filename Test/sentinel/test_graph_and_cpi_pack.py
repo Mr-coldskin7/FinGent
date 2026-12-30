@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 import yaml
 
+from Eval.risk_blind.evaluate import rounded
 from Risk.assess import assess, macro_node
 from Risk.schemas import MarketEvent, Portfolio, RelationEdge
 from Sentinel import runner
@@ -31,7 +32,7 @@ DAY = date(2022, 9, 13)
 ROOT = Path(__file__).resolve().parents[2]
 GRAPH = ROOT / "config/relations.yaml"
 PORTFOLIOS = ROOT / "config/portfolios.yaml"
-PACK = ROOT / "data/cpi_20220913_pack"
+PACK = ROOT / "Data/cpi_20220913_pack"
 FILINGS = PACK / "filings_8k.json"
 TECH, SEMI = "pf_tech_growth", "pf_semi_supply"
 DIRECT = {"META", "NVDA", "MSFT", "AAPL", "AVGO", "AMD"}
@@ -240,7 +241,7 @@ def checked_replay(path):
     # The wall-clock export timestamp is the only non-deterministic field.
     actual["meta"].pop("exported_at")
     fixture["meta"].pop("exported_at")
-    assert actual == fixture
+    assert rounded(actual) == rounded(fixture)
     return ReplayBundle.model_validate_json(text)
 
 

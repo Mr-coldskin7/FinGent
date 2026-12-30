@@ -39,7 +39,7 @@ from Sentinel.sec_8k import load_8k_events_from_file
 
 PIN = "f2d8bf59613455701d704f242aa87322c588fec04116fde74258d05f17b93a62"
 SEC_PIN = "31c10b814c6c79f517db62895ff683fc650e75ec054699057ed68943ce289224"
-PACK = ROOT / "data/cpi_20220913_pack"
+PACK = ROOT / "Data/cpi_20220913_pack"
 ET = ZoneInfo("America/New_York")
 Row = dict[str, Any]
 
@@ -378,6 +378,15 @@ def make_report(full: Row) -> EvaluationReport:
     )
 
 
+def rounded(value: Any) -> Any:
+    """Processors disagree on the last digits of a float. Twelve are enough to compare."""
+    if isinstance(value, dict):
+        return {k: rounded(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [rounded(v) for v in value]
+    return float(f"{value:.12g}") if isinstance(value, float) else value
+
+
 def verify(full: Row, report: EvaluationReport, folder: Path = HERE) -> None:
     stored = json.loads((folder / "full_results_v1.json").read_bytes())
     if json.loads(
@@ -404,7 +413,7 @@ def verify(full: Row, report: EvaluationReport, folder: Path = HERE) -> None:
             ],
         }
 
-    if stable(stored) != stable(full):
+    if rounded(stable(stored)) != rounded(stable(full)):
         raise ValueError("full_results_v1.json differs from recomputation")
 
 
