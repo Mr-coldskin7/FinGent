@@ -172,7 +172,10 @@ class SentinelStore:
         return bool(cur.rowcount)
 
     def get_event(self, event_id: str) -> Event | None:
-        rows = self._query("SELECT payload FROM events WHERE event_id = ?", (event_id,))
+        rows = self._query(
+            "SELECT payload FROM events WHERE event_id = ? AND owner IN ('', ?)",
+            (event_id, self.owner),
+        )
         return Event.model_validate_json(rows[0]["payload"]) if rows else None
 
     def list_events(self, symbol: str | None = None, limit: int = 200) -> list[Event]:
@@ -217,17 +220,28 @@ class SentinelStore:
             if found is None:
                 if self.save_alert(alert):
                     return alert
+                owner_rows = self._query(
+                    "SELECT owner FROM alerts WHERE alert_id = ?", (alert.alert_id,)
+                )
+                if owner_rows and owner_rows[0]["owner"] != self.owner:
+                    n += 1
+                    alert.alert_id = f"{base}_{n}"
                 continue  # someone else just took this id
-            if found.status == "pending":
+            owner_rows = self._query(
+                "SELECT owner FROM alerts WHERE alert_id = ?", (alert.alert_id,)
+            )
+            row_owner = owner_rows[0]["owner"] if owner_rows else self.owner
+            if row_owner == self.owner and found.status == "pending":
                 replaced = self._exec(
                     "UPDATE alerts SET event_id = ?, risk_level = ?, created_at = ?, "
-                    "payload = ? WHERE alert_id = ? AND status = 'pending'",
+                    "payload = ? WHERE alert_id = ? AND status = 'pending' AND owner = ?",
                     (
                         alert.event_id,
                         alert.risk_level,
                         alert.created_at,
                         alert.model_dump_json(),
                         alert.alert_id,
+                        self.owner,
                     ),
                 )
                 if replaced.rowcount:
@@ -337,9 +351,13 @@ class SentinelStore:
         note: str = "",
         resolved_at: str | None = None,
     ) -> RiskAlert | None:
-        alert = self.get_alert(alert_id)
-        if alert is None:
+        rows = self._query(
+            "SELECT payload FROM alerts WHERE alert_id = ? AND owner = ?",
+            (alert_id, self.owner),
+        )
+        if not rows:
             return None
+        alert = RiskAlert.model_validate_json(rows[0]["payload"])
         checked_set = set(checked_item_ids or [])
         for item in alert.human_confirm_items:
             if item.id in checked_set:
@@ -352,11 +370,11 @@ class SentinelStore:
             note=note.strip(),
             resolved_at=resolved_at or _now_iso(),
         )
-        self._exec(
-            "UPDATE alerts SET status = ?, payload = ? WHERE alert_id = ?",
-            (alert.status, alert.model_dump_json(), alert.alert_id),
+        cur = self._exec(
+            "UPDATE alerts SET status = ?, payload = ? WHERE alert_id = ? AND owner = ?",
+            (alert.status, alert.model_dump_json(), alert.alert_id, self.owner),
         )
-        return alert
+        return alert if cur.rowcount else None
 
     def ignore_alert(
         self,
@@ -366,9 +384,13 @@ class SentinelStore:
         operator: str = "风控经理",
         resolved_at: str | None = None,
     ) -> RiskAlert | None:
-        alert = self.get_alert(alert_id)
-        if alert is None:
+        rows = self._query(
+            "SELECT payload FROM alerts WHERE alert_id = ? AND owner = ?",
+            (alert_id, self.owner),
+        )
+        if not rows:
             return None
+        alert = RiskAlert.model_validate_json(rows[0]["payload"])
         alert.status = "ignored"
         alert.resolution = ResolutionRecord(
             action="ignored",
@@ -376,20 +398,23 @@ class SentinelStore:
             reason=reason.strip(),
             resolved_at=resolved_at or _now_iso(),
         )
-        self._exec(
-            "UPDATE alerts SET status = ?, payload = ? WHERE alert_id = ?",
-            (alert.status, alert.model_dump_json(), alert.alert_id),
+        cur = self._exec(
+            "UPDATE alerts SET status = ?, payload = ? WHERE alert_id = ? AND owner = ?",
+            (alert.status, alert.model_dump_json(), alert.alert_id, self.owner),
         )
-        return alert
+        return alert if cur.rowcount else None
 
     # ───────────────────────── Push Logs ─────────────────────────
     def record_push_log(self, log: PushLog) -> bool:
-        """写入推送日志；同一 push_id 已存在但之前是 failed 时允许覆盖更新为 sent。"""
+        """写入推送日志；先前为 failed 时允许重试更新，先前为 dry_run 时允许升级为真实推送状态。"""
         existing = self._query(
             "SELECT status FROM push_logs WHERE push_id = ?", (log.push_id,)
         )
         if existing:
-            if existing[0]["status"] in ("sent", "dry_run"):
+            prev_status = existing[0]["status"]
+            if prev_status == "sent":
+                return False
+            if prev_status == "dry_run" and log.status == "dry_run":
                 return False
             self._exec(
                 "UPDATE push_logs SET status = ?, sent_at = ?, payload = ? WHERE push_id = ?",
@@ -413,11 +438,13 @@ class SentinelStore:
         )
         return bool(cur.rowcount)
 
-    def has_pushed(self, alert_id: str, channel: str) -> bool:
+    def has_pushed(self, alert_id: str, channel: str, *, dry_run: bool = False) -> bool:
+        statuses = ("sent", "dry_run") if dry_run else ("sent",)
+        placeholders = ",".join("?" for _ in statuses)
         rows = self._query(
-            "SELECT 1 FROM push_logs WHERE alert_id = ? AND channel = ? "
-            "AND status IN ('sent', 'dry_run') LIMIT 1",
-            (alert_id, channel),
+            f"SELECT 1 FROM push_logs WHERE alert_id = ? AND channel = ? "
+            f"AND status IN ({placeholders}) LIMIT 1",
+            (alert_id, channel, *statuses),
         )
         return bool(rows)
 
