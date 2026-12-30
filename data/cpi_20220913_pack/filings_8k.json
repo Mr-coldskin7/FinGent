@@ -1,0 +1,100 @@
+{
+  "filings": [
+    {
+      "symbol": "AMAT",
+      "cik": "0000006951",
+      "accession_number": "0001193125-22-230188",
+      "filing_date": "2022-08-25",
+      "report_date": "2022-08-23",
+      "form": "8-K",
+      "primary_document": "d381404d8k.htm",
+      "items": [
+        "5.02"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/6951/000119312522230188/d381404d8k.htm"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "accession_number": "0001564590-22-030076",
+      "filing_date": "2022-08-25",
+      "report_date": "2022-08-25",
+      "form": "6-K",
+      "primary_document": "tsm-6k_20220825.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022030076/tsm-6k_20220825.htm"
+    },
+    {
+      "symbol": "NVDA",
+      "cik": "0001045810",
+      "accession_number": "0001045810-22-000146",
+      "filing_date": "2022-08-31",
+      "report_date": "2022-08-26",
+      "form": "8-K",
+      "primary_document": "nvda-20220826.htm",
+      "items": [
+        "8.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000146/nvda-20220826.htm"
+    },
+    {
+      "symbol": "AVGO",
+      "cik": "0001730168",
+      "accession_number": "0001730168-22-000091",
+      "filing_date": "2022-09-01",
+      "report_date": "2022-09-01",
+      "form": "8-K",
+      "primary_document": "avgo-20220901.htm",
+      "items": [
+        "2.02",
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016822000091/avgo-20220901.htm"
+    },
+    {
+      "symbol": "NVDA",
+      "cik": "0001045810",
+      "accession_number": "0001045810-22-000151",
+      "filing_date": "2022-09-01",
+      "report_date": "2022-08-31",
+      "form": "8-K",
+      "primary_document": "nvda-20220831.htm",
+      "items": [
+        "8.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000151/nvda-20220831.htm"
+    },
+    {
+      "symbol": "AMAT",
+      "cik": "0000006951",
+      "accession_number": "0001193125-22-238999",
+      "filing_date": "2022-09-06",
+      "report_date": "2022-09-06",
+      "form": "8-K",
+      "primary_document": "d346046d8k.htm",
+      "items": [
+        "5.02"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/6951/000119312522238999/d346046d8k.htm"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "accession_number": "0001564590-22-031240",
+      "filing_date": "2022-09-08",
+      "report_date": "2022-09-08",
+      "form": "6-K",
+      "primary_document": "tsm-6k_20220908.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022031240/tsm-6k_20220908.htm"
+    }
+  ]
+}

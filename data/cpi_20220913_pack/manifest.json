@@ -1,0 +1,221 @@
+{
+  "target_day": "2022-09-13",
+  "start": "2021-09-01",
+  "end": "2022-10-14",
+  "sessions": 283,
+  "prices": "Yahoo Finance chart (OHLC, split-adjusted, no dividend adjustment)",
+  "filing_start": "2022-08-25",
+  "filing_end": "2022-09-13",
+  "filing_count": 7,
+  "metrics": {
+    "NVDA": {
+      "close": 13.131,
+      "prev_close": 14.505,
+      "return_1d": -0.094726,
+      "daily_vol20_prev": 0.036057,
+      "sigma_multiple": 2.627,
+      "vol_ratio": 1.274,
+      "ma20": 15.8293,
+      "ma50": 16.6279,
+      "triggers": [
+        "volatility_2sigma"
+      ]
+    },
+    "MSFT": {
+      "close": 251.99,
+      "prev_close": 266.65,
+      "return_1d": -0.054978,
+      "daily_vol20_prev": 0.014567,
+      "sigma_multiple": 3.774,
+      "vol_ratio": 1.597,
+      "ma20": 269.818,
+      "ma50": 270.1418,
+      "triggers": [
+        "volatility_2sigma"
+      ]
+    },
+    "AAPL": {
+      "close": 153.84,
+      "prev_close": 163.43,
+      "return_1d": -0.05868,
+      "daily_vol20_prev": 0.016609,
+      "sigma_multiple": 3.533,
+      "vol_ratio": 1.704,
+      "ma20": 163.005,
+      "ma50": 158.924,
+      "triggers": [
+        "volatility_2sigma",
+        "ma50_breakdown"
+      ]
+    },
+    "AVGO": {
+      "close": 50.365,
+      "prev_close": 52.906,
+      "return_1d": -0.048029,
+      "daily_vol20_prev": 0.022821,
+      "sigma_multiple": 2.105,
+      "vol_ratio": 1.675,
+      "ma20": 52.1988,
+      "ma50": 51.988,
+      "triggers": [
+        "volatility_2sigma",
+        "ma20_breakdown",
+        "ma50_breakdown"
+      ]
+    },
+    "AMD": {
+      "close": 77.03,
+      "prev_close": 84.64,
+      "return_1d": -0.08991,
+      "daily_vol20_prev": 0.028412,
+      "sigma_multiple": 3.165,
+      "vol_ratio": 1.183,
+      "ma20": 88.619,
+      "ma50": 89.036,
+      "triggers": [
+        "volatility_2sigma"
+      ]
+    },
+    "META": {
+      "close": 153.13,
+      "prev_close": 168.96,
+      "return_1d": -0.093691,
+      "daily_vol20_prev": 0.024348,
+      "sigma_multiple": 3.848,
+      "vol_ratio": 2.031,
+      "ma20": 164.6045,
+      "ma50": 167.237,
+      "triggers": [
+        "volatility_2sigma",
+        "volume_spike",
+        "ma20_breakdown",
+        "ma50_breakdown"
+      ]
+    },
+    "TSM": {
+      "close": 78.81,
+      "prev_close": 82.15,
+      "return_1d": -0.040657,
+      "daily_vol20_prev": 0.014961,
+      "sigma_multiple": 2.717,
+      "vol_ratio": 1.36,
+      "ma20": 83.95,
+      "ma50": 84.766,
+      "triggers": [
+        "volatility_2sigma"
+      ]
+    },
+    "ASML": {
+      "close": 471.1,
+      "prev_close": 504.93,
+      "return_1d": -0.066999,
+      "daily_vol20_prev": 0.024125,
+      "sigma_multiple": 2.777,
+      "vol_ratio": 1.348,
+      "ma20": 508.8895,
+      "ma50": 515.8174,
+      "triggers": [
+        "volatility_2sigma"
+      ]
+    },
+    "AMAT": {
+      "close": 90.39,
+      "prev_close": 96.3,
+      "return_1d": -0.061371,
+      "daily_vol20_prev": 0.024149,
+      "sigma_multiple": 2.541,
+      "vol_ratio": 1.184,
+      "ma20": 98.1405,
+      "ma50": 99.2562,
+      "triggers": [
+        "volatility_2sigma"
+      ]
+    },
+    "LRCX": {
+      "close": 42.048,
+      "prev_close": 44.73,
+      "return_1d": -0.05996,
+      "daily_vol20_prev": 0.023496,
+      "sigma_multiple": 2.552,
+      "vol_ratio": 1.493,
+      "ma20": 45.5388,
+      "ma50": 46.0145,
+      "triggers": [
+        "volatility_2sigma"
+      ]
+    },
+    "MU": {
+      "close": 53.62,
+      "prev_close": 57.94,
+      "return_1d": -0.07456,
+      "daily_vol20_prev": 0.026112,
+      "sigma_multiple": 2.855,
+      "vol_ratio": 1.694,
+      "ma20": 58.019,
+      "ma50": 59.9308,
+      "triggers": [
+        "volatility_2sigma"
+      ]
+    },
+    "KLAC": {
+      "close": 34.068,
+      "prev_close": 35.747,
+      "return_1d": -0.046969,
+      "daily_vol20_prev": 0.022736,
+      "sigma_multiple": 2.066,
+      "vol_ratio": 1.704,
+      "ma20": 35.619,
+      "ma50": 35.4044,
+      "triggers": [
+        "volatility_2sigma",
+        "ma50_breakdown"
+      ]
+    },
+    "SPY": {
+      "close": 393.1,
+      "prev_close": 410.97,
+      "return_1d": -0.043482,
+      "daily_vol20_prev": 0.012778,
+      "sigma_multiple": 3.403,
+      "vol_ratio": 1.752,
+      "ma20": 407.742,
+      "ma50": 403.0854,
+      "triggers": [
+        "volatility_2sigma",
+        "ma20_breakdown",
+        "ma50_breakdown"
+      ]
+    },
+    "QQQ": {
+      "close": 293.7,
+      "prev_close": 310.74,
+      "return_1d": -0.054837,
+      "daily_vol20_prev": 0.015783,
+      "sigma_multiple": 3.474,
+      "vol_ratio": 1.603,
+      "ma20": 309.387,
+      "ma50": 307.4002,
+      "triggers": [
+        "volatility_2sigma",
+        "ma50_breakdown"
+      ]
+    }
+  },
+  "sha256": {
+    "AAPL.csv": "76ce444115794b4a774d72705e2e9bc2b78fce1a9aed9f9035006b8e54f172b8",
+    "AMAT.csv": "30f78838673cd6a255e8e6376938e893af79c3b228b3ef8b07a93b1bffea3004",
+    "AMD.csv": "74e6f4d8f9b685482811af23298120db62a71a390e130dcf31d05cd8f3f37b24",
+    "ASML.csv": "7f4a1e7ea6f65ca547d8f3579aeaf5bfbd614fcd05fdd7e57a6646216fceb5ab",
+    "AVGO.csv": "e8c3fe4de3bc6f671674ca8e2728bc854cfa06ddcfec7ccde053bd12e22eb48f",
+    "KLAC.csv": "63a3c611bdf2cbded7f3f4c1464ccb5acdbe7ef54ea9ae8fe923a209c9b5d0a9",
+    "LRCX.csv": "f3c904392487c7aa1f906c153eb53fcf8a0ef6bfcde4e31f075aa84b175ce1fb",
+    "META.csv": "363c0520e8ab6bfb93eb9848d43323e3c4e0978004a71de02367d8c4edb192bb",
+    "MSFT.csv": "9970ea2814242e25b8c1360254a0e056c5c8194d1a0bf28f593d614ea090fa37",
+    "MU.csv": "24d04ea0b69b5d026899d40f28d64e87e426f159d3a47524beb0fd161dcf6115",
+    "NVDA.csv": "e81c19cc4b937a7d3c36cdbd737d7df203776a5daea61737a6d940369d4bd754",
+    "QQQ.csv": "eb9e68730b674e8b4daf57add190117bcb8c5cd03bb704661f1501dd49941146",
+    "SPY.csv": "deee966274a306cf7dd19f98d9884a29b723c1ed9bb799bd1a875ccc59f545da",
+    "TSM.csv": "76d9f6168feeb0ee868d349b215879c03337adb47cb37ba234e5b15c154d0839",
+    "filings_8k.json": "c0e079d9d4e244bc8a2350ee24c85ffc22e403facc22130556bd758f8f2035b9"
+  }
+}
