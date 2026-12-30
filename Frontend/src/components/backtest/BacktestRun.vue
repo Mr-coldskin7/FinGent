@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tr, tx } from '../../utils/i18n';
+import { lang, tr, tx } from '../../utils/i18n';
 import { API_BASE, apiFetch } from '../../utils/api';
 import { agentLabel } from '../../utils/agents';
 import { ref, reactive, computed, onMounted, watch, shallowReactive, shallowRef } from 'vue';
@@ -11,6 +11,7 @@ import type {
   BacktestResult,
   CallEstimate,
   DailyUpdate,
+  OwnStrategy,
 } from '../../types/backtest';
 import { DEFAULT_BACKTEST_CONFIG } from '../../types/backtest';
 import { getSaved, listSaved, localTime, removeSaved, type Saved } from '../../utils/history';
@@ -20,9 +21,12 @@ import { voteLabel } from '../../utils/chat';
 import { toBars, tradesOn } from '../../utils/series';
 import BacktestCandleChart from '../BacktestCandleChart.vue';
 import EquityDots from '../EquityDots.vue';
+import { call } from '../../utils/studio';
+import StrategyDialog from './StrategyDialog.vue';
 
 /** 一种回测模式的表单、运行和结果。两种模式各有一份，互不影响。 */
 const props = defineProps<{ mode: BacktestMode; options: BacktestOptions | null }>();
+const emit = defineEmits<{ strategies: [] }>();
 const running = defineModel<boolean>('running', { required: true });
 const daysAgo = (days: number) => new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
 const defaults = (): BacktestRequest => ({
@@ -61,7 +65,42 @@ const resetConfig = () => {
   Object.assign(config, defaults());
   setDefaultParams();
 };
-watch(() => props.options, resetConfig, { immediate: true });
+// ── 自己新增的策略 ──
+const own = computed(() => (strategy.value?.own ? (strategy.value as OwnStrategy) : undefined));
+/** 打开的弹窗：'new' 是新增，否则是要修改的那一个 */
+const editing = ref<OwnStrategy | 'new' | null>(null);
+const removing = ref(false);
+let chosen = '';
+watch(() => config.strategy, () => (removing.value = false));
+
+function strategySaved(name: string) {
+  editing.value = null;
+  chosen = name;
+  emit('strategies');
+}
+async function removeStrategy() {
+  error.value = '';
+  try {
+    await call(`/strategies/${config.strategy}`, 'DELETE');
+    chosen = DEFAULT_BACKTEST_CONFIG.strategy;
+    emit('strategies');
+  } catch (e) {
+    error.value = friendlyError(e);
+  }
+  removing.value = false;
+}
+// 第一次取到选项时填默认值；之后只是策略列表变了，已经填好的内容不动
+watch(
+  () => props.options,
+  (now, before) => {
+    if (!now || !before) return resetConfig();
+    if (!chosen) return;
+    config.strategy = chosen;
+    chosen = '';
+    setDefaultParams();
+  },
+  { immediate: true },
+);
 
 // ── 展示 ──
 const pct = (value: number | null | undefined, decimals = 2) =>
@@ -269,7 +308,18 @@ const cancelBacktest = async () => {
         <label>{{ tx('结束日期，留空到今天') }}<input v-model="config.end" class="field" type="date" /></label>
       </div>
 
-      <p v-if="mode === 'strategy'" class="small mute">{{ tr(strategy?.description) || tx('固定规则，不调用模型，结果可复现') }}</p>
+      <div v-if="mode === 'strategy'" class="about">
+        <ul v-if="own" class="small mute" data-test="own"><li v-for="l in own.lines[lang]" :key="l">{{ l }}</li></ul>
+        <p v-else class="small mute">{{ tr(strategy?.description) || tx('固定规则，不调用模型，结果可复现') }}</p>
+        <div class="flex small">
+          <button type="button" class="quiet" data-test="new-strategy" :disabled="running" @click="editing = 'new'">{{ tx('新增策略') }}</button>
+          <template v-if="own">
+            <button type="button" class="quiet" :disabled="running" @click="editing = own">{{ tx('修改这个策略') }}</button>
+            <button v-if="!removing" type="button" class="quiet" :disabled="running" @click="removing = true">{{ tx('删除') }}</button>
+            <button v-else type="button" class="quiet" data-test="remove-strategy" @click="removeStrategy">{{ tx('确定删除') }}</button>
+          </template>
+        </div>
+      </div>
       <template v-else>
         <div class="seg">
           <label v-for="a in options?.agents ?? []" :key="a.name" :title="a.description">
@@ -328,6 +378,8 @@ const cancelBacktest = async () => {
       <p v-if="error" class="fault error-message" role="alert">{{ tr(error) }}</p>
     </form>
 
+    <StrategyDialog v-if="editing" :strategy="editing === 'new' ? undefined : editing" @saved="strategySaved" @close="editing = null" />
+
     <details v-if="past.length" class="fold past">
       <summary>{{ tx('以前的回测，{0} 次', past.length) }}</summary>
       <p v-for="r in past" :key="r.id" class="flex">
@@ -381,7 +433,7 @@ const cancelBacktest = async () => {
         <summary>{{ tx('成交记录，{0} 笔', result.trades.length) }}</summary>
         <div class="scroll-x deals"><table class="grid-table">
           <thead><tr><th>{{ tx('日期') }}</th><th>{{ tx('方向') }}</th><th class="r">{{ tx('股数') }}</th><th class="r">{{ tx('价格') }}</th><th class="r">{{ tx('费用') }}</th></tr></thead>
-          <tbody><tr v-for="(t, i) in result.trades" :key="i" :title="t.reason"><td>{{ t.date }}</td><td>{{ t.side === 'buy' ? tx('买入') : tx('卖出') }}</td><td class="r num">{{ t.shares }}</td><td class="r num">{{ t.price.toFixed(2) }}</td><td class="r num">{{ t.cost.toFixed(2) }}</td></tr></tbody>
+          <tbody><tr v-for="(t, i) in result.trades" :key="i" :title="tr(t.reason)"><td>{{ t.date }}</td><td>{{ t.side === 'buy' ? tx('买入') : tx('卖出') }}</td><td class="r num">{{ t.shares }}</td><td class="r num">{{ t.price.toFixed(2) }}</td><td class="r num">{{ t.cost.toFixed(2) }}</td></tr></tbody>
         </table></div>
       </details>
     </template>
@@ -392,6 +444,9 @@ const cancelBacktest = async () => {
 .move.big { padding: 4px 16px; border-radius: 8px; font-size: inherit; line-height: 1.2; }
 .pad { padding-top: 16px; }
 .setup { display: flex; flex-direction: column; gap: 16px; }
+.about { display: flex; flex-direction: column; gap: 10px; }
+.about ul { list-style: none; padding: 0; margin: 0; }
+.about .flex { gap: 18px; }
 .past { margin-top: 20px; max-height: 260px; overflow: auto; }
 .past p { padding: 6px 0; }
 .form { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px 20px; }

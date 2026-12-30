@@ -70,4 +70,12 @@ export const PATTERNS: [RegExp, string][] = [
   [/^获取 (\S+) 行情失败: (.+)$/, 'Could not get prices for $1: $2'],
   [/^预计至少需要 (\d+) 次模型调用（.+），超过上限 (\d+)。.+$/, 'This needs at least $1 model calls, above the limit of $2. Shorten the period, decide less often, or raise the limit.'],
   [/^已达到模型调用上限 (\d+) 次.*$/, 'Reached the limit of $1 model calls. Finished decisions are cached; raise the limit and run again to continue.'],
+  [/^买入条件 (\d) 天数$/, 'Buy condition $1, days'],
+  [/^卖出条件 (\d) 天数$/, 'Sell condition $1, days'],
+  [/^买入条件 (\d) 对比的天数$/, 'Buy condition $1, days compared with'],
+  [/^卖出条件 (\d) 对比的天数$/, 'Sell condition $1, days compared with'],
+  [/^买入条件 (\d) 数值$/, 'Buy condition $1, value'],
+  [/^卖出条件 (\d) 数值$/, 'Sell condition $1, value'],
+  [/^最多保存 (\d+) 个策略，请先删除不用的$/, 'You can keep up to $1 strategies. Delete some first.'],
+  [/^模型调用失败：([\s\S]+)$/, 'The model call failed: $1'],
 ];
