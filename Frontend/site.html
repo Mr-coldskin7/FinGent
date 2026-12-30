@@ -3,6 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- The demo handles visitors' API keys: only our own scripts run, and only these hosts can be reached. Keep in step with src/site/live. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-src https://player.bilibili.com https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; connect-src 'self' https://api.deepseek.com https://dashscope.aliyuncs.com https://api.moonshot.cn https://api.siliconflow.cn https://openrouter.ai https://qt.gtimg.cn https://web.ifzq.gtimg.cn" />
+    <meta name="referrer" content="no-referrer" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>FinGent</title>
     <meta name="description" content="FinGent 用一组分析 Agent 盯着你的持仓，发现异常后分头查证、辩论，给出带证据的风险提示。" />

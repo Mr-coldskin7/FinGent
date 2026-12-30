@@ -5,18 +5,33 @@ export const REPO = 'https://github.com/Mr-coldskin7/FinGent';
 export const doc = (name: string) => `${REPO}/blob/main/${name}`;
 
 export const NAV: { id: string; name: Text }[] = [
+  { id: 'agents', name: ['角色', 'Agents'] },
+  { id: 'try', name: ['在线体验', 'Try it'] },
   { id: 'features', name: ['功能', 'Features'] },
-  { id: 'how', name: ['工作过程', 'How it works'] },
-  { id: 'demo', name: ['演示', 'Demo'] },
-  { id: 'start', name: ['开始使用', 'Get started'] },
+  { id: 'start', name: ['安装', 'Install'] },
 ];
 
-export const HERO = {
-  title: ['一组 Agent 盯着持仓，\n有风险时告诉你', 'A team of agents that watches your holdings for risk'] as Text,
-  lead: [
-    'FinGent 检查行情、公告、宏观数据和新闻。出现异常时，几个分析角色分头查证，意见相反就辩论，最后给出带证据的风险提示，由你确认。',
-    'FinGent checks prices, filings, macro data and news. When something looks wrong, several analyst agents investigate, debate if they disagree, and hand you a risk alert with evidence to confirm.',
-  ] as Text,
+/** 长文页，地址是 #/tech 这样；正文在 pages/，写法见 pages/README.md */
+export const PAGES: { id: string; name: Text; lead: Text }[] = [
+  { id: 'tech', name: ['技术选择', 'Technical choices'], lead: ['为什么这样设计，放弃了什么。', 'Why it is built this way, and what was given up.'] },
+  { id: 'story', name: ['思路历程', 'How it evolved'], lead: ['从最初的想法到现在的样子。', 'From the first idea to what it is today.'] },
+];
+
+/**
+ * 宣传片。做好后把 null 换成 { src, poster?, posts }，首页第二屏下面就会出现。
+ * src 可以是 Frontend/public/ 里的视频（写 './film.mp4'，GitHub 单个文件不能超过 100 MB，建议 50 MB 以内），
+ * 也可以是 B 站或 YouTube 的嵌入地址（https://player.bilibili.com/player.html?bvid=...、https://www.youtube-nocookie.com/embed/...）。
+ * posts 是社交媒体上的链接。
+ */
+export interface Film { src: string; poster?: string; posts: { name: string; url: string }[] }
+export const FILM = null as Film | null;
+
+/** 手机首页大字下面的小字 */
+export const TAGLINE: Text = ['盯着持仓的多 Agent 风险助手', 'AI agents that watch your holdings for risk'];
+
+export const PITCH = {
+  title: ['一组 Agent 盯着持仓，\n有风险时告诉你', 'A team of agents watches your holdings and tells you about risk'] as Text,
+  lead: ['它们查行情、公告、宏观数据和新闻，各自分析，意见相反就辩论，最后由你决定。', 'They check prices, filings, macro data and news, form their own views, debate when they disagree, and leave the decision to you.'] as Text,
 };
 
 /** name 对应 LLM/skills 里的角色，头像和应用里相同 */
@@ -28,6 +43,20 @@ export const TEAM: { name: string; label: Text; does: Text }[] = [
   { name: 'sentiment-analyzer', label: ['舆情', 'Sentiment'], does: ['新闻情绪和市场温度', 'News mood and market temperature'] },
   { name: 'risk-manager', label: ['风控', 'Risk'], does: ['仓位、最大亏损和流动性', 'Position size, worst loss and liquidity'] },
 ];
+
+/** 摘自 LLM/skills/tiktok-auntie/SKILL.md */
+export const SKILL_SAMPLE = `---
+name: tiktok-auntie
+---
+# 涨停大姨（抖音短线情绪派）
+
+## 选股框架（大姨三板斧）
+1. 题材热度：在风口的题材里找票
+2. 龙头辨识：买龙头不买跟风
+3. 情绪周期：退潮期绝不接飞刀
+
+## 行动准则
+- 没有数据不许瞎喊`;
 
 export const FEATURES: { shot: string; size: [number, number]; title: Text; text: Text; points: Text[] }[] = [
   {

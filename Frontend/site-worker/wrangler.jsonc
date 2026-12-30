@@ -1,0 +1,17 @@
+// Deploy from this folder: npx wrangler login, then npx wrangler deploy.
+// Keep the account on the Workers Free plan: then the model stops at the daily allowance and never costs money.
+{
+  "name": "fingent-try",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "QUOTA", "class_name": "Quota" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Quota"] }],
+  "vars": {
+    "ORIGINS": "https://mr-coldskin7.github.io,http://localhost:5180",
+    "MODEL": "@cf/zai-org/glm-4.7-flash",
+    // One analysis with three agents is four calls.
+    "CALLS_PER_VISITOR": "12",
+    "CALLS_PER_DAY": "200"
+  }
+}

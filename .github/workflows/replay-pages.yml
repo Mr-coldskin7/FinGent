@@ -29,6 +29,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test -- tests/unit/replay.test.ts tests/components/Site.test.ts
       - run: node build-site.mjs
+        env:
+          VITE_FREE_API: ${{ vars.FREE_API }} # address of site-worker/; empty hides the free option
       - uses: actions/upload-pages-artifact@v4
         with:
           path: Frontend/dist/site
