@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any, Dict, List
@@ -11,6 +12,18 @@ from Eval.agent.world import load_json
 
 
 def run_cases() -> List[Dict[str, Any]]:
+    with tempfile.TemporaryDirectory(prefix="fingent_eval_rag_") as tmp:
+        if sys.platform == "win32":
+            # Chroma keeps its index mapped for the lifetime of the process.
+            # Join the worker before Windows tries to remove the temporary files.
+            from concurrent.futures import ProcessPoolExecutor
+
+            with ProcessPoolExecutor(max_workers=1) as pool:
+                return pool.submit(_run_cases, Path(tmp)).result()
+        return _run_cases(Path(tmp))
+
+
+def _run_cases(storage: Path) -> List[Dict[str, Any]]:
     from devtools.fake.embedding import HashEmbedding
     from LLM.unified_stock_tools import search_filings
     from RAG import retriever as retriever_mod
@@ -37,25 +50,24 @@ def run_cases() -> List[Dict[str, Any]]:
     ]
     assert all(s.section in SECTION_SPECS for s in sections)
     out = []
-    with tempfile.TemporaryDirectory(prefix="fingent_eval_rag_") as tmp:
-        embedding = HashEmbedding(model_name="hash-eval")
-        build_index(
-            sections,
-            chunk_size=128,
-            chunk_overlap=16,
-            embed_model=embedding,
-            storage_dir=Path(tmp),
-        )
-        # The retriever's score is exp(-cosine distance), so unrelated text scores exp(-1) = 0.37.
-        index = retriever_mod.FilingsRetriever(
-            chunk_size=128, storage_dir=Path(tmp), embed_model=embedding, min_score=0.38
-        )
-        with mock.patch.object(retriever_mod, "get_retriever", lambda: index):
-            for case in data["cases"]:
-                text = str(search_filings.invoke(case["args"]))
-                expect = case["expect"]
-                checks = {"found": expect["found"] in text}
-                if "absent" in expect:
-                    checks["absent"] = expect["absent"] not in text
-                out.append({"case": case, "checks": checks, "text": text})
+    embedding = HashEmbedding(model_name="hash-eval")
+    build_index(
+        sections,
+        chunk_size=128,
+        chunk_overlap=16,
+        embed_model=embedding,
+        storage_dir=storage,
+    )
+    # The retriever's score is exp(-cosine distance), so unrelated text scores exp(-1) = 0.37.
+    index = retriever_mod.FilingsRetriever(
+        chunk_size=128, storage_dir=storage, embed_model=embedding, min_score=0.38
+    )
+    with mock.patch.object(retriever_mod, "get_retriever", lambda: index):
+        for case in data["cases"]:
+            text = str(search_filings.invoke(case["args"]))
+            expect = case["expect"]
+            checks = {"found": expect["found"] in text}
+            if "absent" in expect:
+                checks["absent"] = expect["absent"] not in text
+            out.append({"case": case, "checks": checks, "text": text})
     return out
