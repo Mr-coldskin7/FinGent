@@ -187,7 +187,7 @@ a.btn { text-decoration: none; }
 .lead { max-width: 62ch; font-size: 18px; text-wrap: pretty; }
 .meet .lead { text-wrap: balance; }
 
-.tagline { text-align: center; font-size: clamp(15px, 1.7vw, 24px); color: var(--mute); }
+.tagline { text-align: center; font: 400 clamp(19px, 2.3vw, 34px)/1.4 var(--serif); letter-spacing: 0.04em; text-wrap: balance; }
 .film { border-top: 0; padding-top: 40px; }
 .film :is(iframe, video) { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 18px; background: #000; }
 .film p { justify-content: center; margin-top: 24px; }
