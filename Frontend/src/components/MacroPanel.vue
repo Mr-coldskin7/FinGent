@@ -27,6 +27,7 @@ export interface MacroIndicator {
   unit: string;
   as_of: string | null;
   live: boolean;
+  stale?: boolean;
   source_name: string;
   source_url: string;
   history: HistoryPoint[];
@@ -99,7 +100,7 @@ interface ChartPoint {
 import { computed, onMounted, ref, watch } from 'vue';
 import { API_BASE, apiFetch } from '../utils/api';
 import { friendlyError, httpError } from '../utils/errors';
-import { tx } from '../utils/i18n';
+import { tr, tx } from '../utils/i18n';
 
 const emit = defineEmits<{
   analyze: [symbol: string, name: string];
@@ -132,9 +133,14 @@ async function loadOverview(refresh = false) {
   try {
     const query = refresh ? '?refresh=true' : '';
     const res = await apiFetch(`${API_BASE}/api/v1/macro/overview${query}`);
-    const data = (await res.json()) as MacroOverviewResponse;
-    if (!res.ok) throw httpError(res.status, data.detail ?? data.error);
-    if (!data.success) throw new Error(data.error || tx('获取宏观数据失败'));
+    let data: MacroOverviewResponse | null = null;
+    try {
+      data = (await res.json()) as MacroOverviewResponse;
+    } catch {
+      data = null;
+    }
+    if (!res.ok) throw httpError(res.status, data?.detail ?? data?.error);
+    if (!data || !data.success) throw new Error(data?.error || tx('获取宏观数据失败'));
     overview.value = data;
     if (!selectedId.value || !data.indicators.some((i) => i.id === selectedId.value)) {
       selectedId.value = data.indicators[0]?.id ?? '';
@@ -208,9 +214,9 @@ function formatValue(val: number | null, unit: string): string {
 
 function formatDelta(change: number | null, unit: string): string {
   if (change === null) return tx('无');
-  if (change === 0) return tx('持平');
-  const sign = change > 0 ? '+' : '-';
   const mag = unit === '千人' ? Math.abs(change).toFixed(0) : Math.abs(change).toFixed(2);
+  if (Number(mag) === 0) return tx('持平');
+  const sign = change > 0 ? '+' : '-';
   return unit === '千人' ? `${sign}${mag} ${tx('千人')}` : `${sign}${mag}${unit}`;
 }
 
@@ -363,7 +369,7 @@ const activePoint = computed<ChartPoint | null>(() => {
             <i class="dot" :class="overview.yield_spread_10y_3m.inverted ? 'on' : 'off'" />
             <span class="small mute">{{ tx('10Y−3M 利差') }}</span>
             <span class="num spread-val">{{ formatSpread(overview.yield_spread_10y_3m) }}</span>
-            <span class="small mute">{{ overview.yield_spread_10y_3m.status_label }}</span>
+            <span class="small mute">{{ tr(overview.yield_spread_10y_3m.status_label) }}</span>
           </span>
 
           <span v-if="overview" class="small mute">
@@ -404,8 +410,13 @@ const activePoint = computed<ChartPoint | null>(() => {
               </div>
               <div class="release-title">{{ rel.title }}</div>
               <div class="flex release-bottom">
-                <span class="num countdown-num">{{ rel.countdown_label }}</span>
-                <span v-if="rel.previous !== null || rel.forecast !== null" class="small mute push">
+                <span class="num countdown-num">{{ tr(rel.countdown_label) }}</span>
+                <span
+                  v-if="rel.actual !== null || rel.previous !== null || rel.forecast !== null"
+                  class="small mute push"
+                >
+                  <template v-if="rel.actual !== null">{{ tx('公布值') }} {{ rel.actual }}{{ rel.unit }}</template>
+                  <template v-if="rel.actual !== null && (rel.previous !== null || rel.forecast !== null)"> · </template>
                   <template v-if="rel.previous !== null">{{ tx('前值') }} {{ rel.previous }}{{ rel.unit }}</template>
                   <template v-if="rel.previous !== null && rel.forecast !== null"> · </template>
                   <template v-if="rel.forecast !== null">{{ tx('预期') }} {{ rel.forecast }}{{ rel.unit }}</template>
@@ -433,10 +444,10 @@ const activePoint = computed<ChartPoint | null>(() => {
               @click="selectIndicator(ind.id)"
             >
               <div class="flex card-top">
-                <span class="tag">{{ REGION_TAG[ind.region] }} · {{ ind.category }}</span>
-                <span class="source-pill push" :class="{ live: ind.live }">
-                  <i class="dot" :class="ind.live ? 'on' : 'off'" />
-                  {{ ind.live ? tx('实时') : tx('未获取') }}
+                <span class="tag">{{ tr(REGION_TAG[ind.region]) }} · {{ tr(ind.category) }}</span>
+                <span class="source-pill push" :class="{ live: ind.live && !ind.stale }">
+                  <i class="dot" :class="ind.live ? (ind.stale ? 'off' : 'on') : 'off'" />
+                  {{ !ind.live ? tx('未获取') : ind.stale ? tx('月报归档') : tx('实时') }}
                 </span>
               </div>
 
@@ -469,10 +480,10 @@ const activePoint = computed<ChartPoint | null>(() => {
           <div class="flex detail-head">
             <div>
               <div class="flex detail-tags">
-                <span class="tag">{{ REGION_TAG[selectedIndicator.region] }} · {{ selectedIndicator.category }}</span>
-                <span class="source-pill" :class="{ live: selectedIndicator.live }">
-                  <i class="dot" :class="selectedIndicator.live ? 'on' : 'off'" />
-                  {{ selectedIndicator.live ? tx('实时') : tx('未获取') }}
+                <span class="tag">{{ tr(REGION_TAG[selectedIndicator.region]) }} · {{ tr(selectedIndicator.category) }}</span>
+                <span class="source-pill" :class="{ live: selectedIndicator.live && !selectedIndicator.stale }">
+                  <i class="dot" :class="selectedIndicator.live ? (selectedIndicator.stale ? 'off' : 'on') : 'off'" />
+                  {{ !selectedIndicator.live ? tx('未获取') : selectedIndicator.stale ? tx('月报归档') : tx('实时') }}
                 </span>
                 <a
                   v-if="selectedIndicator.source_url"
@@ -586,10 +597,10 @@ const activePoint = computed<ChartPoint | null>(() => {
                       {{ h.name }}
                       <span class="small mute">{{ h.symbol }}</span>
                     </td>
-                    <td class="nowrap small mute">{{ h.portfolio_name }}</td>
+                    <td class="nowrap small mute">{{ tr(h.portfolio_name) }}</td>
                     <td class="r num">{{ formatWeight(h.weight) }}</td>
                     <td class="nowrap">
-                      <span class="sens-pill" :class="{ high: h.sensitivity === '高' }">{{ h.sensitivity }}</span>
+                      <span class="sens-pill" :class="{ high: h.sensitivity === '高' }">{{ tr(h.sensitivity) }}</span>
                     </td>
                     <td class="note-cell small">{{ h.note }}</td>
                     <td class="r nowrap">

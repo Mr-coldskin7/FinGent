@@ -25,7 +25,11 @@ from Data.providers import macro_sources as sources
 from Data.providers.ak_isolated import ak_call
 from Data.providers.macro_sources import Feeds, LiveSeries, Point, Source
 from Data.providers.yahoo_us import fetch_daily_bars
-from Sentinel.macro_calendar import DEFAULT_CALENDAR_PATH, load_macro_calendar
+from Sentinel.macro_calendar import (
+    DEFAULT_CALENDAR_PATH,
+    is_sane_fred_value,
+    load_macro_calendar,
+)
 from Sentinel.portfolios import DEFAULT_PORTFOLIOS_PATH, load_portfolios
 from Sentinel.schemas import Portfolio
 
@@ -33,6 +37,7 @@ Region = Literal["US", "HK", "CN"]
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 CACHE_TTL_SECONDS = 300.0
+EMPTY_CACHE_TTL_SECONDS = 15.0
 # The endpoint is public: a forced refresh must not become an outbound request amplifier.
 MIN_REFRESH_SECONDS = 30.0
 AK_TIMEOUT = 12.0
@@ -64,7 +69,7 @@ FOMC_RATE_TIMELINE: list[dict[str, Any]] = [
         "action": "hike",
         "bps": 75,
         "rate_after": 1.75,
-        "summary": "应对 8.6% 通胀峰值，1994 年以来首次单次加息 75bp",
+        "summary": "应对 8.6% 通胀阶段高位，1994 年以来首次单次加息 75bp",
     },
     {
         "date": "2022-07-27",
@@ -85,7 +90,7 @@ FOMC_RATE_TIMELINE: list[dict[str, Any]] = [
         "action": "hike",
         "bps": 75,
         "rate_after": 4.00,
-        "summary": "连续第四次加息 75bp，联邦基金利率上限突破 4.00%",
+        "summary": "连续第四次加息 75bp，联邦基金利率目标上限触及 4.00%",
     },
     {
         "date": "2022-12-14",
@@ -559,7 +564,13 @@ async def fetch_fred_series(
             resp = await client.get(FRED_OBSERVATIONS_URL, params=params)
         if resp.status_code != 200:
             return []
-        return parse_fred_observations(resp.json(), apply_units="lin")
+        pts = parse_fred_observations(resp.json(), apply_units="lin")
+        return [
+            p
+            for p in pts
+            if isinstance(p.get("value"), (int, float))
+            and is_sane_fred_value(series_id.strip().upper(), float(p["value"]))
+        ]
     except Exception:
         return []
 
@@ -625,11 +636,11 @@ def _extract_dataframe_series(
 
 
 async def fetch_cn_cpi_akshare() -> list[Point]:
-    frame = await ak_call("macro_china_cpi_yearly", timeout=AK_TIMEOUT)
+    frame = await ak_call("macro_china_cpi", timeout=AK_TIMEOUT)
     return _extract_dataframe_series(
         frame,
-        date_candidates=("日期", "月份", "发布日期", "date"),
-        value_candidates=("今值", "全国-同比增长", "同比增长", "value"),
+        date_candidates=("月份", "日期", "发布日期", "date"),
+        value_candidates=("全国-同比增长", "今值", "同比增长", "value"),
     )
 
 
@@ -955,20 +966,62 @@ def build_macro_calendar(
 
 
 # ───────────────────────── 指标构建与总览聚合 ─────────────────────────
+def _max_age_days_for_spec(spec: dict[str, Any]) -> int:
+    if "fred_series" in spec:
+        return 10 if spec["fred_series"] == "DFEDTARU" else 80
+    if "yahoo_symbol" in spec or "hkma_key" in spec:
+        return 10
+    return 80 if spec.get("ak_kind") == "cn_cpi" else 45
+
+
+def _is_monthly_indicator(spec: dict[str, Any]) -> bool:
+    if "fred_series" in spec:
+        return spec["fred_series"] != "DFEDTARU"
+    return spec.get("ak_kind") == "cn_cpi"
+
+
+def _is_stale_observation(
+    as_of: str | None, max_age_days: int, *, ref_today: date | None = None
+) -> bool:
+    if not as_of:
+        return False
+    try:
+        obs_date = date.fromisoformat(as_of[:10])
+    except ValueError:
+        return False
+    today_d = ref_today or sources.today()
+    return (today_d - obs_date).days > max_age_days
+
+
 def _build_indicator(
     spec: dict[str, Any],
     live: LiveSeries | None,
     portfolios: list[Portfolio],
+    *,
+    ref_today: date | None = None,
 ) -> dict[str, Any]:
     # Never substitute stored numbers: the page names official sources.
     history = live.points[-30:] if live else []
     value = round(float(history[-1]["value"]), 4) if history else None
-    previous = round(float(history[-2]["value"]), 4) if len(history) >= 2 else None
+    previous: float | None = None
+    if len(history) >= 2:
+        if _is_monthly_indicator(spec):
+            d_curr = str(history[-1]["date"])
+            d_prev = str(history[-2]["date"])
+            if (
+                len(d_curr) >= 7
+                and len(d_prev) >= 7
+                and _month_number(d_curr) - _month_number(d_prev) == 1
+            ):
+                previous = round(float(history[-2]["value"]), 4)
+        else:
+            previous = round(float(history[-2]["value"]), 4)
     change = (
         round(value - previous, 4)
         if value is not None and previous is not None
         else None
     )
+    as_of = str(history[-1]["date"]) if history else None
 
     return {
         "id": spec["id"],
@@ -979,8 +1032,11 @@ def _build_indicator(
         "previous": previous,
         "change": change,
         "unit": spec["unit"],
-        "as_of": str(history[-1]["date"]) if history else None,
+        "as_of": as_of,
         "live": bool(history),
+        "stale": _is_stale_observation(
+            as_of, _max_age_days_for_spec(spec), ref_today=ref_today
+        ),
         "source_name": live.source_name if live else spec["source_name"],
         "source_url": live.source_url if live else spec["source_url"],
         "history": history,
@@ -1141,16 +1197,15 @@ def _cn_sources(feeds: Feeds, kind: str) -> list[Source]:
 
 def _sources_for(feeds: Feeds, spec: dict[str, Any]) -> tuple[list[Source], int]:
     """The sources of an indicator, and how old its latest point may be in days."""
+    age = _max_age_days_for_spec(spec)
     if "fred_series" in spec:
-        daily = spec["fred_series"] == "DFEDTARU"
         # A month is dated on its first day and published up to six weeks after it ends.
-        return _fred_sources(feeds, spec), 10 if daily else 80
+        return _fred_sources(feeds, spec), age
     if "yahoo_symbol" in spec:
-        return _yield_sources(feeds, spec), 10
+        return _yield_sources(feeds, spec), age
     if "hkma_key" in spec:
-        return _hibor_sources(feeds, spec["hkma_key"].rsplit("_", 1)[1]), 10
-    kind = spec["ak_kind"]
-    return _cn_sources(feeds, kind), 80 if kind == "cn_cpi" else 45
+        return _hibor_sources(feeds, spec["hkma_key"].rsplit("_", 1)[1]), age
+    return _cn_sources(feeds, spec["ak_kind"]), age
 
 
 async def _fetch_all_live_series() -> dict[str, LiveSeries]:
@@ -1204,17 +1259,28 @@ def build_rate_timeline(live: LiveSeries | None) -> list[dict[str, Any]]:
     return steps
 
 
+def _cache_ttl_for(cached_overview: dict[str, Any], force_refresh: bool) -> float:
+    if force_refresh:
+        return MIN_REFRESH_SECONDS
+    if int(cached_overview.get("live_count", 0)) == 0:
+        return EMPTY_CACHE_TTL_SECONDS
+    return CACHE_TTL_SECONDS
+
+
 async def get_macro_overview(force_refresh: bool = False) -> dict[str, Any]:
-    """获取宏观监测完整概览（含 5 分钟内存 TTL 缓存与逐源容错降级）。"""
+    """获取宏观监测完整概览（含 5 分钟内存 TTL 缓存、全空结果快速重试与逐源容错降级）。"""
     global _overview_cache
-    max_age = MIN_REFRESH_SECONDS if force_refresh else CACHE_TTL_SECONDS
     now_mono = time.monotonic()
-    if _overview_cache is not None and (now_mono - _overview_cache[0]) < max_age:
+    if _overview_cache is not None and (now_mono - _overview_cache[0]) < _cache_ttl_for(
+        _overview_cache[1], force_refresh
+    ):
         return _overview_cache[1]
 
     async with _get_lock():
         now_mono = time.monotonic()
-        if _overview_cache is not None and (now_mono - _overview_cache[0]) < max_age:
+        if _overview_cache is not None and (
+            now_mono - _overview_cache[0]
+        ) < _cache_ttl_for(_overview_cache[1], force_refresh):
             return _overview_cache[1]
 
         try:
