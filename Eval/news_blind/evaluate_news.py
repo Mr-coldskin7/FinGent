@@ -148,8 +148,13 @@ def agreement(b: list[Row], c: list[Row]) -> Row:
 def references(
     args: argparse.Namespace, items: list[Row]
 ) -> tuple[list[Row], Row | None, str]:
-    c = labels(args.labels or args.labels_c or HERE / "labels_c.json", items)
-    b = labels(args.labels_b, items) if args.labels_b else None
+    c_path = args.labels or args.labels_c
+    c = labels(c_path or HERE / "labels_c.json", items)
+    b_path = args.labels_b
+    default_b = HERE / "labels_b.json"
+    if not b_path and not c_path and default_b.is_file():
+        b_path = default_b
+    b = labels(b_path, items) if b_path else None
     stats = agreement(b, c) if b else None
     if args.gold:
         return labels(args.gold, items, gold=True), stats, "adjudicated"
@@ -434,7 +439,7 @@ def markdown(report: Row) -> str:
         )
     if agreement:
         lines.append(
-            f"四级完全一致率 {percent(agreement['exact_agreement'])}，二分类一致率 {percent(agreement['binary_agreement'])}，Cohen κ 为 {agreement['cohen_kappa']}。分歧见 JSON 中的 agreement.disagreements。"
+            f"四级完全一致率 {percent(agreement['exact_agreement'])}，预警一致率 {percent(agreement['binary_agreement'])}，二分类 Cohen κ 为 {agreement['cohen_kappa']}。分歧见 JSON 中的 agreement.disagreements。"
         )
     else:
         lines.append("未收到 B 表，双人一致率及 κ 均待计算。")

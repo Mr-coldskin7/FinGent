@@ -4,8 +4,8 @@
     "pool_sha256": "15c7bdb6abfe80191237f57db9ad236dd79e2889592f2345aef8c041fb61f9b3",
     "sample_size": 20,
     "positive_samples": 5,
-    "label_mode": "single_draft",
-    "reference_sha256": "80140de4427623eb589ea303d6af08792b570953879b1aa40774a16c3cec211e",
+    "label_mode": "conservative_union",
+    "reference_sha256": "e694b3a9ebf0f628e748a348666043cf5fd023b846af41f94517e19850225b84",
     "llm_status": "live_cached",
     "models": {
       "llm_judge": "qwen-max",
@@ -79,10 +79,10 @@
   "analyzer_processing_ms": {
     "keyword_rule": {
       "n": 20,
-      "min": 0.0066,
-      "p50": 0.0176,
-      "p95": 0.0336,
-      "max": 0.0429
+      "min": 0.0065,
+      "p50": 0.0186,
+      "p95": 0.0404,
+      "max": 0.1303
     },
     "llm_judge": {
       "n": 20,
@@ -155,7 +155,11 @@
       }
     ]
   },
-  "agreement": null,
+  "agreement": {
+    "exact_agreement": 0.85,
+    "binary_agreement": 0.95,
+    "cohen_kappa": 0.857143
+  },
   "cases": [
     {
       "sample_id": "N03",

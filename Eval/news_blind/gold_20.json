@@ -1,0 +1,86 @@
+{
+  "pool_sha256": "15c7bdb6abfe80191237f57db9ad236dd79e2889592f2345aef8c041fb61f9b3",
+  "mode": "conservative_union",
+  "samples": [
+    {
+      "sample_id": "N01",
+      "gold_risk_level": "LOW"
+    },
+    {
+      "sample_id": "N02",
+      "gold_risk_level": "NONE"
+    },
+    {
+      "sample_id": "N03",
+      "gold_risk_level": "NONE"
+    },
+    {
+      "sample_id": "N04",
+      "gold_risk_level": "MEDIUM"
+    },
+    {
+      "sample_id": "N05",
+      "gold_risk_level": "LOW"
+    },
+    {
+      "sample_id": "N06",
+      "gold_risk_level": "HIGH"
+    },
+    {
+      "sample_id": "N07",
+      "gold_risk_level": "LOW"
+    },
+    {
+      "sample_id": "N08",
+      "gold_risk_level": "MEDIUM"
+    },
+    {
+      "sample_id": "N09",
+      "gold_risk_level": "MEDIUM"
+    },
+    {
+      "sample_id": "N10",
+      "gold_risk_level": "NONE"
+    },
+    {
+      "sample_id": "N11",
+      "gold_risk_level": "LOW"
+    },
+    {
+      "sample_id": "N12",
+      "gold_risk_level": "LOW"
+    },
+    {
+      "sample_id": "N13",
+      "gold_risk_level": "NONE"
+    },
+    {
+      "sample_id": "N14",
+      "gold_risk_level": "LOW"
+    },
+    {
+      "sample_id": "N15",
+      "gold_risk_level": "LOW"
+    },
+    {
+      "sample_id": "N16",
+      "gold_risk_level": "HIGH"
+    },
+    {
+      "sample_id": "N17",
+      "gold_risk_level": "NONE"
+    },
+    {
+      "sample_id": "N18",
+      "gold_risk_level": "LOW"
+    },
+    {
+      "sample_id": "N19",
+      "gold_risk_level": "NONE"
+    },
+    {
+      "sample_id": "N20",
+      "gold_risk_level": "LOW"
+    }
+  ]
+}

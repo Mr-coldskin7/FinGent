@@ -1,4 +1,4 @@
-"""Offline checks for the news scorecard, including the pending second annotator."""
+"""Offline checks for the news scorecard and the two annotation sheets."""
 
 import argparse
 import csv
@@ -89,6 +89,44 @@ def test_matrix_and_agreement(pool):
     assert len(result["disagreements"]) == 2
     same = grades(["LOW"] * 4)
     assert ev.agreement(same, same)["cohen_kappa"] is None
+
+
+def test_committed_annotation_agreement(pool):
+    items = pool["samples"]
+    args = argparse.Namespace(labels=None, labels_b=None, labels_c=None, gold=None)
+    ref, stats, mode = ev.references(args, items)
+    assert mode == "conservative_union" and stats is not None
+    assert stats["exact_agreement"] == 0.85
+    assert stats["binary_agreement"] == 0.95
+    assert stats["cohen_kappa"] == pytest.approx(0.857143, abs=1e-6)
+    assert {d["sample_id"]: d["fields"] for d in stats["disagreements"]} == {
+        "N01": ["gold_risk_level"],
+        "N07": ["sentiment"],
+        "N09": ["sentiment", "gold_risk_level"],
+        "N13": ["sentiment"],
+        "N16": ["gold_risk_level"],
+    }
+    assert prep.read(prep.HERE / "gold_20.json") == {
+        "pool_sha256": pool["sha256"],
+        "mode": mode,
+        "samples": ref,
+    }
+    report = prep.read(ev.REPORT)
+    assert report["agreement"] == stats
+    assert "disagreements" not in ev.public_view(report)["agreement"]
+    args.labels_b = prep.HERE / "labels_b.json"
+    assert ev.references(args, items) == (ref, stats, mode)
+
+
+@pytest.mark.parametrize("override", ["labels", "labels_c"])
+def test_explicit_single_sheet(pool, override):
+    args = argparse.Namespace(labels=None, labels_b=None, labels_c=None, gold=None)
+    path = prep.HERE / "labels_c.json"
+    setattr(args, override, path)
+    items = pool["samples"]
+    assert ev.references(args, items) == (ev.labels(path, items), None, "single_draft")
+    args.labels_b = prep.HERE / "labels_b.json"
+    assert ev.references(args, items)[2] == "conservative_union"
 
 
 def test_label_import_and_adjudication(pool, tmp_path):
