@@ -1,9 +1,9 @@
-name: Publish FinGent risk replay
+name: Publish FinGent website
 on:
   workflow_dispatch:
     inputs:
       reviewed:
-        description: "已核对回放、脱敏、展示标注和 Pages 站点覆盖范围"
+        description: "已核对官网文字、截图、回放、脱敏和展示标注"
         type: boolean
         required: true
         default: false
@@ -27,11 +27,13 @@ jobs:
           cache: npm
           cache-dependency-path: Frontend/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm test -- tests/unit/replay.test.ts
-      - run: node build-replay.mjs
+      - run: npm test -- tests/unit/replay.test.ts tests/components/Site.test.ts
+      - run: node build-site.mjs
+        env:
+          VITE_FREE_API: ${{ vars.FREE_API }} # address of site-worker/; empty hides the free option
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: Frontend/dist/replay
+          path: Frontend/dist/site
   deploy:
     needs: build
     permissions:
@@ -42,6 +44,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Publish static replay
+      - name: Publish the website, with the replay under replay/
         id: deployment
         uses: actions/deploy-pages@v4
