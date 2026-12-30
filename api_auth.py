@@ -26,6 +26,7 @@ API_PREFIX = "/api/v1/"
 # 公开只读接口：不含用户数据，也不产生模型调用成本。
 PUBLIC_PATH_PATTERNS = (
     re.compile(r"^/api/v1/market$"),
+    re.compile(r"^/api/v1/macro(/.*)?$"),
     re.compile(r"^/api/v1/eval/runs(/.*)?$"),
     re.compile(r"^/api/v1/backtest-chart$"),
 )

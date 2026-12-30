@@ -1013,4 +1013,5 @@ export const EN: Record<string, string> = {
   "说明太长，已截短": "The description was too long and was shortened",
   "附带的文件太大": "The attached files are too large",
   "附带的文件有重名": "Two attached files have the same name",
+  "宏观监控": "Macro",
 };
