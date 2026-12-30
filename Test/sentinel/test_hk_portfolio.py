@@ -79,6 +79,17 @@ def test_hk_portfolio_and_relations_contract():
             "www.sec.gov",
         }
         assert edge.evidence_source.strip()
+        if edge.relation_type in {"impacts", "supplier_of"}:
+            assert "Equities-Quote" not in edge.source_url, edge.edge_id
+            assert (
+                "项目假设" in edge.evidence_source or "项目设定" in edge.evidence_source
+            ), edge.edge_id
+        if edge.edge_id in {
+            "supplier_of_asml_0981",
+            "supplier_of_amat_0981",
+            "supplier_of_lrcx_0981",
+        }:
+            assert "未单独点名中芯国际采购份额" in edge.evidence_source, edge.edge_id
 
     sectors = {h.symbol: h.sector for h in pf.holdings}
     assert {

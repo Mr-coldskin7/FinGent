@@ -166,6 +166,8 @@ def deterministic_alert_id(event: Event) -> str:
     # The reminder and the release share a day and category. One id would drop the release.
     if event.raw_data.get("phase") == "upcoming":
         suffix = "upcoming"
+    elif event.raw_data.get("phase") == "pending_actual":
+        suffix = "pending"
     return f"alt_{day}_{sym}_{suffix}"
 
 
