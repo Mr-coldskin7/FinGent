@@ -126,6 +126,27 @@ def universe_symbols(portfolios: list[Portfolio]) -> list[str]:
     return out
 
 
+def supplier_watchlist(
+    holdings: list[str], relations: list[RelationEdge], max_hops: int = 2
+) -> list[str]:
+    """保留持仓顺序，沿 supplier_of 从客户逐层向上游扩展监测范围。"""
+    watched = dict.fromkeys(s for code in holdings if (s := normalize_symbol(code)))
+    for _ in range(max_hops):
+        # 先收集一整层再更新，避免边的排列顺序影响跳数。
+        upstream = [
+            supplier
+            for edge in relations
+            if edge.relation_type == "supplier_of"
+            and normalize_symbol(edge.target_id) in watched
+            and (supplier := normalize_symbol(edge.source_id))
+            and supplier not in watched
+        ]
+        if not upstream:
+            break
+        watched.update(dict.fromkeys(upstream))
+    return list(watched)
+
+
 def match_affected_holdings(
     event: Event,
     portfolios: list[Portfolio],
@@ -135,7 +156,7 @@ def match_affected_holdings(
     """根据事件与关系图谱，找出全部直接持仓及供应链/行业间接风险敞口。
 
     查找逻辑：
-    1. 直接关联：组合持有 event.symbol（或全局事件时持有 event.related_symbols）；
+    1. 直接关联：组合持有 event.symbol，新闻和无主代码事件还匹配 event.related_symbols；
     2. 间接关联：从事件起点节点沿 relations 双向（supplier_of / impacts）做最多 max_hops 跳广度搜索，
        命中的其它持仓标的一律标记 relation='indirect' 并保留传导路径 transmission_path。
     """
@@ -143,8 +164,8 @@ def match_affected_holdings(
     direct_seeds: list[str] = []
     if event.symbol:
         direct_seeds.append(event.symbol)
-    else:
-        direct_seeds.extend(event.related_symbols)
+    if not event.symbol or event.event_type == "news_event":
+        direct_seeds.extend(s for s in event.related_symbols if s not in direct_seeds)
     direct_set = set(direct_seeds)
 
     # 1. 先记录全部直接持仓
