@@ -4,8 +4,10 @@
 !uv.lock
 !*.py
 !Data
+!data/cpi_20220913_pack
 !Eval
 !Frontend/src/types
+!Frontend/tests/fixtures
 !Journal
 !LLM
 !Live
