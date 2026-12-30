@@ -871,7 +871,14 @@ async def put_settings_api(req: SettingsRequest):
     global fin_graph, _agentic_runner
 
     try:
-        restart = await asyncio.to_thread(env_settings.save, req.values)
+        if req.values.keys() & {"ILINK_BRIDGE_PATH", "ILINK_DATA_DIR"}:
+            async with push_jobs.lock:
+                if push_jobs.active:
+                    raise HTTPException(409, "请等待微信登录或绑定完成")
+                restart = await asyncio.to_thread(env_settings.save, req.values)
+                push_jobs.event = ""
+        else:
+            restart = await asyncio.to_thread(env_settings.save, req.values)
     except env_settings.SettingsError as e:
         return JSONResponse({"success": False, "error": str(e)}, status_code=400)
     except OSError as e:
@@ -886,6 +893,11 @@ async def put_settings_api(req: SettingsRequest):
         if groups & {"model", "engine", "risk"}:
             _agentic_runner = None  # rebuilt with the new options on the next request
     return {"success": True, "restart": restart, "fields": env_settings.describe()}
+
+
+from routers.push import jobs as push_jobs, router as push_router
+
+app.include_router(push_router)
 
 
 # ========== 行情缓存（stale-while-revalidate） ==========

@@ -12,9 +12,11 @@ import json
 import os
 import shutil
 import stat
+import subprocess
 import threading
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
 from typing import Any, Mapping, Optional
 from urllib.parse import urlsplit
 
@@ -86,6 +88,8 @@ FIELDS: tuple[Field, ...] = (
     _f("FEISHU_WEBHOOK_URL", "push", "secret"),
     _f("FEISHU_WEBHOOK_SECRET", "push", "secret"),
     _f("WECOM_WEBHOOK_URL", "push", "secret"),
+    _f("ILINK_BRIDGE_PATH", "push"),
+    _f("ILINK_DATA_DIR", "push", default="./memory/ilink"),
     _f("OLLAMA_BASE_URL", "rag", "url", "http://localhost:11434"),
     _f("RAG_EMBED_MODEL", "rag", default="bge-m3"),
     # A database URL carries its password.
@@ -169,7 +173,10 @@ def describe() -> list[dict[str, Any]]:
 def _check(f: Field, raw: str) -> str:
     """Normalised value, or SettingsError with a reason a person can act on."""
     value = raw.strip()
-    if any(ord(c) < 32 or ord(c) == 127 for c in value):
+    if f.key == "ILINK_BRIDGE_PATH" and Path(value).name != "ilink.py":
+        raise SettingsError(f.key, "请指定文件名为 ilink.py 的桥接脚本")
+    checked = raw if f.key in ("ILINK_DATA_DIR", "ILINK_BRIDGE_PATH") else value
+    if any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in checked):
         raise SettingsError(f.key, "不能包含换行或控制字符")
     if f.kind in ("number", "int"):
         try:
@@ -239,7 +246,11 @@ def save(changes: Mapping[str, Optional[str]]) -> list[str]:
     for key, raw in changes.items():
         if key not in BY_KEY:
             raise SettingsError(key, "不是可以修改的设置")
-        clean[key] = _check(BY_KEY[key], raw) if raw and raw.strip() else None
+        clean[key] = (
+            (_check(BY_KEY[key], raw) or None)
+            if raw and (raw.strip() or key == "ILINK_DATA_DIR")
+            else None
+        )
     if "QIANWEN_API_KEY" in clean and clean["QIANWEN_API_KEY"] is None:
         raise SettingsError("QIANWEN_API_KEY", "不能清空，请直接填新的")
     if "MODEL_BASE_URL" in clean and not clean.get("QIANWEN_API_KEY"):
@@ -260,6 +271,34 @@ def save(changes: Mapping[str, Optional[str]]) -> list[str]:
     return [k for k in clean if BY_KEY[k].restart]
 
 
+def _restrict_env_file(path: str) -> None:
+    """Restrict the final file after dotenv's atomic rewrite, including on NTFS."""
+    if os.name != "nt":
+        os.chmod(path, stat.S_IRUSR | stat.S_IWUSR)
+        return
+
+    # Windows chmod only changes the read-only attribute. Use the process SID
+    # so local and domain users work regardless of the system language.
+    system = os.path.join(os.environ["SystemRoot"], "System32")
+    user = subprocess.check_output(
+        [os.path.join(system, "whoami.exe"), "/user", "/fo", "csv", "/nh"],
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    sid = user.strip().rsplit(b",", 1)[-1].strip(b'"').decode("ascii")
+    subprocess.run(
+        [
+            os.path.join(system, "icacls.exe"),
+            os.path.abspath(path),
+            "/inheritance:r",
+            "/grant:r",
+            f"*{sid}:(F)",
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+
+
 def _write(path: str, changes: Mapping[str, Optional[str]]) -> None:
     """Edit a private copy next to the file, then swap it in: a crash never leaves half a file."""
     tmp = f"{path}.tmp"
@@ -275,6 +314,7 @@ def _write(path: str, changes: Mapping[str, Optional[str]]) -> None:
                 set_key(tmp, key, value, quote_mode="auto", encoding="utf-8")
             elif key in present:
                 unset_key(tmp, key, encoding="utf-8")
+        _restrict_env_file(tmp)
         os.replace(tmp, os.path.realpath(path))
     finally:
         if os.path.exists(tmp):

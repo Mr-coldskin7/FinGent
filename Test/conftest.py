@@ -21,6 +21,9 @@ os.environ["FINGENT_DATABASE_URL"] = f"sqlite:///{_TEST_MEMORY_DIR}/history.db"
 # Accounts have their own tests (test_accounts.py); the rest calls the API directly.
 os.environ["FINGENT_REQUIRE_LOGIN"] = "false"
 os.environ["FINGENT_SENTINEL_DB"] = os.path.join(_TEST_MEMORY_DIR, "test_sentinel.db")
+# Providers load .env during collection. Never launch a local bridge in offline tests.
+os.environ["ILINK_BRIDGE_PATH"] = ""
+os.environ["ILINK_DATA_DIR"] = os.path.join(_TEST_MEMORY_DIR, "ilink")
 
 # ── Mock unavailable imports ─────────────────────────────────────────
 # 1. langchain.agents.create_agent doesn't exist in the installed version.
