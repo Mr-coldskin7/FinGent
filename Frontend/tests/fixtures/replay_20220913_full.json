@@ -1,0 +1,5644 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "story_title": "CPI 之夜",
+    "subtitle": "面向金融机构的多智能体组合风险监察与可证伪预警",
+    "event_date": "2022-09-13",
+    "start_time": "2022-09-06T20:30:00+08:00",
+    "is_historical_replay": true,
+    "replay_badge": "历史事件回放 · 真实系统运行记录",
+    "exported_at": "2026-12-30T12:17:55+08:00",
+    "disclaimer": "本页面为真实历史事件的系统运行回放，仅作技术演示，不构成任何投资建议。"
+  },
+  "acts": [
+    {
+      "act": 1,
+      "id": "discover",
+      "title": "发现异动",
+      "start_time": "2022-09-06T20:30:00+08:00"
+    },
+    {
+      "act": 2,
+      "id": "correlate",
+      "title": "组合与供应链关联",
+      "start_time": "2022-09-06T20:32:00+08:00"
+    },
+    {
+      "act": 3,
+      "id": "investigate",
+      "title": "多 Agent 调查取证",
+      "start_time": "2022-09-06T20:32:00+08:00"
+    },
+    {
+      "act": 4,
+      "id": "consult",
+      "title": "会诊与投票",
+      "start_time": "2022-09-06T20:32:00+08:00"
+    },
+    {
+      "act": 5,
+      "id": "push",
+      "title": "高危预警推送",
+      "start_time": "2022-09-06T20:32:00+08:00"
+    },
+    {
+      "act": 6,
+      "id": "confirm",
+      "title": "人工确认与留痕",
+      "start_time": "2022-09-06T20:32:00+08:00"
+    },
+    {
+      "act": 7,
+      "id": "evolve",
+      "title": "到期打分与进化",
+      "start_time": "2022-09-14T04:00:15+08:00"
+    }
+  ],
+  "portfolios": [
+    {
+      "portfolio_id": "pf_tech_growth",
+      "name": "北美科技成长组合",
+      "category": "机构客户组合（样例）",
+      "aum_usd": 50000000.0,
+      "max_single_weight": 0.15,
+      "max_sector_weight": 0.35,
+      "holdings": [
+        {
+          "symbol": "NVDA",
+          "name": "NVIDIA",
+          "weight": 0.14,
+          "sector": "Semiconductors"
+        },
+        {
+          "symbol": "MSFT",
+          "name": "Microsoft",
+          "weight": 0.12,
+          "sector": "Cloud & Software"
+        },
+        {
+          "symbol": "AAPL",
+          "name": "Apple",
+          "weight": 0.1,
+          "sector": "Consumer Tech"
+        },
+        {
+          "symbol": "AVGO",
+          "name": "Broadcom",
+          "weight": 0.09,
+          "sector": "Semiconductors"
+        },
+        {
+          "symbol": "AMD",
+          "name": "AMD",
+          "weight": 0.07,
+          "sector": "Semiconductors"
+        },
+        {
+          "symbol": "META",
+          "name": "Meta Platforms",
+          "weight": 0.08,
+          "sector": "Internet & AI"
+        }
+      ]
+    },
+    {
+      "portfolio_id": "pf_semi_supply",
+      "name": "半导体产业链组合",
+      "category": "行业主题机构组合（样例）",
+      "aum_usd": 30000000.0,
+      "max_single_weight": 0.15,
+      "max_sector_weight": 0.6,
+      "holdings": [
+        {
+          "symbol": "TSM",
+          "name": "TSMC",
+          "weight": 0.13,
+          "sector": "Foundry"
+        },
+        {
+          "symbol": "ASML",
+          "name": "ASML",
+          "weight": 0.12,
+          "sector": "Semicap Equipment"
+        },
+        {
+          "symbol": "AMAT",
+          "name": "Applied Materials",
+          "weight": 0.1,
+          "sector": "Semicap Equipment"
+        },
+        {
+          "symbol": "LRCX",
+          "name": "Lam Research",
+          "weight": 0.09,
+          "sector": "Semicap Equipment"
+        },
+        {
+          "symbol": "MU",
+          "name": "Micron Technology",
+          "weight": 0.08,
+          "sector": "Memory"
+        },
+        {
+          "symbol": "KLAC",
+          "name": "KLA Corp",
+          "weight": 0.08,
+          "sector": "Semicap Equipment"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "edge_id": "supplier_of_tsm_nvda",
+      "source_id": "TSM",
+      "source_type": "company",
+      "source_label": "TSMC",
+      "target_id": "NVDA",
+      "target_type": "company",
+      "target_label": "NVIDIA",
+      "relation_type": "supplier_of",
+      "relation_label": "晶圆代工与先进封装风险",
+      "strength": "high",
+      "evidence_source": "NVIDIA FY2022 10-K Item 1 Manufacturing 列出台积电与三星为晶圆代工厂。台积电 2021 20-F Item 4.B 介绍 CoWoS，未披露英伟达封装份额。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm"
+    },
+    {
+      "edge_id": "supplier_of_tsm_amd",
+      "source_id": "TSM",
+      "source_type": "company",
+      "source_label": "TSMC",
+      "target_id": "AMD",
+      "target_type": "company",
+      "target_label": "AMD",
+      "relation_type": "supplier_of",
+      "relation_label": "先进制程 CPU/GPU 晶圆代工",
+      "strength": "high",
+      "evidence_source": "AMD FY2021 10-K Item 1A 披露其 7 nm 及更先进节点产品的全部晶圆依赖台积电。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000016/amd-20211225.htm"
+    },
+    {
+      "edge_id": "supplier_of_tsm_aapl",
+      "source_id": "TSM",
+      "source_type": "company",
+      "source_label": "TSMC",
+      "target_id": "AAPL",
+      "target_type": "company",
+      "target_label": "Apple",
+      "relation_type": "supplier_of",
+      "relation_label": "自研芯片晶圆代工风险",
+      "strength": "high",
+      "evidence_source": "台积电 2021 20-F Item 4.B 说明按客户设计制造晶圆及智能手机应用。Apple Supplier Clean Energy 2021 Program Update 第 4 页列名 TSMC，未证明独家供货。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000119312522104891/d204786d20f.htm"
+    },
+    {
+      "edge_id": "supplier_of_tsm_avgo",
+      "source_id": "TSM",
+      "source_type": "company",
+      "source_label": "TSMC",
+      "target_id": "AVGO",
+      "target_type": "company",
+      "target_label": "Broadcom",
+      "relation_type": "supplier_of",
+      "relation_label": "定制及网络芯片代工风险",
+      "strength": "high",
+      "evidence_source": "Broadcom FY2021 10-K Item 1A 披露台积电制造了其外包晶圆的约 89%，未拆分 ASIC 和交换芯片的份额。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016821000153/avgo-20211031.htm"
+    },
+    {
+      "edge_id": "supplier_of_asml_tsm",
+      "source_id": "ASML",
+      "source_type": "company",
+      "source_label": "ASML",
+      "target_id": "TSM",
+      "target_type": "company",
+      "target_label": "TSMC",
+      "relation_type": "supplier_of",
+      "relation_label": "先进制程 EUV 光刻系统",
+      "strength": "high",
+      "evidence_source": "ASML 2021 20-F 的 Special voting rights 段列台积电为参与 EUV 共同投资的关键客户，Remuneration Report 短期激励段说明 ASML 是 EUV 技术唯一供应商。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/937966/000093796622000013/asml-20211231.htm"
+    },
+    {
+      "edge_id": "supplier_of_amat_tsm",
+      "source_id": "AMAT",
+      "source_type": "company",
+      "source_label": "Applied Materials",
+      "target_id": "TSM",
+      "target_type": "company",
+      "target_label": "TSMC",
+      "relation_type": "supplier_of",
+      "relation_label": "沉积、刻蚀与材料工程设备",
+      "strength": "high",
+      "evidence_source": "Applied Materials FY2021 10-K Item 1 半导体系统与主要客户表列出台积电占当年净销售额 15%。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/6951/000000695121000043/amat-20211031.htm"
+    },
+    {
+      "edge_id": "supplier_of_lrcx_tsm",
+      "source_id": "LRCX",
+      "source_type": "company",
+      "source_label": "Lam Research",
+      "target_id": "TSM",
+      "target_type": "company",
+      "target_label": "TSMC",
+      "relation_type": "supplier_of",
+      "relation_label": "刻蚀与薄膜沉积设备",
+      "strength": "high",
+      "evidence_source": "Lam Research FY2022 10-K Item 1 介绍沉积与刻蚀设备，Customers 段将台积电列入近三年主要客户。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/707549/000070754922000107/lrcx-20220626.htm"
+    },
+    {
+      "edge_id": "supplier_of_klac_tsm",
+      "source_id": "KLAC",
+      "source_type": "company",
+      "source_label": "KLA Corp",
+      "target_id": "TSM",
+      "target_type": "company",
+      "target_label": "TSMC",
+      "relation_type": "supplier_of",
+      "relation_label": "制程控制与良率检测设备",
+      "strength": "high",
+      "evidence_source": "KLA FY2022 10-K Item 1 Customers 列出台积电贡献超过 10% 的总收入，主要来自半导体制程控制。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/319201/000031920122000023/klac-20220630.htm"
+    },
+    {
+      "edge_id": "supplier_of_mu_nvda",
+      "source_id": "MU",
+      "source_type": "company",
+      "source_label": "Micron Technology",
+      "target_id": "NVDA",
+      "target_type": "company",
+      "target_label": "NVIDIA",
+      "relation_type": "supplier_of",
+      "relation_label": "GPU 显存供应",
+      "strength": "medium",
+      "evidence_source": "NVIDIA FY2022 10-K Item 1 Manufacturing 将 Micron 列为存储器供应商。Micron FY2021 10-K Item 1 介绍 GDDR6X，不据此推断当时已供货 HBM。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm"
+    },
+    {
+      "edge_id": "supplier_of_nvda_msft",
+      "source_id": "NVDA",
+      "source_type": "company",
+      "source_label": "NVIDIA",
+      "target_id": "MSFT",
+      "target_type": "company",
+      "target_label": "Microsoft",
+      "relation_type": "supplier_of",
+      "relation_label": "Azure 云 GPU 算力",
+      "strength": "high",
+      "evidence_source": "NVIDIA FY2023 第一季度 8-K 附件 99.1 Data Center 段披露与 Microsoft Azure 合作预览采用 A10 GPU 和 vGPU 的云服务。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000073/q1fy23pr.htm"
+    },
+    {
+      "edge_id": "supplier_of_nvda_meta",
+      "source_id": "NVDA",
+      "source_type": "company",
+      "source_label": "NVIDIA",
+      "target_id": "META",
+      "target_type": "company",
+      "target_label": "Meta Platforms",
+      "relation_type": "supplier_of",
+      "relation_label": "AI 训练集群 GPU",
+      "strength": "high",
+      "evidence_source": "NVIDIA FY2022 第四季度 8-K 附件 99.1 Data Center 段披露 Meta 采用 DGX A100 系统建设 AI Research SuperCluster。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000008/q4fy22pr.htm"
+    },
+    {
+      "edge_id": "supplier_of_avgo_aapl",
+      "source_id": "AVGO",
+      "source_type": "company",
+      "source_label": "Broadcom",
+      "target_id": "AAPL",
+      "target_type": "company",
+      "target_label": "Apple",
+      "relation_type": "supplier_of",
+      "relation_label": "无线射频与连接芯片",
+      "strength": "high",
+      "evidence_source": "Broadcom FY2021 10-K Item 1 无线业务及 Customers, Sales and Distribution 段披露，估计各渠道对 Apple 的销售合计约占净收入 20%。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016821000153/avgo-20211031.htm"
+    },
+    {
+      "edge_id": "impacts_us_cpi_meta",
+      "source_id": "US_CPI",
+      "source_type": "macro",
+      "source_label": "美国 CPI",
+      "target_id": "META",
+      "target_type": "company",
+      "target_label": "Meta Platforms",
+      "relation_type": "impacts",
+      "relation_label": "广告预算与估值折现率",
+      "strength": "medium",
+      "evidence_source": "BLS USDL-22-1834 表 A 公布 8 月 CPI-U 同比上涨 8.3%，季调环比上涨 0.1%。项目假设的传导渠道为广告预算与估值折现率。",
+      "source_url": "https://www.bls.gov/news.release/archives/cpi_09132022.htm"
+    },
+    {
+      "edge_id": "impacts_us_cpi_nvda",
+      "source_id": "US_CPI",
+      "source_type": "macro",
+      "source_label": "美国 CPI",
+      "target_id": "NVDA",
+      "target_type": "company",
+      "target_label": "NVIDIA",
+      "relation_type": "impacts",
+      "relation_label": "成长股折现率与算力投资",
+      "strength": "medium",
+      "evidence_source": "BLS USDL-22-1834 表 A 公布 8 月 CPI-U 同比上涨 8.3%，季调环比上涨 0.1%。项目假设的传导渠道为成长股折现率与算力投资。",
+      "source_url": "https://www.bls.gov/news.release/archives/cpi_09132022.htm"
+    },
+    {
+      "edge_id": "impacts_us_cpi_msft",
+      "source_id": "US_CPI",
+      "source_type": "macro",
+      "source_label": "美国 CPI",
+      "target_id": "MSFT",
+      "target_type": "company",
+      "target_label": "Microsoft",
+      "relation_type": "impacts",
+      "relation_label": "企业 IT 支出与估值折现率",
+      "strength": "medium",
+      "evidence_source": "BLS USDL-22-1834 表 A 公布 8 月 CPI-U 同比上涨 8.3%，季调环比上涨 0.1%。项目假设的传导渠道为企业 IT 支出与估值折现率。",
+      "source_url": "https://www.bls.gov/news.release/archives/cpi_09132022.htm"
+    },
+    {
+      "edge_id": "impacts_us_cpi_semiconductors",
+      "source_id": "US_CPI",
+      "source_type": "macro",
+      "source_label": "美国 CPI",
+      "target_id": "Semiconductors",
+      "target_type": "sector",
+      "target_label": "Semiconductors",
+      "relation_type": "impacts",
+      "relation_label": "芯片需求与融资成本",
+      "strength": "medium",
+      "evidence_source": "BLS USDL-22-1834 表 A 公布 8 月 CPI-U 同比上涨 8.3%，季调环比上涨 0.1%。项目假设的传导渠道为芯片需求与融资成本。",
+      "source_url": "https://www.bls.gov/news.release/archives/cpi_09132022.htm"
+    },
+    {
+      "edge_id": "impacts_us_cpi_cloud_software",
+      "source_id": "US_CPI",
+      "source_type": "macro",
+      "source_label": "美国 CPI",
+      "target_id": "Cloud & Software",
+      "target_type": "sector",
+      "target_label": "Cloud & Software",
+      "relation_type": "impacts",
+      "relation_label": "云预算与远期现金流折现",
+      "strength": "medium",
+      "evidence_source": "BLS USDL-22-1834 表 A 公布 8 月 CPI-U 同比上涨 8.3%，季调环比上涨 0.1%。项目假设的传导渠道为云预算与远期现金流折现。",
+      "source_url": "https://www.bls.gov/news.release/archives/cpi_09132022.htm"
+    },
+    {
+      "edge_id": "impacts_us_cpi_internet_ai",
+      "source_id": "US_CPI",
+      "source_type": "macro",
+      "source_label": "美国 CPI",
+      "target_id": "Internet & AI",
+      "target_type": "sector",
+      "target_label": "Internet & AI",
+      "relation_type": "impacts",
+      "relation_label": "广告支出与估值折现率",
+      "strength": "medium",
+      "evidence_source": "BLS USDL-22-1834 表 A 公布 8 月 CPI-U 同比上涨 8.3%，季调环比上涨 0.1%。项目假设的传导渠道为广告支出与估值折现率。",
+      "source_url": "https://www.bls.gov/news.release/archives/cpi_09132022.htm"
+    },
+    {
+      "edge_id": "impacts_us_fomc_semiconductors",
+      "source_id": "US_FOMC",
+      "source_type": "macro",
+      "source_label": "美联储 FOMC",
+      "target_id": "Semiconductors",
+      "target_type": "sector",
+      "target_label": "Semiconductors",
+      "relation_type": "impacts",
+      "relation_label": "扩产融资成本",
+      "strength": "medium",
+      "evidence_source": "FOMC 2022-07-27 声明的政策决定段将联邦基金利率目标区间升至 2.25%–2.50%。项目假设的传导渠道为扩产融资成本。",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm"
+    },
+    {
+      "edge_id": "impacts_us_fomc_cloud_software",
+      "source_id": "US_FOMC",
+      "source_type": "macro",
+      "source_label": "美联储 FOMC",
+      "target_id": "Cloud & Software",
+      "target_type": "sector",
+      "target_label": "Cloud & Software",
+      "relation_type": "impacts",
+      "relation_label": "云服务现金流折现",
+      "strength": "medium",
+      "evidence_source": "FOMC 2022-07-27 声明的政策决定段将联邦基金利率目标区间升至 2.25%–2.50%。项目假设的传导渠道为云服务现金流折现。",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm"
+    },
+    {
+      "edge_id": "impacts_us_fomc_internet_ai",
+      "source_id": "US_FOMC",
+      "source_type": "macro",
+      "source_label": "美联储 FOMC",
+      "target_id": "Internet & AI",
+      "target_type": "sector",
+      "target_label": "Internet & AI",
+      "relation_type": "impacts",
+      "relation_label": "成长股估值折现率",
+      "strength": "medium",
+      "evidence_source": "FOMC 2022-07-27 声明的政策决定段将联邦基金利率目标区间升至 2.25%–2.50%。项目假设的传导渠道为成长股估值折现率。",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm"
+    },
+    {
+      "edge_id": "impacts_us_fomc_nvda",
+      "source_id": "US_FOMC",
+      "source_type": "macro",
+      "source_label": "美联储 FOMC",
+      "target_id": "NVDA",
+      "target_type": "company",
+      "target_label": "NVIDIA",
+      "relation_type": "impacts",
+      "relation_label": "数据中心投资成本",
+      "strength": "medium",
+      "evidence_source": "FOMC 2022-07-27 声明的政策决定段将联邦基金利率目标区间升至 2.25%–2.50%。项目假设的传导渠道为数据中心投资成本。",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm"
+    },
+    {
+      "edge_id": "impacts_us_fomc_msft",
+      "source_id": "US_FOMC",
+      "source_type": "macro",
+      "source_label": "美联储 FOMC",
+      "target_id": "MSFT",
+      "target_type": "company",
+      "target_label": "Microsoft",
+      "relation_type": "impacts",
+      "relation_label": "云业务资本成本",
+      "strength": "medium",
+      "evidence_source": "FOMC 2022-07-27 声明的政策决定段将联邦基金利率目标区间升至 2.25%–2.50%。项目假设的传导渠道为云业务资本成本。",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm"
+    },
+    {
+      "edge_id": "impacts_us_nfp_consumer_tech",
+      "source_id": "US_NFP",
+      "source_type": "macro",
+      "source_label": "美国非农就业",
+      "target_id": "Consumer Tech",
+      "target_type": "sector",
+      "target_label": "Consumer Tech",
+      "relation_type": "impacts",
+      "relation_label": "居民收入与电子产品需求",
+      "strength": "medium",
+      "evidence_source": "BLS 2022-09-02 Employment Situation 表 B-1 公布 8 月非农就业增加 31.5 万人。项目假设的传导渠道为居民收入与电子产品需求。",
+      "source_url": "https://www.bls.gov/news.release/archives/empsit_09022022.htm"
+    },
+    {
+      "edge_id": "impacts_us_nfp_cloud_software",
+      "source_id": "US_NFP",
+      "source_type": "macro",
+      "source_label": "美国非农就业",
+      "target_id": "Cloud & Software",
+      "target_type": "sector",
+      "target_label": "Cloud & Software",
+      "relation_type": "impacts",
+      "relation_label": "企业招聘与软件席位需求",
+      "strength": "medium",
+      "evidence_source": "BLS 2022-09-02 Employment Situation 表 B-1 公布 8 月非农就业增加 31.5 万人。项目假设的传导渠道为企业招聘与软件席位需求。",
+      "source_url": "https://www.bls.gov/news.release/archives/empsit_09022022.htm"
+    },
+    {
+      "edge_id": "impacts_us_nfp_aapl",
+      "source_id": "US_NFP",
+      "source_type": "macro",
+      "source_label": "美国非农就业",
+      "target_id": "AAPL",
+      "target_type": "company",
+      "target_label": "Apple",
+      "relation_type": "impacts",
+      "relation_label": "就业收入与换机需求",
+      "strength": "medium",
+      "evidence_source": "BLS 2022-09-02 Employment Situation 表 B-1 公布 8 月非农就业增加 31.5 万人。项目假设的传导渠道为就业收入与换机需求。",
+      "source_url": "https://www.bls.gov/news.release/archives/empsit_09022022.htm"
+    },
+    {
+      "edge_id": "impacts_us_nfp_msft",
+      "source_id": "US_NFP",
+      "source_type": "macro",
+      "source_label": "美国非农就业",
+      "target_id": "MSFT",
+      "target_type": "company",
+      "target_label": "Microsoft",
+      "relation_type": "impacts",
+      "relation_label": "企业用工与软件订阅需求",
+      "strength": "medium",
+      "evidence_source": "BLS 2022-09-02 Employment Situation 表 B-1 公布 8 月非农就业增加 31.5 万人。项目假设的传导渠道为企业用工与软件订阅需求。",
+      "source_url": "https://www.bls.gov/news.release/archives/empsit_09022022.htm"
+    },
+    {
+      "edge_id": "belongs_to_nvda_semiconductors",
+      "source_id": "NVDA",
+      "source_type": "company",
+      "source_label": "NVIDIA",
+      "target_id": "Semiconductors",
+      "target_type": "sector",
+      "target_label": "Semiconductors",
+      "relation_type": "belongs_to",
+      "relation_label": "组合行业归属",
+      "strength": "high",
+      "evidence_source": "NVIDIA FY2022 10-K Item 1 介绍 GPU 与加速计算平台。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm"
+    },
+    {
+      "edge_id": "belongs_to_msft_cloud_software",
+      "source_id": "MSFT",
+      "source_type": "company",
+      "source_label": "Microsoft",
+      "target_id": "Cloud & Software",
+      "target_type": "sector",
+      "target_label": "Cloud & Software",
+      "relation_type": "belongs_to",
+      "relation_label": "组合行业归属",
+      "strength": "high",
+      "evidence_source": "Microsoft FY2022 10-K Item 1 介绍 Azure 云服务与 Office 软件。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/msft-10k_20220630.htm"
+    },
+    {
+      "edge_id": "belongs_to_aapl_consumer_tech",
+      "source_id": "AAPL",
+      "source_type": "company",
+      "source_label": "Apple",
+      "target_id": "Consumer Tech",
+      "target_type": "sector",
+      "target_label": "Consumer Tech",
+      "relation_type": "belongs_to",
+      "relation_label": "组合行业归属",
+      "strength": "high",
+      "evidence_source": "Apple FY2021 10-K Item 1 Products 列出 iPhone、Mac 和 iPad。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019321000105/aapl-20210925.htm"
+    },
+    {
+      "edge_id": "belongs_to_avgo_semiconductors",
+      "source_id": "AVGO",
+      "source_type": "company",
+      "source_label": "Broadcom",
+      "target_id": "Semiconductors",
+      "target_type": "sector",
+      "target_label": "Semiconductors",
+      "relation_type": "belongs_to",
+      "relation_label": "组合行业归属",
+      "strength": "high",
+      "evidence_source": "Broadcom FY2021 10-K Item 1 介绍半导体解决方案业务及网络和无线产品。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016821000153/avgo-20211031.htm"
+    },
+    {
+      "edge_id": "belongs_to_amd_semiconductors",
+      "source_id": "AMD",
+      "source_type": "company",
+      "source_label": "AMD",
+      "target_id": "Semiconductors",
+      "target_type": "sector",
+      "target_label": "Semiconductors",
+      "relation_type": "belongs_to",
+      "relation_label": "组合行业归属",
+      "strength": "high",
+      "evidence_source": "AMD FY2021 10-K Item 1 介绍处理器和图形芯片业务。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000016/amd-20211225.htm"
+    },
+    {
+      "edge_id": "belongs_to_meta_internet_ai",
+      "source_id": "META",
+      "source_type": "company",
+      "source_label": "Meta Platforms",
+      "target_id": "Internet & AI",
+      "target_type": "sector",
+      "target_label": "Internet & AI",
+      "relation_type": "belongs_to",
+      "relation_label": "组合行业归属",
+      "strength": "high",
+      "evidence_source": "Meta FY2021 10-K Item 1 介绍 Facebook、Instagram 等互联网平台及广告业务。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000018/fb-20211231.htm"
+    },
+    {
+      "edge_id": "belongs_to_tsm_foundry",
+      "source_id": "TSM",
+      "source_type": "company",
+      "source_label": "TSMC",
+      "target_id": "Foundry",
+      "target_type": "sector",
+      "target_label": "Foundry",
+      "relation_type": "belongs_to",
+      "relation_label": "组合行业归属",
+      "strength": "high",
+      "evidence_source": "台积电 2021 20-F Item 4.B 说明专业晶圆代工业务及制程技术。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000119312522104891/d204786d20f.htm"
+    },
+    {
+      "edge_id": "belongs_to_asml_semicap_equipment",
+      "source_id": "ASML",
+      "source_type": "company",
+      "source_label": "ASML",
+      "target_id": "Semicap Equipment",
+      "target_type": "sector",
+      "target_label": "Semicap Equipment",
+      "relation_type": "belongs_to",
+      "relation_label": "组合行业归属",
+      "strength": "high",
+      "evidence_source": "ASML 2021 20-F 的 EUV lithography systems 部分介绍芯片制造所用光刻系统。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/937966/000093796622000013/asml-20211231.htm"
+    },
+    {
+      "edge_id": "belongs_to_amat_semicap_equipment",
+      "source_id": "AMAT",
+      "source_type": "company",
+      "source_label": "Applied Materials",
+      "target_id": "Semicap Equipment",
+      "target_type": "sector",
+      "target_label": "Semicap Equipment",
+      "relation_type": "belongs_to",
+      "relation_label": "组合行业归属",
+      "strength": "high",
+      "evidence_source": "Applied Materials FY2021 10-K Item 1 Semiconductor Systems 介绍晶圆制造设备。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/6951/000000695121000043/amat-20211031.htm"
+    },
+    {
+      "edge_id": "belongs_to_lrcx_semicap_equipment",
+      "source_id": "LRCX",
+      "source_type": "company",
+      "source_label": "Lam Research",
+      "target_id": "Semicap Equipment",
+      "target_type": "sector",
+      "target_label": "Semicap Equipment",
+      "relation_type": "belongs_to",
+      "relation_label": "组合行业归属",
+      "strength": "high",
+      "evidence_source": "Lam Research FY2022 10-K Item 1 介绍薄膜沉积、刻蚀和清洗设备。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/707549/000070754922000107/lrcx-20220626.htm"
+    },
+    {
+      "edge_id": "belongs_to_mu_memory",
+      "source_id": "MU",
+      "source_type": "company",
+      "source_label": "Micron Technology",
+      "target_id": "Memory",
+      "target_type": "sector",
+      "target_label": "Memory",
+      "relation_type": "belongs_to",
+      "relation_label": "组合行业归属",
+      "strength": "high",
+      "evidence_source": "Micron FY2021 10-K Item 1 介绍 DRAM 和 NAND 存储产品。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312521000065/mu-20210902.htm"
+    },
+    {
+      "edge_id": "belongs_to_klac_semicap_equipment",
+      "source_id": "KLAC",
+      "source_type": "company",
+      "source_label": "KLA Corp",
+      "target_id": "Semicap Equipment",
+      "target_type": "sector",
+      "target_label": "Semicap Equipment",
+      "relation_type": "belongs_to",
+      "relation_label": "组合行业归属",
+      "strength": "high",
+      "evidence_source": "KLA FY2022 10-K Item 1 Semiconductor Process Control 介绍检测和量测系统。",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/319201/000031920122000023/klac-20220630.htm"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "evt_20220906_AMAT_8-k_22238999",
+      "event_type": "filing_event",
+      "symbol": "AMAT",
+      "related_symbols": [
+        "AMAT"
+      ],
+      "title": "AMAT 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)",
+      "summary": "AMAT 于 2022-09-06 向 SEC 披露 8-K 公告（Item 5.02(董事或核心高管离任/任命)），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+      "occurred_at": "2022-09-06T20:30:00+08:00",
+      "detected_at": "2022-09-06T20:32:00+08:00",
+      "source_name": "SEC EDGAR (Offline Pack)",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/6951/000119312522238999/d346046d8k.htm",
+      "raw_data": {
+        "trading_day": "2022-09-06",
+        "form": "8-K",
+        "cik": "0000006951",
+        "accession_number": "0001193125-22-238999",
+        "report_date": "2022-09-06",
+        "items": [
+          "5.02"
+        ],
+        "high_materiality": true,
+        "triggers": [
+          "sec_8-k",
+          "item_5.02"
+        ]
+      }
+    },
+    {
+      "event_id": "evt_20220908_TSM_6-k_22031240",
+      "event_type": "filing_event",
+      "symbol": "TSM",
+      "related_symbols": [
+        "TSM"
+      ],
+      "title": "TSM 发布 SEC 6-K 公告：6-K",
+      "summary": "TSM 于 2022-09-08 向 SEC 披露 6-K 公告（6-K），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+      "occurred_at": "2022-09-08T20:30:00+08:00",
+      "detected_at": "2022-09-08T20:32:00+08:00",
+      "source_name": "SEC EDGAR (Offline Pack)",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022031240/tsm-6k_20220908.htm",
+      "raw_data": {
+        "trading_day": "2022-09-08",
+        "form": "6-K",
+        "cik": "0001046179",
+        "accession_number": "0001564590-22-031240",
+        "report_date": "2022-09-08",
+        "items": [],
+        "high_materiality": false,
+        "triggers": [
+          "sec_6-k"
+        ]
+      }
+    },
+    {
+      "event_id": "evt_20220913_US_CPI",
+      "event_type": "macro_event",
+      "symbol": null,
+      "related_symbols": [
+        "META",
+        "NVDA",
+        "MSFT",
+        "AAPL",
+        "AVGO",
+        "AMD"
+      ],
+      "title": "美国 2022 年 8 月 CPI 同比公布（CPI 之夜）",
+      "summary": "美国 2022 年 8 月 CPI 同比公布（CPI 之夜）：公布值 8.3%，预期 8.1%，前值 8.5%，（高于预期 +0.20%），可能引发长端利率重定价与科技股估值波动。",
+      "occurred_at": "2022-09-13T20:30:00+08:00",
+      "detected_at": "2022-09-13T20:36:00+08:00",
+      "source_name": "U.S. Bureau of Labor Statistics",
+      "source_url": "https://www.bls.gov/news.release/archives/cpi_09132022.htm",
+      "raw_data": {
+        "trading_day": "2022-09-13",
+        "macro_id": "US_CPI_20220913",
+        "macro_node_id": "US_CPI",
+        "category": "CPI",
+        "phase": "released",
+        "actual": 8.3,
+        "forecast": 8.1,
+        "previous": 8.5,
+        "surprise": 0.2,
+        "unit": "%",
+        "affected_sectors": [
+          "Semiconductors",
+          "Cloud & Software",
+          "Internet & AI",
+          "Consumer Tech"
+        ],
+        "triggers": [
+          "macro_cpi_released",
+          "macro_surprise"
+        ]
+      }
+    },
+    {
+      "event_id": "evt_20220913_AAPL_anomaly",
+      "event_type": "price_volume_anomaly",
+      "symbol": "AAPL",
+      "related_symbols": [
+        "AAPL"
+      ],
+      "title": "AAPL 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50",
+      "summary": "AAPL 当日下跌 -5.87%；超过近 20 日日波动（1.66%）的 3.53 倍；向下跌破 MA50（158.92）。",
+      "occurred_at": "2022-09-14T04:00:00+08:00",
+      "detected_at": "2022-09-14T04:00:15+08:00",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/AAPL",
+      "raw_data": {
+        "trading_day": "2022-09-13",
+        "open": 159.89999389648438,
+        "high": 160.5399932861328,
+        "low": 153.3699951171875,
+        "close": 153.84,
+        "prev_close": 163.43,
+        "volume": 122656600.0,
+        "return_1d": -0.05868,
+        "daily_vol20_prev": 0.016609,
+        "sigma_multiple": 3.533,
+        "vol_ratio": 1.704,
+        "ma20": 163.005,
+        "ma50": 158.924,
+        "rsi14": 41.13764829849798,
+        "dd252": -0.15477171045069904,
+        "triggers": [
+          "volatility_2sigma",
+          "ma50_breakdown"
+        ]
+      }
+    },
+    {
+      "event_id": "evt_20220913_AMAT_anomaly",
+      "event_type": "price_volume_anomaly",
+      "symbol": "AMAT",
+      "related_symbols": [
+        "AMAT"
+      ],
+      "title": "AMAT 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "AMAT 当日下跌 -6.14%；超过近 20 日日波动（2.41%）的 2.54 倍。",
+      "occurred_at": "2022-09-14T04:00:00+08:00",
+      "detected_at": "2022-09-14T04:00:15+08:00",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/AMAT",
+      "raw_data": {
+        "trading_day": "2022-09-13",
+        "open": 92.43000030517578,
+        "high": 93.3499984741211,
+        "low": 90.0,
+        "close": 90.39,
+        "prev_close": 96.3,
+        "volume": 8422200.0,
+        "return_1d": -0.061371,
+        "daily_vol20_prev": 0.024149,
+        "sigma_multiple": 2.541,
+        "vol_ratio": 1.184,
+        "ma20": 98.1405,
+        "ma50": 99.2562,
+        "rsi14": 37.84193621395418,
+        "dd252": -0.4587425186248597,
+        "triggers": [
+          "volatility_2sigma"
+        ]
+      }
+    },
+    {
+      "event_id": "evt_20220913_AMD_anomaly",
+      "event_type": "price_volume_anomaly",
+      "symbol": "AMD",
+      "related_symbols": [
+        "AMD"
+      ],
+      "title": "AMD 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "AMD 当日下跌 -8.99%；超过近 20 日日波动（2.84%）的 3.16 倍。",
+      "occurred_at": "2022-09-14T04:00:00+08:00",
+      "detected_at": "2022-09-14T04:00:15+08:00",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/AMD",
+      "raw_data": {
+        "trading_day": "2022-09-13",
+        "open": 80.95999908447266,
+        "high": 81.47000122070312,
+        "low": 76.80000305175781,
+        "close": 77.03,
+        "prev_close": 84.64,
+        "volume": 80921200.0,
+        "return_1d": -0.08991,
+        "daily_vol20_prev": 0.028412,
+        "sigma_multiple": 3.165,
+        "vol_ratio": 1.183,
+        "ma20": 88.619,
+        "ma50": 89.036,
+        "rsi14": 34.42537849785653,
+        "dd252": -0.5242418810634388,
+        "triggers": [
+          "volatility_2sigma"
+        ]
+      }
+    },
+    {
+      "event_id": "evt_20220913_ASML_anomaly",
+      "event_type": "price_volume_anomaly",
+      "symbol": "ASML",
+      "related_symbols": [
+        "ASML"
+      ],
+      "title": "ASML 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "ASML 当日下跌 -6.70%；超过近 20 日日波动（2.41%）的 2.78 倍。",
+      "occurred_at": "2022-09-14T04:00:00+08:00",
+      "detected_at": "2022-09-14T04:00:15+08:00",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/ASML",
+      "raw_data": {
+        "trading_day": "2022-09-13",
+        "open": 484.0,
+        "high": 488.4200134277344,
+        "low": 468.6099853515625,
+        "close": 471.1,
+        "prev_close": 504.93,
+        "volume": 1188200.0,
+        "return_1d": -0.066999,
+        "daily_vol20_prev": 0.024125,
+        "sigma_multiple": 2.777,
+        "vol_ratio": 1.348,
+        "ma20": 508.8895,
+        "ma50": 515.8174,
+        "rsi14": 37.98140997426784,
+        "dd252": -0.470275379161161,
+        "triggers": [
+          "volatility_2sigma"
+        ]
+      }
+    },
+    {
+      "event_id": "evt_20220913_AVGO_anomaly",
+      "event_type": "price_volume_anomaly",
+      "symbol": "AVGO",
+      "related_symbols": [
+        "AVGO"
+      ],
+      "title": "AVGO 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA20 + 向下跌破MA50",
+      "summary": "AVGO 当日下跌 -4.80%；超过近 20 日日波动（2.28%）的 2.10 倍；向下跌破 MA20（52.20）；向下跌破 MA50（51.99）。",
+      "occurred_at": "2022-09-14T04:00:00+08:00",
+      "detected_at": "2022-09-14T04:00:15+08:00",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/AVGO",
+      "raw_data": {
+        "trading_day": "2022-09-13",
+        "open": 51.38399887084961,
+        "high": 51.82699966430664,
+        "low": 50.167999267578125,
+        "close": 50.365,
+        "prev_close": 52.906,
+        "volume": 35136000.0,
+        "return_1d": -0.048029,
+        "daily_vol20_prev": 0.022821,
+        "sigma_multiple": 2.105,
+        "vol_ratio": 1.675,
+        "ma20": 52.1988,
+        "ma50": 51.988,
+        "rsi14": 43.52952100592562,
+        "dd252": -0.2530551012947273,
+        "triggers": [
+          "volatility_2sigma",
+          "ma20_breakdown",
+          "ma50_breakdown"
+        ]
+      }
+    },
+    {
+      "event_id": "evt_20220913_KLAC_anomaly",
+      "event_type": "price_volume_anomaly",
+      "symbol": "KLAC",
+      "related_symbols": [
+        "KLAC"
+      ],
+      "title": "KLAC 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50",
+      "summary": "KLAC 当日下跌 -4.70%；超过近 20 日日波动（2.27%）的 2.07 倍；向下跌破 MA50（35.40）。",
+      "occurred_at": "2022-09-14T04:00:00+08:00",
+      "detected_at": "2022-09-14T04:00:15+08:00",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/KLAC",
+      "raw_data": {
+        "trading_day": "2022-09-13",
+        "open": 34.29800033569336,
+        "high": 34.832000732421875,
+        "low": 33.952999114990234,
+        "close": 34.068,
+        "prev_close": 35.747,
+        "volume": 23265000.0,
+        "return_1d": -0.046969,
+        "daily_vol20_prev": 0.022736,
+        "sigma_multiple": 2.066,
+        "vol_ratio": 1.704,
+        "ma20": 35.619,
+        "ma50": 35.4044,
+        "rsi14": 43.08915506274023,
+        "dd252": -0.2344269484616397,
+        "triggers": [
+          "volatility_2sigma",
+          "ma50_breakdown"
+        ]
+      }
+    },
+    {
+      "event_id": "evt_20220913_LRCX_anomaly",
+      "event_type": "price_volume_anomaly",
+      "symbol": "LRCX",
+      "related_symbols": [
+        "LRCX"
+      ],
+      "title": "LRCX 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "LRCX 当日下跌 -6.00%；超过近 20 日日波动（2.35%）的 2.55 倍。",
+      "occurred_at": "2022-09-14T04:00:00+08:00",
+      "detected_at": "2022-09-14T04:00:15+08:00",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/LRCX",
+      "raw_data": {
+        "trading_day": "2022-09-13",
+        "open": 42.900001525878906,
+        "high": 43.21599960327149,
+        "low": 41.81999969482422,
+        "close": 42.048,
+        "prev_close": 44.73,
+        "volume": 18942000.0,
+        "return_1d": -0.05996,
+        "daily_vol20_prev": 0.023496,
+        "sigma_multiple": 2.552,
+        "vol_ratio": 1.493,
+        "ma20": 45.5388,
+        "ma50": 46.0145,
+        "rsi14": 37.267734939195726,
+        "dd252": -0.4238579508016864,
+        "triggers": [
+          "volatility_2sigma"
+        ]
+      }
+    },
+    {
+      "event_id": "evt_20220913_META_anomaly",
+      "event_type": "price_volume_anomaly",
+      "symbol": "META",
+      "related_symbols": [
+        "META"
+      ],
+      "title": "META 触发异动预警：涨跌幅超近20日日波动2倍 + 成交量异常放大 + 向下跌破MA20 + 向下跌破MA50",
+      "summary": "META 当日下跌 -9.37%；超过近 20 日日波动（2.43%）的 3.85 倍；成交量达近 20 日均量 2.03 倍；向下跌破 MA20（164.60）；向下跌破 MA50（167.24）。",
+      "occurred_at": "2022-09-14T04:00:00+08:00",
+      "detected_at": "2022-09-14T04:00:15+08:00",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/META",
+      "raw_data": {
+        "trading_day": "2022-09-13",
+        "open": 161.5399932861328,
+        "high": 161.6300048828125,
+        "low": 152.6699981689453,
+        "close": 153.13,
+        "prev_close": 168.96,
+        "volume": 44444100.0,
+        "return_1d": -0.093691,
+        "daily_vol20_prev": 0.024348,
+        "sigma_multiple": 3.848,
+        "vol_ratio": 2.031,
+        "ma20": 164.6045,
+        "ma50": 167.237,
+        "rsi14": 39.55595052951837,
+        "dd252": -0.593312603566098,
+        "triggers": [
+          "volatility_2sigma",
+          "volume_spike",
+          "ma20_breakdown",
+          "ma50_breakdown"
+        ]
+      }
+    },
+    {
+      "event_id": "evt_20220913_MSFT_anomaly",
+      "event_type": "price_volume_anomaly",
+      "symbol": "MSFT",
+      "related_symbols": [
+        "MSFT"
+      ],
+      "title": "MSFT 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "MSFT 当日下跌 -5.50%；超过近 20 日日波动（1.46%）的 3.77 倍。",
+      "occurred_at": "2022-09-14T04:00:00+08:00",
+      "detected_at": "2022-09-14T04:00:15+08:00",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/MSFT",
+      "raw_data": {
+        "trading_day": "2022-09-13",
+        "open": 258.8399963378906,
+        "high": 260.3999938964844,
+        "low": 251.58999633789065,
+        "close": 251.99,
+        "prev_close": 266.65,
+        "volume": 33353300.0,
+        "return_1d": -0.054978,
+        "daily_vol20_prev": 0.014567,
+        "sigma_multiple": 3.774,
+        "vol_ratio": 1.597,
+        "ma20": 269.818,
+        "ma50": 270.1418,
+        "rsi14": 35.60468406674704,
+        "dd252": -0.26557076083062314,
+        "triggers": [
+          "volatility_2sigma"
+        ]
+      }
+    },
+    {
+      "event_id": "evt_20220913_MU_anomaly",
+      "event_type": "price_volume_anomaly",
+      "symbol": "MU",
+      "related_symbols": [
+        "MU"
+      ],
+      "title": "MU 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "MU 当日下跌 -7.46%；超过近 20 日日波动（2.61%）的 2.86 倍。",
+      "occurred_at": "2022-09-14T04:00:00+08:00",
+      "detected_at": "2022-09-14T04:00:15+08:00",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/MU",
+      "raw_data": {
+        "trading_day": "2022-09-13",
+        "open": 55.70000076293945,
+        "high": 56.2400016784668,
+        "low": 53.13999938964844,
+        "close": 53.62,
+        "prev_close": 57.94,
+        "volume": 22361800.0,
+        "return_1d": -0.07456,
+        "daily_vol20_prev": 0.026112,
+        "sigma_multiple": 2.855,
+        "vol_ratio": 1.694,
+        "ma20": 58.019,
+        "ma50": 59.9308,
+        "rsi14": 37.231466566960975,
+        "dd252": -0.4492604910051351,
+        "triggers": [
+          "volatility_2sigma"
+        ]
+      }
+    },
+    {
+      "event_id": "evt_20220913_NVDA_anomaly",
+      "event_type": "price_volume_anomaly",
+      "symbol": "NVDA",
+      "related_symbols": [
+        "NVDA"
+      ],
+      "title": "NVDA 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "NVDA 当日下跌 -9.47%；超过近 20 日日波动（3.61%）的 2.63 倍。",
+      "occurred_at": "2022-09-14T04:00:00+08:00",
+      "detected_at": "2022-09-14T04:00:15+08:00",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/NVDA",
+      "raw_data": {
+        "trading_day": "2022-09-13",
+        "open": 13.802000045776367,
+        "high": 13.92199993133545,
+        "low": 13.098999977111816,
+        "close": 13.131,
+        "prev_close": 14.505,
+        "volume": 714956000.0,
+        "return_1d": -0.094726,
+        "daily_vol20_prev": 0.036057,
+        "sigma_multiple": 2.627,
+        "vol_ratio": 1.274,
+        "ma20": 15.8293,
+        "ma50": 16.6279,
+        "rsi14": 31.185706878119944,
+        "dd252": -0.6065735923645705,
+        "triggers": [
+          "volatility_2sigma"
+        ]
+      }
+    },
+    {
+      "event_id": "evt_20220913_TSM_anomaly",
+      "event_type": "price_volume_anomaly",
+      "symbol": "TSM",
+      "related_symbols": [
+        "TSM"
+      ],
+      "title": "TSM 触发异动预警：涨跌幅超近20日日波动2倍",
+      "summary": "TSM 当日下跌 -4.07%；超过近 20 日日波动（1.50%）的 2.72 倍。",
+      "occurred_at": "2022-09-14T04:00:00+08:00",
+      "detected_at": "2022-09-14T04:00:15+08:00",
+      "source_name": "Local Historical Pack",
+      "source_url": "https://finance.yahoo.com/quote/TSM",
+      "raw_data": {
+        "trading_day": "2022-09-13",
+        "open": 80.41999816894531,
+        "high": 81.13999938964844,
+        "low": 78.5199966430664,
+        "close": 78.81,
+        "prev_close": 82.15,
+        "volume": 12835100.0,
+        "return_1d": -0.040657,
+        "daily_vol20_prev": 0.014961,
+        "sigma_multiple": 2.717,
+        "vol_ratio": 1.36,
+        "ma20": 83.95,
+        "ma50": 84.766,
+        "rsi14": 35.303461453133295,
+        "dd252": -0.4397128145403043,
+        "triggers": [
+          "volatility_2sigma"
+        ]
+      }
+    }
+  ],
+  "alerts": [
+    {
+      "alert_id": "alt_20220906_AMAT_238999",
+      "event_id": "evt_20220906_AMAT_8-k_22238999",
+      "symbol": "AMAT",
+      "title": "HIGH：AMAT 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)",
+      "risk_level": "HIGH",
+      "confidence": 0.82,
+      "created_at": "2022-09-06T20:32:00+08:00",
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "direct",
+          "weight": 0.1,
+          "transmission_path": [
+            "AMAT",
+            "pf_semi_supply"
+          ],
+          "impact_note": "直接持仓（权重 10.0%），命中事件 AMAT 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（自研芯片晶圆代工风险，权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（定制及网络芯片代工风险，权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（沉积、刻蚀与材料工程设备，权重 13.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+        }
+      ],
+      "impact_analysis": "AMAT 于 2022-09-06 向 SEC 披露 8-K 公告（Item 5.02(董事或核心高管离任/任命)），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+          "checked": false
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲",
+          "checked": false
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "SEC EDGAR (Offline Pack) — AMAT 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)",
+          "source_type": "sec_8k",
+          "url": "https://www.sec.gov/Archives/edgar/data/6951/000119312522238999/d346046d8k.htm",
+          "published_at": "2022-09-06T20:30:00+08:00",
+          "excerpt": "AMAT 于 2022-09-06 向 SEC 披露 8-K 公告（Item 5.02(董事或核心高管离任/任命)），建议核查是否涉及业绩指引、高管变动或供应链重大变化。"
+        }
+      ],
+      "agent_votes": [
+        {
+          "agent": "sentinel-rule",
+          "agent_label": "哨兵规则基线",
+          "vote": "REDUCE",
+          "risk_level": "HIGH",
+          "target_position_pct": 0.1,
+          "confidence": 0.82,
+          "summary": "AMAT 于 2022-09-06 向 SEC 披露 8-K 公告（Item 5.02(董事或核心高管离任/任命)），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "consultation_steps": [
+        {
+          "step_id": "cs_evt_20220906_AMAT_8-k_22238999_01",
+          "timestamp": "2022-09-06T20:32:00+08:00",
+          "agent": "sentinel-detector",
+          "agent_label": "全天候哨兵",
+          "step_type": "tool_call",
+          "title": "多源信号核验（filing_event）",
+          "tool_name": "fetch_8k_events",
+          "detail": "AMAT 于 2022-09-06 向 SEC 披露 8-K 公告（Item 5.02(董事或核心高管离任/任命)），建议核查是否涉及业绩指引、高管变动或供应链重大变化。（触发信号=sec_8-k, item_5.02）",
+          "evidence_ids": [
+            "E01"
+          ]
+        },
+        {
+          "step_id": "cs_evt_20220906_AMAT_8-k_22238999_02",
+          "timestamp": "2022-09-06T20:32:00+08:00",
+          "agent": "risk-committee",
+          "agent_label": "风控规则兜底评估",
+          "step_type": "vote_summary",
+          "title": "组合敞口映射与风险分级",
+          "tool_name": null,
+          "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 8 处间接传导敞口，生成 2 项人工确认事项。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "status": "pending",
+      "resolution": null
+    },
+    {
+      "alert_id": "alt_20220908_TSM_031240",
+      "event_id": "evt_20220908_TSM_6-k_22031240",
+      "symbol": "TSM",
+      "title": "MEDIUM：TSM 发布 SEC 6-K 公告：6-K",
+      "risk_level": "MEDIUM",
+      "confidence": 0.72,
+      "created_at": "2022-09-08T20:32:00+08:00",
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "direct",
+          "weight": 0.13,
+          "transmission_path": [
+            "TSM",
+            "pf_semi_supply"
+          ],
+          "impact_note": "直接持仓（权重 13.0%），命中事件 TSM 发布 SEC 6-K 公告：6-K"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "MSFT",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "MSFT",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（Azure 云 GPU 算力，权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（自研芯片晶圆代工风险，权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（定制及网络芯片代工风险，权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "META",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "META",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（AI 训练集群 GPU，权重 8.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "MU",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "MU",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（GPU 显存供应），权重 8.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+        }
+      ],
+      "impact_analysis": "TSM 于 2022-09-08 向 SEC 披露 6-K 公告（6-K），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_2",
+          "reason_type": "low_confidence",
+          "text": "确认受影响的 1 处直接持仓与 11 处间接传导敞口是否需要调整仓位上限或增加对冲",
+          "checked": false
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "SEC EDGAR (Offline Pack) — TSM 发布 SEC 6-K 公告：6-K",
+          "source_type": "sec_8k",
+          "url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022031240/tsm-6k_20220908.htm",
+          "published_at": "2022-09-08T20:30:00+08:00",
+          "excerpt": "TSM 于 2022-09-08 向 SEC 披露 6-K 公告（6-K），建议核查是否涉及业绩指引、高管变动或供应链重大变化。"
+        }
+      ],
+      "agent_votes": [
+        {
+          "agent": "sentinel-rule",
+          "agent_label": "哨兵规则基线",
+          "vote": "HOLD",
+          "risk_level": "MEDIUM",
+          "target_position_pct": 0.15,
+          "confidence": 0.72,
+          "summary": "TSM 于 2022-09-08 向 SEC 披露 6-K 公告（6-K），建议核查是否涉及业绩指引、高管变动或供应链重大变化。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "consultation_steps": [
+        {
+          "step_id": "cs_evt_20220908_TSM_6-k_22031240_01",
+          "timestamp": "2022-09-08T20:32:00+08:00",
+          "agent": "sentinel-detector",
+          "agent_label": "全天候哨兵",
+          "step_type": "tool_call",
+          "title": "多源信号核验（filing_event）",
+          "tool_name": "fetch_8k_events",
+          "detail": "TSM 于 2022-09-08 向 SEC 披露 6-K 公告（6-K），建议核查是否涉及业绩指引、高管变动或供应链重大变化。（触发信号=sec_6-k）",
+          "evidence_ids": [
+            "E01"
+          ]
+        },
+        {
+          "step_id": "cs_evt_20220908_TSM_6-k_22031240_02",
+          "timestamp": "2022-09-08T20:32:00+08:00",
+          "agent": "risk-committee",
+          "agent_label": "风控规则兜底评估",
+          "step_type": "vote_summary",
+          "title": "组合敞口映射与风险分级",
+          "tool_name": null,
+          "detail": "风险分级 MEDIUM，扫描到 1 处直接持仓与 11 处间接传导敞口，生成 1 项人工确认事项。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "status": "pending",
+      "resolution": null
+    },
+    {
+      "alert_id": "alt_20220913_CPI_001",
+      "event_id": "evt_20220913_US_CPI",
+      "symbol": null,
+      "title": "HIGH：美国 2022 年 8 月 CPI 同比公布（CPI 之夜）",
+      "risk_level": "HIGH",
+      "confidence": 0.82,
+      "created_at": "2022-09-13T20:36:00+08:00",
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "direct",
+          "weight": 0.14,
+          "transmission_path": [
+            "NVDA",
+            "pf_tech_growth"
+          ],
+          "impact_note": "直接持仓（权重 14.0%），命中事件 美国 2022 年 8 月 CPI 同比公布（CPI 之夜）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "MSFT",
+          "relation": "direct",
+          "weight": 0.12,
+          "transmission_path": [
+            "MSFT",
+            "pf_tech_growth"
+          ],
+          "impact_note": "直接持仓（权重 12.0%），命中事件 美国 2022 年 8 月 CPI 同比公布（CPI 之夜）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "direct",
+          "weight": 0.1,
+          "transmission_path": [
+            "AAPL",
+            "pf_tech_growth"
+          ],
+          "impact_note": "直接持仓（权重 10.0%），命中事件 美国 2022 年 8 月 CPI 同比公布（CPI 之夜）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "direct",
+          "weight": 0.09,
+          "transmission_path": [
+            "AVGO",
+            "pf_tech_growth"
+          ],
+          "impact_note": "直接持仓（权重 9.0%），命中事件 美国 2022 年 8 月 CPI 同比公布（CPI 之夜）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "direct",
+          "weight": 0.07,
+          "transmission_path": [
+            "AMD",
+            "pf_tech_growth"
+          ],
+          "impact_note": "直接持仓（权重 7.0%），命中事件 美国 2022 年 8 月 CPI 同比公布（CPI 之夜）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "META",
+          "relation": "direct",
+          "weight": 0.08,
+          "transmission_path": [
+            "META",
+            "pf_tech_growth"
+          ],
+          "impact_note": "直接持仓（权重 8.0%），命中事件 美国 2022 年 8 月 CPI 同比公布（CPI 之夜）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（晶圆代工与先进封装风险），权重 13.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "MU",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "NVDA",
+            "MU",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（GPU 显存供应），权重 8.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+        }
+      ],
+      "impact_analysis": "美国 2022 年 8 月 CPI 同比公布（CPI 之夜）：公布值 8.3%，预期 8.1%，前值 8.5%，（高于预期 +0.20%），可能引发长端利率重定价与科技股估值波动。",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+          "checked": false
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 6 处直接持仓与 6 处间接传导敞口是否需要调整仓位上限或增加对冲",
+          "checked": false
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "U.S. Bureau of Labor Statistics — 美国 2022 年 8 月 CPI 同比公布（CPI 之夜）",
+          "source_type": "macro_official",
+          "url": "https://www.bls.gov/news.release/archives/cpi_09132022.htm",
+          "published_at": "2022-09-13T20:30:00+08:00",
+          "excerpt": "美国 2022 年 8 月 CPI 同比公布（CPI 之夜）：公布值 8.3%，预期 8.1%，前值 8.5%，（高于预期 +0.20%），可能引发长端利率重定价与科技股估值波动。"
+        }
+      ],
+      "agent_votes": [
+        {
+          "agent": "sentinel-rule",
+          "agent_label": "哨兵规则基线",
+          "vote": "REDUCE",
+          "risk_level": "HIGH",
+          "target_position_pct": 0.1,
+          "confidence": 0.82,
+          "summary": "美国 2022 年 8 月 CPI 同比公布（CPI 之夜）：公布值 8.3%，预期 8.1%，前值 8.5%，（高于预期 +0.20%），可能引发长端利率重定价与科技股估值波动。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "consultation_steps": [
+        {
+          "step_id": "cs_evt_20220913_US_CPI_01",
+          "timestamp": "2022-09-13T20:36:00+08:00",
+          "agent": "sentinel-detector",
+          "agent_label": "全天候哨兵",
+          "step_type": "tool_call",
+          "title": "多源信号核验（macro_event）",
+          "tool_name": "detect_macro_events",
+          "detail": "美国 2022 年 8 月 CPI 同比公布（CPI 之夜）：公布值 8.3%，预期 8.1%，前值 8.5%，（高于预期 +0.20%），可能引发长端利率重定价与科技股估值波动。（触发信号=macro_cpi_released, macro_surprise）",
+          "evidence_ids": [
+            "E01"
+          ]
+        },
+        {
+          "step_id": "cs_evt_20220913_US_CPI_02",
+          "timestamp": "2022-09-13T20:36:00+08:00",
+          "agent": "risk-committee",
+          "agent_label": "风控规则兜底评估",
+          "step_type": "vote_summary",
+          "title": "组合敞口映射与风险分级",
+          "tool_name": null,
+          "detail": "风险分级 HIGH，扫描到 6 处直接持仓与 6 处间接传导敞口，生成 2 项人工确认事项。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "status": "pending",
+      "resolution": null
+    },
+    {
+      "alert_id": "alt_20220913_AAPL_001",
+      "event_id": "evt_20220913_AAPL_anomaly",
+      "symbol": "AAPL",
+      "title": "HIGH：AAPL 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50",
+      "risk_level": "HIGH",
+      "confidence": 0.82,
+      "created_at": "2022-09-14T04:00:15+08:00",
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "direct",
+          "weight": 0.1,
+          "transmission_path": [
+            "AAPL",
+            "pf_tech_growth"
+          ],
+          "impact_note": "直接持仓（权重 10.0%），命中事件 AAPL 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "AAPL",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AAPL",
+            "AVGO",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（供应链联动（无线射频与连接芯片），权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "AAPL",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "AAPL",
+            "TSM",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（自研芯片晶圆代工风险），权重 13.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "AAPL",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "AAPL",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AAPL",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "AAPL",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+        }
+      ],
+      "impact_analysis": "AAPL 当日下跌 -5.87%；超过近 20 日日波动（1.66%）的 3.53 倍；向下跌破 MA50（158.92）。",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+          "checked": false
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲",
+          "checked": false
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Local Historical Pack — AAPL 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/AAPL",
+          "published_at": "2022-09-14T04:00:00+08:00",
+          "excerpt": "AAPL 当日下跌 -5.87%；超过近 20 日日波动（1.66%）的 3.53 倍；向下跌破 MA50（158.92）。"
+        }
+      ],
+      "agent_votes": [
+        {
+          "agent": "sentinel-rule",
+          "agent_label": "哨兵规则基线",
+          "vote": "REDUCE",
+          "risk_level": "HIGH",
+          "target_position_pct": 0.1,
+          "confidence": 0.82,
+          "summary": "AAPL 当日下跌 -5.87%；超过近 20 日日波动（1.66%）的 3.53 倍；向下跌破 MA50（158.92）。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "consultation_steps": [
+        {
+          "step_id": "cs_evt_20220913_AAPL_anomaly_01",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "sentinel-detector",
+          "agent_label": "全天候哨兵",
+          "step_type": "tool_call",
+          "title": "多源信号核验（price_volume_anomaly）",
+          "tool_name": "detect_symbol_anomaly",
+          "detail": "AAPL 当日下跌 -5.87%；超过近 20 日日波动（1.66%）的 3.53 倍；向下跌破 MA50（158.92）。（σ倍数=3.533，量比=1.704）",
+          "evidence_ids": [
+            "E01"
+          ]
+        },
+        {
+          "step_id": "cs_evt_20220913_AAPL_anomaly_02",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "risk-committee",
+          "agent_label": "风控规则兜底评估",
+          "step_type": "vote_summary",
+          "title": "组合敞口映射与风险分级",
+          "tool_name": null,
+          "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 8 处间接传导敞口，生成 2 项人工确认事项。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "status": "pending",
+      "resolution": null
+    },
+    {
+      "alert_id": "alt_20220913_AMAT_001",
+      "event_id": "evt_20220913_AMAT_anomaly",
+      "symbol": "AMAT",
+      "title": "HIGH：AMAT 触发异动预警：涨跌幅超近20日日波动2倍",
+      "risk_level": "HIGH",
+      "confidence": 0.82,
+      "created_at": "2022-09-14T04:00:15+08:00",
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "direct",
+          "weight": 0.1,
+          "transmission_path": [
+            "AMAT",
+            "pf_semi_supply"
+          ],
+          "impact_note": "直接持仓（权重 10.0%），命中事件 AMAT 触发异动预警：涨跌幅超近20日日波动2倍"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（自研芯片晶圆代工风险，权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（定制及网络芯片代工风险，权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（沉积、刻蚀与材料工程设备，权重 13.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "AMAT",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+        }
+      ],
+      "impact_analysis": "AMAT 当日下跌 -6.14%；超过近 20 日日波动（2.41%）的 2.54 倍。",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+          "checked": false
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲",
+          "checked": false
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Local Historical Pack — AMAT 触发异动预警：涨跌幅超近20日日波动2倍",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/AMAT",
+          "published_at": "2022-09-14T04:00:00+08:00",
+          "excerpt": "AMAT 当日下跌 -6.14%；超过近 20 日日波动（2.41%）的 2.54 倍。"
+        }
+      ],
+      "agent_votes": [
+        {
+          "agent": "sentinel-rule",
+          "agent_label": "哨兵规则基线",
+          "vote": "REDUCE",
+          "risk_level": "HIGH",
+          "target_position_pct": 0.1,
+          "confidence": 0.82,
+          "summary": "AMAT 当日下跌 -6.14%；超过近 20 日日波动（2.41%）的 2.54 倍。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "consultation_steps": [
+        {
+          "step_id": "cs_evt_20220913_AMAT_anomaly_01",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "sentinel-detector",
+          "agent_label": "全天候哨兵",
+          "step_type": "tool_call",
+          "title": "多源信号核验（price_volume_anomaly）",
+          "tool_name": "detect_symbol_anomaly",
+          "detail": "AMAT 当日下跌 -6.14%；超过近 20 日日波动（2.41%）的 2.54 倍。（σ倍数=2.541，量比=1.184）",
+          "evidence_ids": [
+            "E01"
+          ]
+        },
+        {
+          "step_id": "cs_evt_20220913_AMAT_anomaly_02",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "risk-committee",
+          "agent_label": "风控规则兜底评估",
+          "step_type": "vote_summary",
+          "title": "组合敞口映射与风险分级",
+          "tool_name": null,
+          "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 8 处间接传导敞口，生成 2 项人工确认事项。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "status": "pending",
+      "resolution": null
+    },
+    {
+      "alert_id": "alt_20220913_AMD_001",
+      "event_id": "evt_20220913_AMD_anomaly",
+      "symbol": "AMD",
+      "title": "HIGH：AMD 触发异动预警：涨跌幅超近20日日波动2倍",
+      "risk_level": "HIGH",
+      "confidence": 0.82,
+      "created_at": "2022-09-14T04:00:15+08:00",
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "direct",
+          "weight": 0.07,
+          "transmission_path": [
+            "AMD",
+            "pf_tech_growth"
+          ],
+          "impact_note": "直接持仓（权重 7.0%），命中事件 AMD 触发异动预警：涨跌幅超近20日日波动2倍"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（自研芯片晶圆代工风险，权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（定制及网络芯片代工风险，权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（先进制程 CPU/GPU 晶圆代工），权重 13.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "AMD",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+        }
+      ],
+      "impact_analysis": "AMD 当日下跌 -8.99%；超过近 20 日日波动（2.84%）的 3.16 倍。",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+          "checked": false
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲",
+          "checked": false
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Local Historical Pack — AMD 触发异动预警：涨跌幅超近20日日波动2倍",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/AMD",
+          "published_at": "2022-09-14T04:00:00+08:00",
+          "excerpt": "AMD 当日下跌 -8.99%；超过近 20 日日波动（2.84%）的 3.16 倍。"
+        }
+      ],
+      "agent_votes": [
+        {
+          "agent": "sentinel-rule",
+          "agent_label": "哨兵规则基线",
+          "vote": "REDUCE",
+          "risk_level": "HIGH",
+          "target_position_pct": 0.1,
+          "confidence": 0.82,
+          "summary": "AMD 当日下跌 -8.99%；超过近 20 日日波动（2.84%）的 3.16 倍。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "consultation_steps": [
+        {
+          "step_id": "cs_evt_20220913_AMD_anomaly_01",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "sentinel-detector",
+          "agent_label": "全天候哨兵",
+          "step_type": "tool_call",
+          "title": "多源信号核验（price_volume_anomaly）",
+          "tool_name": "detect_symbol_anomaly",
+          "detail": "AMD 当日下跌 -8.99%；超过近 20 日日波动（2.84%）的 3.16 倍。（σ倍数=3.165，量比=1.183）",
+          "evidence_ids": [
+            "E01"
+          ]
+        },
+        {
+          "step_id": "cs_evt_20220913_AMD_anomaly_02",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "risk-committee",
+          "agent_label": "风控规则兜底评估",
+          "step_type": "vote_summary",
+          "title": "组合敞口映射与风险分级",
+          "tool_name": null,
+          "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 8 处间接传导敞口，生成 2 项人工确认事项。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "status": "pending",
+      "resolution": null
+    },
+    {
+      "alert_id": "alt_20220913_ASML_001",
+      "event_id": "evt_20220913_ASML_anomaly",
+      "symbol": "ASML",
+      "title": "HIGH：ASML 触发异动预警：涨跌幅超近20日日波动2倍",
+      "risk_level": "HIGH",
+      "confidence": 0.82,
+      "created_at": "2022-09-14T04:00:15+08:00",
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "direct",
+          "weight": 0.12,
+          "transmission_path": [
+            "ASML",
+            "pf_semi_supply"
+          ],
+          "impact_note": "直接持仓（权重 12.0%），命中事件 ASML 触发异动预警：涨跌幅超近20日日波动2倍"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（自研芯片晶圆代工风险，权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（定制及网络芯片代工风险，权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（先进制程 EUV 光刻系统，权重 13.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "ASML",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+        }
+      ],
+      "impact_analysis": "ASML 当日下跌 -6.70%；超过近 20 日日波动（2.41%）的 2.78 倍。",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+          "checked": false
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲",
+          "checked": false
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Local Historical Pack — ASML 触发异动预警：涨跌幅超近20日日波动2倍",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/ASML",
+          "published_at": "2022-09-14T04:00:00+08:00",
+          "excerpt": "ASML 当日下跌 -6.70%；超过近 20 日日波动（2.41%）的 2.78 倍。"
+        }
+      ],
+      "agent_votes": [
+        {
+          "agent": "sentinel-rule",
+          "agent_label": "哨兵规则基线",
+          "vote": "REDUCE",
+          "risk_level": "HIGH",
+          "target_position_pct": 0.1,
+          "confidence": 0.82,
+          "summary": "ASML 当日下跌 -6.70%；超过近 20 日日波动（2.41%）的 2.78 倍。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "consultation_steps": [
+        {
+          "step_id": "cs_evt_20220913_ASML_anomaly_01",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "sentinel-detector",
+          "agent_label": "全天候哨兵",
+          "step_type": "tool_call",
+          "title": "多源信号核验（price_volume_anomaly）",
+          "tool_name": "detect_symbol_anomaly",
+          "detail": "ASML 当日下跌 -6.70%；超过近 20 日日波动（2.41%）的 2.78 倍。（σ倍数=2.777，量比=1.348）",
+          "evidence_ids": [
+            "E01"
+          ]
+        },
+        {
+          "step_id": "cs_evt_20220913_ASML_anomaly_02",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "risk-committee",
+          "agent_label": "风控规则兜底评估",
+          "step_type": "vote_summary",
+          "title": "组合敞口映射与风险分级",
+          "tool_name": null,
+          "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 8 处间接传导敞口，生成 2 项人工确认事项。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "status": "pending",
+      "resolution": null
+    },
+    {
+      "alert_id": "alt_20220913_AVGO_001",
+      "event_id": "evt_20220913_AVGO_anomaly",
+      "symbol": "AVGO",
+      "title": "HIGH：AVGO 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA20 + 向下跌破MA50",
+      "risk_level": "HIGH",
+      "confidence": 0.82,
+      "created_at": "2022-09-14T04:00:15+08:00",
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "direct",
+          "weight": 0.09,
+          "transmission_path": [
+            "AVGO",
+            "pf_tech_growth"
+          ],
+          "impact_note": "直接持仓（权重 9.0%），命中事件 AVGO 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA20 + 向下跌破MA50"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "AVGO",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "AVGO",
+            "AAPL",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（无线射频与连接芯片，权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "AVGO",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "AVGO",
+            "TSM",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（定制及网络芯片代工风险），权重 13.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "AVGO",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "AVGO",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "AVGO",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "AVGO",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+        }
+      ],
+      "impact_analysis": "AVGO 当日下跌 -4.80%；超过近 20 日日波动（2.28%）的 2.10 倍；向下跌破 MA20（52.20）；向下跌破 MA50（51.99）。",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+          "checked": false
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲",
+          "checked": false
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Local Historical Pack — AVGO 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA20 + 向下跌破MA50",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/AVGO",
+          "published_at": "2022-09-14T04:00:00+08:00",
+          "excerpt": "AVGO 当日下跌 -4.80%；超过近 20 日日波动（2.28%）的 2.10 倍；向下跌破 MA20（52.20）；向下跌破 MA50（51.99）。"
+        }
+      ],
+      "agent_votes": [
+        {
+          "agent": "sentinel-rule",
+          "agent_label": "哨兵规则基线",
+          "vote": "REDUCE",
+          "risk_level": "HIGH",
+          "target_position_pct": 0.1,
+          "confidence": 0.82,
+          "summary": "AVGO 当日下跌 -4.80%；超过近 20 日日波动（2.28%）的 2.10 倍；向下跌破 MA20（52.20）；向下跌破 MA50（51.99）。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "consultation_steps": [
+        {
+          "step_id": "cs_evt_20220913_AVGO_anomaly_01",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "sentinel-detector",
+          "agent_label": "全天候哨兵",
+          "step_type": "tool_call",
+          "title": "多源信号核验（price_volume_anomaly）",
+          "tool_name": "detect_symbol_anomaly",
+          "detail": "AVGO 当日下跌 -4.80%；超过近 20 日日波动（2.28%）的 2.10 倍；向下跌破 MA20（52.20）；向下跌破 MA50（51.99）。（σ倍数=2.105，量比=1.675）",
+          "evidence_ids": [
+            "E01"
+          ]
+        },
+        {
+          "step_id": "cs_evt_20220913_AVGO_anomaly_02",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "risk-committee",
+          "agent_label": "风控规则兜底评估",
+          "step_type": "vote_summary",
+          "title": "组合敞口映射与风险分级",
+          "tool_name": null,
+          "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 8 处间接传导敞口，生成 2 项人工确认事项。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "status": "pending",
+      "resolution": null
+    },
+    {
+      "alert_id": "alt_20220913_KLAC_001",
+      "event_id": "evt_20220913_KLAC_anomaly",
+      "symbol": "KLAC",
+      "title": "HIGH：KLAC 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50",
+      "risk_level": "HIGH",
+      "confidence": 0.82,
+      "created_at": "2022-09-14T04:00:15+08:00",
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "direct",
+          "weight": 0.08,
+          "transmission_path": [
+            "KLAC",
+            "pf_semi_supply"
+          ],
+          "impact_note": "直接持仓（权重 8.0%），命中事件 KLAC 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（自研芯片晶圆代工风险，权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（定制及网络芯片代工风险，权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（制程控制与良率检测设备，权重 13.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "KLAC",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+        }
+      ],
+      "impact_analysis": "KLAC 当日下跌 -4.70%；超过近 20 日日波动（2.27%）的 2.07 倍；向下跌破 MA50（35.40）。",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+          "checked": false
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲",
+          "checked": false
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Local Historical Pack — KLAC 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/KLAC",
+          "published_at": "2022-09-14T04:00:00+08:00",
+          "excerpt": "KLAC 当日下跌 -4.70%；超过近 20 日日波动（2.27%）的 2.07 倍；向下跌破 MA50（35.40）。"
+        }
+      ],
+      "agent_votes": [
+        {
+          "agent": "sentinel-rule",
+          "agent_label": "哨兵规则基线",
+          "vote": "REDUCE",
+          "risk_level": "HIGH",
+          "target_position_pct": 0.1,
+          "confidence": 0.82,
+          "summary": "KLAC 当日下跌 -4.70%；超过近 20 日日波动（2.27%）的 2.07 倍；向下跌破 MA50（35.40）。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "consultation_steps": [
+        {
+          "step_id": "cs_evt_20220913_KLAC_anomaly_01",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "sentinel-detector",
+          "agent_label": "全天候哨兵",
+          "step_type": "tool_call",
+          "title": "多源信号核验（price_volume_anomaly）",
+          "tool_name": "detect_symbol_anomaly",
+          "detail": "KLAC 当日下跌 -4.70%；超过近 20 日日波动（2.27%）的 2.07 倍；向下跌破 MA50（35.40）。（σ倍数=2.066，量比=1.704）",
+          "evidence_ids": [
+            "E01"
+          ]
+        },
+        {
+          "step_id": "cs_evt_20220913_KLAC_anomaly_02",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "risk-committee",
+          "agent_label": "风控规则兜底评估",
+          "step_type": "vote_summary",
+          "title": "组合敞口映射与风险分级",
+          "tool_name": null,
+          "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 8 处间接传导敞口，生成 2 项人工确认事项。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "status": "pending",
+      "resolution": null
+    },
+    {
+      "alert_id": "alt_20220913_LRCX_001",
+      "event_id": "evt_20220913_LRCX_anomaly",
+      "symbol": "LRCX",
+      "title": "HIGH：LRCX 触发异动预警：涨跌幅超近20日日波动2倍",
+      "risk_level": "HIGH",
+      "confidence": 0.82,
+      "created_at": "2022-09-14T04:00:15+08:00",
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "direct",
+          "weight": 0.09,
+          "transmission_path": [
+            "LRCX",
+            "pf_semi_supply"
+          ],
+          "impact_note": "直接持仓（权重 9.0%），命中事件 LRCX 触发异动预警：涨跌幅超近20日日波动2倍"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（自研芯片晶圆代工风险，权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（定制及网络芯片代工风险，权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（刻蚀与薄膜沉积设备，权重 13.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "LRCX",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+        }
+      ],
+      "impact_analysis": "LRCX 当日下跌 -6.00%；超过近 20 日日波动（2.35%）的 2.55 倍。",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+          "checked": false
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲",
+          "checked": false
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Local Historical Pack — LRCX 触发异动预警：涨跌幅超近20日日波动2倍",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/LRCX",
+          "published_at": "2022-09-14T04:00:00+08:00",
+          "excerpt": "LRCX 当日下跌 -6.00%；超过近 20 日日波动（2.35%）的 2.55 倍。"
+        }
+      ],
+      "agent_votes": [
+        {
+          "agent": "sentinel-rule",
+          "agent_label": "哨兵规则基线",
+          "vote": "REDUCE",
+          "risk_level": "HIGH",
+          "target_position_pct": 0.1,
+          "confidence": 0.82,
+          "summary": "LRCX 当日下跌 -6.00%；超过近 20 日日波动（2.35%）的 2.55 倍。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "consultation_steps": [
+        {
+          "step_id": "cs_evt_20220913_LRCX_anomaly_01",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "sentinel-detector",
+          "agent_label": "全天候哨兵",
+          "step_type": "tool_call",
+          "title": "多源信号核验（price_volume_anomaly）",
+          "tool_name": "detect_symbol_anomaly",
+          "detail": "LRCX 当日下跌 -6.00%；超过近 20 日日波动（2.35%）的 2.55 倍。（σ倍数=2.552，量比=1.493）",
+          "evidence_ids": [
+            "E01"
+          ]
+        },
+        {
+          "step_id": "cs_evt_20220913_LRCX_anomaly_02",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "risk-committee",
+          "agent_label": "风控规则兜底评估",
+          "step_type": "vote_summary",
+          "title": "组合敞口映射与风险分级",
+          "tool_name": null,
+          "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 8 处间接传导敞口，生成 2 项人工确认事项。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "status": "pending",
+      "resolution": null
+    },
+    {
+      "alert_id": "alt_20220913_META_001",
+      "event_id": "evt_20220913_META_anomaly",
+      "symbol": "META",
+      "title": "HIGH：META 触发异动预警：涨跌幅超近20日日波动2倍 + 成交量异常放大 + 向下跌破MA20 + 向下跌破MA50",
+      "risk_level": "HIGH",
+      "confidence": 0.82,
+      "created_at": "2022-09-14T04:00:15+08:00",
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "META",
+          "relation": "direct",
+          "weight": 0.08,
+          "transmission_path": [
+            "META",
+            "pf_tech_growth"
+          ],
+          "impact_note": "直接持仓（权重 8.0%），命中事件 META 触发异动预警：涨跌幅超近20日日波动2倍 + 成交量异常放大 + 向下跌破MA20 + 向下跌破MA50"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "META",
+            "NVDA",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（供应链联动（AI 训练集群 GPU），权重 14.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "MSFT",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "META",
+            "NVDA",
+            "MSFT",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（Azure 云 GPU 算力，权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "META",
+            "NVDA",
+            "TSM",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（晶圆代工与先进封装风险），权重 13.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "MU",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "META",
+            "NVDA",
+            "MU",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（GPU 显存供应），权重 8.0%）"
+        }
+      ],
+      "impact_analysis": "META 当日下跌 -9.37%；超过近 20 日日波动（2.43%）的 3.85 倍；成交量达近 20 日均量 2.03 倍；向下跌破 MA20（164.60）；向下跌破 MA50（167.24）。",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+          "checked": false
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 4 处间接传导敞口是否需要调整仓位上限或增加对冲",
+          "checked": false
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Local Historical Pack — META 触发异动预警：涨跌幅超近20日日波动2倍 + 成交量异常放大 + 向下跌破MA20 + 向下跌破MA50",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/META",
+          "published_at": "2022-09-14T04:00:00+08:00",
+          "excerpt": "META 当日下跌 -9.37%；超过近 20 日日波动（2.43%）的 3.85 倍；成交量达近 20 日均量 2.03 倍；向下跌破 MA20（164.60）；向下跌破 MA50（167.24）。"
+        }
+      ],
+      "agent_votes": [
+        {
+          "agent": "sentinel-rule",
+          "agent_label": "哨兵规则基线",
+          "vote": "REDUCE",
+          "risk_level": "HIGH",
+          "target_position_pct": 0.1,
+          "confidence": 0.82,
+          "summary": "META 当日下跌 -9.37%；超过近 20 日日波动（2.43%）的 3.85 倍；成交量达近 20 日均量 2.03 倍；向下跌破 MA20（164.60）；向下跌破 MA50（167.24）。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "consultation_steps": [
+        {
+          "step_id": "cs_evt_20220913_META_anomaly_01",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "sentinel-detector",
+          "agent_label": "全天候哨兵",
+          "step_type": "tool_call",
+          "title": "多源信号核验（price_volume_anomaly）",
+          "tool_name": "detect_symbol_anomaly",
+          "detail": "META 当日下跌 -9.37%；超过近 20 日日波动（2.43%）的 3.85 倍；成交量达近 20 日均量 2.03 倍；向下跌破 MA20（164.60）；向下跌破 MA50（167.24）。（σ倍数=3.848，量比=2.031）",
+          "evidence_ids": [
+            "E01"
+          ]
+        },
+        {
+          "step_id": "cs_evt_20220913_META_anomaly_02",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "risk-committee",
+          "agent_label": "风控规则兜底评估",
+          "step_type": "vote_summary",
+          "title": "组合敞口映射与风险分级",
+          "tool_name": null,
+          "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 4 处间接传导敞口，生成 2 项人工确认事项。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "status": "pending",
+      "resolution": null
+    },
+    {
+      "alert_id": "alt_20220913_MSFT_001",
+      "event_id": "evt_20220913_MSFT_anomaly",
+      "symbol": "MSFT",
+      "title": "HIGH：MSFT 触发异动预警：涨跌幅超近20日日波动2倍",
+      "risk_level": "HIGH",
+      "confidence": 0.82,
+      "created_at": "2022-09-14T04:00:15+08:00",
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "MSFT",
+          "relation": "direct",
+          "weight": 0.12,
+          "transmission_path": [
+            "MSFT",
+            "pf_tech_growth"
+          ],
+          "impact_note": "直接持仓（权重 12.0%），命中事件 MSFT 触发异动预警：涨跌幅超近20日日波动2倍"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "MSFT",
+            "NVDA",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（供应链联动（Azure 云 GPU 算力），权重 14.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "META",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "MSFT",
+            "NVDA",
+            "META",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（AI 训练集群 GPU，权重 8.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "MSFT",
+            "NVDA",
+            "TSM",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（晶圆代工与先进封装风险），权重 13.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "MU",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "MSFT",
+            "NVDA",
+            "MU",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（GPU 显存供应），权重 8.0%）"
+        }
+      ],
+      "impact_analysis": "MSFT 当日下跌 -5.50%；超过近 20 日日波动（1.46%）的 3.77 倍。",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+          "checked": false
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 4 处间接传导敞口是否需要调整仓位上限或增加对冲",
+          "checked": false
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Local Historical Pack — MSFT 触发异动预警：涨跌幅超近20日日波动2倍",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/MSFT",
+          "published_at": "2022-09-14T04:00:00+08:00",
+          "excerpt": "MSFT 当日下跌 -5.50%；超过近 20 日日波动（1.46%）的 3.77 倍。"
+        }
+      ],
+      "agent_votes": [
+        {
+          "agent": "sentinel-rule",
+          "agent_label": "哨兵规则基线",
+          "vote": "REDUCE",
+          "risk_level": "HIGH",
+          "target_position_pct": 0.1,
+          "confidence": 0.82,
+          "summary": "MSFT 当日下跌 -5.50%；超过近 20 日日波动（1.46%）的 3.77 倍。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "consultation_steps": [
+        {
+          "step_id": "cs_evt_20220913_MSFT_anomaly_01",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "sentinel-detector",
+          "agent_label": "全天候哨兵",
+          "step_type": "tool_call",
+          "title": "多源信号核验（price_volume_anomaly）",
+          "tool_name": "detect_symbol_anomaly",
+          "detail": "MSFT 当日下跌 -5.50%；超过近 20 日日波动（1.46%）的 3.77 倍。（σ倍数=3.774，量比=1.597）",
+          "evidence_ids": [
+            "E01"
+          ]
+        },
+        {
+          "step_id": "cs_evt_20220913_MSFT_anomaly_02",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "risk-committee",
+          "agent_label": "风控规则兜底评估",
+          "step_type": "vote_summary",
+          "title": "组合敞口映射与风险分级",
+          "tool_name": null,
+          "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 4 处间接传导敞口，生成 2 项人工确认事项。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "status": "pending",
+      "resolution": null
+    },
+    {
+      "alert_id": "alt_20220913_MU_001",
+      "event_id": "evt_20220913_MU_anomaly",
+      "symbol": "MU",
+      "title": "HIGH：MU 触发异动预警：涨跌幅超近20日日波动2倍",
+      "risk_level": "HIGH",
+      "confidence": 0.82,
+      "created_at": "2022-09-14T04:00:15+08:00",
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "MU",
+          "relation": "direct",
+          "weight": 0.08,
+          "transmission_path": [
+            "MU",
+            "pf_semi_supply"
+          ],
+          "impact_note": "直接持仓（权重 8.0%），命中事件 MU 触发异动预警：涨跌幅超近20日日波动2倍"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "MU",
+            "NVDA",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（GPU 显存供应，权重 14.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "MSFT",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "MU",
+            "NVDA",
+            "MSFT",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（Azure 云 GPU 算力，权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "META",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "MU",
+            "NVDA",
+            "META",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（AI 训练集群 GPU，权重 8.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "MU",
+            "NVDA",
+            "TSM",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（晶圆代工与先进封装风险），权重 13.0%）"
+        }
+      ],
+      "impact_analysis": "MU 当日下跌 -7.46%；超过近 20 日日波动（2.61%）的 2.86 倍。",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+          "checked": false
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 4 处间接传导敞口是否需要调整仓位上限或增加对冲",
+          "checked": false
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Local Historical Pack — MU 触发异动预警：涨跌幅超近20日日波动2倍",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/MU",
+          "published_at": "2022-09-14T04:00:00+08:00",
+          "excerpt": "MU 当日下跌 -7.46%；超过近 20 日日波动（2.61%）的 2.86 倍。"
+        }
+      ],
+      "agent_votes": [
+        {
+          "agent": "sentinel-rule",
+          "agent_label": "哨兵规则基线",
+          "vote": "REDUCE",
+          "risk_level": "HIGH",
+          "target_position_pct": 0.1,
+          "confidence": 0.82,
+          "summary": "MU 当日下跌 -7.46%；超过近 20 日日波动（2.61%）的 2.86 倍。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "consultation_steps": [
+        {
+          "step_id": "cs_evt_20220913_MU_anomaly_01",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "sentinel-detector",
+          "agent_label": "全天候哨兵",
+          "step_type": "tool_call",
+          "title": "多源信号核验（price_volume_anomaly）",
+          "tool_name": "detect_symbol_anomaly",
+          "detail": "MU 当日下跌 -7.46%；超过近 20 日日波动（2.61%）的 2.86 倍。（σ倍数=2.855，量比=1.694）",
+          "evidence_ids": [
+            "E01"
+          ]
+        },
+        {
+          "step_id": "cs_evt_20220913_MU_anomaly_02",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "risk-committee",
+          "agent_label": "风控规则兜底评估",
+          "step_type": "vote_summary",
+          "title": "组合敞口映射与风险分级",
+          "tool_name": null,
+          "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 4 处间接传导敞口，生成 2 项人工确认事项。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "status": "pending",
+      "resolution": null
+    },
+    {
+      "alert_id": "alt_20220913_NVDA_001",
+      "event_id": "evt_20220913_NVDA_anomaly",
+      "symbol": "NVDA",
+      "title": "HIGH：NVDA 触发异动预警：涨跌幅超近20日日波动2倍",
+      "risk_level": "HIGH",
+      "confidence": 0.82,
+      "created_at": "2022-09-14T04:00:15+08:00",
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "direct",
+          "weight": 0.14,
+          "transmission_path": [
+            "NVDA",
+            "pf_tech_growth"
+          ],
+          "impact_note": "直接持仓（权重 14.0%），命中事件 NVDA 触发异动预警：涨跌幅超近20日日波动2倍"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "MSFT",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "NVDA",
+            "MSFT",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（Azure 云 GPU 算力，权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（自研芯片晶圆代工风险，权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（定制及网络芯片代工风险，权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "META",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "NVDA",
+            "META",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（AI 训练集群 GPU，权重 8.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "indirect",
+          "weight": 0.13,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（晶圆代工与先进封装风险），权重 13.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "MU",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "NVDA",
+            "MU",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（GPU 显存供应），权重 8.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "NVDA",
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+        }
+      ],
+      "impact_analysis": "NVDA 当日下跌 -9.47%；超过近 20 日日波动（3.61%）的 2.63 倍。",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+          "checked": false
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 11 处间接传导敞口是否需要调整仓位上限或增加对冲",
+          "checked": false
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Local Historical Pack — NVDA 触发异动预警：涨跌幅超近20日日波动2倍",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/NVDA",
+          "published_at": "2022-09-14T04:00:00+08:00",
+          "excerpt": "NVDA 当日下跌 -9.47%；超过近 20 日日波动（3.61%）的 2.63 倍。"
+        }
+      ],
+      "agent_votes": [
+        {
+          "agent": "sentinel-rule",
+          "agent_label": "哨兵规则基线",
+          "vote": "REDUCE",
+          "risk_level": "HIGH",
+          "target_position_pct": 0.1,
+          "confidence": 0.82,
+          "summary": "NVDA 当日下跌 -9.47%；超过近 20 日日波动（3.61%）的 2.63 倍。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "consultation_steps": [
+        {
+          "step_id": "cs_evt_20220913_NVDA_anomaly_01",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "sentinel-detector",
+          "agent_label": "全天候哨兵",
+          "step_type": "tool_call",
+          "title": "多源信号核验（price_volume_anomaly）",
+          "tool_name": "detect_symbol_anomaly",
+          "detail": "NVDA 当日下跌 -9.47%；超过近 20 日日波动（3.61%）的 2.63 倍。（σ倍数=2.627，量比=1.274）",
+          "evidence_ids": [
+            "E01"
+          ]
+        },
+        {
+          "step_id": "cs_evt_20220913_NVDA_anomaly_02",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "risk-committee",
+          "agent_label": "风控规则兜底评估",
+          "step_type": "vote_summary",
+          "title": "组合敞口映射与风险分级",
+          "tool_name": null,
+          "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 11 处间接传导敞口，生成 2 项人工确认事项。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "status": "pending",
+      "resolution": null
+    },
+    {
+      "alert_id": "alt_20220913_TSM_001",
+      "event_id": "evt_20220913_TSM_anomaly",
+      "symbol": "TSM",
+      "title": "HIGH：TSM 触发异动预警：涨跌幅超近20日日波动2倍",
+      "risk_level": "HIGH",
+      "confidence": 0.82,
+      "created_at": "2022-09-14T04:00:15+08:00",
+      "affected_holdings": [
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "TSM",
+          "relation": "direct",
+          "weight": 0.13,
+          "transmission_path": [
+            "TSM",
+            "pf_semi_supply"
+          ],
+          "impact_note": "直接持仓（权重 13.0%），命中事件 TSM 触发异动预警：涨跌幅超近20日日波动2倍"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "NVDA",
+          "relation": "indirect",
+          "weight": 0.14,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "MSFT",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "MSFT",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（Azure 云 GPU 算力，权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AAPL",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "TSM",
+            "AAPL",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（自研芯片晶圆代工风险，权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AVGO",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "TSM",
+            "AVGO",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（定制及网络芯片代工风险，权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "AMD",
+          "relation": "indirect",
+          "weight": 0.07,
+          "transmission_path": [
+            "TSM",
+            "AMD",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+        },
+        {
+          "portfolio_id": "pf_tech_growth",
+          "portfolio_name": "北美科技成长组合",
+          "symbol": "META",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "META",
+            "pf_tech_growth"
+          ],
+          "impact_note": "间接风险（AI 训练集群 GPU，权重 8.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "ASML",
+          "relation": "indirect",
+          "weight": 0.12,
+          "transmission_path": [
+            "TSM",
+            "ASML",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "AMAT",
+          "relation": "indirect",
+          "weight": 0.1,
+          "transmission_path": [
+            "TSM",
+            "AMAT",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "LRCX",
+          "relation": "indirect",
+          "weight": 0.09,
+          "transmission_path": [
+            "TSM",
+            "LRCX",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "MU",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "TSM",
+            "NVDA",
+            "MU",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（GPU 显存供应），权重 8.0%）"
+        },
+        {
+          "portfolio_id": "pf_semi_supply",
+          "portfolio_name": "半导体产业链组合",
+          "symbol": "KLAC",
+          "relation": "indirect",
+          "weight": 0.08,
+          "transmission_path": [
+            "TSM",
+            "KLAC",
+            "pf_semi_supply"
+          ],
+          "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+        }
+      ],
+      "impact_analysis": "TSM 当日下跌 -4.07%；超过近 20 日日波动（1.50%）的 2.72 倍。",
+      "action_recommendations": [
+        "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+      ],
+      "human_confirm_items": [
+        {
+          "id": "hc_1",
+          "reason_type": "high_risk",
+          "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+          "checked": false
+        },
+        {
+          "id": "hc_2",
+          "reason_type": "agent_disagreement",
+          "text": "确认受影响的 1 处直接持仓与 11 处间接传导敞口是否需要调整仓位上限或增加对冲",
+          "checked": false
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E01",
+          "title": "Local Historical Pack — TSM 触发异动预警：涨跌幅超近20日日波动2倍",
+          "source_type": "market_data",
+          "url": "https://finance.yahoo.com/quote/TSM",
+          "published_at": "2022-09-14T04:00:00+08:00",
+          "excerpt": "TSM 当日下跌 -4.07%；超过近 20 日日波动（1.50%）的 2.72 倍。"
+        }
+      ],
+      "agent_votes": [
+        {
+          "agent": "sentinel-rule",
+          "agent_label": "哨兵规则基线",
+          "vote": "REDUCE",
+          "risk_level": "HIGH",
+          "target_position_pct": 0.1,
+          "confidence": 0.82,
+          "summary": "TSM 当日下跌 -4.07%；超过近 20 日日波动（1.50%）的 2.72 倍。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "consultation_steps": [
+        {
+          "step_id": "cs_evt_20220913_TSM_anomaly_01",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "sentinel-detector",
+          "agent_label": "全天候哨兵",
+          "step_type": "tool_call",
+          "title": "多源信号核验（price_volume_anomaly）",
+          "tool_name": "detect_symbol_anomaly",
+          "detail": "TSM 当日下跌 -4.07%；超过近 20 日日波动（1.50%）的 2.72 倍。（σ倍数=2.717，量比=1.36）",
+          "evidence_ids": [
+            "E01"
+          ]
+        },
+        {
+          "step_id": "cs_evt_20220913_TSM_anomaly_02",
+          "timestamp": "2022-09-14T04:00:15+08:00",
+          "agent": "risk-committee",
+          "agent_label": "风控规则兜底评估",
+          "step_type": "vote_summary",
+          "title": "组合敞口映射与风险分级",
+          "tool_name": null,
+          "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 11 处间接传导敞口，生成 2 项人工确认事项。",
+          "evidence_ids": [
+            "E01"
+          ]
+        }
+      ],
+      "status": "pending",
+      "resolution": null
+    }
+  ],
+  "push_logs": [
+    {
+      "push_id": "push_alt_20220906_AMAT_238999_dry_run",
+      "alert_id": "alt_20220906_AMAT_238999",
+      "channel": "dry_run",
+      "risk_level": "HIGH",
+      "sent_at": "2022-09-06T20:32:00+08:00",
+      "status": "dry_run",
+      "title": "【HIGH 风险预警】AMAT — HIGH：AMAT 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)",
+      "preview_lines": [
+        "直接持仓组合：半导体产业链组合(AMAT 10%)",
+        "间接传导组合：北美科技成长组合(NVDA)、北美科技成长组合(AAPL)、北美科技成长组合(AVGO)、北美科技成长组合(AMD)",
+        "首要建议：复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "待人工确认：2 项（请进入指挥中心复核）"
+      ],
+      "error": null
+    },
+    {
+      "push_id": "push_alt_20220908_TSM_031240_dry_run",
+      "alert_id": "alt_20220908_TSM_031240",
+      "channel": "dry_run",
+      "risk_level": "MEDIUM",
+      "sent_at": "2022-09-08T20:32:00+08:00",
+      "status": "dry_run",
+      "title": "【MEDIUM 风险预警】TSM — MEDIUM：TSM 发布 SEC 6-K 公告：6-K",
+      "preview_lines": [
+        "直接持仓组合：半导体产业链组合(TSM 13%)",
+        "间接传导组合：北美科技成长组合(NVDA)、北美科技成长组合(MSFT)、北美科技成长组合(AAPL)、北美科技成长组合(AVGO)",
+        "首要建议：复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "待人工确认：1 项（请进入指挥中心复核）"
+      ],
+      "error": null
+    },
+    {
+      "push_id": "push_alt_20220913_CPI_001_dry_run",
+      "alert_id": "alt_20220913_CPI_001",
+      "channel": "dry_run",
+      "risk_level": "HIGH",
+      "sent_at": "2022-09-13T20:36:00+08:00",
+      "status": "dry_run",
+      "title": "【HIGH 风险预警】宏观事件 — HIGH：美国 2022 年 8 月 CPI 同比公布（CPI 之夜）",
+      "preview_lines": [
+        "直接持仓组合：北美科技成长组合(NVDA 14%)、北美科技成长组合(MSFT 12%)、北美科技成长组合(AAPL 10%)、北美科技成长组合(AVGO 9%)",
+        "间接传导组合：半导体产业链组合(TSM)、半导体产业链组合(ASML)、半导体产业链组合(AMAT)、半导体产业链组合(LRCX)",
+        "首要建议：复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "待人工确认：2 项（请进入指挥中心复核）"
+      ],
+      "error": null
+    },
+    {
+      "push_id": "push_alt_20220913_AAPL_001_dry_run",
+      "alert_id": "alt_20220913_AAPL_001",
+      "channel": "dry_run",
+      "risk_level": "HIGH",
+      "sent_at": "2022-09-14T04:00:15+08:00",
+      "status": "dry_run",
+      "title": "【HIGH 风险预警】AAPL — HIGH：AAPL 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50",
+      "preview_lines": [
+        "直接持仓组合：北美科技成长组合(AAPL 10%)",
+        "间接传导组合：北美科技成长组合(NVDA)、北美科技成长组合(AVGO)、北美科技成长组合(AMD)、半导体产业链组合(TSM)",
+        "首要建议：复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "待人工确认：2 项（请进入指挥中心复核）"
+      ],
+      "error": null
+    },
+    {
+      "push_id": "push_alt_20220913_AMAT_001_dry_run",
+      "alert_id": "alt_20220913_AMAT_001",
+      "channel": "dry_run",
+      "risk_level": "HIGH",
+      "sent_at": "2022-09-14T04:00:15+08:00",
+      "status": "dry_run",
+      "title": "【HIGH 风险预警】AMAT — HIGH：AMAT 触发异动预警：涨跌幅超近20日日波动2倍",
+      "preview_lines": [
+        "直接持仓组合：半导体产业链组合(AMAT 10%)",
+        "间接传导组合：北美科技成长组合(NVDA)、北美科技成长组合(AAPL)、北美科技成长组合(AVGO)、北美科技成长组合(AMD)",
+        "首要建议：复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "待人工确认：2 项（请进入指挥中心复核）"
+      ],
+      "error": null
+    },
+    {
+      "push_id": "push_alt_20220913_AMD_001_dry_run",
+      "alert_id": "alt_20220913_AMD_001",
+      "channel": "dry_run",
+      "risk_level": "HIGH",
+      "sent_at": "2022-09-14T04:00:15+08:00",
+      "status": "dry_run",
+      "title": "【HIGH 风险预警】AMD — HIGH：AMD 触发异动预警：涨跌幅超近20日日波动2倍",
+      "preview_lines": [
+        "直接持仓组合：北美科技成长组合(AMD 7%)",
+        "间接传导组合：北美科技成长组合(NVDA)、北美科技成长组合(AAPL)、北美科技成长组合(AVGO)、半导体产业链组合(TSM)",
+        "首要建议：复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "待人工确认：2 项（请进入指挥中心复核）"
+      ],
+      "error": null
+    },
+    {
+      "push_id": "push_alt_20220913_ASML_001_dry_run",
+      "alert_id": "alt_20220913_ASML_001",
+      "channel": "dry_run",
+      "risk_level": "HIGH",
+      "sent_at": "2022-09-14T04:00:15+08:00",
+      "status": "dry_run",
+      "title": "【HIGH 风险预警】ASML — HIGH：ASML 触发异动预警：涨跌幅超近20日日波动2倍",
+      "preview_lines": [
+        "直接持仓组合：半导体产业链组合(ASML 12%)",
+        "间接传导组合：北美科技成长组合(NVDA)、北美科技成长组合(AAPL)、北美科技成长组合(AVGO)、北美科技成长组合(AMD)",
+        "首要建议：复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "待人工确认：2 项（请进入指挥中心复核）"
+      ],
+      "error": null
+    },
+    {
+      "push_id": "push_alt_20220913_AVGO_001_dry_run",
+      "alert_id": "alt_20220913_AVGO_001",
+      "channel": "dry_run",
+      "risk_level": "HIGH",
+      "sent_at": "2022-09-14T04:00:15+08:00",
+      "status": "dry_run",
+      "title": "【HIGH 风险预警】AVGO — HIGH：AVGO 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA20 + 向下跌破MA50",
+      "preview_lines": [
+        "直接持仓组合：北美科技成长组合(AVGO 9%)",
+        "间接传导组合：北美科技成长组合(NVDA)、北美科技成长组合(AAPL)、北美科技成长组合(AMD)、半导体产业链组合(TSM)",
+        "首要建议：复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "待人工确认：2 项（请进入指挥中心复核）"
+      ],
+      "error": null
+    },
+    {
+      "push_id": "push_alt_20220913_KLAC_001_dry_run",
+      "alert_id": "alt_20220913_KLAC_001",
+      "channel": "dry_run",
+      "risk_level": "HIGH",
+      "sent_at": "2022-09-14T04:00:15+08:00",
+      "status": "dry_run",
+      "title": "【HIGH 风险预警】KLAC — HIGH：KLAC 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50",
+      "preview_lines": [
+        "直接持仓组合：半导体产业链组合(KLAC 8%)",
+        "间接传导组合：北美科技成长组合(NVDA)、北美科技成长组合(AAPL)、北美科技成长组合(AVGO)、北美科技成长组合(AMD)",
+        "首要建议：复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "待人工确认：2 项（请进入指挥中心复核）"
+      ],
+      "error": null
+    },
+    {
+      "push_id": "push_alt_20220913_LRCX_001_dry_run",
+      "alert_id": "alt_20220913_LRCX_001",
+      "channel": "dry_run",
+      "risk_level": "HIGH",
+      "sent_at": "2022-09-14T04:00:15+08:00",
+      "status": "dry_run",
+      "title": "【HIGH 风险预警】LRCX — HIGH：LRCX 触发异动预警：涨跌幅超近20日日波动2倍",
+      "preview_lines": [
+        "直接持仓组合：半导体产业链组合(LRCX 9%)",
+        "间接传导组合：北美科技成长组合(NVDA)、北美科技成长组合(AAPL)、北美科技成长组合(AVGO)、北美科技成长组合(AMD)",
+        "首要建议：复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "待人工确认：2 项（请进入指挥中心复核）"
+      ],
+      "error": null
+    },
+    {
+      "push_id": "push_alt_20220913_META_001_dry_run",
+      "alert_id": "alt_20220913_META_001",
+      "channel": "dry_run",
+      "risk_level": "HIGH",
+      "sent_at": "2022-09-14T04:00:15+08:00",
+      "status": "dry_run",
+      "title": "【HIGH 风险预警】META — HIGH：META 触发异动预警：涨跌幅超近20日日波动2倍 + 成交量异常放大 + 向下跌破MA20 + 向下跌破MA50",
+      "preview_lines": [
+        "直接持仓组合：北美科技成长组合(META 8%)",
+        "间接传导组合：北美科技成长组合(NVDA)、北美科技成长组合(MSFT)、半导体产业链组合(TSM)、半导体产业链组合(MU)",
+        "首要建议：复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "待人工确认：2 项（请进入指挥中心复核）"
+      ],
+      "error": null
+    },
+    {
+      "push_id": "push_alt_20220913_MSFT_001_dry_run",
+      "alert_id": "alt_20220913_MSFT_001",
+      "channel": "dry_run",
+      "risk_level": "HIGH",
+      "sent_at": "2022-09-14T04:00:15+08:00",
+      "status": "dry_run",
+      "title": "【HIGH 风险预警】MSFT — HIGH：MSFT 触发异动预警：涨跌幅超近20日日波动2倍",
+      "preview_lines": [
+        "直接持仓组合：北美科技成长组合(MSFT 12%)",
+        "间接传导组合：北美科技成长组合(NVDA)、北美科技成长组合(META)、半导体产业链组合(TSM)、半导体产业链组合(MU)",
+        "首要建议：复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "待人工确认：2 项（请进入指挥中心复核）"
+      ],
+      "error": null
+    },
+    {
+      "push_id": "push_alt_20220913_MU_001_dry_run",
+      "alert_id": "alt_20220913_MU_001",
+      "channel": "dry_run",
+      "risk_level": "HIGH",
+      "sent_at": "2022-09-14T04:00:15+08:00",
+      "status": "dry_run",
+      "title": "【HIGH 风险预警】MU — HIGH：MU 触发异动预警：涨跌幅超近20日日波动2倍",
+      "preview_lines": [
+        "直接持仓组合：半导体产业链组合(MU 8%)",
+        "间接传导组合：北美科技成长组合(NVDA)、北美科技成长组合(MSFT)、北美科技成长组合(META)、半导体产业链组合(TSM)",
+        "首要建议：复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "待人工确认：2 项（请进入指挥中心复核）"
+      ],
+      "error": null
+    },
+    {
+      "push_id": "push_alt_20220913_NVDA_001_dry_run",
+      "alert_id": "alt_20220913_NVDA_001",
+      "channel": "dry_run",
+      "risk_level": "HIGH",
+      "sent_at": "2022-09-14T04:00:15+08:00",
+      "status": "dry_run",
+      "title": "【HIGH 风险预警】NVDA — HIGH：NVDA 触发异动预警：涨跌幅超近20日日波动2倍",
+      "preview_lines": [
+        "直接持仓组合：北美科技成长组合(NVDA 14%)",
+        "间接传导组合：北美科技成长组合(MSFT)、北美科技成长组合(AAPL)、北美科技成长组合(AVGO)、北美科技成长组合(AMD)",
+        "首要建议：复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "待人工确认：2 项（请进入指挥中心复核）"
+      ],
+      "error": null
+    },
+    {
+      "push_id": "push_alt_20220913_TSM_001_dry_run",
+      "alert_id": "alt_20220913_TSM_001",
+      "channel": "dry_run",
+      "risk_level": "HIGH",
+      "sent_at": "2022-09-14T04:00:15+08:00",
+      "status": "dry_run",
+      "title": "【HIGH 风险预警】TSM — HIGH：TSM 触发异动预警：涨跌幅超近20日日波动2倍",
+      "preview_lines": [
+        "直接持仓组合：半导体产业链组合(TSM 13%)",
+        "间接传导组合：北美科技成长组合(NVDA)、北美科技成长组合(MSFT)、北美科技成长组合(AAPL)、北美科技成长组合(AVGO)",
+        "首要建议：复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+        "待人工确认：2 项（请进入指挥中心复核）"
+      ],
+      "error": null
+    }
+  ],
+  "timeline": [
+    {
+      "seq": 1,
+      "act": 1,
+      "timestamp": "2022-09-06T20:30:00+08:00",
+      "display_clock": "20:30:00",
+      "kind": "event",
+      "ref_id": "evt_20220906_AMAT_8-k_22238999",
+      "alert_id": null,
+      "headline": "AMAT 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)"
+    },
+    {
+      "seq": 2,
+      "act": 2,
+      "timestamp": "2022-09-06T20:32:00+08:00",
+      "display_clock": "20:32:00",
+      "kind": "correlation",
+      "ref_id": "alt_20220906_AMAT_238999",
+      "alert_id": "alt_20220906_AMAT_238999",
+      "headline": "组合关联扫描：AMAT 影响 1 处直接持仓、8 处间接传导敞口"
+    },
+    {
+      "seq": 3,
+      "act": 3,
+      "timestamp": "2022-09-06T20:32:00+08:00",
+      "display_clock": "20:32:00",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220906_AMAT_8-k_22238999_01",
+      "alert_id": "alt_20220906_AMAT_238999",
+      "headline": "[全天候哨兵] 多源信号核验（filing_event）"
+    },
+    {
+      "seq": 4,
+      "act": 4,
+      "timestamp": "2022-09-06T20:32:00+08:00",
+      "display_clock": "20:32:00",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220906_AMAT_8-k_22238999_02",
+      "alert_id": "alt_20220906_AMAT_238999",
+      "headline": "[风控规则兜底评估] 组合敞口映射与风险分级"
+    },
+    {
+      "seq": 5,
+      "act": 4,
+      "timestamp": "2022-09-06T20:32:00+08:00",
+      "display_clock": "20:32:00",
+      "kind": "alert",
+      "ref_id": "alt_20220906_AMAT_238999",
+      "alert_id": "alt_20220906_AMAT_238999",
+      "headline": "生成 HIGH 风险提示：HIGH：AMAT 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)"
+    },
+    {
+      "seq": 6,
+      "act": 5,
+      "timestamp": "2022-09-06T20:32:00+08:00",
+      "display_clock": "20:32:00",
+      "kind": "push",
+      "ref_id": "push_alt_20220906_AMAT_238999_dry_run",
+      "alert_id": "alt_20220906_AMAT_238999",
+      "headline": "已通过 dry_run 推送 HIGH 预警：【HIGH 风险预警】AMAT — HIGH：AMAT 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)"
+    },
+    {
+      "seq": 7,
+      "act": 6,
+      "timestamp": "2022-09-06T20:32:00+08:00",
+      "display_clock": "20:32:00",
+      "kind": "human_confirm_prompt",
+      "ref_id": "alt_20220906_AMAT_238999",
+      "alert_id": "alt_20220906_AMAT_238999",
+      "headline": "待人工确认 2 项核对事项（AMAT）"
+    },
+    {
+      "seq": 8,
+      "act": 1,
+      "timestamp": "2022-09-08T20:30:00+08:00",
+      "display_clock": "20:30:00",
+      "kind": "event",
+      "ref_id": "evt_20220908_TSM_6-k_22031240",
+      "alert_id": null,
+      "headline": "TSM 发布 SEC 6-K 公告：6-K"
+    },
+    {
+      "seq": 9,
+      "act": 2,
+      "timestamp": "2022-09-08T20:32:00+08:00",
+      "display_clock": "20:32:00",
+      "kind": "correlation",
+      "ref_id": "alt_20220908_TSM_031240",
+      "alert_id": "alt_20220908_TSM_031240",
+      "headline": "组合关联扫描：TSM 影响 1 处直接持仓、11 处间接传导敞口"
+    },
+    {
+      "seq": 10,
+      "act": 3,
+      "timestamp": "2022-09-08T20:32:00+08:00",
+      "display_clock": "20:32:00",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220908_TSM_6-k_22031240_01",
+      "alert_id": "alt_20220908_TSM_031240",
+      "headline": "[全天候哨兵] 多源信号核验（filing_event）"
+    },
+    {
+      "seq": 11,
+      "act": 4,
+      "timestamp": "2022-09-08T20:32:00+08:00",
+      "display_clock": "20:32:00",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220908_TSM_6-k_22031240_02",
+      "alert_id": "alt_20220908_TSM_031240",
+      "headline": "[风控规则兜底评估] 组合敞口映射与风险分级"
+    },
+    {
+      "seq": 12,
+      "act": 4,
+      "timestamp": "2022-09-08T20:32:00+08:00",
+      "display_clock": "20:32:00",
+      "kind": "alert",
+      "ref_id": "alt_20220908_TSM_031240",
+      "alert_id": "alt_20220908_TSM_031240",
+      "headline": "生成 MEDIUM 风险提示：MEDIUM：TSM 发布 SEC 6-K 公告：6-K"
+    },
+    {
+      "seq": 13,
+      "act": 5,
+      "timestamp": "2022-09-08T20:32:00+08:00",
+      "display_clock": "20:32:00",
+      "kind": "push",
+      "ref_id": "push_alt_20220908_TSM_031240_dry_run",
+      "alert_id": "alt_20220908_TSM_031240",
+      "headline": "已通过 dry_run 推送 MEDIUM 预警：【MEDIUM 风险预警】TSM — MEDIUM：TSM 发布 SEC 6-K 公告：6-K"
+    },
+    {
+      "seq": 14,
+      "act": 6,
+      "timestamp": "2022-09-08T20:32:00+08:00",
+      "display_clock": "20:32:00",
+      "kind": "human_confirm_prompt",
+      "ref_id": "alt_20220908_TSM_031240",
+      "alert_id": "alt_20220908_TSM_031240",
+      "headline": "待人工确认 1 项核对事项（TSM）"
+    },
+    {
+      "seq": 15,
+      "act": 1,
+      "timestamp": "2022-09-13T20:30:00+08:00",
+      "display_clock": "20:30:00",
+      "kind": "event",
+      "ref_id": "evt_20220913_US_CPI",
+      "alert_id": null,
+      "headline": "美国 2022 年 8 月 CPI 同比公布（CPI 之夜）"
+    },
+    {
+      "seq": 16,
+      "act": 2,
+      "timestamp": "2022-09-13T20:36:00+08:00",
+      "display_clock": "20:36:00",
+      "kind": "correlation",
+      "ref_id": "alt_20220913_CPI_001",
+      "alert_id": "alt_20220913_CPI_001",
+      "headline": "组合关联扫描：事件 影响 6 处直接持仓、6 处间接传导敞口"
+    },
+    {
+      "seq": 17,
+      "act": 3,
+      "timestamp": "2022-09-13T20:36:00+08:00",
+      "display_clock": "20:36:00",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_US_CPI_01",
+      "alert_id": "alt_20220913_CPI_001",
+      "headline": "[全天候哨兵] 多源信号核验（macro_event）"
+    },
+    {
+      "seq": 18,
+      "act": 4,
+      "timestamp": "2022-09-13T20:36:00+08:00",
+      "display_clock": "20:36:00",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_US_CPI_02",
+      "alert_id": "alt_20220913_CPI_001",
+      "headline": "[风控规则兜底评估] 组合敞口映射与风险分级"
+    },
+    {
+      "seq": 19,
+      "act": 4,
+      "timestamp": "2022-09-13T20:36:00+08:00",
+      "display_clock": "20:36:00",
+      "kind": "alert",
+      "ref_id": "alt_20220913_CPI_001",
+      "alert_id": "alt_20220913_CPI_001",
+      "headline": "生成 HIGH 风险提示：HIGH：美国 2022 年 8 月 CPI 同比公布（CPI 之夜）"
+    },
+    {
+      "seq": 20,
+      "act": 5,
+      "timestamp": "2022-09-13T20:36:00+08:00",
+      "display_clock": "20:36:00",
+      "kind": "push",
+      "ref_id": "push_alt_20220913_CPI_001_dry_run",
+      "alert_id": "alt_20220913_CPI_001",
+      "headline": "已通过 dry_run 推送 HIGH 预警：【HIGH 风险预警】宏观事件 — HIGH：美国 2022 年 8 月 CPI 同比公布（CPI 之夜）"
+    },
+    {
+      "seq": 21,
+      "act": 6,
+      "timestamp": "2022-09-13T20:36:00+08:00",
+      "display_clock": "20:36:00",
+      "kind": "human_confirm_prompt",
+      "ref_id": "alt_20220913_CPI_001",
+      "alert_id": "alt_20220913_CPI_001",
+      "headline": "待人工确认 2 项核对事项（alt_20220913_CPI_001）"
+    },
+    {
+      "seq": 22,
+      "act": 1,
+      "timestamp": "2022-09-14T04:00:00+08:00",
+      "display_clock": "04:00:00",
+      "kind": "event",
+      "ref_id": "evt_20220913_AAPL_anomaly",
+      "alert_id": null,
+      "headline": "AAPL 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50"
+    },
+    {
+      "seq": 23,
+      "act": 1,
+      "timestamp": "2022-09-14T04:00:00+08:00",
+      "display_clock": "04:00:00",
+      "kind": "event",
+      "ref_id": "evt_20220913_AMAT_anomaly",
+      "alert_id": null,
+      "headline": "AMAT 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 24,
+      "act": 1,
+      "timestamp": "2022-09-14T04:00:00+08:00",
+      "display_clock": "04:00:00",
+      "kind": "event",
+      "ref_id": "evt_20220913_AMD_anomaly",
+      "alert_id": null,
+      "headline": "AMD 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 25,
+      "act": 1,
+      "timestamp": "2022-09-14T04:00:00+08:00",
+      "display_clock": "04:00:00",
+      "kind": "event",
+      "ref_id": "evt_20220913_ASML_anomaly",
+      "alert_id": null,
+      "headline": "ASML 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 26,
+      "act": 1,
+      "timestamp": "2022-09-14T04:00:00+08:00",
+      "display_clock": "04:00:00",
+      "kind": "event",
+      "ref_id": "evt_20220913_AVGO_anomaly",
+      "alert_id": null,
+      "headline": "AVGO 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA20 + 向下跌破MA50"
+    },
+    {
+      "seq": 27,
+      "act": 1,
+      "timestamp": "2022-09-14T04:00:00+08:00",
+      "display_clock": "04:00:00",
+      "kind": "event",
+      "ref_id": "evt_20220913_KLAC_anomaly",
+      "alert_id": null,
+      "headline": "KLAC 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50"
+    },
+    {
+      "seq": 28,
+      "act": 1,
+      "timestamp": "2022-09-14T04:00:00+08:00",
+      "display_clock": "04:00:00",
+      "kind": "event",
+      "ref_id": "evt_20220913_LRCX_anomaly",
+      "alert_id": null,
+      "headline": "LRCX 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 29,
+      "act": 1,
+      "timestamp": "2022-09-14T04:00:00+08:00",
+      "display_clock": "04:00:00",
+      "kind": "event",
+      "ref_id": "evt_20220913_META_anomaly",
+      "alert_id": null,
+      "headline": "META 触发异动预警：涨跌幅超近20日日波动2倍 + 成交量异常放大 + 向下跌破MA20 + 向下跌破MA50"
+    },
+    {
+      "seq": 30,
+      "act": 1,
+      "timestamp": "2022-09-14T04:00:00+08:00",
+      "display_clock": "04:00:00",
+      "kind": "event",
+      "ref_id": "evt_20220913_MSFT_anomaly",
+      "alert_id": null,
+      "headline": "MSFT 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 31,
+      "act": 1,
+      "timestamp": "2022-09-14T04:00:00+08:00",
+      "display_clock": "04:00:00",
+      "kind": "event",
+      "ref_id": "evt_20220913_MU_anomaly",
+      "alert_id": null,
+      "headline": "MU 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 32,
+      "act": 1,
+      "timestamp": "2022-09-14T04:00:00+08:00",
+      "display_clock": "04:00:00",
+      "kind": "event",
+      "ref_id": "evt_20220913_NVDA_anomaly",
+      "alert_id": null,
+      "headline": "NVDA 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 33,
+      "act": 1,
+      "timestamp": "2022-09-14T04:00:00+08:00",
+      "display_clock": "04:00:00",
+      "kind": "event",
+      "ref_id": "evt_20220913_TSM_anomaly",
+      "alert_id": null,
+      "headline": "TSM 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 34,
+      "act": 2,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "correlation",
+      "ref_id": "alt_20220913_AAPL_001",
+      "alert_id": "alt_20220913_AAPL_001",
+      "headline": "组合关联扫描：AAPL 影响 1 处直接持仓、8 处间接传导敞口"
+    },
+    {
+      "seq": 35,
+      "act": 2,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "correlation",
+      "ref_id": "alt_20220913_AMAT_001",
+      "alert_id": "alt_20220913_AMAT_001",
+      "headline": "组合关联扫描：AMAT 影响 1 处直接持仓、8 处间接传导敞口"
+    },
+    {
+      "seq": 36,
+      "act": 2,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "correlation",
+      "ref_id": "alt_20220913_AMD_001",
+      "alert_id": "alt_20220913_AMD_001",
+      "headline": "组合关联扫描：AMD 影响 1 处直接持仓、8 处间接传导敞口"
+    },
+    {
+      "seq": 37,
+      "act": 2,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "correlation",
+      "ref_id": "alt_20220913_ASML_001",
+      "alert_id": "alt_20220913_ASML_001",
+      "headline": "组合关联扫描：ASML 影响 1 处直接持仓、8 处间接传导敞口"
+    },
+    {
+      "seq": 38,
+      "act": 2,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "correlation",
+      "ref_id": "alt_20220913_AVGO_001",
+      "alert_id": "alt_20220913_AVGO_001",
+      "headline": "组合关联扫描：AVGO 影响 1 处直接持仓、8 处间接传导敞口"
+    },
+    {
+      "seq": 39,
+      "act": 2,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "correlation",
+      "ref_id": "alt_20220913_KLAC_001",
+      "alert_id": "alt_20220913_KLAC_001",
+      "headline": "组合关联扫描：KLAC 影响 1 处直接持仓、8 处间接传导敞口"
+    },
+    {
+      "seq": 40,
+      "act": 2,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "correlation",
+      "ref_id": "alt_20220913_LRCX_001",
+      "alert_id": "alt_20220913_LRCX_001",
+      "headline": "组合关联扫描：LRCX 影响 1 处直接持仓、8 处间接传导敞口"
+    },
+    {
+      "seq": 41,
+      "act": 2,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "correlation",
+      "ref_id": "alt_20220913_META_001",
+      "alert_id": "alt_20220913_META_001",
+      "headline": "组合关联扫描：META 影响 1 处直接持仓、4 处间接传导敞口"
+    },
+    {
+      "seq": 42,
+      "act": 2,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "correlation",
+      "ref_id": "alt_20220913_MSFT_001",
+      "alert_id": "alt_20220913_MSFT_001",
+      "headline": "组合关联扫描：MSFT 影响 1 处直接持仓、4 处间接传导敞口"
+    },
+    {
+      "seq": 43,
+      "act": 2,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "correlation",
+      "ref_id": "alt_20220913_MU_001",
+      "alert_id": "alt_20220913_MU_001",
+      "headline": "组合关联扫描：MU 影响 1 处直接持仓、4 处间接传导敞口"
+    },
+    {
+      "seq": 44,
+      "act": 2,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "correlation",
+      "ref_id": "alt_20220913_NVDA_001",
+      "alert_id": "alt_20220913_NVDA_001",
+      "headline": "组合关联扫描：NVDA 影响 1 处直接持仓、11 处间接传导敞口"
+    },
+    {
+      "seq": 45,
+      "act": 2,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "correlation",
+      "ref_id": "alt_20220913_TSM_001",
+      "alert_id": "alt_20220913_TSM_001",
+      "headline": "组合关联扫描：TSM 影响 1 处直接持仓、11 处间接传导敞口"
+    },
+    {
+      "seq": 46,
+      "act": 3,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_AAPL_anomaly_01",
+      "alert_id": "alt_20220913_AAPL_001",
+      "headline": "[全天候哨兵] 多源信号核验（price_volume_anomaly）"
+    },
+    {
+      "seq": 47,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_AAPL_anomaly_02",
+      "alert_id": "alt_20220913_AAPL_001",
+      "headline": "[风控规则兜底评估] 组合敞口映射与风险分级"
+    },
+    {
+      "seq": 48,
+      "act": 3,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_AMAT_anomaly_01",
+      "alert_id": "alt_20220913_AMAT_001",
+      "headline": "[全天候哨兵] 多源信号核验（price_volume_anomaly）"
+    },
+    {
+      "seq": 49,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_AMAT_anomaly_02",
+      "alert_id": "alt_20220913_AMAT_001",
+      "headline": "[风控规则兜底评估] 组合敞口映射与风险分级"
+    },
+    {
+      "seq": 50,
+      "act": 3,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_AMD_anomaly_01",
+      "alert_id": "alt_20220913_AMD_001",
+      "headline": "[全天候哨兵] 多源信号核验（price_volume_anomaly）"
+    },
+    {
+      "seq": 51,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_AMD_anomaly_02",
+      "alert_id": "alt_20220913_AMD_001",
+      "headline": "[风控规则兜底评估] 组合敞口映射与风险分级"
+    },
+    {
+      "seq": 52,
+      "act": 3,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_ASML_anomaly_01",
+      "alert_id": "alt_20220913_ASML_001",
+      "headline": "[全天候哨兵] 多源信号核验（price_volume_anomaly）"
+    },
+    {
+      "seq": 53,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_ASML_anomaly_02",
+      "alert_id": "alt_20220913_ASML_001",
+      "headline": "[风控规则兜底评估] 组合敞口映射与风险分级"
+    },
+    {
+      "seq": 54,
+      "act": 3,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_AVGO_anomaly_01",
+      "alert_id": "alt_20220913_AVGO_001",
+      "headline": "[全天候哨兵] 多源信号核验（price_volume_anomaly）"
+    },
+    {
+      "seq": 55,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_AVGO_anomaly_02",
+      "alert_id": "alt_20220913_AVGO_001",
+      "headline": "[风控规则兜底评估] 组合敞口映射与风险分级"
+    },
+    {
+      "seq": 56,
+      "act": 3,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_KLAC_anomaly_01",
+      "alert_id": "alt_20220913_KLAC_001",
+      "headline": "[全天候哨兵] 多源信号核验（price_volume_anomaly）"
+    },
+    {
+      "seq": 57,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_KLAC_anomaly_02",
+      "alert_id": "alt_20220913_KLAC_001",
+      "headline": "[风控规则兜底评估] 组合敞口映射与风险分级"
+    },
+    {
+      "seq": 58,
+      "act": 3,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_LRCX_anomaly_01",
+      "alert_id": "alt_20220913_LRCX_001",
+      "headline": "[全天候哨兵] 多源信号核验（price_volume_anomaly）"
+    },
+    {
+      "seq": 59,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_LRCX_anomaly_02",
+      "alert_id": "alt_20220913_LRCX_001",
+      "headline": "[风控规则兜底评估] 组合敞口映射与风险分级"
+    },
+    {
+      "seq": 60,
+      "act": 3,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_META_anomaly_01",
+      "alert_id": "alt_20220913_META_001",
+      "headline": "[全天候哨兵] 多源信号核验（price_volume_anomaly）"
+    },
+    {
+      "seq": 61,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_META_anomaly_02",
+      "alert_id": "alt_20220913_META_001",
+      "headline": "[风控规则兜底评估] 组合敞口映射与风险分级"
+    },
+    {
+      "seq": 62,
+      "act": 3,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_MSFT_anomaly_01",
+      "alert_id": "alt_20220913_MSFT_001",
+      "headline": "[全天候哨兵] 多源信号核验（price_volume_anomaly）"
+    },
+    {
+      "seq": 63,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_MSFT_anomaly_02",
+      "alert_id": "alt_20220913_MSFT_001",
+      "headline": "[风控规则兜底评估] 组合敞口映射与风险分级"
+    },
+    {
+      "seq": 64,
+      "act": 3,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_MU_anomaly_01",
+      "alert_id": "alt_20220913_MU_001",
+      "headline": "[全天候哨兵] 多源信号核验（price_volume_anomaly）"
+    },
+    {
+      "seq": 65,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_MU_anomaly_02",
+      "alert_id": "alt_20220913_MU_001",
+      "headline": "[风控规则兜底评估] 组合敞口映射与风险分级"
+    },
+    {
+      "seq": 66,
+      "act": 3,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_NVDA_anomaly_01",
+      "alert_id": "alt_20220913_NVDA_001",
+      "headline": "[全天候哨兵] 多源信号核验（price_volume_anomaly）"
+    },
+    {
+      "seq": 67,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_NVDA_anomaly_02",
+      "alert_id": "alt_20220913_NVDA_001",
+      "headline": "[风控规则兜底评估] 组合敞口映射与风险分级"
+    },
+    {
+      "seq": 68,
+      "act": 3,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_TSM_anomaly_01",
+      "alert_id": "alt_20220913_TSM_001",
+      "headline": "[全天候哨兵] 多源信号核验（price_volume_anomaly）"
+    },
+    {
+      "seq": 69,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "consultation_step",
+      "ref_id": "cs_evt_20220913_TSM_anomaly_02",
+      "alert_id": "alt_20220913_TSM_001",
+      "headline": "[风控规则兜底评估] 组合敞口映射与风险分级"
+    },
+    {
+      "seq": 70,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "alert",
+      "ref_id": "alt_20220913_AAPL_001",
+      "alert_id": "alt_20220913_AAPL_001",
+      "headline": "生成 HIGH 风险提示：HIGH：AAPL 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50"
+    },
+    {
+      "seq": 71,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "alert",
+      "ref_id": "alt_20220913_AMAT_001",
+      "alert_id": "alt_20220913_AMAT_001",
+      "headline": "生成 HIGH 风险提示：HIGH：AMAT 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 72,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "alert",
+      "ref_id": "alt_20220913_AMD_001",
+      "alert_id": "alt_20220913_AMD_001",
+      "headline": "生成 HIGH 风险提示：HIGH：AMD 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 73,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "alert",
+      "ref_id": "alt_20220913_ASML_001",
+      "alert_id": "alt_20220913_ASML_001",
+      "headline": "生成 HIGH 风险提示：HIGH：ASML 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 74,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "alert",
+      "ref_id": "alt_20220913_AVGO_001",
+      "alert_id": "alt_20220913_AVGO_001",
+      "headline": "生成 HIGH 风险提示：HIGH：AVGO 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA20 + 向下跌破MA50"
+    },
+    {
+      "seq": 75,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "alert",
+      "ref_id": "alt_20220913_KLAC_001",
+      "alert_id": "alt_20220913_KLAC_001",
+      "headline": "生成 HIGH 风险提示：HIGH：KLAC 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50"
+    },
+    {
+      "seq": 76,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "alert",
+      "ref_id": "alt_20220913_LRCX_001",
+      "alert_id": "alt_20220913_LRCX_001",
+      "headline": "生成 HIGH 风险提示：HIGH：LRCX 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 77,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "alert",
+      "ref_id": "alt_20220913_META_001",
+      "alert_id": "alt_20220913_META_001",
+      "headline": "生成 HIGH 风险提示：HIGH：META 触发异动预警：涨跌幅超近20日日波动2倍 + 成交量异常放大 + 向下跌破MA20 + 向下跌破MA50"
+    },
+    {
+      "seq": 78,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "alert",
+      "ref_id": "alt_20220913_MSFT_001",
+      "alert_id": "alt_20220913_MSFT_001",
+      "headline": "生成 HIGH 风险提示：HIGH：MSFT 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 79,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "alert",
+      "ref_id": "alt_20220913_MU_001",
+      "alert_id": "alt_20220913_MU_001",
+      "headline": "生成 HIGH 风险提示：HIGH：MU 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 80,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "alert",
+      "ref_id": "alt_20220913_NVDA_001",
+      "alert_id": "alt_20220913_NVDA_001",
+      "headline": "生成 HIGH 风险提示：HIGH：NVDA 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 81,
+      "act": 4,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "alert",
+      "ref_id": "alt_20220913_TSM_001",
+      "alert_id": "alt_20220913_TSM_001",
+      "headline": "生成 HIGH 风险提示：HIGH：TSM 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 82,
+      "act": 5,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "push",
+      "ref_id": "push_alt_20220913_AAPL_001_dry_run",
+      "alert_id": "alt_20220913_AAPL_001",
+      "headline": "已通过 dry_run 推送 HIGH 预警：【HIGH 风险预警】AAPL — HIGH：AAPL 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50"
+    },
+    {
+      "seq": 83,
+      "act": 5,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "push",
+      "ref_id": "push_alt_20220913_AMAT_001_dry_run",
+      "alert_id": "alt_20220913_AMAT_001",
+      "headline": "已通过 dry_run 推送 HIGH 预警：【HIGH 风险预警】AMAT — HIGH：AMAT 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 84,
+      "act": 5,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "push",
+      "ref_id": "push_alt_20220913_AMD_001_dry_run",
+      "alert_id": "alt_20220913_AMD_001",
+      "headline": "已通过 dry_run 推送 HIGH 预警：【HIGH 风险预警】AMD — HIGH：AMD 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 85,
+      "act": 5,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "push",
+      "ref_id": "push_alt_20220913_ASML_001_dry_run",
+      "alert_id": "alt_20220913_ASML_001",
+      "headline": "已通过 dry_run 推送 HIGH 预警：【HIGH 风险预警】ASML — HIGH：ASML 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 86,
+      "act": 5,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "push",
+      "ref_id": "push_alt_20220913_AVGO_001_dry_run",
+      "alert_id": "alt_20220913_AVGO_001",
+      "headline": "已通过 dry_run 推送 HIGH 预警：【HIGH 风险预警】AVGO — HIGH：AVGO 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA20 + 向下跌破MA50"
+    },
+    {
+      "seq": 87,
+      "act": 5,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "push",
+      "ref_id": "push_alt_20220913_KLAC_001_dry_run",
+      "alert_id": "alt_20220913_KLAC_001",
+      "headline": "已通过 dry_run 推送 HIGH 预警：【HIGH 风险预警】KLAC — HIGH：KLAC 触发异动预警：涨跌幅超近20日日波动2倍 + 向下跌破MA50"
+    },
+    {
+      "seq": 88,
+      "act": 5,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "push",
+      "ref_id": "push_alt_20220913_LRCX_001_dry_run",
+      "alert_id": "alt_20220913_LRCX_001",
+      "headline": "已通过 dry_run 推送 HIGH 预警：【HIGH 风险预警】LRCX — HIGH：LRCX 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 89,
+      "act": 5,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "push",
+      "ref_id": "push_alt_20220913_META_001_dry_run",
+      "alert_id": "alt_20220913_META_001",
+      "headline": "已通过 dry_run 推送 HIGH 预警：【HIGH 风险预警】META — HIGH：META 触发异动预警：涨跌幅超近20日日波动2倍 + 成交量异常放大 + 向下跌破MA20 + 向下跌破MA50"
+    },
+    {
+      "seq": 90,
+      "act": 5,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "push",
+      "ref_id": "push_alt_20220913_MSFT_001_dry_run",
+      "alert_id": "alt_20220913_MSFT_001",
+      "headline": "已通过 dry_run 推送 HIGH 预警：【HIGH 风险预警】MSFT — HIGH：MSFT 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 91,
+      "act": 5,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "push",
+      "ref_id": "push_alt_20220913_MU_001_dry_run",
+      "alert_id": "alt_20220913_MU_001",
+      "headline": "已通过 dry_run 推送 HIGH 预警：【HIGH 风险预警】MU — HIGH：MU 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 92,
+      "act": 5,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "push",
+      "ref_id": "push_alt_20220913_NVDA_001_dry_run",
+      "alert_id": "alt_20220913_NVDA_001",
+      "headline": "已通过 dry_run 推送 HIGH 预警：【HIGH 风险预警】NVDA — HIGH：NVDA 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 93,
+      "act": 5,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "push",
+      "ref_id": "push_alt_20220913_TSM_001_dry_run",
+      "alert_id": "alt_20220913_TSM_001",
+      "headline": "已通过 dry_run 推送 HIGH 预警：【HIGH 风险预警】TSM — HIGH：TSM 触发异动预警：涨跌幅超近20日日波动2倍"
+    },
+    {
+      "seq": 94,
+      "act": 6,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "human_confirm_prompt",
+      "ref_id": "alt_20220913_AAPL_001",
+      "alert_id": "alt_20220913_AAPL_001",
+      "headline": "待人工确认 2 项核对事项（AAPL）"
+    },
+    {
+      "seq": 95,
+      "act": 6,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "human_confirm_prompt",
+      "ref_id": "alt_20220913_AMAT_001",
+      "alert_id": "alt_20220913_AMAT_001",
+      "headline": "待人工确认 2 项核对事项（AMAT）"
+    },
+    {
+      "seq": 96,
+      "act": 6,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "human_confirm_prompt",
+      "ref_id": "alt_20220913_AMD_001",
+      "alert_id": "alt_20220913_AMD_001",
+      "headline": "待人工确认 2 项核对事项（AMD）"
+    },
+    {
+      "seq": 97,
+      "act": 6,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "human_confirm_prompt",
+      "ref_id": "alt_20220913_ASML_001",
+      "alert_id": "alt_20220913_ASML_001",
+      "headline": "待人工确认 2 项核对事项（ASML）"
+    },
+    {
+      "seq": 98,
+      "act": 6,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "human_confirm_prompt",
+      "ref_id": "alt_20220913_AVGO_001",
+      "alert_id": "alt_20220913_AVGO_001",
+      "headline": "待人工确认 2 项核对事项（AVGO）"
+    },
+    {
+      "seq": 99,
+      "act": 6,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "human_confirm_prompt",
+      "ref_id": "alt_20220913_KLAC_001",
+      "alert_id": "alt_20220913_KLAC_001",
+      "headline": "待人工确认 2 项核对事项（KLAC）"
+    },
+    {
+      "seq": 100,
+      "act": 6,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "human_confirm_prompt",
+      "ref_id": "alt_20220913_LRCX_001",
+      "alert_id": "alt_20220913_LRCX_001",
+      "headline": "待人工确认 2 项核对事项（LRCX）"
+    },
+    {
+      "seq": 101,
+      "act": 6,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "human_confirm_prompt",
+      "ref_id": "alt_20220913_META_001",
+      "alert_id": "alt_20220913_META_001",
+      "headline": "待人工确认 2 项核对事项（META）"
+    },
+    {
+      "seq": 102,
+      "act": 6,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "human_confirm_prompt",
+      "ref_id": "alt_20220913_MSFT_001",
+      "alert_id": "alt_20220913_MSFT_001",
+      "headline": "待人工确认 2 项核对事项（MSFT）"
+    },
+    {
+      "seq": 103,
+      "act": 6,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "human_confirm_prompt",
+      "ref_id": "alt_20220913_MU_001",
+      "alert_id": "alt_20220913_MU_001",
+      "headline": "待人工确认 2 项核对事项（MU）"
+    },
+    {
+      "seq": 104,
+      "act": 6,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "human_confirm_prompt",
+      "ref_id": "alt_20220913_NVDA_001",
+      "alert_id": "alt_20220913_NVDA_001",
+      "headline": "待人工确认 2 项核对事项（NVDA）"
+    },
+    {
+      "seq": 105,
+      "act": 6,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "human_confirm_prompt",
+      "ref_id": "alt_20220913_TSM_001",
+      "alert_id": "alt_20220913_TSM_001",
+      "headline": "待人工确认 2 项核对事项（TSM）"
+    },
+    {
+      "seq": 106,
+      "act": 7,
+      "timestamp": "2022-09-14T04:00:15+08:00",
+      "display_clock": "04:00:15",
+      "kind": "evaluation",
+      "ref_id": "eval_summary",
+      "alert_id": null,
+      "headline": "到期打分成绩单（n=28）：误报率 57.1% / 漏报率 21.4%"
+    }
+  ],
+  "evaluation": {
+    "dataset_name": "FinGent 下行风险盲标集 v1 (f2d8bf59)",
+    "sample_size": 28,
+    "positive_samples": 14,
+    "negative_samples": 14,
+    "horizon_days": 5,
+    "methodology": "2022 年分层回溯选例，排除 CPI 演示日。按美东观察日截断，申报按 SEC 实际接收时点可用。先预测再关联冻结标签，HIGH 或 MEDIUM 记为推送。证据按官方机构 HTTPS 原址和事件摘要一致计，排除第三方行情。",
+    "metrics": {
+      "false_positive_rate": 0.571429,
+      "false_negative_rate": 0.214286,
+      "precision": 0.578947,
+      "recall": 0.785714,
+      "citation_valid_rate": 0.631579
+    },
+    "error_cases": [
+      {
+        "case_id": "B04",
+        "type": "false_positive",
+        "symbol": "US_CPI",
+        "date": "2022-08-10",
+        "what_happened": "CPI 同比 8.5%，低于预期 8.7%，仍被判 HIGH",
+        "root_cause": "宏观分级只检查偏离是否非零，未区分通胀降温与升温",
+        "candidate_rule": "CPI 低于预期且无独立利空时仅观察，高于预期时再评估下行敞口",
+        "rule_status": "pending_approval"
+      },
+      {
+        "case_id": "B07",
+        "type": "false_positive",
+        "symbol": "AMAT",
+        "date": "2022-03-14",
+        "what_happened": "AMAT 盘后仅披露股东大会投票，仍被判 MEDIUM",
+        "root_cause": "普通申报默认进入推送，未识别纯程序性 Item 5.07",
+        "candidate_rule": "仅含 5.07 且核实为例行投票时降为观察，混合事项或正文缺失时保留复核",
+        "rule_status": "pending_approval"
+      },
+      {
+        "case_id": "B26",
+        "type": "false_positive",
+        "symbol": "META",
+        "date": "2022-04-28",
+        "what_happened": "META 当日上涨 17.59%，波动与放量同时触发 MEDIUM",
+        "root_cause": "绝对波动和量比能双向触发，正收益未排除下行推送",
+        "candidate_rule": "多头正收益且仅触发波动或放量时改发信息提示，独立利空另行分级",
+        "rule_status": "pending_approval"
+      },
+      {
+        "case_id": "B15",
+        "type": "false_negative",
+        "symbol": "MSFT",
+        "date": "2022-04-05",
+        "what_happened": "MSFT 当日下跌 1.30% 未触发事件，随后五日相对 SPY 亏损 5.65 个百分点",
+        "root_cause": "当日未触发波动、放量或均线下穿，检测器缺少累计相对弱势信号",
+        "candidate_rule": "逐日计算截至当日的 5 日相对 SPY 收益，低于过去 60 个窗口的第 10 百分位时提请复核",
+        "rule_status": "pending_approval"
+      }
+    ]
+  }
+}

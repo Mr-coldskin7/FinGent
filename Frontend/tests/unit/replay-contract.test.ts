@@ -3,6 +3,9 @@ import { mount } from '@vue/test-utils'
 import { parseReplay } from '../../src/replay/model'
 import type { ContractReplay } from '../../src/replay/contract'
 import Replay from '../../src/replay/Replay.vue'
+import cpiNight from '../fixtures/replay_20220913.json'
+import fullCycle from '../fixtures/replay_20220913_full.json'
+import benchmark from '../../../Eval/risk_blind/full_results_v1.json'
 
 // Market figures are the real 2022-09-13 session; portfolios, votes and scores are made up.
 function contract(): ContractReplay {
@@ -171,4 +174,68 @@ describe('team contract replay.json', () => {
       scroll.mockRestore()
     }
   })
+})
+
+it('recovers the exact blind matrix in both exports and renders scene six', async () => {
+  const expected = benchmark.medium_plus.matrix
+  expect(expected).toEqual({ tp: 11, fp: 8, fn: 3, tn: 6 })
+  for (const fixture of [cpiNight, fullCycle]) {
+    const score = parseReplay(fixture).evaluation!
+    const { tp, fp, fn, tn } = score
+    expect({ tp, fp, fn, tn }).toEqual(expected)
+    expect(score.errors.map((e) => e.kind)).toEqual(['FP', 'FP', 'FP', 'FN'])
+  }
+
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  const app = mount(Replay, { props: { run: parseReplay(cpiNight) } })
+  try {
+    await app.findAll('nav button')[5]!.trigger('click')
+    expect(app.text()).toContain('没有风险的 14 个里，8 个报了警')
+    expect(app.text()).toContain('有风险的 14 个里，3 个没报')
+    expect(app.text()).toContain('MSFT 2022-04-05')
+    expect(app.text()).toContain('模拟批准')
+  } finally {
+    app.unmount()
+    scroll.mockRestore()
+  }
+})
+
+// Regenerate with scripts/build_cpi_pack.py --verify --replay-dir Frontend/tests/fixtures.
+it('parses the offline Sentinel CPI export with graph evidence', () => {
+  const replay = parseReplay(cpiNight)
+  const full = parseReplay(fullCycle)
+  expect(replay.mode).toBe('historical')
+  expect(full.events).toHaveLength(15)
+  expect(full.paths).toHaveLength(135)
+  expect(replay.events).toHaveLength(7)
+  expect(replay.paths).toHaveLength(61)
+  const sources = new Map(replay.sources?.map((source) => [source.id, source]))
+  for (const path of replay.paths ?? []) {
+    const alert = replay.alerts.find((a) => a.id === path.alert_id)!
+    expect(path.evidence[0]).toBe(alert.event_id)
+    for (const id of path.evidence.slice(1)) {
+      expect(sources.get(id)?.source_url).toMatch(/^https:\/\//)
+    }
+  }
+
+  function coverage(alerts: typeof replay.alerts) {
+    const holdings = alerts.flatMap((a) => a.affected_holdings)
+    const direct = new Set(
+      holdings.filter((h) => h.kind === 'direct').map((h) => h.portfolio_id),
+    )
+    const indirect = new Set(
+      holdings
+        .filter((h) => h.kind === 'indirect' && !direct.has(h.portfolio_id))
+        .map((h) => h.portfolio_id),
+    )
+    return { direct: [...direct].sort(), indirect: [...indirect].sort() }
+  }
+  const expected = { direct: ['pf_tech_growth'], indirect: ['pf_semi_supply'] }
+  expect(coverage(replay.alerts)).toEqual(expected)
+  expect(coverage(full.alerts)).toEqual({ direct: ['pf_semi_supply', 'pf_tech_growth'], indirect: [] })
+  for (const suffix of ['US_CPI', 'META_anomaly', 'NVDA_anomaly']) {
+    const alert = replay.alerts.find((a) => a.event_id === 'evt_20220913_' + suffix)!
+    expect(coverage([alert])).toEqual(expected)
+    expect(replay.paths?.some((p) => p.alert_id === alert.id && p.evidence.length > 1)).toBe(true)
+  }
 })

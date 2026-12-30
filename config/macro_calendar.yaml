@@ -1,6 +1,120 @@
 # 美国核心宏观事件日历（CPI / 非农就业 / FOMC 议息会议）
 # 供 2 号全天候哨兵做宏观窗口监察与历史事件回放；可通过 FRED API 补充最新公布值。
 events:
+  # 2022 年 9 月回放。预期为情景输入，非发布机构预测。非农前值取 7 月初报。
+  - macro_id: US_CPI_20220913
+    macro_node_id: US_CPI
+    category: CPI
+    title: "美国 2022 年 8 月 CPI 同比公布（CPI 之夜）"
+    release_date: "2022-09-13"
+    release_time_bj: "2022-09-13T20:30:00+08:00"
+    previous: 8.5
+    forecast: 8.1
+    actual: 8.3
+    unit: "%"
+    fred_series: CPIAUCSL
+    affected_sectors: [Semiconductors, "Cloud & Software", "Internet & AI", "Consumer Tech"]
+    related_symbols: [META, NVDA, MSFT, AAPL, AVGO, AMD]
+    source_name: "U.S. Bureau of Labor Statistics"
+    source_url: "https://www.bls.gov/news.release/archives/cpi_09132022.htm"
+
+  - macro_id: US_NFP_20220902
+    macro_node_id: US_NFP
+    category: NFP
+    title: 美国 2022 年 8 月非农就业人口变动
+    release_date: "2022-09-02"
+    release_time_bj: "2022-09-02T20:30:00+08:00"
+    previous: 528
+    forecast: 300
+    actual: 315
+    unit: "千人"
+    fred_series: PAYEMS
+    affected_sectors: ["Consumer Tech", "Cloud & Software"]
+    related_symbols: [AAPL, MSFT]
+    source_name: "U.S. Bureau of Labor Statistics"
+    source_url: "https://www.bls.gov/news.release/archives/empsit_09022022.htm"
+
+  - macro_id: US_FOMC_20220921
+    macro_node_id: US_FOMC
+    category: FOMC
+    title: 美联储 2022 年 9 月 FOMC 联邦基金利率目标区间上限
+    release_date: "2022-09-21"
+    release_time_bj: "2022-09-22T02:00:00+08:00"
+    previous: 2.50
+    forecast: 3.25
+    actual: 3.25
+    unit: "%"
+    fred_series: DFEDTARU
+    affected_sectors: [Semiconductors, "Cloud & Software", "Internet & AI"]
+    related_symbols: [NVDA, MSFT]
+    source_name: Federal Reserve FOMC
+    source_url: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220921a.htm"
+
+  # 2022 年盲标用发布日，日期为美东交易日。市场预期的依据见 Eval/risk_blind/BLIND_PROTOCOL.md。
+  - macro_id: US_CPI_20220210
+    macro_node_id: US_CPI
+    category: CPI
+    title: 美国 2022 年 1 月 CPI 同比公布
+    release_date: "2022-02-10"
+    release_time_bj: "2022-02-10T21:30:00+08:00"
+    previous: 7.0
+    forecast: 7.3
+    actual: 7.5
+    unit: "%"
+    fred_series: CPIAUCSL
+    affected_sectors: [Semiconductors, "Cloud & Software", "Internet & AI", "Consumer Tech"]
+    related_symbols: [META, NVDA, MSFT, AAPL, AVGO, AMD]
+    source_name: "U.S. Bureau of Labor Statistics"
+    source_url: "https://www.bls.gov/news.release/archives/cpi_02102022.htm"
+
+  - macro_id: US_FOMC_20220504
+    macro_node_id: US_FOMC
+    category: FOMC
+    title: 美联储 2022 年 5 月 FOMC 联邦基金利率目标区间上限
+    release_date: "2022-05-04"
+    release_time_bj: "2022-05-05T02:00:00+08:00"
+    previous: 0.50
+    forecast: 1.00
+    actual: 1.00
+    unit: "%"
+    fred_series: DFEDTARU
+    affected_sectors: [Semiconductors, "Cloud & Software", "Internet & AI"]
+    related_symbols: [NVDA, MSFT]
+    source_name: Federal Reserve FOMC
+    source_url: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220504a.htm"
+
+  - macro_id: US_CPI_20220610
+    macro_node_id: US_CPI
+    category: CPI
+    title: 美国 2022 年 5 月 CPI 同比公布
+    release_date: "2022-06-10"
+    release_time_bj: "2022-06-10T20:30:00+08:00"
+    previous: 8.3
+    forecast: 8.3
+    actual: 8.6
+    unit: "%"
+    fred_series: CPIAUCSL
+    affected_sectors: [Semiconductors, "Cloud & Software", "Internet & AI", "Consumer Tech"]
+    related_symbols: [META, NVDA, MSFT, AAPL, AVGO, AMD]
+    source_name: "U.S. Bureau of Labor Statistics"
+    source_url: "https://www.bls.gov/news.release/archives/cpi_06102022.htm"
+
+  - macro_id: US_CPI_20220810
+    macro_node_id: US_CPI
+    category: CPI
+    title: 美国 2022 年 7 月 CPI 同比公布
+    release_date: "2022-08-10"
+    release_time_bj: "2022-08-10T20:30:00+08:00"
+    previous: 9.1
+    forecast: 8.7
+    actual: 8.5
+    unit: "%"
+    fred_series: CPIAUCSL
+    affected_sectors: [Semiconductors, "Cloud & Software", "Internet & AI", "Consumer Tech"]
+    related_symbols: [META, NVDA, MSFT, AAPL, AVGO, AMD]
+    source_name: "U.S. Bureau of Labor Statistics"
+    source_url: "https://www.bls.gov/news.release/archives/cpi_08102022.htm"
+
   # ── 2024 历史关键宏观窗口（含「CPI 之夜」真实事件与评测样本）──
   - macro_id: US_CPI_20240410
     macro_node_id: US_CPI

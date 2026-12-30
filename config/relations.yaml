@@ -1,0 +1,511 @@
+# 截至 2022-09-13 的静态传导假设。强度与行业归类为项目设定，不代表采购占比或因果估计。
+relations:
+  # 供应商 → 客户，风险可沿上下游双向传导
+  - edge_id: supplier_of_tsm_nvda
+    source_id: TSM
+    source_type: company
+    source_label: TSMC
+    target_id: NVDA
+    target_type: company
+    target_label: NVIDIA
+    relation_type: supplier_of
+    relation_label: 晶圆代工与先进封装风险
+    strength: high
+    evidence_source: NVIDIA FY2022 10-K Item 1 Manufacturing 列出台积电与三星为晶圆代工厂。台积电 2021 20-F Item 4.B 介绍 CoWoS，未披露英伟达封装份额。
+    source_url: https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm
+
+  - edge_id: supplier_of_tsm_amd
+    source_id: TSM
+    source_type: company
+    source_label: TSMC
+    target_id: AMD
+    target_type: company
+    target_label: AMD
+    relation_type: supplier_of
+    relation_label: 先进制程 CPU/GPU 晶圆代工
+    strength: high
+    evidence_source: AMD FY2021 10-K Item 1A 披露其 7 nm 及更先进节点产品的全部晶圆依赖台积电。
+    source_url: https://www.sec.gov/Archives/edgar/data/2488/000000248822000016/amd-20211225.htm
+
+  - edge_id: supplier_of_tsm_aapl
+    source_id: TSM
+    source_type: company
+    source_label: TSMC
+    target_id: AAPL
+    target_type: company
+    target_label: Apple
+    relation_type: supplier_of
+    relation_label: 自研芯片晶圆代工风险
+    strength: high
+    evidence_source: 台积电 2021 20-F Item 4.B 说明按客户设计制造晶圆及智能手机应用。Apple Supplier Clean Energy 2021 Program Update 第 4 页列名 TSMC，未证明独家供货。
+    source_url: https://www.sec.gov/Archives/edgar/data/1046179/000119312522104891/d204786d20f.htm
+
+  - edge_id: supplier_of_tsm_avgo
+    source_id: TSM
+    source_type: company
+    source_label: TSMC
+    target_id: AVGO
+    target_type: company
+    target_label: Broadcom
+    relation_type: supplier_of
+    relation_label: 定制及网络芯片代工风险
+    strength: high
+    evidence_source: Broadcom FY2021 10-K Item 1A 披露台积电制造了其外包晶圆的约 89%，未拆分 ASIC 和交换芯片的份额。
+    source_url: https://www.sec.gov/Archives/edgar/data/1730168/000173016821000153/avgo-20211031.htm
+
+  - edge_id: supplier_of_asml_tsm
+    source_id: ASML
+    source_type: company
+    source_label: ASML
+    target_id: TSM
+    target_type: company
+    target_label: TSMC
+    relation_type: supplier_of
+    relation_label: 先进制程 EUV 光刻系统
+    strength: high
+    evidence_source: ASML 2021 20-F 的 Special voting rights 段列台积电为参与 EUV 共同投资的关键客户，Remuneration Report 短期激励段说明 ASML 是 EUV 技术唯一供应商。
+    source_url: https://www.sec.gov/Archives/edgar/data/937966/000093796622000013/asml-20211231.htm
+
+  - edge_id: supplier_of_amat_tsm
+    source_id: AMAT
+    source_type: company
+    source_label: Applied Materials
+    target_id: TSM
+    target_type: company
+    target_label: TSMC
+    relation_type: supplier_of
+    relation_label: 沉积、刻蚀与材料工程设备
+    strength: high
+    evidence_source: Applied Materials FY2021 10-K Item 1 半导体系统与主要客户表列出台积电占当年净销售额 15%。
+    source_url: https://www.sec.gov/Archives/edgar/data/6951/000000695121000043/amat-20211031.htm
+
+  - edge_id: supplier_of_lrcx_tsm
+    source_id: LRCX
+    source_type: company
+    source_label: Lam Research
+    target_id: TSM
+    target_type: company
+    target_label: TSMC
+    relation_type: supplier_of
+    relation_label: 刻蚀与薄膜沉积设备
+    strength: high
+    evidence_source: Lam Research FY2022 10-K Item 1 介绍沉积与刻蚀设备，Customers 段将台积电列入近三年主要客户。
+    source_url: https://www.sec.gov/Archives/edgar/data/707549/000070754922000107/lrcx-20220626.htm
+
+  - edge_id: supplier_of_klac_tsm
+    source_id: KLAC
+    source_type: company
+    source_label: KLA Corp
+    target_id: TSM
+    target_type: company
+    target_label: TSMC
+    relation_type: supplier_of
+    relation_label: 制程控制与良率检测设备
+    strength: high
+    evidence_source: KLA FY2022 10-K Item 1 Customers 列出台积电贡献超过 10% 的总收入，主要来自半导体制程控制。
+    source_url: https://www.sec.gov/Archives/edgar/data/319201/000031920122000023/klac-20220630.htm
+
+  - edge_id: supplier_of_mu_nvda
+    source_id: MU
+    source_type: company
+    source_label: Micron Technology
+    target_id: NVDA
+    target_type: company
+    target_label: NVIDIA
+    relation_type: supplier_of
+    relation_label: GPU 显存供应
+    strength: medium
+    evidence_source: NVIDIA FY2022 10-K Item 1 Manufacturing 将 Micron 列为存储器供应商。Micron FY2021 10-K Item 1 介绍 GDDR6X，不据此推断当时已供货 HBM。
+    source_url: https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm
+
+  - edge_id: supplier_of_nvda_msft
+    source_id: NVDA
+    source_type: company
+    source_label: NVIDIA
+    target_id: MSFT
+    target_type: company
+    target_label: Microsoft
+    relation_type: supplier_of
+    relation_label: Azure 云 GPU 算力
+    strength: high
+    evidence_source: NVIDIA FY2023 第一季度 8-K 附件 99.1 Data Center 段披露与 Microsoft Azure 合作预览采用 A10 GPU 和 vGPU 的云服务。
+    source_url: https://www.sec.gov/Archives/edgar/data/1045810/000104581022000073/q1fy23pr.htm
+
+  - edge_id: supplier_of_nvda_meta
+    source_id: NVDA
+    source_type: company
+    source_label: NVIDIA
+    target_id: META
+    target_type: company
+    target_label: Meta Platforms
+    relation_type: supplier_of
+    relation_label: AI 训练集群 GPU
+    strength: high
+    evidence_source: NVIDIA FY2022 第四季度 8-K 附件 99.1 Data Center 段披露 Meta 采用 DGX A100 系统建设 AI Research SuperCluster。
+    source_url: https://www.sec.gov/Archives/edgar/data/1045810/000104581022000008/q4fy22pr.htm
+
+  - edge_id: supplier_of_avgo_aapl
+    source_id: AVGO
+    source_type: company
+    source_label: Broadcom
+    target_id: AAPL
+    target_type: company
+    target_label: Apple
+    relation_type: supplier_of
+    relation_label: 无线射频与连接芯片
+    strength: high
+    evidence_source: Broadcom FY2021 10-K Item 1 无线业务及 Customers, Sales and Distribution 段披露，估计各渠道对 Apple 的销售合计约占净收入 20%。
+    source_url: https://www.sec.gov/Archives/edgar/data/1730168/000173016821000153/avgo-20211031.htm
+
+  # 宏观节点 → 公司或行业。采用事件日已可得的声明，不引用 9 月 21 日决议。
+  - edge_id: impacts_us_cpi_meta
+    source_id: US_CPI
+    source_type: macro
+    source_label: 美国 CPI
+    target_id: META
+    target_type: company
+    target_label: Meta Platforms
+    relation_type: impacts
+    relation_label: 广告预算与估值折现率
+    strength: medium
+    evidence_source: BLS USDL-22-1834 表 A 公布 8 月 CPI-U 同比上涨 8.3%，季调环比上涨 0.1%。项目假设的传导渠道为广告预算与估值折现率。
+    source_url: https://www.bls.gov/news.release/archives/cpi_09132022.htm
+
+  - edge_id: impacts_us_cpi_nvda
+    source_id: US_CPI
+    source_type: macro
+    source_label: 美国 CPI
+    target_id: NVDA
+    target_type: company
+    target_label: NVIDIA
+    relation_type: impacts
+    relation_label: 成长股折现率与算力投资
+    strength: medium
+    evidence_source: BLS USDL-22-1834 表 A 公布 8 月 CPI-U 同比上涨 8.3%，季调环比上涨 0.1%。项目假设的传导渠道为成长股折现率与算力投资。
+    source_url: https://www.bls.gov/news.release/archives/cpi_09132022.htm
+
+  - edge_id: impacts_us_cpi_msft
+    source_id: US_CPI
+    source_type: macro
+    source_label: 美国 CPI
+    target_id: MSFT
+    target_type: company
+    target_label: Microsoft
+    relation_type: impacts
+    relation_label: 企业 IT 支出与估值折现率
+    strength: medium
+    evidence_source: BLS USDL-22-1834 表 A 公布 8 月 CPI-U 同比上涨 8.3%，季调环比上涨 0.1%。项目假设的传导渠道为企业 IT 支出与估值折现率。
+    source_url: https://www.bls.gov/news.release/archives/cpi_09132022.htm
+
+  - edge_id: impacts_us_cpi_semiconductors
+    source_id: US_CPI
+    source_type: macro
+    source_label: 美国 CPI
+    target_id: Semiconductors
+    target_type: sector
+    target_label: Semiconductors
+    relation_type: impacts
+    relation_label: 芯片需求与融资成本
+    strength: medium
+    evidence_source: BLS USDL-22-1834 表 A 公布 8 月 CPI-U 同比上涨 8.3%，季调环比上涨 0.1%。项目假设的传导渠道为芯片需求与融资成本。
+    source_url: https://www.bls.gov/news.release/archives/cpi_09132022.htm
+
+  - edge_id: impacts_us_cpi_cloud_software
+    source_id: US_CPI
+    source_type: macro
+    source_label: 美国 CPI
+    target_id: "Cloud & Software"
+    target_type: sector
+    target_label: "Cloud & Software"
+    relation_type: impacts
+    relation_label: 云预算与远期现金流折现
+    strength: medium
+    evidence_source: BLS USDL-22-1834 表 A 公布 8 月 CPI-U 同比上涨 8.3%，季调环比上涨 0.1%。项目假设的传导渠道为云预算与远期现金流折现。
+    source_url: https://www.bls.gov/news.release/archives/cpi_09132022.htm
+
+  - edge_id: impacts_us_cpi_internet_ai
+    source_id: US_CPI
+    source_type: macro
+    source_label: 美国 CPI
+    target_id: "Internet & AI"
+    target_type: sector
+    target_label: "Internet & AI"
+    relation_type: impacts
+    relation_label: 广告支出与估值折现率
+    strength: medium
+    evidence_source: BLS USDL-22-1834 表 A 公布 8 月 CPI-U 同比上涨 8.3%，季调环比上涨 0.1%。项目假设的传导渠道为广告支出与估值折现率。
+    source_url: https://www.bls.gov/news.release/archives/cpi_09132022.htm
+
+  - edge_id: impacts_us_fomc_semiconductors
+    source_id: US_FOMC
+    source_type: macro
+    source_label: 美联储 FOMC
+    target_id: Semiconductors
+    target_type: sector
+    target_label: Semiconductors
+    relation_type: impacts
+    relation_label: 扩产融资成本
+    strength: medium
+    evidence_source: FOMC 2022-07-27 声明的政策决定段将联邦基金利率目标区间升至 2.25%–2.50%。项目假设的传导渠道为扩产融资成本。
+    source_url: https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm
+
+  - edge_id: impacts_us_fomc_cloud_software
+    source_id: US_FOMC
+    source_type: macro
+    source_label: 美联储 FOMC
+    target_id: "Cloud & Software"
+    target_type: sector
+    target_label: "Cloud & Software"
+    relation_type: impacts
+    relation_label: 云服务现金流折现
+    strength: medium
+    evidence_source: FOMC 2022-07-27 声明的政策决定段将联邦基金利率目标区间升至 2.25%–2.50%。项目假设的传导渠道为云服务现金流折现。
+    source_url: https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm
+
+  - edge_id: impacts_us_fomc_internet_ai
+    source_id: US_FOMC
+    source_type: macro
+    source_label: 美联储 FOMC
+    target_id: "Internet & AI"
+    target_type: sector
+    target_label: "Internet & AI"
+    relation_type: impacts
+    relation_label: 成长股估值折现率
+    strength: medium
+    evidence_source: FOMC 2022-07-27 声明的政策决定段将联邦基金利率目标区间升至 2.25%–2.50%。项目假设的传导渠道为成长股估值折现率。
+    source_url: https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm
+
+  - edge_id: impacts_us_fomc_nvda
+    source_id: US_FOMC
+    source_type: macro
+    source_label: 美联储 FOMC
+    target_id: NVDA
+    target_type: company
+    target_label: NVIDIA
+    relation_type: impacts
+    relation_label: 数据中心投资成本
+    strength: medium
+    evidence_source: FOMC 2022-07-27 声明的政策决定段将联邦基金利率目标区间升至 2.25%–2.50%。项目假设的传导渠道为数据中心投资成本。
+    source_url: https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm
+
+  - edge_id: impacts_us_fomc_msft
+    source_id: US_FOMC
+    source_type: macro
+    source_label: 美联储 FOMC
+    target_id: MSFT
+    target_type: company
+    target_label: Microsoft
+    relation_type: impacts
+    relation_label: 云业务资本成本
+    strength: medium
+    evidence_source: FOMC 2022-07-27 声明的政策决定段将联邦基金利率目标区间升至 2.25%–2.50%。项目假设的传导渠道为云业务资本成本。
+    source_url: https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm
+
+  - edge_id: impacts_us_nfp_consumer_tech
+    source_id: US_NFP
+    source_type: macro
+    source_label: 美国非农就业
+    target_id: Consumer Tech
+    target_type: sector
+    target_label: Consumer Tech
+    relation_type: impacts
+    relation_label: 居民收入与电子产品需求
+    strength: medium
+    evidence_source: BLS 2022-09-02 Employment Situation 表 B-1 公布 8 月非农就业增加 31.5 万人。项目假设的传导渠道为居民收入与电子产品需求。
+    source_url: https://www.bls.gov/news.release/archives/empsit_09022022.htm
+
+  - edge_id: impacts_us_nfp_cloud_software
+    source_id: US_NFP
+    source_type: macro
+    source_label: 美国非农就业
+    target_id: "Cloud & Software"
+    target_type: sector
+    target_label: "Cloud & Software"
+    relation_type: impacts
+    relation_label: 企业招聘与软件席位需求
+    strength: medium
+    evidence_source: BLS 2022-09-02 Employment Situation 表 B-1 公布 8 月非农就业增加 31.5 万人。项目假设的传导渠道为企业招聘与软件席位需求。
+    source_url: https://www.bls.gov/news.release/archives/empsit_09022022.htm
+
+  - edge_id: impacts_us_nfp_aapl
+    source_id: US_NFP
+    source_type: macro
+    source_label: 美国非农就业
+    target_id: AAPL
+    target_type: company
+    target_label: Apple
+    relation_type: impacts
+    relation_label: 就业收入与换机需求
+    strength: medium
+    evidence_source: BLS 2022-09-02 Employment Situation 表 B-1 公布 8 月非农就业增加 31.5 万人。项目假设的传导渠道为就业收入与换机需求。
+    source_url: https://www.bls.gov/news.release/archives/empsit_09022022.htm
+
+  - edge_id: impacts_us_nfp_msft
+    source_id: US_NFP
+    source_type: macro
+    source_label: 美国非农就业
+    target_id: MSFT
+    target_type: company
+    target_label: Microsoft
+    relation_type: impacts
+    relation_label: 企业用工与软件订阅需求
+    strength: medium
+    evidence_source: BLS 2022-09-02 Employment Situation 表 B-1 公布 8 月非农就业增加 31.5 万人。项目假设的传导渠道为企业用工与软件订阅需求。
+    source_url: https://www.bls.gov/news.release/archives/empsit_09022022.htm
+
+  # 行业名称与 portfolios.yaml 保持一致
+  - edge_id: belongs_to_nvda_semiconductors
+    source_id: NVDA
+    source_type: company
+    source_label: NVIDIA
+    target_id: Semiconductors
+    target_type: sector
+    target_label: Semiconductors
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: NVIDIA FY2022 10-K Item 1 介绍 GPU 与加速计算平台。
+    source_url: https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm
+
+  - edge_id: belongs_to_msft_cloud_software
+    source_id: MSFT
+    source_type: company
+    source_label: Microsoft
+    target_id: "Cloud & Software"
+    target_type: sector
+    target_label: "Cloud & Software"
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: Microsoft FY2022 10-K Item 1 介绍 Azure 云服务与 Office 软件。
+    source_url: https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/msft-10k_20220630.htm
+
+  - edge_id: belongs_to_aapl_consumer_tech
+    source_id: AAPL
+    source_type: company
+    source_label: Apple
+    target_id: Consumer Tech
+    target_type: sector
+    target_label: Consumer Tech
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: Apple FY2021 10-K Item 1 Products 列出 iPhone、Mac 和 iPad。
+    source_url: https://www.sec.gov/Archives/edgar/data/320193/000032019321000105/aapl-20210925.htm
+
+  - edge_id: belongs_to_avgo_semiconductors
+    source_id: AVGO
+    source_type: company
+    source_label: Broadcom
+    target_id: Semiconductors
+    target_type: sector
+    target_label: Semiconductors
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: Broadcom FY2021 10-K Item 1 介绍半导体解决方案业务及网络和无线产品。
+    source_url: https://www.sec.gov/Archives/edgar/data/1730168/000173016821000153/avgo-20211031.htm
+
+  - edge_id: belongs_to_amd_semiconductors
+    source_id: AMD
+    source_type: company
+    source_label: AMD
+    target_id: Semiconductors
+    target_type: sector
+    target_label: Semiconductors
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: AMD FY2021 10-K Item 1 介绍处理器和图形芯片业务。
+    source_url: https://www.sec.gov/Archives/edgar/data/2488/000000248822000016/amd-20211225.htm
+
+  - edge_id: belongs_to_meta_internet_ai
+    source_id: META
+    source_type: company
+    source_label: Meta Platforms
+    target_id: "Internet & AI"
+    target_type: sector
+    target_label: "Internet & AI"
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: Meta FY2021 10-K Item 1 介绍 Facebook、Instagram 等互联网平台及广告业务。
+    source_url: https://www.sec.gov/Archives/edgar/data/1326801/000132680122000018/fb-20211231.htm
+
+  - edge_id: belongs_to_tsm_foundry
+    source_id: TSM
+    source_type: company
+    source_label: TSMC
+    target_id: Foundry
+    target_type: sector
+    target_label: Foundry
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: 台积电 2021 20-F Item 4.B 说明专业晶圆代工业务及制程技术。
+    source_url: https://www.sec.gov/Archives/edgar/data/1046179/000119312522104891/d204786d20f.htm
+
+  - edge_id: belongs_to_asml_semicap_equipment
+    source_id: ASML
+    source_type: company
+    source_label: ASML
+    target_id: Semicap Equipment
+    target_type: sector
+    target_label: Semicap Equipment
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: ASML 2021 20-F 的 EUV lithography systems 部分介绍芯片制造所用光刻系统。
+    source_url: https://www.sec.gov/Archives/edgar/data/937966/000093796622000013/asml-20211231.htm
+
+  - edge_id: belongs_to_amat_semicap_equipment
+    source_id: AMAT
+    source_type: company
+    source_label: Applied Materials
+    target_id: Semicap Equipment
+    target_type: sector
+    target_label: Semicap Equipment
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: Applied Materials FY2021 10-K Item 1 Semiconductor Systems 介绍晶圆制造设备。
+    source_url: https://www.sec.gov/Archives/edgar/data/6951/000000695121000043/amat-20211031.htm
+
+  - edge_id: belongs_to_lrcx_semicap_equipment
+    source_id: LRCX
+    source_type: company
+    source_label: Lam Research
+    target_id: Semicap Equipment
+    target_type: sector
+    target_label: Semicap Equipment
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: Lam Research FY2022 10-K Item 1 介绍薄膜沉积、刻蚀和清洗设备。
+    source_url: https://www.sec.gov/Archives/edgar/data/707549/000070754922000107/lrcx-20220626.htm
+
+  - edge_id: belongs_to_mu_memory
+    source_id: MU
+    source_type: company
+    source_label: Micron Technology
+    target_id: Memory
+    target_type: sector
+    target_label: Memory
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: Micron FY2021 10-K Item 1 介绍 DRAM 和 NAND 存储产品。
+    source_url: https://www.sec.gov/Archives/edgar/data/723125/000072312521000065/mu-20210902.htm
+
+  - edge_id: belongs_to_klac_semicap_equipment
+    source_id: KLAC
+    source_type: company
+    source_label: KLA Corp
+    target_id: Semicap Equipment
+    target_type: sector
+    target_label: Semicap Equipment
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: KLA FY2022 10-K Item 1 Semiconductor Process Control 介绍检测和量测系统。
+    source_url: https://www.sec.gov/Archives/edgar/data/319201/000031920122000023/klac-20220630.htm

@@ -245,7 +245,8 @@ async def default_rule_analyzer(
             title=f"{event.source_name or '数据源'} — {event.title or event.event_id}",
             source_type=source_type_map.get(event.event_type, "market_data"),
             url=event.source_url,
-            published_at=event.occurred_at[:10],
+            # 保留时区。日期字符串会被浏览器解析为 UTC 零点，晚于美股收盘。
+            published_at=event.occurred_at,
             excerpt=event.summary,
         )
     ]
@@ -872,7 +873,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--portfolios", type=Path, default=Path("config/portfolios.yaml")
     )
-    parser.add_argument("--relations", type=Path, default=None)
+    graph = Path(__file__).resolve().parents[1] / "config" / "relations.yaml"
+    parser.add_argument(
+        "--relations",
+        type=Path,
+        default=graph if graph.is_file() else None,
+        help="关系图谱路径（默认加载项目中存在的 config/relations.yaml）",
+    )
     parser.add_argument("--evaluation", type=Path, default=None)
     parser.add_argument(
         "--data-dir", type=Path, default=None, help="离线历史数据包目录"
