@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from collections import deque
 from pathlib import Path
+from typing import Literal
 
 import yaml
 
@@ -19,6 +20,11 @@ from Sentinel.schemas import (
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_PORTFOLIOS_PATH = PROJECT_ROOT / "config" / "portfolios.yaml"
+DEFAULT_HK_PORTFOLIOS_PATH = PROJECT_ROOT / "config" / "portfolios_hk.yaml"
+DEFAULT_RELATIONS_PATH = PROJECT_ROOT / "config" / "relations.yaml"
+DEFAULT_HK_RELATIONS_PATH = PROJECT_ROOT / "config" / "relations_hk.yaml"
+
+PortfolioPreset = Literal["us", "hk", "all"]
 
 
 def _resolve_path(path: Path) -> Path:
@@ -72,6 +78,40 @@ def load_relations(path: Path) -> list[RelationEdge]:
     if not isinstance(items, list):
         raise ValueError(f"关系图谱格式错误（期望 relations 列表）: {resolved}")
     return [RelationEdge.model_validate(item) for item in items]
+
+
+def load_portfolio_preset(preset: PortfolioPreset = "us") -> list[Portfolio]:
+    """按市场预设加载样例机构组合（默认 us 保持 CPI 之夜离线评测兼容性不变）。"""
+    if preset == "us":
+        return load_portfolios(DEFAULT_PORTFOLIOS_PATH)
+    if preset == "hk":
+        return load_portfolios(DEFAULT_HK_PORTFOLIOS_PATH)
+    if preset == "all":
+        return [
+            *load_portfolios(DEFAULT_PORTFOLIOS_PATH),
+            *load_portfolios(DEFAULT_HK_PORTFOLIOS_PATH),
+        ]
+    raise ValueError(f"不支持的组合预设: {preset}")
+
+
+def load_relations_preset(preset: PortfolioPreset = "us") -> list[RelationEdge]:
+    """按市场预设加载实体关系图谱（支持美股、港股跨境或合并全量图谱）。"""
+    if preset == "us":
+        return load_relations(DEFAULT_RELATIONS_PATH)
+    if preset == "hk":
+        return load_relations(DEFAULT_HK_RELATIONS_PATH)
+    if preset == "all":
+        seen: set[str] = set()
+        merged: list[RelationEdge] = []
+        for edge in [
+            *load_relations(DEFAULT_RELATIONS_PATH),
+            *load_relations(DEFAULT_HK_RELATIONS_PATH),
+        ]:
+            if edge.edge_id not in seen:
+                seen.add(edge.edge_id)
+                merged.append(edge)
+        return merged
+    raise ValueError(f"不支持的关系图谱预设: {preset}")
 
 
 def universe_symbols(portfolios: list[Portfolio]) -> list[str]:

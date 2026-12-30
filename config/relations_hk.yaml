@@ -1,0 +1,266 @@
+# 香港 / 跨境金融机构样例组合传导关系图谱（静态传导假设，用于多跳间接风险识别）
+# 行业名称与 config/portfolios_hk.yaml 保持一致，所有来源均为公开官方或监管机构页面
+relations:
+  # 1. 宏观利率与货币机制传导（联系汇率制：US_FOMC -> HK_HIBOR -> 香港金融/科技标的）
+  - edge_id: impacts_us_fomc_hk_hibor
+    source_id: US_FOMC
+    source_type: macro
+    source_label: 美联储 FOMC 利率决议
+    target_id: HK_HIBOR
+    target_type: macro
+    target_label: 香港银行同业拆息 (HIBOR)
+    relation_type: impacts
+    relation_label: 联系汇率制下美元利率向港元拆息传导
+    strength: high
+    evidence_source: 香港金管局联系汇率制度说明：港元与美元挂钩，香港基本利率随美联储联邦基金利率目标区间调整。
+    source_url: https://www.hkma.gov.hk/eng/key-functions/money/linked-exchange-rate-system/
+
+  - edge_id: impacts_hk_hibor_0005
+    source_id: HK_HIBOR
+    source_type: macro
+    source_label: 香港银行同业拆息 (HIBOR)
+    target_id: 0005.HK
+    target_type: company
+    target_label: 汇丰控股
+    relation_type: impacts
+    relation_label: 港银净息差与港元资金成本传导
+    strength: high
+    evidence_source: 香港金管局每日货币统计（HIBOR）为香港银行业港元存贷款及资金拆借基准利率。
+    source_url: https://www.hkma.gov.hk/eng/market-data-and-statistics/daily-monetary-statistics/
+
+  - edge_id: impacts_hk_hibor_0388
+    source_id: HK_HIBOR
+    source_type: macro
+    source_label: 香港银行同业拆息 (HIBOR)
+    target_id: 0388.HK
+    target_type: company
+    target_label: 香港交易所
+    relation_type: impacts
+    relation_label: 保证金投资收益与港股成交活跃度传导
+    strength: medium
+    evidence_source: 港元拆息变动影响结算所保证金利息收入与港股市场整体流动性及日均成交额。
+    source_url: https://www.hkex.com.hk/Market-Data/Securities-Prices/Equities/Equities-Quote?sym=388&sc_lang=en
+
+  - edge_id: impacts_hk_hibor_1299
+    source_id: HK_HIBOR
+    source_type: macro
+    source_label: 香港银行同业拆息 (HIBOR)
+    target_id: 1299.HK
+    target_type: company
+    target_label: 友邦保险
+    relation_type: impacts
+    relation_label: 寿险固收投资收益与负债折现率传导
+    strength: medium
+    evidence_source: 港元与美元利率曲线变动影响香港寿险机构固定收益组合收益率及内含价值折现假设。
+    source_url: https://www.hkma.gov.hk/eng/market-data-and-statistics/daily-monetary-statistics/
+
+  - edge_id: impacts_hk_hibor_0700
+    source_id: HK_HIBOR
+    source_type: macro
+    source_label: 香港银行同业拆息 (HIBOR)
+    target_id: 0700.HK
+    target_type: company
+    target_label: 腾讯控股
+    relation_type: impacts
+    relation_label: 离岸无风险利率与港股科技估值贴现传导
+    strength: medium
+    evidence_source: 港元拆息走高抬升离岸资金成本，对长久期港股互联网与 AI 资产估值形成折现率压制。
+    source_url: https://www.hkma.gov.hk/eng/market-data-and-statistics/daily-monetary-statistics/
+
+  - edge_id: impacts_us_cpi_0700
+    source_id: US_CPI
+    source_type: macro
+    source_label: 美国 CPI 通胀数据
+    target_id: 0700.HK
+    target_type: company
+    target_label: 腾讯控股
+    relation_type: impacts
+    relation_label: 全球美元流动性与离岸科技股估值重定价
+    strength: medium
+    evidence_source: 美国 CPI 超预期推升美债收益率与美元指数，进而传导至港股离岸科技权重股估值。
+    source_url: https://www.bls.gov/cpi/
+
+  - edge_id: impacts_us_cpi_9988
+    source_id: US_CPI
+    source_type: macro
+    source_label: 美国 CPI 通胀数据
+    target_id: 9988.HK
+    target_type: company
+    target_label: 阿里巴巴-W
+    relation_type: impacts
+    relation_label: 美债利率与中美两地上市互联网估值传导
+    strength: medium
+    evidence_source: 美国通胀读数影响全球风险偏好及离岸中概与港股互联网板块贴现率。
+    source_url: https://www.bls.gov/cpi/
+
+  - edge_id: impacts_cn_lpr_9988
+    source_id: CN_LPR
+    source_type: macro
+    source_label: 中国贷款市场报价利率 (LPR)
+    target_id: 9988.HK
+    target_type: company
+    target_label: 阿里巴巴-W
+    relation_type: impacts
+    relation_label: 内地信贷条件与电商消费需求传导
+    strength: medium
+    evidence_source: 中国人民银行 LPR 为内地实体经济与消费信贷定价基准，影响平台商户融资与居民消费意愿。
+    source_url: https://www.pbc.gov.cn/en/3688229/3688335/3730270/index.html
+
+  - edge_id: impacts_cn_lpr_0981
+    source_id: CN_LPR
+    source_type: macro
+    source_label: 中国贷款市场报价利率 (LPR)
+    target_id: 0981.HK
+    target_type: company
+    target_label: 中芯国际
+    relation_type: impacts
+    relation_label: 资本密集型晶圆厂内地融资成本传导
+    strength: medium
+    evidence_source: 晶圆制造属高资本开支行业，内地 LPR 变动影响中长期项目贷款与扩产融资成本。
+    source_url: https://www.pbc.gov.cn/en/3688229/3688335/3730270/index.html
+
+  # 2. 跨境半导体设备供应链传导（与美股半导体组合联动）
+  - edge_id: supplier_of_asml_0981
+    source_id: ASML
+    source_type: company
+    source_label: ASML
+    target_id: 0981.HK
+    target_type: company
+    target_label: 中芯国际
+    relation_type: supplier_of
+    relation_label: 光刻设备供应与跨境出口管制传导
+    strength: high
+    evidence_source: ASML 年报披露其向中国大陆晶圆代工客户供应 DUV 光刻系统并受荷兰与美国出口许可约束。
+    source_url: https://www.sec.gov/Archives/edgar/data/937966/000093796622000013/asml-20211231.htm
+
+  - edge_id: supplier_of_amat_0981
+    source_id: AMAT
+    source_type: company
+    source_label: Applied Materials
+    target_id: 0981.HK
+    target_type: company
+    target_label: 中芯国际
+    relation_type: supplier_of
+    relation_label: 沉积刻蚀晶圆设备供应与出口合规传导
+    strength: high
+    evidence_source: Applied Materials 10-K 披露中国大陆为主要半导体设备市场并受美国出口管制规则约束。
+    source_url: https://www.sec.gov/Archives/edgar/data/6951/000000695121000043/amat-20211031.htm
+
+  - edge_id: supplier_of_lrcx_0981
+    source_id: LRCX
+    source_type: company
+    source_label: Lam Research
+    target_id: 0981.HK
+    target_type: company
+    target_label: 中芯国际
+    relation_type: supplier_of
+    relation_label: 刻蚀与薄膜设备供应与许可审查传导
+    strength: high
+    evidence_source: Lam Research 10-K 披露中国大陆晶圆制造客户采购及其面临的出口管制合规风险。
+    source_url: https://www.sec.gov/Archives/edgar/data/707549/000070754922000107/lrcx-20220626.htm
+
+  # 3. 港股市场生态关联
+  - edge_id: impacts_0700_0388
+    source_id: 0700.HK
+    source_type: company
+    source_label: 腾讯控股
+    target_id: 0388.HK
+    target_type: company
+    target_label: 香港交易所
+    relation_type: impacts
+    relation_label: 港股核心权重股交投活跃度传导至交易所收入
+    strength: medium
+    evidence_source: 腾讯控股为港股现货及涡轮/期权衍生品成交额最高标的之一，其大幅波动直接带动港交所交易与结算费用变化。
+    source_url: https://www.hkex.com.hk/Market-Data/Securities-Prices/Equities/Equities-Quote?sym=700&sc_lang=en
+
+  - edge_id: impacts_9988_0388
+    source_id: 9988.HK
+    source_type: company
+    source_label: 阿里巴巴-W
+    target_id: 0388.HK
+    target_type: company
+    target_label: 香港交易所
+    relation_type: impacts
+    relation_label: 港股通大型科技股成交变化传导至交易所流动性
+    strength: medium
+    evidence_source: 阿里巴巴-W 纳入港股通并居主板成交前列，其交投波动直接影响港交所现货与南向成交规模。
+    source_url: https://www.hkex.com.hk/Market-Data/Securities-Prices/Equities/Equities-Quote?sym=9988&sc_lang=en
+
+  # 4. 行业归属（与 config/portfolios_hk.yaml 保持一致）
+  - edge_id: belongs_to_0700_hk_internet_ai
+    source_id: 0700.HK
+    source_type: company
+    source_label: 腾讯控股
+    target_id: HK Internet & AI
+    target_type: sector
+    target_label: HK Internet & AI
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: 香港交易所主板上市证券信息（股份代号 00700）。
+    source_url: https://www.hkex.com.hk/Market-Data/Securities-Prices/Equities/Equities-Quote?sym=700&sc_lang=en
+
+  - edge_id: belongs_to_9988_hk_internet_ai
+    source_id: 9988.HK
+    source_type: company
+    source_label: 阿里巴巴-W
+    target_id: HK Internet & AI
+    target_type: sector
+    target_label: HK Internet & AI
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: 香港交易所主板上市证券信息（股份代号 09988）。
+    source_url: https://www.hkex.com.hk/Market-Data/Securities-Prices/Equities/Equities-Quote?sym=9988&sc_lang=en
+
+  - edge_id: belongs_to_0005_hk_banking
+    source_id: 0005.HK
+    source_type: company
+    source_label: 汇丰控股
+    target_id: HK Banking & Financials
+    target_type: sector
+    target_label: HK Banking & Financials
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: 香港交易所主板上市证券信息（股份代号 00005）。
+    source_url: https://www.hkex.com.hk/Market-Data/Securities-Prices/Equities/Equities-Quote?sym=5&sc_lang=en
+
+  - edge_id: belongs_to_0388_hk_market_infra
+    source_id: 0388.HK
+    source_type: company
+    source_label: 香港交易所
+    target_id: HK Market Infrastructure
+    target_type: sector
+    target_label: HK Market Infrastructure
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: 香港交易所主板上市证券信息（股份代号 00388）。
+    source_url: https://www.hkex.com.hk/Market-Data/Securities-Prices/Equities/Equities-Quote?sym=388&sc_lang=en
+
+  - edge_id: belongs_to_1299_hk_insurance
+    source_id: 1299.HK
+    source_type: company
+    source_label: 友邦保险
+    target_id: HK Insurance & Financials
+    target_type: sector
+    target_label: HK Insurance & Financials
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: 香港交易所主板上市证券信息（股份代号 01299）。
+    source_url: https://www.hkex.com.hk/Market-Data/Securities-Prices/Equities/Equities-Quote?sym=1299&sc_lang=en
+
+  - edge_id: belongs_to_0981_gc_semis
+    source_id: 0981.HK
+    source_type: company
+    source_label: 中芯国际
+    target_id: Greater China Semiconductors
+    target_type: sector
+    target_label: Greater China Semiconductors
+    relation_type: belongs_to
+    relation_label: 组合行业归属
+    strength: high
+    evidence_source: 香港交易所主板上市证券信息（股份代号 00981）。
+    source_url: https://www.hkex.com.hk/Market-Data/Securities-Prices/Equities/Equities-Quote?sym=981&sc_lang=en

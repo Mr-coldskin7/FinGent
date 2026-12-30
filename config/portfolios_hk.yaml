@@ -1,0 +1,34 @@
+# 香港 / 跨境金融机构样例组合配置（纯演示数据，不含任何真实客户或个人持仓）
+# 面向香港数码港与跨境银行风控场景，联动 HKEX 披露易、HKMA/SFC 监管源与 HIBOR 宏观指标
+portfolios:
+  - portfolio_id: pf_hk_crossborder
+    name: 港股跨境金融与科技精选组合
+    category: 跨境机构客户组合（样例）
+    aum_usd: 45000000
+    max_single_weight: 0.18
+    max_sector_weight: 0.45
+    holdings:
+      - symbol: 0700.HK
+        name: 腾讯控股
+        weight: 0.16
+        sector: HK Internet & AI
+      - symbol: 0005.HK
+        name: 汇丰控股
+        weight: 0.15
+        sector: HK Banking & Financials
+      - symbol: 9988.HK
+        name: 阿里巴巴-W
+        weight: 0.12
+        sector: HK Internet & AI
+      - symbol: 0388.HK
+        name: 香港交易所
+        weight: 0.12
+        sector: HK Market Infrastructure
+      - symbol: 1299.HK
+        name: 友邦保险
+        weight: 0.12
+        sector: HK Insurance & Financials
+      - symbol: 0981.HK
+        name: 中芯国际
+        weight: 0.10
+        sector: Greater China Semiconductors
