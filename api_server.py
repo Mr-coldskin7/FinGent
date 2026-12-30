@@ -1213,8 +1213,10 @@ async def _get_us_market():
 
 
 from routers.market import router as market_router
+from routers.macro import router as macro_router
 
 app.include_router(market_router)  # paging and search
+app.include_router(macro_router)  # macro indicators, calendar and rate timeline
 
 
 async def _get_hk_market():

@@ -4,6 +4,7 @@ export const VIEWS = {
   risk: '风险指挥中心',
   studio: 'Agent 编排',
   market: '行情',
+  macro: '宏观监控',
   backtest: '回测',
   eval: '评测',
   rules: '规则',
