@@ -21,7 +21,10 @@ from config import ENV_FILE
 from Sentinel.notifier import SHANGHAI, build_feishu_card, notify_alert
 from Sentinel.schemas import AffectedHolding, HumanConfirmItem, RiskAlert
 
-LINK = "https://leesanyee.me/#/monitor"
+LINK = (
+    os.getenv("FINGENT_MONITOR_URL", "").strip()
+    or "https://mr-coldskin7.github.io/FinGent/#/monitor"
+)
 
 
 def drill() -> RiskAlert:

@@ -38,6 +38,9 @@ const sentiments: Record<string, Text> = { bullish: ['利好', 'Bullish'], beari
 const delivery: Record<string, Text> = {
   sent: ['已推送飞书', 'Sent to Feishu'], failed: ['推送失败', 'Failed'], dry_run: ['试运行', 'Dry run'], skipped: ['未推送', 'Skipped'],
 };
+const pushText = (a: Alert) => a.push_status === 'sent' && a.push_channel === 'wecom'
+  ? t(['已推送微信', 'Sent to WeChat'])
+  : label(delivery, a.push_status);
 const status: Record<string, Text> = { ok: ['正常', 'OK'], degraded: ['受限', 'Degraded'], down: ['不可用', 'Down'] };
 const label = (map: Record<string, Text>, key: string) => map[key] ? t(map[key]) : key;
 const region = ref('');
@@ -174,7 +177,7 @@ onBeforeUnmount(() => window.clearInterval(timer));
             <small v-if="a.timestamps.discovery_delay_sec != null">{{ t(['耗时', 'Delay']) }} {{ a.timestamps.discovery_delay_sec }} s</small>
           </div>
           <div>{{ t(['推送', 'Pushed']) }}<time>{{ format(a.timestamps.pushed_at) }}</time>
-            <small>{{ label(delivery, a.push_status) }}</small>
+            <small>{{ pushText(a) }}</small>
           </div>
         </div>
         <div v-if="a.affected_holdings.length" class="holdings">

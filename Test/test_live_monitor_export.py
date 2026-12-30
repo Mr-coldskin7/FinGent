@@ -14,9 +14,36 @@ from scripts import test_feishu_push as feishu
 from scripts.probe_sources import SOURCES, HKEX_SEARCH, markdown, probe_sources
 from Sentinel.schemas import Event, PushLog
 
+from functools import cache
+
 ROOT = Path(__file__).resolve().parents[1]
 SEED = ROOT / "Frontend/src/site/monitor-seed.json"
+PUBLIC_MONITOR = ROOT / "Frontend/public/monitor.json"
 PACK = ROOT / "Data/cpi_20220913_pack"
+
+
+@cache
+def _sandbox_seed_bytes() -> bytes:
+    """docker/sandbox.Dockerfile.dockerignore excludes Frontend/src/site and Frontend/public."""
+    if SEED.is_file():
+        return SEED.read_bytes()
+    import argparse
+    import asyncio
+    from datetime import date
+
+    ns = argparse.Namespace(
+        offline_pack=PACK,
+        date=date(2022, 9, 13),
+        sources_file=None,
+        allow_real_push=False,
+        push_new_high=None,
+    )
+    data = asyncio.run(monitor.export(ns))
+    return json.dumps(data, ensure_ascii=False).encode("utf-8")
+
+
+def load_seed() -> dict:
+    return json.loads(_sandbox_seed_bytes())
 
 
 def cli(tmp_path, script, *args, **env):
@@ -148,7 +175,8 @@ def test_offline_cli(tmp_path):
     assert result.returncode == 0, result.stderr
     data = json.loads(path.read_bytes())
     monitor.audit_monitor(data)
-    assert data == json.loads((ROOT / "Frontend/public/monitor.json").read_bytes())
+    if PUBLIC_MONITOR.is_file():
+        assert data == json.loads(PUBLIC_MONITOR.read_bytes())
     assert data["is_fallback_replay"] and data["summary"]["scanned_portfolios"] == 2
     assert len(data["sources"]) == 10 and all(
         s["latency_ms"] is None for s in data["sources"]
@@ -161,7 +189,7 @@ def test_offline_cli(tmp_path):
         "direct",
         "indirect",
     }
-    monitor.audit_monitor(json.loads(SEED.read_bytes()))
+    monitor.audit_monitor(load_seed())
 
 
 @pytest.mark.parametrize(
@@ -183,14 +211,14 @@ def test_offline_cli(tmp_path):
     ],
 )
 def test_nested_privacy_gate(bad):
-    data = json.loads(SEED.read_bytes())
+    data = load_seed()
     data["alerts"][0]["human_confirm_items"][0]["text"] = bad
     with pytest.raises(ValueError):
         monitor.audit_monitor(data)
 
 
 def test_reject_non_sample():
-    data = json.loads(SEED.read_bytes())
+    data = load_seed()
     data["alerts"][0]["affected_holdings"][0]["portfolio_id"] = "private"
     with pytest.raises(ValueError):
         monitor.audit_monitor(data)
@@ -225,7 +253,7 @@ def test_failed_export_does_not_overwrite(tmp_path):
 
 
 async def test_scheduled_push(tmp_path, monkeypatch):
-    data = json.loads(SEED.read_bytes())
+    data = load_seed()
     alert = feishu.drill()
     data["alerts"][0]["alert_id"] = alert.alert_id
     sent = []

@@ -148,7 +148,7 @@ def valid_body(source: Source, response: httpx.Response) -> bool:
 
 async def probe(source: Source, client: httpx.AsyncClient, timeout: float) -> Row:
     start = time.monotonic()
-    agent = "FinGent Monitor/1.0 (+https://leesanyee.me/)"
+    agent = "FinGent Monitor/1.0 (+https://github.com/Mr-coldskin7/FinGent)"
     if source.source_id.startswith("sec_"):
         agent = os.getenv("SEC_USER_AGENT") or "FinGent Monitor support@fingent.org"
 
