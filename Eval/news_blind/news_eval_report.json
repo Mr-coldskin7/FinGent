@@ -6,8 +6,9 @@
     "positive_samples": 5,
     "label_mode": "single_draft",
     "reference_sha256": "80140de4427623eb589ea303d6af08792b570953879b1aa40774a16c3cec211e",
-    "llm_status": "pending_live_llm_run",
+    "llm_status": "live_cached",
     "models": {
+      "llm_judge": "qwen-max",
       "local_llm": "Qwen2.5-1.5B-Instruct Q4_K_M"
     },
     "events": 20,
@@ -30,6 +31,21 @@
       "false_negative_rate": 0.2,
       "precision": 0.363636,
       "recall": 0.8
+    },
+    "llm_judge": {
+      "raw_alert_count": 12,
+      "duplicate_alerts": 0,
+      "deduplicated_alerts": 12,
+      "matrix": {
+        "tp": 5,
+        "fp": 7,
+        "fn": 0,
+        "tn": 8
+      },
+      "false_positive_rate": 0.466667,
+      "false_negative_rate": 0.0,
+      "precision": 0.416667,
+      "recall": 1.0
     },
     "local_llm": {
       "raw_alert_count": 19,
@@ -64,12 +80,18 @@
   "analyzer_processing_ms": {
     "keyword_rule": {
       "n": 20,
-      "min": 0.0065,
+      "min": 0.0066,
       "p50": 0.0176,
-      "p95": 0.0453,
-      "max": 0.0496
+      "p95": 0.0336,
+      "max": 0.0429
     },
-    "llm_judge": null,
+    "llm_judge": {
+      "n": 20,
+      "min": 1536.7301,
+      "p50": 1877.5124,
+      "p95": 2626.524,
+      "max": 3661.3875
+    },
     "local_llm": {
       "n": 20,
       "min": 3912.2228,
@@ -140,9 +162,10 @@
       "matched_keywords": [],
       "discovery_sec": 43725.0,
       "gold_risk_level": "LOW",
-      "keyword_ms": 0.0149,
+      "keyword_ms": 0.015,
       "levels": {
         "keyword_rule": "NONE",
+        "llm_judge": "LOW",
         "local_llm": "HIGH"
       }
     },
@@ -153,9 +176,10 @@
       ],
       "discovery_sec": 236860.0,
       "gold_risk_level": "NONE",
-      "keyword_ms": 0.0195,
+      "keyword_ms": 0.0237,
       "levels": {
         "keyword_rule": "MEDIUM",
+        "llm_judge": "NONE",
         "local_llm": "HIGH"
       }
     },
@@ -164,9 +188,10 @@
       "matched_keywords": [],
       "discovery_sec": 749018.0,
       "gold_risk_level": "NONE",
-      "keyword_ms": 0.0496,
+      "keyword_ms": 0.0429,
       "levels": {
         "keyword_rule": "NONE",
+        "llm_judge": "NONE",
         "local_llm": "HIGH"
       }
     },
@@ -177,9 +202,10 @@
       ],
       "discovery_sec": 40099.0,
       "gold_risk_level": "MEDIUM",
-      "keyword_ms": 0.0335,
+      "keyword_ms": 0.0336,
       "levels": {
         "keyword_rule": "HIGH",
+        "llm_judge": "MEDIUM",
         "local_llm": "HIGH"
       }
     },
@@ -188,9 +214,10 @@
       "matched_keywords": [],
       "discovery_sec": 42476.0,
       "gold_risk_level": "LOW",
-      "keyword_ms": 0.0082,
+      "keyword_ms": 0.0083,
       "levels": {
         "keyword_rule": "NONE",
+        "llm_judge": "MEDIUM",
         "local_llm": "HIGH"
       }
     },
@@ -201,9 +228,10 @@
       ],
       "discovery_sec": 153854.0,
       "gold_risk_level": "HIGH",
-      "keyword_ms": 0.0097,
+      "keyword_ms": 0.0096,
       "levels": {
         "keyword_rule": "HIGH",
+        "llm_judge": "MEDIUM",
         "local_llm": "HIGH"
       }
     },
@@ -214,9 +242,10 @@
       ],
       "discovery_sec": 34277.0,
       "gold_risk_level": "LOW",
-      "keyword_ms": 0.0065,
+      "keyword_ms": 0.0066,
       "levels": {
         "keyword_rule": "MEDIUM",
+        "llm_judge": "MEDIUM",
         "local_llm": "HIGH"
       }
     },
@@ -228,6 +257,7 @@
       "keyword_ms": 0.0074,
       "levels": {
         "keyword_rule": "NONE",
+        "llm_judge": "MEDIUM",
         "local_llm": "HIGH"
       }
     },
@@ -238,9 +268,10 @@
       ],
       "discovery_sec": 211265.0,
       "gold_risk_level": "MEDIUM",
-      "keyword_ms": 0.0081,
+      "keyword_ms": 0.0077,
       "levels": {
         "keyword_rule": "HIGH",
+        "llm_judge": "MEDIUM",
         "local_llm": "HIGH"
       }
     },
@@ -249,9 +280,10 @@
       "matched_keywords": [],
       "discovery_sec": 43359.0,
       "gold_risk_level": "NONE",
-      "keyword_ms": 0.0074,
+      "keyword_ms": 0.0082,
       "levels": {
         "keyword_rule": "NONE",
+        "llm_judge": "NONE",
         "local_llm": "LOW"
       }
     },
@@ -262,9 +294,10 @@
       ],
       "discovery_sec": 28105.0,
       "gold_risk_level": "LOW",
-      "keyword_ms": 0.0174,
+      "keyword_ms": 0.0176,
       "levels": {
         "keyword_rule": "HIGH",
+        "llm_judge": "MEDIUM",
         "local_llm": "HIGH"
       }
     },
@@ -273,9 +306,10 @@
       "matched_keywords": [],
       "discovery_sec": 992620.0,
       "gold_risk_level": "LOW",
-      "keyword_ms": 0.0206,
+      "keyword_ms": 0.0195,
       "levels": {
         "keyword_rule": "NONE",
+        "llm_judge": "NONE",
         "local_llm": "HIGH"
       }
     },
@@ -286,9 +320,10 @@
       ],
       "discovery_sec": 61365.0,
       "gold_risk_level": "NONE",
-      "keyword_ms": 0.0222,
+      "keyword_ms": 0.021,
       "levels": {
         "keyword_rule": "MEDIUM",
+        "llm_judge": "NONE",
         "local_llm": "HIGH"
       }
     },
@@ -299,9 +334,10 @@
       ],
       "discovery_sec": 48999.0,
       "gold_risk_level": "LOW",
-      "keyword_ms": 0.0168,
+      "keyword_ms": 0.017,
       "levels": {
         "keyword_rule": "HIGH",
+        "llm_judge": "MEDIUM",
         "local_llm": "HIGH"
       }
     },
@@ -310,9 +346,10 @@
       "matched_keywords": [],
       "discovery_sec": 12412.0,
       "gold_risk_level": "LOW",
-      "keyword_ms": 0.0176,
+      "keyword_ms": 0.0187,
       "levels": {
         "keyword_rule": "NONE",
+        "llm_judge": "MEDIUM",
         "local_llm": "HIGH"
       }
     },
@@ -323,9 +360,10 @@
       ],
       "discovery_sec": 166981.0,
       "gold_risk_level": "HIGH",
-      "keyword_ms": 0.0235,
+      "keyword_ms": 0.0255,
       "levels": {
         "keyword_rule": "HIGH",
+        "llm_judge": "MEDIUM",
         "local_llm": "HIGH"
       }
     },
@@ -334,9 +372,10 @@
       "matched_keywords": [],
       "discovery_sec": 64577.0,
       "gold_risk_level": "NONE",
-      "keyword_ms": 0.018,
+      "keyword_ms": 0.0185,
       "levels": {
         "keyword_rule": "NONE",
+        "llm_judge": "NONE",
         "local_llm": "HIGH"
       }
     },
@@ -347,9 +386,10 @@
       ],
       "discovery_sec": 42301.0,
       "gold_risk_level": "LOW",
-      "keyword_ms": 0.025,
+      "keyword_ms": 0.0223,
       "levels": {
         "keyword_rule": "MEDIUM",
+        "llm_judge": "MEDIUM",
         "local_llm": "HIGH"
       }
     },
@@ -358,9 +398,10 @@
       "matched_keywords": [],
       "discovery_sec": 1189555.0,
       "gold_risk_level": "NONE",
-      "keyword_ms": 0.0228,
+      "keyword_ms": 0.023,
       "levels": {
         "keyword_rule": "NONE",
+        "llm_judge": "NONE",
         "local_llm": "HIGH"
       }
     },
@@ -371,9 +412,10 @@
       ],
       "discovery_sec": 122743.0,
       "gold_risk_level": "LOW",
-      "keyword_ms": 0.0453,
+      "keyword_ms": 0.0151,
       "levels": {
         "keyword_rule": "HIGH",
+        "llm_judge": "MEDIUM",
         "local_llm": "HIGH"
       }
     }

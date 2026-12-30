@@ -410,6 +410,19 @@ def markdown(report: Row) -> str:
         f"跨股样本 {meta['cross_symbol_samples']} 条，按规范化 URL 或标题合并后保留 {meta['events']} 篇。关键词按查询股票计报警，机构新闻按一条计。混淆矩阵始终按原始 20 条计。",
         "",
     ]
+    if cloud := report["methods"].get("llm_judge"):
+        matrix = cloud["matrix"]
+        baseline = report["methods"]["keyword_rule"]["matrix"]
+        model = meta["models"]["llm_judge"]
+        fp_delta = matrix["fp"] - baseline["fp"]
+        fn_delta = matrix["fn"] - baseline["fn"]
+        lines.extend(
+            [
+                f"云端 {model} 命中 {matrix['tp']} 条、误报 {matrix['fp']} 条。与按篇关键词相比，误报数变化为 {fp_delta:+d}，漏报数变化为 {fn_delta:+d}。",
+                f"Cloud {model} recorded {matrix['tp']} true positives and {matrix['fp']} false positives. Changes from per-article keywords were {fp_delta:+d} false positives and {fn_delta:+d} false negatives.",
+                "",
+            ]
+        )
     if local := report["methods"].get("local_llm"):
         matrix = local["matrix"]
         lines.extend(

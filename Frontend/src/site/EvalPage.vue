@@ -42,11 +42,20 @@ const grading = computed(() => {
   }
 });
 const baseline = computed(() => snapshot.value.methods.keyword_rule);
+const cloud = computed(() => snapshot.value.methods.llm_judge?.matrix);
+const cloudComparison = computed(() => {
+  if (!cloud.value) return '';
+  const delta = cloud.value.fp - baseline.value.matrix.fp;
+  if (delta === 0) return t(['误报数与关键词相同', 'Same number of false positives as keywords']);
+  return delta < 0
+    ? t([`比关键词少误报 ${-delta} 条`, `${-delta} fewer false positives than keywords`])
+    : t([`比关键词多误报 ${delta} 条`, `${delta} more false positives than keywords`]);
+});
 const matrixKeys = ['tp', 'fp', 'fn', 'tn'] as const;
 const rates = ['false_positive_rate', 'false_negative_rate', 'precision', 'recall'] as const;
 const rateLabels = computed(() => [t(['误报率 FPR', 'FPR']), t(['漏报率 FNR', 'FNR']), t(['精确率', 'Precision']), t(['召回率', 'Recall'])]);
 const cases: Record<string, Text> = {
-  N03: ['SEC 通报中的涉案机构与持仓没有明确联系。模型把监管调查泛化到了科技股。', 'The SEC release establishes no link to the holdings. The local model extended the allegations to technology stocks.'],
+  N03: ['SEC 通报中的涉案机构与持仓没有明确联系。本地模型把监管调查泛化到了科技股。', 'The SEC release establishes no link to the holdings. The local model extended the allegations to technology stocks.'],
   N06: ['芯片法案报道出现在三只股票的订阅中。按文章合并后只需判定一次。', 'Three stock feeds carried the same chip bill story. It needs only one decision.'],
   N08: ['Meta 的罚款与准备金可能存在缺口。原关键词表未命中。', 'The report flags a potential gap in Meta’s legal reserves. No keyword matched.'],
   N09: ['标题说“不会签署”。仅凭这一表态无法确认法案是否失效，应复核生效条件。', '“Won’t sign” does not settle the bill’s legal status. Check how the bill takes effect.'],
@@ -122,6 +131,11 @@ onMounted(async () => {
           </tbody>
         </table>
       </div>
+      <p v-if="cloud" class="finding">
+        {{ t(['云端模型命中', 'Cloud model hits']) }} {{ cloud.tp }} / {{ snapshot.meta.positive_samples }} ·
+        {{ t(['误报', 'False positives']) }} {{ cloud.fp }} / {{ snapshot.meta.sample_size - snapshot.meta.positive_samples }}
+        <span class="small">{{ cloudComparison }}</span>
+      </p>
       <p v-if="snapshot.methods.local_llm" class="finding">
         {{ t(['本地模型命中', 'Local model hits']) }} {{ snapshot.methods.local_llm.matrix.tp }} / {{ snapshot.meta.positive_samples }} ·
         {{ t(['误报', 'False positives']) }} {{ snapshot.methods.local_llm.matrix.fp }} / {{ snapshot.meta.sample_size - snapshot.meta.positive_samples }}

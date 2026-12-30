@@ -1,0 +1,148 @@
+{
+  "pool_sha256": "15c7bdb6abfe80191237f57db9ad236dd79e2889592f2345aef8c041fb61f9b3",
+  "inputs_sha256": "36f57a7e3afdd6b912cdad893af0aa75b94a821b66320673fc9ca54984ab11b8",
+  "model": "qwen-max",
+  "predictions": [
+    {
+      "sample_ids": [
+        "N01"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"neutral\",\n  \"risk_level\": \"LOW\",\n  \"reason\": \"台积电股价小幅下跌，但关于2027年初芯片价格上调的消息尚未确认，影响有限。\"\n}",
+      "elapsed_ms": 1996.6648
+    },
+    {
+      "sample_ids": [
+        "N02"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"bullish\",\n  \"risk_level\": \"NONE\",\n  \"reason\": \"文章讨论了AI硬件和半导体受益公司，提到的AMAT和LRCX均为组合持仓，且整体趋势向好。\"\n}",
+      "elapsed_ms": 1887.9235
+    },
+    {
+      "sample_ids": [
+        "N03"
+      ],
+      "raw": "{\n  \"relevant\": false,\n  \"sentiment\": \"neutral\",\n  \"risk_level\": \"NONE\",\n  \"reason\": \"新闻中的公司和人员与当前持仓无直接关联，未涉及持仓公司的重大风险。\"\n}",
+      "elapsed_ms": 1704.6574
+    },
+    {
+      "sample_ids": [
+        "N04"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"bearish\",\n  \"risk_level\": \"MEDIUM\",\n  \"reason\": \"特朗普的芯片出口限制法案可能影响中国AI企业的成长，对持有相关供应链公司的多头组合构成下行风险。\"\n}",
+      "elapsed_ms": 2112.2134
+    },
+    {
+      "sample_ids": [
+        "N05"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"bearish\",\n  \"risk_level\": \"MEDIUM\",\n  \"reason\": \"微软云业务Azure与谷歌云的差距缩小，可能导致市场对微软未来增长的担忧，影响股价。\"\n}",
+      "elapsed_ms": 1820.7849
+    },
+    {
+      "sample_ids": [
+        "N06"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"bearish\",\n  \"risk_level\": \"MEDIUM\",\n  \"reason\": \"美国芯片制造商股票因特朗普允许《出口管制现代化法案》成为法律而下跌，涉及持仓中的AMAT、LRCX、KLAC等半导体公司。\"\n}",
+      "elapsed_ms": 1910.2956
+    },
+    {
+      "sample_ids": [
+        "N07"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"bearish\",\n  \"risk_level\": \"MEDIUM\",\n  \"reason\": \"新闻提到投资者对内存短缺持续时间的担忧，可能影响MU股价，需关注后续市场反应及对公司业绩的影响。\"\n}",
+      "elapsed_ms": 2097.7138
+    },
+    {
+      "sample_ids": [
+        "N08"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"bearish\",\n  \"risk_level\": \"MEDIUM\",\n  \"reason\": \"Meta面临的法律罚款和和解费用超过其准备金，可能对其财务状况产生负面影响。\"\n}",
+      "elapsed_ms": 3661.3875
+    },
+    {
+      "sample_ids": [
+        "N09"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"bearish\",\n  \"risk_level\": \"MEDIUM\",\n  \"reason\": \"特朗普拒绝签署芯片出口管制法案，可能影响美国与中国的关系，对半导体行业带来不确定性。\"\n}",
+      "elapsed_ms": 1536.7301
+    },
+    {
+      "sample_ids": [
+        "N10"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"bullish\",\n  \"risk_level\": \"NONE\",\n  \"reason\": \"新闻报道了Broadcom股票评级上调及其收入增长，对持有的AVGO是利好消息。\"\n}",
+      "elapsed_ms": 1920.3617
+    },
+    {
+      "sample_ids": [
+        "N11"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"bearish\",\n  \"risk_level\": \"MEDIUM\",\n  \"reason\": \"新闻指出KLA股票可能被高估44%，且新的出口限制对其业务产生影响，可能导致股价下行。\"\n}",
+      "elapsed_ms": 1877.5124
+    },
+    {
+      "sample_ids": [
+        "N12"
+      ],
+      "raw": "{\n  \"relevant\": false,\n  \"sentiment\": \"neutral\",\n  \"risk_level\": \"NONE\",\n  \"reason\": \"该新闻涉及SEC对Regulation NMS规则的修改，但没有直接提及或影响到当前持仓的具体公司。\"\n}",
+      "elapsed_ms": 2626.524
+    },
+    {
+      "sample_ids": [
+        "N13"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"neutral\",\n  \"risk_level\": \"NONE\",\n  \"reason\": \"新闻主要回顾了Nvidia的历史表现，并未提及当前或未来的具体负面事件，且提到其销售正在翻倍。\"\n}",
+      "elapsed_ms": 1828.6335
+    },
+    {
+      "sample_ids": [
+        "N14"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"bearish\",\n  \"risk_level\": \"MEDIUM\",\n  \"reason\": \"新的美国出口管制立法可能影响Lam Research的先进芯片和设备销售，对公司的现金流产生负面影响。\"\n}",
+      "elapsed_ms": 1833.195
+    },
+    {
+      "sample_ids": [
+        "N15"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"bearish\",\n  \"risk_level\": \"MEDIUM\",\n  \"reason\": \"电力供应不足可能影响AI产业的发展，对NVDA等AI相关公司的业务构成潜在下行风险。\"\n}",
+      "elapsed_ms": 1749.9272
+    },
+    {
+      "sample_ids": [
+        "N16"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"bearish\",\n  \"risk_level\": \"MEDIUM\",\n  \"reason\": \"新闻中提到中国将加速自主芯片制造，可能对美国芯片公司的中国销售产生负面影响，尤其是对中国市场的依赖度较高的公司如AMAT和LRCX。\"\n}",
+      "elapsed_ms": 2040.985
+    },
+    {
+      "sample_ids": [
+        "N17"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"neutral\",\n  \"risk_level\": \"NONE\",\n  \"reason\": \"新闻涉及TSM资产出售，但未对TSM半导体业务产生直接影响，无明显下行风险。\"\n}",
+      "elapsed_ms": 1762.4548
+    },
+    {
+      "sample_ids": [
+        "N18"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"bearish\",\n  \"risk_level\": \"MEDIUM\",\n  \"reason\": \"CXMT作为新的竞争者，可能对Micron的市场份额和定价能力产生负面影响，但具体影响取决于其产量和技术水平。\"\n}",
+      "elapsed_ms": 1797.8579
+    },
+    {
+      "sample_ids": [
+        "N19"
+      ],
+      "raw": "{\n  \"relevant\": false,\n  \"sentiment\": \"neutral\",\n  \"risk_level\": \"NONE\",\n  \"reason\": \"新闻涉及的公司RTW和Masimo Corporation与当前持仓无直接关联，未对组合构成下行风险。\"\n}",
+      "elapsed_ms": 1790.5014
+    },
+    {
+      "sample_ids": [
+        "N20"
+      ],
+      "raw": "{\n  \"relevant\": true,\n  \"sentiment\": \"bearish\",\n  \"risk_level\": \"MEDIUM\",\n  \"reason\": \"芯片出口管制和美国对古巴的打击影响市场情绪，导致股市下跌，涉及相关半导体公司如ASML和AMAT。\"\n}",
+      "elapsed_ms": 2066.4107
+    }
+  ],
+  "predictions_sha256": "dc97beaf3a3cddf33c483f72127a86052bffae9c32836b825f557b6521d26a10"
+}
