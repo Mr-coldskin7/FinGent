@@ -17,8 +17,8 @@ export const ROLES: Role[] = [
 
 export type View = 'up' | 'flat' | 'down';
 const RULES = `Use only the facts given. You have no news, filings or financial statements: never invent any, and say so when the question needs them.
-Answer the question from your own angle in at most 150 words, plain text without Markdown. Quote the numbers you rely on.
-End with one separate line, exactly: VIEW: up, VIEW: flat or VIEW: down`;
+Answer the question from your own angle in at most 150 words, plain text without Markdown. Quote only numbers that appear in the facts, exactly; do not work out or guess others.
+End with one separate line, exactly VIEW: up, VIEW: flat or VIEW: down. It is where you expect the price to go over the next weeks and must match what you wrote: mostly warnings means down, no clear direction means flat`;
 const WRITE: Record<Lang, string> = { zh: 'Write in Simplified Chinese.', en: 'Write in English.' };
 
 /** One question to the model, as data. The free service gets this instead of a prompt, so it cannot be used as a general chatbot. */
@@ -36,7 +36,7 @@ export function toMessages(ask: Ask, maxOwn = MAX_SKILL): Message[] | null {
   if ('said' in ask) {
     if (!Array.isArray(ask.said) || ask.said.length < 2 || ask.said.length > 5 || !ask.said.every((s) => s && ok(s.label, 40) && ok(s.text, 4000))) return null;
     return [
-      { role: 'system', content: `You chair a meeting of analysts. In at most 120 words of plain text without Markdown: what they agree on, where they disagree and whose argument the facts support better, and what a person should check before deciding. Add no facts of your own. ${WRITE[ask.lang]}` },
+      { role: 'system', content: `You chair a meeting of analysts. In at most 120 words of plain text without Markdown: what they agree on, where they disagree and whose argument the facts support better, and what a person should check before deciding. Report only what they really said and only numbers from the facts; add nothing of your own. ${WRITE[ask.lang]}` },
       { role: 'user', content: `${about}\n\n${ask.said.map((s) => `[${s.label}]\n${s.text}`).join('\n\n')}` },
     ];
   }
@@ -49,7 +49,7 @@ export function toMessages(ask: Ask, maxOwn = MAX_SKILL): Message[] | null {
 export function readView(text: string): { text: string; view: View | null } {
   const m = /\**VIEW\**\s*[:：]\s*\**\s*(up|flat|down)/i.exec(text);
   return {
-    text: text.replace(/\n\s*\**V(I(E(W[\s\S]*)?)?)?$/i, '').replace(/^\s*\**VIEW\b[\s\S]*$/im, '').trim(),
+    text: text.replace(/\*\*(?!\s*VIEW)/gi, '').replace(/\n\s*\**V(I(E(W[\s\S]*)?)?)?$/i, '').replace(/^\s*\**VIEW\b[\s\S]*$/im, '').trim(),
     view: m ? (m[1]!.toLowerCase() as View) : null,
   };
 }

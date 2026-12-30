@@ -53,7 +53,7 @@ export default {
     if (verdict !== 'ok') return no(429, verdict);
 
     try {
-      const stream = await env.AI.run(env.MODEL, { messages, stream: true, max_tokens: 900, chat_template_kwargs: { enable_thinking: false } });
+      const stream = await env.AI.run(env.MODEL, { messages, stream: true, max_tokens: 2000, chat_template_kwargs: { enable_thinking: false } });
       return new Response(stream, { headers: { ...headers, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' } });
     } catch (e) {
       const text = String(e);

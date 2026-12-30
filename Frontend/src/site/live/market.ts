@@ -120,12 +120,13 @@ export function facts(s: Stock): string {
   const pct = (v: number | null) => (v === null ? 'not available' : `${(v * 100).toFixed(1)}%`);
   const num = (v: number | null) => (v === null ? 'not available' : v.toFixed(2));
   const m = s.metrics;
+  const versus = (v: number | null) => (v === null ? 'not available' : `${v.toFixed(2)} (price is ${Math.abs((s.price / v - 1) * 100).toFixed(1)}% ${s.price >= v ? 'above' : 'below'} it)`);
   return [
     `Stock: ${s.name} ${s.nameEn} (${s.code}), prices in ${s.currency}, last daily bar ${s.asOf} (volume of an unfinished day is incomplete)`,
     `Price ${s.price}, today ${pct(s.changePct)}`,
     `Change: 20 days ${pct(m.change20)}, 60 days ${pct(m.change60)}, 250 days ${pct(m.change250)}`,
-    `Average close: 20 days ${num(m.sma20)}, 60 days ${num(m.sma60)}, 200 days ${num(m.sma200)}`,
-    `RSI(14) ${num(m.rsi14)}; volume relative to its 20-day average ${num(m.volumeRatio20)}`,
+    `Average close: 20 days ${versus(m.sma20)}, 60 days ${versus(m.sma60)}, 200 days ${versus(m.sma200)}`,
+    `RSI(14) ${num(m.rsi14)} (30 or less is oversold, 70 or more overbought); volume relative to its 20-day average ${num(m.volumeRatio20)}`,
     `Last 250 days: annualised volatility ${pct(m.volatility)}, largest fall from a high ${pct(m.maxDrawdown)}, one-day 95% value at risk ${pct(m.var95)}`,
     `Price/earnings ${num(s.pe)}; market value ${s.marketCap === null ? 'not available' : `${s.marketCap.toFixed(0)} x 100 million ${s.currency}`}`,
     `Last 30 closes: ${s.closes.slice(-30).join(', ')}`,
