@@ -1212,6 +1212,11 @@ async def _get_us_market():
     }
 
 
+from routers.market import router as market_router
+
+app.include_router(market_router)  # paging and search
+
+
 async def _get_hk_market():
     """港股行情：Yahoo 直连（指数在前，个股按涨跌幅绝对值排序）。没有兜底源，缺票列在 missing。"""
     from Data.hk_symbols import HK_MARKET_SYMBOLS
