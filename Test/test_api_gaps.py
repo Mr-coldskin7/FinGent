@@ -50,6 +50,9 @@ def test_every_route_is_closed_to_other_machines_unless_listed(monkeypatch):
     # Read-only, no user data, no model calls.
     assert {p for _, p in opened} == {
         "/api/v1/market",
+        "/api/v1/macro/overview",
+        "/api/v1/macro/series/indicator_id",
+        "/api/v1/macro/calendar",
         "/api/v1/backtest-chart",
         "/api/v1/eval/runs",
         "/api/v1/eval/runs/run_id",

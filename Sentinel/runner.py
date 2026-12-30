@@ -163,6 +163,9 @@ def deterministic_alert_id(event: Event) -> str:
         if event.event_type in ("filing_event", "news_event")
         else "001"
     )
+    # The reminder and the release share a day and category. One id would drop the release.
+    if event.raw_data.get("phase") == "upcoming":
+        suffix = "upcoming"
     return f"alt_{day}_{sym}_{suffix}"
 
 

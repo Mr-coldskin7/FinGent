@@ -396,10 +396,6 @@ async def get_full_stock_analysis(symbol: str) -> str:
         from RAG.point_in_time import active_guard, effective_as_of
 
         resolved_as_of = effective_as_of(None)
-        fetch_kwargs: dict[str, str] = {}
-        if resolved_as_of:
-            fetch_kwargs["end_date"] = resolved_as_of
-
         result = await _stock_service.fetch(
             symbol,
             [
@@ -408,7 +404,7 @@ async def get_full_stock_analysis(symbol: str) -> str:
                 DataType.COMPANY_DESCRIPTION,
                 DataType.FINANCIAL_REPORT,
             ],
-            **fetch_kwargs,
+            end_date=resolved_as_of or None,
         )
 
         if resolved_as_of and active_guard() is None and result.price_data:

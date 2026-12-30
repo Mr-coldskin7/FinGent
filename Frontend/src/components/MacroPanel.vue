@@ -385,7 +385,7 @@ const activePoint = computed<ChartPoint | null>(() => {
 
       <template v-if="overview">
         <!-- b) 下一关键宏观事件倒计时条 -->
-        <section v-if="countdownReleases.length" class="section" aria-label="宏观发布倒计时">
+        <section v-if="countdownReleases.length" :aria-label="tx('关键宏观发布倒计时')" class="section">
           <div class="flex section-head">
             <h3>{{ hasUpcomingReleases ? tx('关键宏观发布倒计时') : tx('近期宏观公布记录') }}</h3>
             <span class="small mute">{{ tx('CPI · 非农就业 · FOMC 议息窗口') }}</span>
@@ -415,7 +415,7 @@ const activePoint = computed<ChartPoint | null>(() => {
         </section>
 
         <!-- c) 核心宏观指标卡片网格 -->
-        <section class="section" aria-label="核心宏观指标">
+        <section :aria-label="tx('核心宏观指标')" class="section">
           <div class="flex section-head">
             <h3>{{ tx('核心宏观指标') }}</h3>
             <span class="small mute">{{ tx('点击任意指标查看历史走势与组合持仓传导') }}</span>

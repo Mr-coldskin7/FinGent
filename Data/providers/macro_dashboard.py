@@ -31,6 +31,8 @@ Region = Literal["US", "HK", "CN"]
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 CACHE_TTL_SECONDS = 300.0
+# The endpoint is public: a forced refresh must not become an outbound request amplifier.
+MIN_REFRESH_SECONDS = 30.0
 MIN_HISTORY_POINTS = 6
 
 FRED_OBSERVATIONS_URL = "https://api.stlouisfed.org/fred/series/observations"
@@ -96,6 +98,13 @@ FOMC_RATE_TIMELINE: list[dict[str, Any]] = [
         "bps": 25,
         "rate_after": 4.75,
         "summary": "回归常规 25bp 步幅，强调利率需在限制性区间维持更久",
+    },
+    {
+        "date": "2023-03-22",
+        "action": "hike",
+        "bps": 25,
+        "rate_after": 5.00,
+        "summary": "区域性银行压力下仍加息 25bp，利率升至 4.75%–5.00%",
     },
     {
         "date": "2023-05-03",
@@ -1229,21 +1238,14 @@ async def _fetch_all_live_series() -> dict[str, list[dict[str, Any]]]:
 async def get_macro_overview(force_refresh: bool = False) -> dict[str, Any]:
     """获取宏观监测完整概览（含 5 分钟内存 TTL 缓存与逐源容错降级）。"""
     global _overview_cache
+    max_age = MIN_REFRESH_SECONDS if force_refresh else CACHE_TTL_SECONDS
     now_mono = time.monotonic()
-    if (
-        not force_refresh
-        and _overview_cache is not None
-        and (now_mono - _overview_cache[0]) < CACHE_TTL_SECONDS
-    ):
+    if _overview_cache is not None and (now_mono - _overview_cache[0]) < max_age:
         return _overview_cache[1]
 
     async with _get_lock():
         now_mono = time.monotonic()
-        if (
-            not force_refresh
-            and _overview_cache is not None
-            and (now_mono - _overview_cache[0]) < CACHE_TTL_SECONDS
-        ):
+        if _overview_cache is not None and (now_mono - _overview_cache[0]) < max_age:
             return _overview_cache[1]
 
         try:

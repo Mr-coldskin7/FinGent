@@ -11,13 +11,22 @@ import httpx
 import pytest
 
 from Sentinel.macro_calendar import (
+    _macro_item_to_event,
     FRED_SANITY_BOUNDS,
     FRED_SERIES_UNITS,
     default_fred_latest_pair,
     default_fred_latest_value,
     detect_macro_events,
     is_sane_fred_value,
+    load_macro_calendar,
 )
+from Sentinel.portfolios import (
+    DEFAULT_PORTFOLIOS_PATH,
+    DEFAULT_RELATIONS_PATH,
+    load_portfolios,
+    load_relations,
+)
+from Sentinel.runner import default_rule_analyzer
 from Sentinel.schemas import RiskAlert
 from Sentinel.store import SentinelStore
 
@@ -396,3 +405,18 @@ async def test_detect_macro_events_rejects_insane_custom_fetcher_and_accepts_san
     assert len(nfp_ok) == 1
     assert nfp_ok[0].raw_data["actual"] == 227.0
     assert "227.0千人" in nfp_ok[0].summary
+
+
+async def test_release_alert_is_not_dropped_after_the_reminder(tmp_path: Path) -> None:
+    """Both phases must reach save_alert, not only save_event."""
+    item = load_macro_calendar()[0]
+    portfolios = load_portfolios(DEFAULT_PORTFOLIOS_PATH)
+    relations = load_relations(DEFAULT_RELATIONS_PATH)
+    store = SentinelStore(tmp_path / "sentinel.db")
+    for phase in ("upcoming", "released"):
+        event = _macro_item_to_event(
+            item, phase=phase, detected_at="2030-01-01T09:00:00+08:00"
+        )
+        alert = await default_rule_analyzer(event, portfolios, relations)
+        assert store.save_event(event), phase
+        assert store.save_alert(alert), phase

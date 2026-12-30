@@ -208,6 +208,7 @@ async def test_overview_marks_live_when_hkma_succeeds_and_uses_ttl_cache(monkeyp
     assert by_id["hk_hibor_1m"]["value"] == 3.47
     assert by_id["us_cpi"]["live"] is False
 
+    monkeypatch.setattr(md, "MIN_REFRESH_SECONDS", 0.0)
     await md.get_macro_overview(force_refresh=True)
     assert calls["hkma"] == 2
 
@@ -309,3 +310,25 @@ def test_macro_router_endpoints(monkeypatch):
     assert cal_body["success"] is True
     assert isinstance(cal_body["upcoming_releases"], list)
     assert isinstance(cal_body["recent_releases"], list)
+
+
+async def test_forced_refresh_is_rate_limited(monkeypatch):
+    """The endpoint is public, so refresh=true must not reach the sources every time."""
+    calls = 0
+
+    async def fetch_all():
+        nonlocal calls
+        calls += 1
+        return {}
+
+    monkeypatch.setattr(md, "_fetch_all_live_series", fetch_all)
+    md.clear_macro_cache()
+    try:
+        await md.get_macro_overview(force_refresh=True)
+        await md.get_macro_overview(force_refresh=True)
+        assert calls == 1
+        monkeypatch.setattr(md, "MIN_REFRESH_SECONDS", 0.0)
+        await md.get_macro_overview(force_refresh=True)
+        assert calls == 2
+    finally:
+        md.clear_macro_cache()
