@@ -171,7 +171,7 @@ nav a:is(:hover, [aria-current]), footer a:hover { text-decoration: underline; t
 a.btn { text-decoration: none; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.hero { position: relative; display: grid; align-items: center; height: 100svh; overflow: clip; }
+.hero { position: relative; display: grid; align-content: center; gap: clamp(18px, 3.4vh, 40px); height: 100svh; overflow: clip; }
 .hero h1 { width: 100%; }
 .down { position: absolute; left: 50%; bottom: 28px; display: grid; place-items: center; gap: 6px; width: 48px; height: 56px; transform: translateX(-50%); }
 .down .dot { width: 6px; height: 6px; animation: fall 1.8s infinite; }
@@ -187,7 +187,7 @@ a.btn { text-decoration: none; }
 .lead { max-width: 62ch; font-size: 18px; text-wrap: pretty; }
 .meet .lead { text-wrap: balance; }
 
-.tagline { display: none; }
+.tagline { text-align: center; font-size: clamp(15px, 1.7vw, 24px); color: var(--mute); }
 .film { border-top: 0; padding-top: 40px; }
 .film :is(iframe, video) { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 18px; background: #000; }
 .film p { justify-content: center; margin-top: 24px; }
@@ -256,7 +256,7 @@ footer p { flex: 1 1 260px; }
 /* The word recedes as the page moves on. */
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
-    .hero h1 { animation: recede linear both; animation-timeline: scroll(root); animation-range: 0 80vh; }
+    .hero :is(h1, .tagline) { animation: recede linear both; animation-timeline: scroll(root); animation-range: 0 80vh; }
   }
 }
 @keyframes recede { to { transform: scale(0.72); opacity: 0; } }
@@ -274,5 +274,5 @@ footer p { flex: 1 1 260px; }
   .steps .dot { top: 9px; }
   .steps li:not(:last-child)::before { top: 26px; bottom: -4px; left: 3px; right: auto; border-top: 0; border-left: 2px dotted var(--off); }
 }
-@media (max-width: 560px) { .traits { grid-template-columns: minmax(0, 1fr); } .top .btn { display: none; } .hero { align-content: center; gap: 18px; } .tagline { display: block; text-align: center; font-size: 15px; color: var(--mute); } .team li { gap: 18px; } .team .avatar { width: 76px !important; height: 76px !important; } .lead { font-size: 16px; } }
+@media (max-width: 560px) { .traits { grid-template-columns: minmax(0, 1fr); } .top .btn { display: none; } .team li { gap: 18px; } .team .avatar { width: 76px !important; height: 76px !important; } .lead { font-size: 16px; } }
 </style>

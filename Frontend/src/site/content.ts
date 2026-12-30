@@ -26,7 +26,7 @@ export const PAGES: { id: string; name: Text; lead: Text }[] = [
 export interface Film { src: string; poster?: string; posts: { name: string; url: string }[] }
 export const FILM = null as Film | null;
 
-/** 手机首页大字下面的小字 */
+/** 首页大字下面的小字 */
 export const TAGLINE: Text = ['盯着持仓的多 Agent 风险助手', 'AI agents that watch your holdings for risk'];
 
 export const PITCH = {
