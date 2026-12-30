@@ -1,5 +1,6 @@
 /** 后端按固定句式拼出的中文 → 英文。$1、$2 会继续翻译。只收常见句式，没有匹配的保留原文。 */
 export const PATTERNS: [RegExp, string][] = [
+  [/^没有取到 (\S+) 的行情，请检查代码，或稍后再试$/, 'No quote for $1. Check the symbol or try again later'],
   [/^([A-Z][A-Z0-9_]+)：(.+)$/, '$1: $2'],
   [/^必须在 (\S+) 到 (\S+) 之间$/, 'must be between $1 and $2'],
   [/^没有这些角色：(.+)$/, 'no such agents: $1'],

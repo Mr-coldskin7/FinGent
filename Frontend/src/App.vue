@@ -3,9 +3,11 @@ import { tx } from './utils/i18n';
 import { computed, defineAsyncComponent, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import type { Message } from './types/index';
 import { API_BASE, apiFetch } from './utils/api';
+import type { User } from './utils/account';
 import { failure, newProgress, readChatStream, restoreChat, toMessage, type ChatItem, type ChatProgress } from './utils/chat';
 import { friendlyError, httpError } from './utils/errors';
 import { getSaved, listSaved, removeSaved, type Saved } from './utils/history';
+import { requested } from './utils/risk';
 import { workflows } from './utils/studio';
 import { VIEWS, type View } from './utils/views';
 import type { Edge } from './utils/workflow';
@@ -13,6 +15,7 @@ import EvidenceModal from './components/EvidenceModal.vue';
 import Sidebar from './components/Sidebar.vue';
 import TopBar from './components/TopBar.vue';
 import ChatView from './components/chat/ChatView.vue';
+import HoldingsPanel from './components/HoldingsPanel.vue';
 import MarketPanel from './components/MarketPanel.vue';
 import RulesPanel from './components/RulesPanel.vue';
 import SettingsPanel from './components/settings/SettingsPanel.vue';
@@ -29,8 +32,8 @@ function go(v: View) {
   menu.value = false;
 }
 
-const userId = localStorage.getItem('fingent_user_id') || `user_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-localStorage.setItem('fingent_user_id', userId);
+const props = defineProps<{ user: User }>();
+const userId = props.user.id;
 
 const text = ref('');
 const messages = ref<Message[]>([]);
@@ -135,6 +138,10 @@ function analyze(symbol: string, name: string) {
   text.value = tx('分析一下{0}({1})', name, symbol);
   void send();
 }
+function consult(event: Record<string, unknown>, about: string) {
+  requested.value = { event, title: about };
+  go('risk');
+}
 function runInStudio(question: string, graph: Graph) {
   if (loading.value) return;
   text.value = question;
@@ -150,7 +157,7 @@ onUnmounted(() => removeEventListener('keydown', onKey));
 
 <template>
   <div class="app">
-    <Sidebar :current="view" :open="menu" :chats="past" :chat="view === 'chat' ? threadId : null" @go="go" @open-chat="openChat" @remove-chat="removeChat" @close="menu = false" />
+    <Sidebar :current="view" :open="menu" :chats="past" :chat="view === 'chat' ? threadId : null" :username="user.username" @go="go" @open-chat="openChat" @remove-chat="removeChat" @close="menu = false" />
     <main>
       <TopBar :title="title" :bare="view === 'chat' && !messages.length" @menu="menu = true">
         <button v-if="view === 'chat'" type="button" class="fresh" @click="newChat"><svg class="glyph" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>{{ tx('新对话') }}</button>
@@ -168,7 +175,8 @@ onUnmounted(() => removeEventListener('keydown', onKey));
         <AgentStudio v-else-if="view === 'studio'" :loading="loading" :progress="progress" @run="runInStudio" @open-chat="go('chat')" />
         <BacktestPanel v-else-if="view === 'backtest'" />
       </KeepAlive>
-      <MarketPanel v-if="view === 'market'" @analyze="analyze" />
+      <HoldingsPanel v-if="view === 'holdings'" @analyze="analyze" @consult="consult" />
+      <MarketPanel v-else-if="view === 'market'" @analyze="analyze" />
       <EvalPanel v-else-if="view === 'eval'" />
       <RulesPanel v-else-if="view === 'rules'" :user-id="userId" />
       <SettingsPanel v-else-if="view === 'settings'" @studio="go('studio')" />

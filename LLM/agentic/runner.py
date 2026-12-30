@@ -31,6 +31,7 @@ from LLM.agentic.schemas import FinalReport
 from LLM.agentic.store import InMemoryMessageStore, MessageStore
 from LLM.agentic.timing import Timing, TimingSink, bind_sink
 from LLM.agentic.tools import tools_for
+from LLM.holdings_note import holdings_note
 from LLM.language import language_note
 from RAG.point_in_time import as_of_from_input, bind_as_of, reset_as_of
 from Risk.transcript import Recorder, bind_recorder
@@ -247,7 +248,7 @@ class AgenticRunner:
                 run = self.agent.run(
                     user_input,
                     deps=deps,
-                    instructions=language_note() or None,
+                    instructions=holdings_note() + language_note() or None,
                     message_history=history or None,
                     conversation_id=thread_id,
                     usage_limits=UsageLimits(request_limit=self.request_limit),

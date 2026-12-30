@@ -4,6 +4,22 @@
 > `Frontend/src/utils/api.ts`（前端统一请求）、`Frontend/src/components/SettingsPanel.vue`（令牌页签）。
 > 测试：`Test/test_api_auth.py`。
 
+## 0. 两层：访问令牌与账号
+
+| 层 | 决定什么 | 请求头 | 失败时 |
+|---|---|---|---|
+| 访问令牌 `FINGENT_API_TOKEN` | 能不能访问这台服务器 | `Authorization: Bearer …` | 401 `unauthorized` 或 403 |
+| 账号 | 看到谁的数据 | `X-FinGent-Session: …` | 401 `login_required` |
+
+- 先检查令牌，再检查账号。注册和登录接口不需要账号，但仍受第一层保护。
+- 账号、会话和持仓与历史记录存在同一个数据库（`Data/accounts.py`）。密码存 scrypt 哈希，会话只存 SHA-256，30 天过期。同一用户名一分钟内输错 5 次后要等待。
+- 持仓、对话、回测、规则、权重和会诊预警都按账号分开；后端只认登录的账号，忽略请求里自报的 `user_id`。
+- 哨兵巡检产生的预警没有主人，所有账号都能看到。巡检、推送和回放导出读不到任何账号的预警。
+- 每只持仓可以选择是否让 Agent 知道，默认不知道。没有勾选的只在本机计算风险，不写进提示词（`LLM/holdings_note.py`）。
+- `FINGENT_REQUIRE_LOGIN=false` 会关掉账号，所有人共用一份数据。命令行工具和假后端使用这种方式。
+
+**还没有做**：找回密码、修改密码、管理员。任何账号都能修改设置页的模型和密钥，角色与工作流也由所有账号共用，所以只适合互相信任的人一起使用。
+
 ## 1. 为什么需要鉴权
 
 FinGent 的后端不是只读服务。它会：
@@ -126,7 +142,7 @@ curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Basic $TOKEN" \
 
 ## 9. 已知局限（必须诚实说明）
 
-1. **单一共享令牌，没有用户身份**。`user_id` 由客户端自报，持有令牌的人可以用任意 `user_id` 写入反馈。多用户场景需要账号体系（会话或 JWT）。
+1. **账号之间没有权限高低**。见第 0 节。
 2. **令牌存在浏览器 localStorage**。一旦出现 XSS 就会泄露。已通过清洗缓解，但没有 CSP 兜底；推荐后续加上 CSP，或改用 HttpOnly cookie（那需要 CSRF 防护）。
 3. **明文 HTTP 下令牌可被嗅探**。远程访问必须经 HTTPS 反向代理（`nginx.conf` 目前只配了 80 端口）。
 4. **没有速率限制、没有审计日志**。无法发现也无法阻止高频滥用。
@@ -141,7 +157,7 @@ curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Basic $TOKEN" \
 ## 11. 后续待办
 
 - [ ] 速率限制（按令牌或来源 IP，对 `/chat*` 与 `/backtest*` 优先）
-- [ ] 账号体系（用户 ID 由服务端签发，不再由客户端自报）
+- [x] 账号体系（用户 ID 由服务端签发，不再由客户端自报）
 - [ ] HTTPS 反向代理配置（扩充 `nginx.conf` 的 443 端口与证书说明）
 - [ ] CSP 响应头
 - [ ] 模型 `base_url` 白名单与协议校验（仅允许 https）

@@ -38,7 +38,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.mysql import LONGTEXT
 from sqlalchemy.engine import make_url
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "memory" / "history.db"
 MAX_TITLE = 200
@@ -216,6 +216,18 @@ def get_history() -> History:
             if old:
                 old[1].engine.dispose()
         return _current[1]
+
+
+def owner_of(kind: str, record_id: str) -> Optional[str]:
+    """Whose record this is; None when there is none, or no database to ask."""
+    query = select(_records.c.user_id).where(
+        _records.c.id == record_id, _records.c.kind == kind
+    )
+    try:
+        with get_history().engine.connect() as c:
+            return c.execute(query).scalar()
+    except SQLAlchemyError:
+        return None
 
 
 def save(kind: str, record_id: str, title: str, body: Any, user_id: str = "") -> None:

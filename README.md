@@ -84,6 +84,8 @@ npm --prefix Frontend run dev
 
 Open <http://localhost:5173>. The API reference is at <http://localhost:8000/docs>.
 
+Create an account on first use. Its data stays in the local database.
+
 ## Usage
 
 ### Web
@@ -91,6 +93,7 @@ Open <http://localhost:5173>. The API reference is at <http://localhost:8000/doc
 | Page | Purpose |
 |---|---|
 | 智能对话 (Chat) | Ask questions in natural language, such as "Analyse AAPL" |
+| 我的持仓 (My holdings) | Add stocks by share count or amount, read their news and filings, and choose which ones the agents may know about |
 | 风险指挥中心 (Risk command centre) | Pick a holding or paste news to start a consultation, then handle the alert |
 | Agent 编排 (Agent studio) | Design agents and workflows |
 | 行情, 回测 (Market, Backtest) | View quotes and run backtests |

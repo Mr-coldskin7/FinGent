@@ -23,6 +23,7 @@ import argparse
 import contextlib
 import io
 import json
+import os
 import sys
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -50,6 +51,8 @@ def client(live: bool = False):
                 from devtools.fake import prepare_env
 
                 prepare_env()  # must run before api_server is imported
+            # Whoever runs this already has the machine; there is no account to log in to.
+            os.environ["FINGENT_REQUIRE_LOGIN"] = "false"
             import api_server
 
             if not live:

@@ -155,6 +155,8 @@ class Settings(BaseSettings):
     # 访问令牌：非空时所有受保护 /api/v1 接口必须携带 Authorization: Bearer <token>。
     # 为空时仅允许本机回环地址访问受保护接口（见 api_auth.py）。
     api_token: str = Field(default="", alias="FINGENT_API_TOKEN")
+    # 每个人用自己的账号登录；关掉后所有请求共用一份数据（脚本与 fake 后端使用）。
+    require_login: bool = Field(default=True, alias="FINGENT_REQUIRE_LOGIN")
 
     # ── RAG（财报检索）──────────────────────────────────────────────
     # 嵌入走本地 Ollama；选型依据见 docs/RAG_TODO.md（bge-m3 中英文均可命中）

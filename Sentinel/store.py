@@ -29,7 +29,7 @@ from Sentinel.schemas import (
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB_PATH = PROJECT_ROOT / "memory" / "sentinel.db"
 SHANGHAI = ZoneInfo("Asia/Shanghai")
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 RunStatus = Literal["running", "completed", "failed", "recovered"]
 
@@ -110,11 +110,24 @@ def _row_to_run(r: sqlite3.Row) -> dict[str, Any]:
 
 
 class SentinelStore:
-    def __init__(self, path: Path | str | None = None):
+    """`owner` is an account id. Its alerts are private to it; alerts of the sentinel itself
+    have no owner and everybody sees them. A store without an owner (patrol, push, replay
+    export) never sees private alerts or events, so personal holdings cannot leak there."""
+
+    def __init__(self, path: Path | str | None = None, owner: str = ""):
+        self.owner = owner
         self.path = Path(path) if path is not None else default_sentinel_db_path()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._conn()) as conn, conn:
             conn.executescript(_SCHEMA)
+            for table in ("events", "alerts"):
+                columns = {
+                    r["name"] for r in conn.execute(f"PRAGMA table_info({table})")
+                }
+                if "owner" not in columns:
+                    conn.execute(
+                        f"ALTER TABLE {table} ADD COLUMN owner TEXT NOT NULL DEFAULT ''"
+                    )
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     def _conn(self) -> sqlite3.Connection:
@@ -136,8 +149,8 @@ class SentinelStore:
         trading_day = str(event.raw_data.get("trading_day") or event.occurred_at[:10])
         cur = self._exec(
             "INSERT OR IGNORE INTO events "
-            "(event_id, event_type, symbol, trading_day, occurred_at, detected_at, payload) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "(event_id, event_type, symbol, trading_day, occurred_at, detected_at, payload, owner) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 event.event_id,
                 event.event_type,
@@ -146,8 +159,16 @@ class SentinelStore:
                 event.occurred_at,
                 event.detected_at,
                 event.model_dump_json(),
+                self.owner,
             ),
         )
+        if not cur.rowcount and not self.owner:
+            # So far only seen by one account; the sentinel found it too: now it is public.
+            cur = self._exec(
+                "UPDATE events SET owner = '', payload = ? "
+                "WHERE event_id = ? AND owner != ''",
+                (event.model_dump_json(), event.event_id),
+            )
         return bool(cur.rowcount)
 
     def get_event(self, event_id: str) -> Event | None:
@@ -155,10 +176,10 @@ class SentinelStore:
         return Event.model_validate_json(rows[0]["payload"]) if rows else None
 
     def list_events(self, symbol: str | None = None, limit: int = 200) -> list[Event]:
-        sql = "SELECT payload FROM events"
-        args: list[Any] = []
+        sql = "SELECT payload FROM events WHERE owner IN ('', ?)"
+        args: list[Any] = [self.owner]
         if symbol:
-            sql += " WHERE symbol = ?"
+            sql += " AND symbol = ?"
             args.append(symbol.strip().upper())
         sql += " ORDER BY occurred_at ASC, event_id ASC LIMIT ?"
         args.append(limit)
@@ -172,8 +193,8 @@ class SentinelStore:
         """幂等保存预警；已存在相同 alert_id 时跳过（保留人工确认/忽略状态）。"""
         cur = self._exec(
             "INSERT OR IGNORE INTO alerts "
-            "(alert_id, event_id, symbol, risk_level, status, created_at, payload) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "(alert_id, event_id, symbol, risk_level, status, created_at, payload, owner) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 alert.alert_id,
                 alert.event_id,
@@ -182,6 +203,7 @@ class SentinelStore:
                 alert.status,
                 alert.created_at,
                 alert.model_dump_json(),
+                self.owner,
             ),
         )
         return bool(cur.rowcount)
@@ -215,7 +237,10 @@ class SentinelStore:
             alert.alert_id = f"{base}_{n}"
 
     def get_alert(self, alert_id: str) -> RiskAlert | None:
-        rows = self._query("SELECT payload FROM alerts WHERE alert_id = ?", (alert_id,))
+        rows = self._query(
+            "SELECT payload FROM alerts WHERE alert_id = ? AND owner IN ('', ?)",
+            (alert_id, self.owner),
+        )
         return RiskAlert.model_validate_json(rows[0]["payload"]) if rows else None
 
     def list_alerts(
@@ -227,8 +252,8 @@ class SentinelStore:
         portfolio_id: str | None = None,
         limit: int = 100,
     ) -> list[RiskAlert]:
-        sql = "SELECT payload FROM alerts WHERE 1=1"
-        args: list[Any] = []
+        sql = "SELECT payload FROM alerts WHERE owner IN ('', ?)"
+        args: list[Any] = [self.owner]
         if risk_level:
             sql += " AND risk_level = ?"
             args.append(risk_level)
@@ -256,7 +281,7 @@ class SentinelStore:
         placeholders = ",".join("?" for _ in levels)
         rows = self._query(
             f"SELECT a.payload FROM alerts a "
-            f"WHERE a.risk_level IN ({placeholders}) "
+            f"WHERE a.owner = '' AND a.risk_level IN ({placeholders}) "
             "AND NOT EXISTS ("
             "  SELECT 1 FROM push_logs p "
             "  WHERE p.alert_id = a.alert_id AND p.status IN ('sent', 'dry_run')"
@@ -276,12 +301,16 @@ class SentinelStore:
             "ignored": 0,
         }
         for r in self._query(
-            "SELECT risk_level, COUNT(*) AS n FROM alerts GROUP BY risk_level"
+            "SELECT risk_level, COUNT(*) AS n FROM alerts "
+            "WHERE owner IN ('', ?) GROUP BY risk_level",
+            (self.owner,),
         ):
             if r["risk_level"] in counts:
                 counts[r["risk_level"]] = int(r["n"])
         for r in self._query(
-            "SELECT status, COUNT(*) AS n FROM alerts GROUP BY status"
+            "SELECT status, COUNT(*) AS n FROM alerts "
+            "WHERE owner IN ('', ?) GROUP BY status",
+            (self.owner,),
         ):
             if r["status"] in counts:
                 counts[r["status"]] = int(r["n"])

@@ -3,11 +3,12 @@ import { ref } from 'vue';
 import { tx } from '../utils/i18n';
 import { lang } from '../utils/i18n';
 import type { Saved } from '../utils/history';
+import { signOut } from '../utils/account';
 import { theme, toggleTheme } from '../utils/theme';
 import { VIEWS, type View } from '../utils/views';
 import SentinelState from './SentinelState.vue';
 
-defineProps<{ current: View; open: boolean; chats: Saved[]; chat: string | null }>();
+defineProps<{ current: View; open: boolean; chats: Saved[]; chat: string | null; username: string }>();
 const emit = defineEmits<{ go: [view: View]; close: []; 'open-chat': [id: string]; 'remove-chat': [id: string] }>();
 const views = (Object.entries(VIEWS) as [View, string][]).filter(([id]) => id !== 'settings');
 const asking = ref('');
@@ -34,6 +35,9 @@ const asking = ref('');
       <button type="button" :aria-current="current === 'settings' ? 'page' : undefined" @click="emit('go', 'settings')"><i class="dot" />{{ tx(VIEWS.settings) }}</button>
     </nav>
     <SentinelState @click="emit('go', 'risk')" />
+    <div v-if="username" class="me small">
+      <span :title="username">{{ username }}</span><button type="button" class="quiet" @click="signOut">{{ tx('退出登录') }}</button>
+    </div>
     <div class="tools small">
       <button type="button" :aria-label="lang === 'zh' ? 'Switch to English' : tx('切换到中文')" @click="lang = lang === 'zh' ? 'en' : 'zh'">{{ lang === 'zh' ? 'English' : tx('中文') }}</button>
       <button type="button" :aria-label="theme === 'dark' ? tx('切换到白色主题') : tx('切换到黑色主题')" @click="toggleTheme">
@@ -63,6 +67,9 @@ nav button:hover { color: var(--fg); }
 .chat:hover .drop, .drop:focus-visible, .sure { opacity: 1; }
 .drop:hover { color: var(--fg); }
 @media (hover: none) { .drop { opacity: 1; } }
+.me { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; }
+.me span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me button { flex: none; }
 .tools { display: flex; gap: 4px; padding: 4px; }
 .tools button { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 8px; border-radius: 10px; color: var(--mute); }
 .tools button:hover { color: var(--fg); background: var(--soft); }

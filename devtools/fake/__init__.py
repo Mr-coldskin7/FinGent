@@ -41,6 +41,7 @@ def prepare_env(workdir: Optional[str] = None) -> Path:
     os.environ["FINGENT_AGENTIC_PERSIST_SKILLS"] = "false"
     os.environ["FINGENT_SENTINEL_DB"] = str(base / "sentinel.db")
     os.environ["FINGENT_OTEL"] = "0"
+    os.environ["FINGENT_REQUIRE_LOGIN"] = "false"
     os.environ.setdefault("FINGENT_CHECKPOINTER", "memory")
     _STATE["workdir"] = base
     return base

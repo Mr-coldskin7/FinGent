@@ -31,6 +31,17 @@ PUBLIC_PATH_PATTERNS = (
 )
 
 
+# Reachable without an account: they are how one gets a session.
+LOGIN_PATHS = frozenset(
+    {"/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/me"}
+)
+
+
+def needs_login(method: str, path: str) -> bool:
+    """Checked after `decide`: the token opens the server, the account picks the data."""
+    return not is_public(method, path) and path not in LOGIN_PATHS
+
+
 @dataclass(frozen=True)
 class AuthDecision:
     allowed: bool

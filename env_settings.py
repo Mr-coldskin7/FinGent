@@ -122,6 +122,7 @@ FIELDS: tuple[Field, ...] = (
         restart=True,
     ),
     _f("FINGENT_API_TOKEN", "server", "secret"),
+    _f("FINGENT_REQUIRE_LOGIN", "server", "bool", "true"),
     _f("FINGENT_OTEL", "debug", "bool", "true", restart=True),
     _f("FINGENT_OTEL_INCLUDE_CONTENT", "debug", "bool", "true", restart=True),
     _f("FINGENT_OTEL_TRACE_DIR", "debug", default="./Eval/traces", restart=True),

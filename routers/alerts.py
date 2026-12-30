@@ -14,6 +14,7 @@ from typing import Annotated, Optional
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from Data.accounts import owner
 from Sentinel.portfolios import load_portfolios, universe_symbols
 from Sentinel.schemas import AlertStatus, RiskLevel
 from Sentinel.store import SentinelStore
@@ -23,7 +24,7 @@ router = APIRouter(prefix="/api/v1", tags=["sentinel-alerts"])
 
 def get_sentinel_store() -> SentinelStore:
     """按环境变量动态获取 SentinelStore（便于单测隔离临时数据库）。"""
-    return SentinelStore()
+    return SentinelStore(owner=owner())
 
 
 class ConfirmAlertRequest(BaseModel):
@@ -111,10 +112,10 @@ async def ignore_alert(alert_id: str, req: IgnoreAlertRequest):
 
 
 @router.get("/sentinel/status")
-async def get_sentinel_status():
+def get_sentinel_status():
     """哨兵运行概览：组合数、监控标的数、预警计数、最近运行与待恢复任务数。"""
     store = get_sentinel_store()
-    portfolios = load_portfolios()
+    portfolios = load_portfolios()  # what the patrol watches, not personal holdings
     incomplete = store.get_incomplete_runs()
     return {
         "success": True,
