@@ -92,7 +92,7 @@ async function decide(action: 'confirm' | 'ignore') {
     <section v-if="alert.stress_tests?.length"><h3>{{ tx('压力测试') }}</h3>
       <div v-for="s in alert.stress_tests" :key="s.portfolio_name + s.scenario" class="stress">
         <span>{{ tx('{0}：{1}', tr(s.portfolio_name), tr(s.scenario)) }}<small v-if="s.impacts.length && s.not_counted.length" class="mute">{{ tx('未计入 {0}', s.not_counted.join(tx('、'))) }}</small></span>
-        <span class="num" :class="s.impacts.length ? trend(s.portfolio_impact_pct) : ''">{{ s.impacts.length ? `${s.portfolio_impact_pct < 0 ? '−' : ''}${Math.abs(s.portfolio_impact_pct * 100).toFixed(1)}%` : tx('数据不足') }}</span>
+        <span class="num move" :class="s.impacts.length ? trend(s.portfolio_impact_pct) : ''">{{ s.impacts.length ? `${s.portfolio_impact_pct < 0 ? '−' : ''}${Math.abs(s.portfolio_impact_pct * 100).toFixed(1)}%` : tx('数据不足') }}</span>
       </div>
     </section>
 
@@ -132,7 +132,7 @@ summary { cursor: pointer; }
 .expo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; margin-bottom: 20px; }
 .expo details { flex-basis: 100%; }
 .key { display: flex; align-items: center; gap: 10px; }
-.stress { display: flex; justify-content: space-between; gap: 20px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.stress { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .stress small { display: block; font-size: 13px; }
 .stress .num { white-space: nowrap; }
 .note { width: 100%; max-width: 460px; margin: 10px 0 16px; }
