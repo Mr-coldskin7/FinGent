@@ -1,0 +1,2122 @@
+{
+  "start": "2022-01-18",
+  "end": "2022-09-28",
+  "companies": {
+    "AMD": "0000002488",
+    "AMAT": "0000006951",
+    "KLAC": "0000319201",
+    "AAPL": "0000320193",
+    "LRCX": "0000707549",
+    "MU": "0000723125",
+    "MSFT": "0000789019",
+    "ASML": "0000937966",
+    "NVDA": "0001045810",
+    "TSM": "0001046179",
+    "META": "0001326801",
+    "AVGO": "0001730168"
+  },
+  "filings": [
+    {
+      "symbol": "MSFT",
+      "cik": "0000789019",
+      "filing_date": "2022-01-18",
+      "report_date": "2022-01-18",
+      "accepted_at": "2022-01-18T13:49:05.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-010667",
+      "primary_document": "d301984d8k.htm",
+      "items": [
+        "7.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312522010667/d301984d8k.htm",
+      "submissions_file": "CIK0000789019.json"
+    },
+    {
+      "symbol": "MU",
+      "cik": "0000723125",
+      "filing_date": "2022-01-18",
+      "report_date": "2022-01-13",
+      "accepted_at": "2022-01-18T13:02:43.000Z",
+      "form": "8-K",
+      "accession_number": "0000723125-22-000008",
+      "primary_document": "mu-20220113.htm",
+      "items": [
+        "5.07"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000008/mu-20220113.htm",
+      "submissions_file": "CIK0000723125.json"
+    },
+    {
+      "symbol": "ASML",
+      "cik": "0000937966",
+      "filing_date": "2022-01-19",
+      "report_date": "2021-12-31",
+      "accepted_at": "2022-01-19T11:02:20.000Z",
+      "form": "6-K",
+      "accession_number": "0000937966-22-000004",
+      "primary_document": "form6-kquarterlyfilings.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/937966/000093796622000004/form6-kquarterlyfilings.htm",
+      "submissions_file": "CIK0000937966.json"
+    },
+    {
+      "symbol": "ASML",
+      "cik": "0000937966",
+      "filing_date": "2022-01-19",
+      "report_date": "2022-01-19",
+      "accepted_at": "2022-01-19T11:42:30.000Z",
+      "form": "6-K",
+      "accession_number": "0001193125-22-011881",
+      "primary_document": "d180474d6k.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/937966/000119312522011881/d180474d6k.htm",
+      "submissions_file": "CIK0000937966.json"
+    },
+    {
+      "symbol": "MSFT",
+      "cik": "0000789019",
+      "filing_date": "2022-01-25",
+      "report_date": "2022-01-25",
+      "accepted_at": "2022-01-25T21:03:05.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-017041",
+      "primary_document": "d299919d8k.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312522017041/d299919d8k.htm",
+      "submissions_file": "CIK0000789019.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-01-25",
+      "report_date": "2022-01-25",
+      "accepted_at": "2022-01-25T11:03:29.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-002158",
+      "primary_document": "tsm-6k_20220125.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022002158/tsm-6k_20220125.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "LRCX",
+      "cik": "0000707549",
+      "filing_date": "2022-01-26",
+      "report_date": "2022-01-26",
+      "accepted_at": "2022-01-26T21:08:53.000Z",
+      "form": "8-K",
+      "accession_number": "0000707549-22-000009",
+      "primary_document": "lrcx-20220126.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/707549/000070754922000009/lrcx-20220126.htm",
+      "submissions_file": "CIK0000707549.json"
+    },
+    {
+      "symbol": "AAPL",
+      "cik": "0000320193",
+      "filing_date": "2022-01-27",
+      "report_date": "2022-01-27",
+      "accepted_at": "2022-01-27T21:30:36.000Z",
+      "form": "8-K",
+      "accession_number": "0000320193-22-000006",
+      "primary_document": "aapl-20220127.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000006/aapl-20220127.htm",
+      "submissions_file": "CIK0000320193.json"
+    },
+    {
+      "symbol": "AMD",
+      "cik": "0000002488",
+      "filing_date": "2022-01-27",
+      "report_date": "2022-01-27",
+      "accepted_at": "2022-01-27T14:01:36.000Z",
+      "form": "8-K",
+      "accession_number": "0000002488-22-000009",
+      "primary_document": "amd-20220127.htm",
+      "items": [
+        "8.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000009/amd-20220127.htm",
+      "submissions_file": "CIK0000002488.json"
+    },
+    {
+      "symbol": "KLAC",
+      "cik": "0000319201",
+      "filing_date": "2022-01-27",
+      "report_date": "2022-01-27",
+      "accepted_at": "2022-01-27T21:25:26.000Z",
+      "form": "8-K",
+      "accession_number": "0000319201-22-000004",
+      "primary_document": "klac-20220127.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/319201/000031920122000004/klac-20220127.htm",
+      "submissions_file": "CIK0000319201.json"
+    },
+    {
+      "symbol": "AMD",
+      "cik": "0000002488",
+      "filing_date": "2022-02-01",
+      "report_date": "2022-02-01",
+      "accepted_at": "2022-02-01T21:17:06.000Z",
+      "form": "8-K",
+      "accession_number": "0000002488-22-000014",
+      "primary_document": "amd-20220201.htm",
+      "items": [
+        "2.02",
+        "7.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000014/amd-20220201.htm",
+      "submissions_file": "CIK0000002488.json"
+    },
+    {
+      "symbol": "KLAC",
+      "cik": "0000319201",
+      "filing_date": "2022-02-02",
+      "report_date": "2022-02-02",
+      "accepted_at": "2022-02-02T22:02:43.000Z",
+      "form": "8-K",
+      "accession_number": "0001628280-22-001687",
+      "primary_document": "klac-20220202.htm",
+      "items": [
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/319201/000162828022001687/klac-20220202.htm",
+      "submissions_file": "CIK0000319201.json"
+    },
+    {
+      "symbol": "META",
+      "cik": "0001326801",
+      "filing_date": "2022-02-02",
+      "report_date": "2022-02-02",
+      "accepted_at": "2022-02-02T21:08:34.000Z",
+      "form": "8-K",
+      "accession_number": "0001326801-22-000015",
+      "primary_document": "fb-20220202.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000015/fb-20220202.htm",
+      "submissions_file": "CIK0001326801-submissions-001.json"
+    },
+    {
+      "symbol": "NVDA",
+      "cik": "0001045810",
+      "filing_date": "2022-02-08",
+      "report_date": "2022-02-08",
+      "accepted_at": "2022-02-08T13:09:34.000Z",
+      "form": "8-K",
+      "accession_number": "0001045810-22-000005",
+      "primary_document": "nvda-20220208.htm",
+      "items": [
+        "1.02"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000005/nvda-20220208.htm",
+      "submissions_file": "CIK0001045810.json"
+    },
+    {
+      "symbol": "ASML",
+      "cik": "0000937966",
+      "filing_date": "2022-02-09",
+      "report_date": "2021-12-31",
+      "accepted_at": "2022-02-09T11:08:18.000Z",
+      "form": "6-K",
+      "accession_number": "0000937966-22-000011",
+      "primary_document": "form6-kannualreportbasedon.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/937966/000093796622000011/form6-kannualreportbasedon.htm",
+      "submissions_file": "CIK0000937966.json"
+    },
+    {
+      "symbol": "AMD",
+      "cik": "0000002488",
+      "filing_date": "2022-02-10",
+      "report_date": "2022-02-09",
+      "accepted_at": "2022-02-10T13:03:56.000Z",
+      "form": "8-K",
+      "accession_number": "0000002488-22-000026",
+      "primary_document": "amd-20220209.htm",
+      "items": [
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000026/amd-20220209.htm",
+      "submissions_file": "CIK0000002488.json"
+    },
+    {
+      "symbol": "META",
+      "cik": "0001326801",
+      "filing_date": "2022-02-10",
+      "report_date": "2022-01-10",
+      "accepted_at": "2022-02-10T22:02:34.000Z",
+      "form": "8-K/A",
+      "accession_number": "0001326801-22-000028",
+      "primary_document": "fb-20220110.htm",
+      "items": [
+        "5.02"
+      ],
+      "description": "8-K/A",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000028/fb-20220110.htm",
+      "submissions_file": "CIK0001326801-submissions-001.json"
+    },
+    {
+      "symbol": "META",
+      "cik": "0001326801",
+      "filing_date": "2022-02-10",
+      "report_date": "2022-02-05",
+      "accepted_at": "2022-02-10T22:06:22.000Z",
+      "form": "8-K",
+      "accession_number": "0001326801-22-000030",
+      "primary_document": "fb-20220205.htm",
+      "items": [
+        "5.02"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000030/fb-20220205.htm",
+      "submissions_file": "CIK0001326801-submissions-001.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-02-10",
+      "report_date": "2022-02-10",
+      "accepted_at": "2022-02-10T11:03:22.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-004502",
+      "primary_document": "tsm-6k_20220210.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022004502/tsm-6k_20220210.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "AMD",
+      "cik": "0000002488",
+      "filing_date": "2022-02-14",
+      "report_date": "2022-02-14",
+      "accepted_at": "2022-02-14T13:41:09.000Z",
+      "form": "8-K",
+      "accession_number": "0000002488-22-000031",
+      "primary_document": "amd-20220214.htm",
+      "items": [
+        "1.01",
+        "2.01",
+        "2.03",
+        "5.02",
+        "7.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000031/amd-20220214.htm",
+      "submissions_file": "CIK0000002488.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-02-15",
+      "report_date": "2022-02-15",
+      "accepted_at": "2022-02-15T11:18:24.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-005076",
+      "primary_document": "tsm-6k_20220215.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022005076/tsm-6k_20220215.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-02-15",
+      "report_date": "2022-02-15",
+      "accepted_at": "2022-02-15T12:15:43.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-005084",
+      "primary_document": "tsm-6k_20220215.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022005084/tsm-6k_20220215.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "AMAT",
+      "cik": "0000006951",
+      "filing_date": "2022-02-16",
+      "report_date": "2022-02-16",
+      "accepted_at": "2022-02-16T21:03:51.000Z",
+      "form": "8-K",
+      "accession_number": "0000006951-22-000005",
+      "primary_document": "amat-20220216.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "FORM 8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/6951/000000695122000005/amat-20220216.htm",
+      "submissions_file": "CIK0000006951.json"
+    },
+    {
+      "symbol": "NVDA",
+      "cik": "0001045810",
+      "filing_date": "2022-02-16",
+      "report_date": "2022-02-16",
+      "accepted_at": "2022-02-16T21:21:16.000Z",
+      "form": "8-K",
+      "accession_number": "0001045810-22-000008",
+      "primary_document": "nvda-20220216.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000008/nvda-20220216.htm",
+      "submissions_file": "CIK0001045810.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-02-25",
+      "report_date": "2022-02-25",
+      "accepted_at": "2022-02-25T11:15:40.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-006887",
+      "primary_document": "tsm-6k_20220225.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022006887/tsm-6k_20220225.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-02-25",
+      "report_date": "2022-02-25",
+      "accepted_at": "2022-02-25T11:12:18.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-006898",
+      "primary_document": "tsm-6k_20220225.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022006898/tsm-6k_20220225.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "AMD",
+      "cik": "0000002488",
+      "filing_date": "2022-02-28",
+      "report_date": "2022-02-22",
+      "accepted_at": "2022-02-28T21:22:16.000Z",
+      "form": "8-K",
+      "accession_number": "0000002488-22-000054",
+      "primary_document": "amd-20220222.htm",
+      "items": [
+        "5.02"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000054/amd-20220222.htm",
+      "submissions_file": "CIK0000002488.json"
+    },
+    {
+      "symbol": "META",
+      "cik": "0001326801",
+      "filing_date": "2022-03-01",
+      "report_date": "2021-09-20",
+      "accepted_at": "2022-03-01T21:31:59.000Z",
+      "form": "8-K/A",
+      "accession_number": "0001326801-22-000034",
+      "primary_document": "fb-20210920.htm",
+      "items": [
+        "5.02"
+      ],
+      "description": "8-K/A",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000034/fb-20210920.htm",
+      "submissions_file": "CIK0001326801-submissions-001.json"
+    },
+    {
+      "symbol": "AVGO",
+      "cik": "0001730168",
+      "filing_date": "2022-03-03",
+      "report_date": "2022-03-03",
+      "accepted_at": "2022-03-03T21:18:22.000Z",
+      "form": "8-K",
+      "accession_number": "0001730168-22-000015",
+      "primary_document": "avgo-20220303.htm",
+      "items": [
+        "2.02",
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016822000015/avgo-20220303.htm",
+      "submissions_file": "CIK0001730168.json"
+    },
+    {
+      "symbol": "AAPL",
+      "cik": "0000320193",
+      "filing_date": "2022-03-04",
+      "report_date": "2022-03-04",
+      "accepted_at": "2022-03-04T21:35:09.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-066169",
+      "primary_document": "d294699d8k.htm",
+      "items": [
+        "5.02",
+        "5.07",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000119312522066169/d294699d8k.htm",
+      "submissions_file": "CIK0000320193.json"
+    },
+    {
+      "symbol": "AMAT",
+      "cik": "0000006951",
+      "filing_date": "2022-03-07",
+      "report_date": "2022-03-03",
+      "accepted_at": "2022-03-07T12:40:02.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-067015",
+      "primary_document": "d580796d8k.htm",
+      "items": [
+        "5.02",
+        "7.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/6951/000119312522067015/d580796d8k.htm",
+      "submissions_file": "CIK0000006951.json"
+    },
+    {
+      "symbol": "NVDA",
+      "cik": "0001045810",
+      "filing_date": "2022-03-09",
+      "report_date": "2022-03-03",
+      "accepted_at": "2022-03-09T21:17:13.000Z",
+      "form": "8-K",
+      "accession_number": "0001045810-22-000023",
+      "primary_document": "nvda-20220303.htm",
+      "items": [
+        "5.02",
+        "5.03",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000023/nvda-20220303.htm",
+      "submissions_file": "CIK0001045810.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-03-10",
+      "report_date": "2022-03-10",
+      "accepted_at": "2022-03-10T11:03:03.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-009446",
+      "primary_document": "tsm-6k_20220310.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022009446/tsm-6k_20220310.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "AMAT",
+      "cik": "0000006951",
+      "filing_date": "2022-03-14",
+      "report_date": "2022-03-10",
+      "accepted_at": "2022-03-14T20:02:07.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-074595",
+      "primary_document": "d322085d8k.htm",
+      "items": [
+        "5.07"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/6951/000119312522074595/d322085d8k.htm",
+      "submissions_file": "CIK0000006951.json"
+    },
+    {
+      "symbol": "ASML",
+      "cik": "0000937966",
+      "filing_date": "2022-03-15",
+      "report_date": "2022-03-15",
+      "accepted_at": "2022-03-15T21:00:02.000Z",
+      "form": "6-K",
+      "accession_number": "0001193125-22-076248",
+      "primary_document": "d336109d6k.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/937966/000119312522076248/d336109d6k.htm",
+      "submissions_file": "CIK0000937966.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-03-18",
+      "report_date": "2022-03-18",
+      "accepted_at": "2022-03-18T10:02:38.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-010954",
+      "primary_document": "tsm-6k_20220318.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022010954/tsm-6k_20220318.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-03-25",
+      "report_date": "2022-03-25",
+      "accepted_at": "2022-03-25T10:00:20.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-011722",
+      "primary_document": "tsm-6k_20220325.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022011722/tsm-6k_20220325.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "MU",
+      "cik": "0000723125",
+      "filing_date": "2022-03-29",
+      "report_date": "2022-03-29",
+      "accepted_at": "2022-03-29T20:00:37.000Z",
+      "form": "8-K",
+      "accession_number": "0000723125-22-000012",
+      "primary_document": "mu-20220329.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000012/mu-20220329.htm",
+      "submissions_file": "CIK0000723125.json"
+    },
+    {
+      "symbol": "AVGO",
+      "cik": "0001730168",
+      "filing_date": "2022-03-31",
+      "report_date": "2022-03-31",
+      "accepted_at": "2022-03-31T13:17:37.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-090874",
+      "primary_document": "d275947d8k.htm",
+      "items": [
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000119312522090874/d275947d8k.htm",
+      "submissions_file": "CIK0001730168.json"
+    },
+    {
+      "symbol": "ASML",
+      "cik": "0000937966",
+      "filing_date": "2022-04-01",
+      "report_date": "2022-04-01",
+      "accepted_at": "2022-04-01T10:22:00.000Z",
+      "form": "6-K",
+      "accession_number": "0001193125-22-092693",
+      "primary_document": "d331484d6k.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/937966/000119312522092693/d331484d6k.htm",
+      "submissions_file": "CIK0000937966.json"
+    },
+    {
+      "symbol": "AVGO",
+      "cik": "0001730168",
+      "filing_date": "2022-04-01",
+      "report_date": "2022-03-31",
+      "accepted_at": "2022-04-01T01:47:14.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-092425",
+      "primary_document": "d329956d8k.htm",
+      "items": [
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000119312522092425/d329956d8k.htm",
+      "submissions_file": "CIK0001730168.json"
+    },
+    {
+      "symbol": "AVGO",
+      "cik": "0001730168",
+      "filing_date": "2022-04-05",
+      "report_date": "2022-04-04",
+      "accepted_at": "2022-04-05T00:29:33.000Z",
+      "form": "8-K",
+      "accession_number": "0001730168-22-000059",
+      "primary_document": "avgo-20220404.htm",
+      "items": [
+        "5.07"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016822000059/avgo-20220404.htm",
+      "submissions_file": "CIK0001730168.json"
+    },
+    {
+      "symbol": "MU",
+      "cik": "0000723125",
+      "filing_date": "2022-04-08",
+      "report_date": "2022-04-08",
+      "accepted_at": "2022-04-08T20:40:01.000Z",
+      "form": "8-K",
+      "accession_number": "0000723125-22-000020",
+      "primary_document": "mu-20220408.htm",
+      "items": [
+        "5.02"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000020/mu-20220408.htm",
+      "submissions_file": "CIK0000723125.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-04-08",
+      "report_date": "2022-04-08",
+      "accepted_at": "2022-04-08T10:02:15.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-013903",
+      "primary_document": "tsm-6k_20220408.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022013903/tsm-6k_20220408.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-04-14",
+      "report_date": "2022-04-14",
+      "accepted_at": "2022-04-14T10:02:33.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-014381",
+      "primary_document": "tsm-6k_20220414.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022014381/tsm-6k_20220414.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-04-14",
+      "report_date": "2022-04-14",
+      "accepted_at": "2022-04-14T11:12:09.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-014392",
+      "primary_document": "tsm-6k_20220414.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022014392/tsm-6k_20220414.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "AVGO",
+      "cik": "0001730168",
+      "filing_date": "2022-04-15",
+      "report_date": "2022-04-14",
+      "accepted_at": "2022-04-15T01:09:59.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-105918",
+      "primary_document": "d341029d8k.htm",
+      "items": [
+        "1.01",
+        "8.01",
+        "9.01"
+      ],
+      "description": "FORM 8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000119312522105918/d341029d8k.htm",
+      "submissions_file": "CIK0001730168.json"
+    },
+    {
+      "symbol": "AVGO",
+      "cik": "0001730168",
+      "filing_date": "2022-04-18",
+      "report_date": "2022-04-18",
+      "accepted_at": "2022-04-18T20:40:58.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-108067",
+      "primary_document": "d299108d8k.htm",
+      "items": [
+        "1.01",
+        "2.03",
+        "9.01"
+      ],
+      "description": "FORM 8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000119312522108067/d299108d8k.htm",
+      "submissions_file": "CIK0001730168.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-04-18",
+      "report_date": "2022-04-18",
+      "accepted_at": "2022-04-18T20:55:08.000Z",
+      "form": "6-K",
+      "accession_number": "0001193125-22-108102",
+      "primary_document": "d282231d6k.htm",
+      "items": [],
+      "description": "FORM 6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000119312522108102/d282231d6k.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-04-19",
+      "report_date": "2022-04-19",
+      "accepted_at": "2022-04-19T21:23:59.000Z",
+      "form": "6-K",
+      "accession_number": "0001193125-22-109600",
+      "primary_document": "d282188d6k.htm",
+      "items": [],
+      "description": "FORM 6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000119312522109600/d282188d6k.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "ASML",
+      "cik": "0000937966",
+      "filing_date": "2022-04-20",
+      "report_date": "2022-04-03",
+      "accepted_at": "2022-04-20T10:02:29.000Z",
+      "form": "6-K",
+      "accession_number": "0000937966-22-000016",
+      "primary_document": "form6-kquarterlyfilings.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/937966/000093796622000016/form6-kquarterlyfilings.htm",
+      "submissions_file": "CIK0000937966.json"
+    },
+    {
+      "symbol": "LRCX",
+      "cik": "0000707549",
+      "filing_date": "2022-04-20",
+      "report_date": "2022-04-20",
+      "accepted_at": "2022-04-20T20:08:54.000Z",
+      "form": "8-K",
+      "accession_number": "0000707549-22-000063",
+      "primary_document": "lrcx-20220420.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/707549/000070754922000063/lrcx-20220420.htm",
+      "submissions_file": "CIK0000707549.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-04-22",
+      "report_date": "2022-04-22",
+      "accepted_at": "2022-04-22T11:24:07.000Z",
+      "form": "6-K",
+      "accession_number": "0001193125-22-114121",
+      "primary_document": "d318243d6k.htm",
+      "items": [],
+      "description": "FORM 6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000119312522114121/d318243d6k.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-04-22",
+      "report_date": "2022-04-22",
+      "accepted_at": "2022-04-22T11:27:08.000Z",
+      "form": "6-K",
+      "accession_number": "0001193125-22-114126",
+      "primary_document": "d336046d6k.htm",
+      "items": [],
+      "description": "FORM 6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000119312522114126/d336046d6k.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-04-25",
+      "report_date": "2022-04-25",
+      "accepted_at": "2022-04-25T10:01:37.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-015327",
+      "primary_document": "tsm-6k_20220425.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022015327/tsm-6k_20220425.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "MSFT",
+      "cik": "0000789019",
+      "filing_date": "2022-04-26",
+      "report_date": "2022-04-26",
+      "accepted_at": "2022-04-26T20:03:59.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-120207",
+      "primary_document": "d328712d8k.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312522120207/d328712d8k.htm",
+      "submissions_file": "CIK0000789019.json"
+    },
+    {
+      "symbol": "AMD",
+      "cik": "0000002488",
+      "filing_date": "2022-04-27",
+      "report_date": "2022-02-14",
+      "accepted_at": "2022-04-27T20:17:20.000Z",
+      "form": "8-K/A",
+      "accession_number": "0001193125-22-123652",
+      "primary_document": "d354388d8ka.htm",
+      "items": [
+        "2.01",
+        "9.01"
+      ],
+      "description": "8-K/A",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000119312522123652/d354388d8ka.htm",
+      "submissions_file": "CIK0000002488.json"
+    },
+    {
+      "symbol": "META",
+      "cik": "0001326801",
+      "filing_date": "2022-04-27",
+      "report_date": "2022-04-27",
+      "accepted_at": "2022-04-27T20:07:54.000Z",
+      "form": "8-K",
+      "accession_number": "0001326801-22-000054",
+      "primary_document": "fb-20220427.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000054/fb-20220427.htm",
+      "submissions_file": "CIK0001326801-submissions-001.json"
+    },
+    {
+      "symbol": "AAPL",
+      "cik": "0000320193",
+      "filing_date": "2022-04-28",
+      "report_date": "2022-04-28",
+      "accepted_at": "2022-04-28T20:32:12.000Z",
+      "form": "8-K",
+      "accession_number": "0000320193-22-000058",
+      "primary_document": "aapl-20220428.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000058/aapl-20220428.htm",
+      "submissions_file": "CIK0000320193.json"
+    },
+    {
+      "symbol": "KLAC",
+      "cik": "0000319201",
+      "filing_date": "2022-04-28",
+      "report_date": "2022-04-28",
+      "accepted_at": "2022-04-28T20:26:13.000Z",
+      "form": "8-K",
+      "accession_number": "0000319201-22-000010",
+      "primary_document": "klac-20220428.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/319201/000031920122000010/klac-20220428.htm",
+      "submissions_file": "CIK0000319201.json"
+    },
+    {
+      "symbol": "ASML",
+      "cik": "0000937966",
+      "filing_date": "2022-04-29",
+      "report_date": "2022-04-29",
+      "accepted_at": "2022-04-29T11:20:05.000Z",
+      "form": "6-K",
+      "accession_number": "0001193125-22-130159",
+      "primary_document": "d750867d6k.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/937966/000119312522130159/d750867d6k.htm",
+      "submissions_file": "CIK0000937966.json"
+    },
+    {
+      "symbol": "ASML",
+      "cik": "0000937966",
+      "filing_date": "2022-04-29",
+      "report_date": "2022-04-29",
+      "accepted_at": "2022-04-29T19:05:01.000Z",
+      "form": "6-K",
+      "accession_number": "0001193125-22-133140",
+      "primary_document": "d193000d6k.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/937966/000119312522133140/d193000d6k.htm",
+      "submissions_file": "CIK0000937966.json"
+    },
+    {
+      "symbol": "AMD",
+      "cik": "0000002488",
+      "filing_date": "2022-05-03",
+      "report_date": "2022-04-29",
+      "accepted_at": "2022-05-03T20:11:17.000Z",
+      "form": "8-K",
+      "accession_number": "0000002488-22-000074",
+      "primary_document": "amd-20220429.htm",
+      "items": [
+        "1.01",
+        "1.02",
+        "2.02",
+        "2.03",
+        "7.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000074/amd-20220429.htm",
+      "submissions_file": "CIK0000002488.json"
+    },
+    {
+      "symbol": "KLAC",
+      "cik": "0000319201",
+      "filing_date": "2022-05-05",
+      "report_date": "2022-05-05",
+      "accepted_at": "2022-05-05T20:16:34.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-142326",
+      "primary_document": "d352938d8k.htm",
+      "items": [
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/319201/000119312522142326/d352938d8k.htm",
+      "submissions_file": "CIK0000319201.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-05-10",
+      "report_date": "2022-05-10",
+      "accepted_at": "2022-05-10T10:01:41.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-019047",
+      "primary_document": "tsm-6k_20220510.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022019047/tsm-6k_20220510.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-05-10",
+      "report_date": "2022-05-10",
+      "accepted_at": "2022-05-10T11:31:01.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-019076",
+      "primary_document": "tsm-6k_20220510.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022019076/tsm-6k_20220510.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "LRCX",
+      "cik": "0000707549",
+      "filing_date": "2022-05-11",
+      "report_date": "2022-05-11",
+      "accepted_at": "2022-05-11T21:04:36.000Z",
+      "form": "8-K",
+      "accession_number": "0000707549-22-000079",
+      "primary_document": "lrcx-20220511.htm",
+      "items": [
+        "5.02",
+        "5.03",
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/707549/000070754922000079/lrcx-20220511.htm",
+      "submissions_file": "CIK0000707549.json"
+    },
+    {
+      "symbol": "MU",
+      "cik": "0000723125",
+      "filing_date": "2022-05-12",
+      "report_date": "2022-05-12",
+      "accepted_at": "2022-05-12T18:09:06.000Z",
+      "form": "8-K",
+      "accession_number": "0000723125-22-000025",
+      "primary_document": "mu-20220512.htm",
+      "items": [
+        "8.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000025/mu-20220512.htm",
+      "submissions_file": "CIK0000723125.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-05-13",
+      "report_date": "2022-05-13",
+      "accepted_at": "2022-05-13T10:18:22.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-019989",
+      "primary_document": "tsm-6k_20220513.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022019989/tsm-6k_20220513.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "AMAT",
+      "cik": "0000006951",
+      "filing_date": "2022-05-19",
+      "report_date": "2022-05-19",
+      "accepted_at": "2022-05-19T20:04:06.000Z",
+      "form": "8-K",
+      "accession_number": "0000006951-22-000016",
+      "primary_document": "amat-20220519.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "FORM 8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/6951/000000695122000016/amat-20220519.htm",
+      "submissions_file": "CIK0000006951.json"
+    },
+    {
+      "symbol": "AMD",
+      "cik": "0000002488",
+      "filing_date": "2022-05-20",
+      "report_date": "2022-05-18",
+      "accepted_at": "2022-05-20T20:18:35.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-156161",
+      "primary_document": "d354894d8k.htm",
+      "items": [
+        "5.07"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000119312522156161/d354894d8k.htm",
+      "submissions_file": "CIK0000002488.json"
+    },
+    {
+      "symbol": "NVDA",
+      "cik": "0001045810",
+      "filing_date": "2022-05-25",
+      "report_date": "2022-05-25",
+      "accepted_at": "2022-05-25T20:22:25.000Z",
+      "form": "8-K",
+      "accession_number": "0001045810-22-000073",
+      "primary_document": "nvda-20220525.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000073/nvda-20220525.htm",
+      "submissions_file": "CIK0001045810.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-05-25",
+      "report_date": "2022-05-25",
+      "accepted_at": "2022-05-25T10:00:23.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-021205",
+      "primary_document": "tsm-6k_20220525.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022021205/tsm-6k_20220525.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "AVGO",
+      "cik": "0001730168",
+      "filing_date": "2022-05-26",
+      "report_date": "2022-05-26",
+      "accepted_at": "2022-05-26T11:28:34.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-160304",
+      "primary_document": "d262320d8k.htm",
+      "items": [
+        "2.02",
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000119312522160304/d262320d8k.htm",
+      "submissions_file": "CIK0001730168.json"
+    },
+    {
+      "symbol": "AVGO",
+      "cik": "0001730168",
+      "filing_date": "2022-05-26",
+      "report_date": "2022-05-26",
+      "accepted_at": "2022-05-26T12:07:12.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-160371",
+      "primary_document": "d323890d8k.htm",
+      "items": [
+        "7.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000119312522160371/d323890d8k.htm",
+      "submissions_file": "CIK0001730168.json"
+    },
+    {
+      "symbol": "AVGO",
+      "cik": "0001730168",
+      "filing_date": "2022-05-26",
+      "report_date": "2022-05-26",
+      "accepted_at": "2022-05-26T20:16:16.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-161016",
+      "primary_document": "d525235d8k.htm",
+      "items": [
+        "1.01",
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000119312522161016/d525235d8k.htm",
+      "submissions_file": "CIK0001730168.json"
+    },
+    {
+      "symbol": "META",
+      "cik": "0001326801",
+      "filing_date": "2022-05-27",
+      "report_date": "2022-05-25",
+      "accepted_at": "2022-05-26T23:46:29.000Z",
+      "form": "8-K",
+      "accession_number": "0001326801-22-000066",
+      "primary_document": "fb-20220525.htm",
+      "items": [
+        "5.07",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000066/fb-20220525.htm",
+      "submissions_file": "CIK0001326801-submissions-001.json"
+    },
+    {
+      "symbol": "META",
+      "cik": "0001326801",
+      "filing_date": "2022-05-31",
+      "report_date": "2022-05-31",
+      "accepted_at": "2022-05-31T20:18:52.000Z",
+      "form": "8-K",
+      "accession_number": "0001326801-22-000070",
+      "primary_document": "fb-20220531.htm",
+      "items": [
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000070/fb-20220531.htm",
+      "submissions_file": "CIK0001326801-submissions-001.json"
+    },
+    {
+      "symbol": "META",
+      "cik": "0001326801",
+      "filing_date": "2022-06-01",
+      "report_date": "2022-05-28",
+      "accepted_at": "2022-06-01T20:04:26.000Z",
+      "form": "8-K",
+      "accession_number": "0001326801-22-000073",
+      "primary_document": "fb-20220528.htm",
+      "items": [
+        "5.02"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000073/fb-20220528.htm",
+      "submissions_file": "CIK0001326801-submissions-001.json"
+    },
+    {
+      "symbol": "MSFT",
+      "cik": "0000789019",
+      "filing_date": "2022-06-02",
+      "report_date": "2022-06-02",
+      "accepted_at": "2022-06-02T13:01:35.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-165839",
+      "primary_document": "d295016d8k.htm",
+      "items": [
+        "7.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312522165839/d295016d8k.htm",
+      "submissions_file": "CIK0000789019.json"
+    },
+    {
+      "symbol": "AMD",
+      "cik": "0000002488",
+      "filing_date": "2022-06-06",
+      "report_date": "2022-02-14",
+      "accepted_at": "2022-06-06T12:18:01.000Z",
+      "form": "8-K/A",
+      "accession_number": "0001193125-22-167938",
+      "primary_document": "d319334d8ka.htm",
+      "items": [
+        "2.01",
+        "9.01"
+      ],
+      "description": "8-K/A",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000119312522167938/d319334d8ka.htm",
+      "submissions_file": "CIK0000002488.json"
+    },
+    {
+      "symbol": "NVDA",
+      "cik": "0001045810",
+      "filing_date": "2022-06-06",
+      "report_date": "2022-06-02",
+      "accepted_at": "2022-06-06T21:29:41.000Z",
+      "form": "8-K",
+      "accession_number": "0001045810-22-000088",
+      "primary_document": "nvda-20220602.htm",
+      "items": [
+        "5.02",
+        "5.03",
+        "5.07",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000088/nvda-20220602.htm",
+      "submissions_file": "CIK0001045810.json"
+    },
+    {
+      "symbol": "AMD",
+      "cik": "0000002488",
+      "filing_date": "2022-06-08",
+      "report_date": "2022-06-07",
+      "accepted_at": "2022-06-08T20:20:03.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-170212",
+      "primary_document": "d257623d8k.htm",
+      "items": [
+        "1.01",
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000119312522170212/d257623d8k.htm",
+      "submissions_file": "CIK0000002488.json"
+    },
+    {
+      "symbol": "KLAC",
+      "cik": "0000319201",
+      "filing_date": "2022-06-08",
+      "report_date": "2022-06-08",
+      "accepted_at": "2022-06-08T20:13:43.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-170195",
+      "primary_document": "d306474d8k.htm",
+      "items": [
+        "1.01",
+        "1.02",
+        "7.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/319201/000119312522170195/d306474d8k.htm",
+      "submissions_file": "CIK0000319201.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-06-08",
+      "report_date": "2022-06-08",
+      "accepted_at": "2022-06-08T10:04:50.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-022717",
+      "primary_document": "tsm-6k_20220608.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022022717/tsm-6k_20220608.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "AMD",
+      "cik": "0000002488",
+      "filing_date": "2022-06-09",
+      "report_date": "2022-06-09",
+      "accepted_at": "2022-06-09T20:45:35.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-171108",
+      "primary_document": "d367525d8k.htm",
+      "items": [
+        "1.01",
+        "2.03",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000119312522171108/d367525d8k.htm",
+      "submissions_file": "CIK0000002488.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-06-10",
+      "report_date": "2022-06-10",
+      "accepted_at": "2022-06-10T10:06:58.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-022912",
+      "primary_document": "tsm-6k_20220610.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022022912/tsm-6k_20220610.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "KLAC",
+      "cik": "0000319201",
+      "filing_date": "2022-06-16",
+      "report_date": "2022-06-15",
+      "accepted_at": "2022-06-16T20:06:44.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-175500",
+      "primary_document": "d341367d8k.htm",
+      "items": [
+        "7.01",
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/319201/000119312522175500/d341367d8k.htm",
+      "submissions_file": "CIK0000319201.json"
+    },
+    {
+      "symbol": "KLAC",
+      "cik": "0000319201",
+      "filing_date": "2022-06-22",
+      "report_date": "2022-06-21",
+      "accepted_at": "2022-06-22T10:26:59.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-178111",
+      "primary_document": "d353105d8k.htm",
+      "items": [
+        "1.01",
+        "7.01",
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/319201/000119312522178111/d353105d8k.htm",
+      "submissions_file": "CIK0000319201.json"
+    },
+    {
+      "symbol": "KLAC",
+      "cik": "0000319201",
+      "filing_date": "2022-06-24",
+      "report_date": "2022-06-23",
+      "accepted_at": "2022-06-24T20:20:04.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-181527",
+      "primary_document": "d314553d8k.htm",
+      "items": [
+        "1.01",
+        "2.03",
+        "7.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/319201/000119312522181527/d314553d8k.htm",
+      "submissions_file": "CIK0000319201.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-06-24",
+      "report_date": "2022-06-24",
+      "accepted_at": "2022-06-24T10:00:20.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-024119",
+      "primary_document": "tsm-6k_20220624.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022024119/tsm-6k_20220624.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "AMD",
+      "cik": "0000002488",
+      "filing_date": "2022-06-28",
+      "report_date": "2022-06-23",
+      "accepted_at": "2022-06-28T21:29:52.000Z",
+      "form": "8-K",
+      "accession_number": "0000002488-22-000112",
+      "primary_document": "amd-20220623.htm",
+      "items": [
+        "5.02"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000112/amd-20220623.htm",
+      "submissions_file": "CIK0000002488.json"
+    },
+    {
+      "symbol": "MU",
+      "cik": "0000723125",
+      "filing_date": "2022-06-30",
+      "report_date": "2022-06-30",
+      "accepted_at": "2022-06-30T20:00:27.000Z",
+      "form": "8-K",
+      "accession_number": "0000723125-22-000034",
+      "primary_document": "mu-20220630.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000034/mu-20220630.htm",
+      "submissions_file": "CIK0000723125.json"
+    },
+    {
+      "symbol": "KLAC",
+      "cik": "0000319201",
+      "filing_date": "2022-07-06",
+      "report_date": "2022-07-06",
+      "accepted_at": "2022-07-06T21:28:01.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-188683",
+      "primary_document": "d318314d8k.htm",
+      "items": [
+        "7.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/319201/000119312522188683/d318314d8k.htm",
+      "submissions_file": "CIK0000319201.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-07-08",
+      "report_date": "2022-07-08",
+      "accepted_at": "2022-07-08T10:02:01.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-025478",
+      "primary_document": "tsm-6k_20220708.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022025478/tsm-6k_20220708.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "AVGO",
+      "cik": "0001730168",
+      "filing_date": "2022-07-11",
+      "report_date": "2022-07-06",
+      "accepted_at": "2022-07-11T11:30:58.000Z",
+      "form": "8-K",
+      "accession_number": "0001140361-22-025654",
+      "primary_document": "ny20004409x8_8k.htm",
+      "items": [
+        "5.02"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000114036122025654/ny20004409x8_8k.htm",
+      "submissions_file": "CIK0001730168.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-07-14",
+      "report_date": "2022-07-14",
+      "accepted_at": "2022-07-14T10:01:55.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-025726",
+      "primary_document": "tsm-6k_20220714.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022025726/tsm-6k_20220714.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "ASML",
+      "cik": "0000937966",
+      "filing_date": "2022-07-20",
+      "report_date": "2022-07-03",
+      "accepted_at": "2022-07-20T10:02:43.000Z",
+      "form": "6-K",
+      "accession_number": "0000937966-22-000019",
+      "primary_document": "form6-kquarterlyfilings.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/937966/000093796622000019/form6-kquarterlyfilings.htm",
+      "submissions_file": "CIK0000937966.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-07-20",
+      "report_date": "2022-07-20",
+      "accepted_at": "2022-07-20T10:02:24.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-026001",
+      "primary_document": "tsm-6k_20220720.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022026001/tsm-6k_20220720.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-07-25",
+      "report_date": "2022-07-25",
+      "accepted_at": "2022-07-25T10:00:25.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-026280",
+      "primary_document": "tsm-6k_20220725.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022026280/tsm-6k_20220725.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "MSFT",
+      "cik": "0000789019",
+      "filing_date": "2022-07-26",
+      "report_date": "2022-07-26",
+      "accepted_at": "2022-07-26T20:02:59.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-202034",
+      "primary_document": "d372382d8k.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312522202034/d372382d8k.htm",
+      "submissions_file": "CIK0000789019.json"
+    },
+    {
+      "symbol": "LRCX",
+      "cik": "0000707549",
+      "filing_date": "2022-07-27",
+      "report_date": "2022-07-27",
+      "accepted_at": "2022-07-27T20:11:15.000Z",
+      "form": "8-K",
+      "accession_number": "0000707549-22-000097",
+      "primary_document": "lrcx-20220727.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/707549/000070754922000097/lrcx-20220727.htm",
+      "submissions_file": "CIK0000707549.json"
+    },
+    {
+      "symbol": "META",
+      "cik": "0001326801",
+      "filing_date": "2022-07-27",
+      "report_date": "2022-07-27",
+      "accepted_at": "2022-07-27T20:07:22.000Z",
+      "form": "8-K",
+      "accession_number": "0001326801-22-000079",
+      "primary_document": "fb-20220727.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000079/fb-20220727.htm",
+      "submissions_file": "CIK0001326801-submissions-001.json"
+    },
+    {
+      "symbol": "AAPL",
+      "cik": "0000320193",
+      "filing_date": "2022-07-28",
+      "report_date": "2022-07-28",
+      "accepted_at": "2022-07-28T20:31:44.000Z",
+      "form": "8-K",
+      "accession_number": "0000320193-22-000069",
+      "primary_document": "aapl-20220728.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000069/aapl-20220728.htm",
+      "submissions_file": "CIK0000320193.json"
+    },
+    {
+      "symbol": "KLAC",
+      "cik": "0000319201",
+      "filing_date": "2022-07-28",
+      "report_date": "2022-07-28",
+      "accepted_at": "2022-07-28T20:12:29.000Z",
+      "form": "8-K",
+      "accession_number": "0000319201-22-000018",
+      "primary_document": "klac-20220728.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/319201/000031920122000018/klac-20220728.htm",
+      "submissions_file": "CIK0000319201.json"
+    },
+    {
+      "symbol": "META",
+      "cik": "0001326801",
+      "filing_date": "2022-07-28",
+      "report_date": "2022-07-24",
+      "accepted_at": "2022-07-28T21:28:23.000Z",
+      "form": "8-K",
+      "accession_number": "0001326801-22-000085",
+      "primary_document": "meta-20220724.htm",
+      "items": [
+        "5.02"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000085/meta-20220724.htm",
+      "submissions_file": "CIK0001326801-submissions-001.json"
+    },
+    {
+      "symbol": "ASML",
+      "cik": "0000937966",
+      "filing_date": "2022-07-29",
+      "report_date": "2022-07-29",
+      "accepted_at": "2022-07-29T12:14:54.000Z",
+      "form": "6-K",
+      "accession_number": "0001193125-22-205676",
+      "primary_document": "d380408d6k.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/937966/000119312522205676/d380408d6k.htm",
+      "submissions_file": "CIK0000937966.json"
+    },
+    {
+      "symbol": "META",
+      "cik": "0001326801",
+      "filing_date": "2022-08-01",
+      "report_date": "2022-05-28",
+      "accepted_at": "2022-08-01T20:28:38.000Z",
+      "form": "8-K/A",
+      "accession_number": "0001326801-22-000090",
+      "primary_document": "meta-20220528.htm",
+      "items": [
+        "5.02"
+      ],
+      "description": "8-K/A",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000090/meta-20220528.htm",
+      "submissions_file": "CIK0001326801-submissions-001.json"
+    },
+    {
+      "symbol": "AMD",
+      "cik": "0000002488",
+      "filing_date": "2022-08-02",
+      "report_date": "2022-08-02",
+      "accepted_at": "2022-08-02T20:08:05.000Z",
+      "form": "8-K",
+      "accession_number": "0000002488-22-000120",
+      "primary_document": "amd-20220802.htm",
+      "items": [
+        "2.02",
+        "7.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000120/amd-20220802.htm",
+      "submissions_file": "CIK0000002488.json"
+    },
+    {
+      "symbol": "META",
+      "cik": "0001326801",
+      "filing_date": "2022-08-04",
+      "report_date": "2022-08-04",
+      "accepted_at": "2022-08-04T12:00:50.000Z",
+      "form": "8-K",
+      "accession_number": "0000950103-22-013666",
+      "primary_document": "dp178330_8k.htm",
+      "items": [
+        "8.01"
+      ],
+      "description": "FORM 8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000095010322013666/dp178330_8k.htm",
+      "submissions_file": "CIK0001326801-submissions-001.json"
+    },
+    {
+      "symbol": "KLAC",
+      "cik": "0000319201",
+      "filing_date": "2022-08-05",
+      "report_date": "2022-08-04",
+      "accepted_at": "2022-08-05T20:06:17.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-213582",
+      "primary_document": "d367870d8k.htm",
+      "items": [
+        "5.02",
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/319201/000119312522213582/d367870d8k.htm",
+      "submissions_file": "CIK0000319201.json"
+    },
+    {
+      "symbol": "AAPL",
+      "cik": "0000320193",
+      "filing_date": "2022-08-08",
+      "report_date": "2022-08-01",
+      "accepted_at": "2022-08-08T20:32:16.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-214914",
+      "primary_document": "d297151d8k.htm",
+      "items": [
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000119312522214914/d297151d8k.htm",
+      "submissions_file": "CIK0000320193.json"
+    },
+    {
+      "symbol": "NVDA",
+      "cik": "0001045810",
+      "filing_date": "2022-08-08",
+      "report_date": "2022-08-08",
+      "accepted_at": "2022-08-08T13:16:50.000Z",
+      "form": "8-K",
+      "accession_number": "0001045810-22-000133",
+      "primary_document": "nvda-20220808.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "FORM 8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000133/nvda-20220808.htm",
+      "submissions_file": "CIK0001045810.json"
+    },
+    {
+      "symbol": "META",
+      "cik": "0001326801",
+      "filing_date": "2022-08-09",
+      "report_date": "2022-08-09",
+      "accepted_at": "2022-08-09T20:33:19.000Z",
+      "form": "8-K",
+      "accession_number": "0000950103-22-013830",
+      "primary_document": "dp178427_8k.htm",
+      "items": [
+        "8.01",
+        "9.01"
+      ],
+      "description": "FORM 8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000095010322013830/dp178427_8k.htm",
+      "submissions_file": "CIK0001326801-submissions-001.json"
+    },
+    {
+      "symbol": "MU",
+      "cik": "0000723125",
+      "filing_date": "2022-08-09",
+      "report_date": "2022-08-09",
+      "accepted_at": "2022-08-09T10:04:10.000Z",
+      "form": "8-K",
+      "accession_number": "0000723125-22-000039",
+      "primary_document": "mu-20220809.htm",
+      "items": [
+        "7.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000039/mu-20220809.htm",
+      "submissions_file": "CIK0000723125.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-08-09",
+      "report_date": "2022-08-09",
+      "accepted_at": "2022-08-09T11:09:17.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-028585",
+      "primary_document": "tsm-6k_20220809.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022028585/tsm-6k_20220809.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-08-10",
+      "report_date": "2022-08-10",
+      "accepted_at": "2022-08-10T10:01:31.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-028847",
+      "primary_document": "tsm-6k_20220810.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022028847/tsm-6k_20220810.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-08-11",
+      "report_date": "2022-08-11",
+      "accepted_at": "2022-08-11T10:03:05.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-029014",
+      "primary_document": "tsm-6k_20220811.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022029014/tsm-6k_20220811.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-08-12",
+      "report_date": "2022-08-12",
+      "accepted_at": "2022-08-12T10:04:07.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-029201",
+      "primary_document": "tsm-6k_20220812.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022029201/tsm-6k_20220812.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "AMAT",
+      "cik": "0000006951",
+      "filing_date": "2022-08-18",
+      "report_date": "2022-08-18",
+      "accepted_at": "2022-08-18T20:04:07.000Z",
+      "form": "8-K",
+      "accession_number": "0000006951-22-000027",
+      "primary_document": "amat-20220818.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "FORM 8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/6951/000000695122000027/amat-20220818.htm",
+      "submissions_file": "CIK0000006951.json"
+    },
+    {
+      "symbol": "AAPL",
+      "cik": "0000320193",
+      "filing_date": "2022-08-19",
+      "report_date": "2022-08-17",
+      "accepted_at": "2022-08-19T20:31:06.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-225365",
+      "primary_document": "d366128d8k.htm",
+      "items": [
+        "5.02",
+        "5.03",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000119312522225365/d366128d8k.htm",
+      "submissions_file": "CIK0000320193.json"
+    },
+    {
+      "symbol": "NVDA",
+      "cik": "0001045810",
+      "filing_date": "2022-08-24",
+      "report_date": "2022-08-24",
+      "accepted_at": "2022-08-24T20:24:34.000Z",
+      "form": "8-K",
+      "accession_number": "0001045810-22-000136",
+      "primary_document": "nvda-20220824.htm",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000136/nvda-20220824.htm",
+      "submissions_file": "CIK0001045810.json"
+    },
+    {
+      "symbol": "AMAT",
+      "cik": "0000006951",
+      "filing_date": "2022-08-25",
+      "report_date": "2022-08-23",
+      "accepted_at": "2022-08-25T21:14:03.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-230188",
+      "primary_document": "d381404d8k.htm",
+      "items": [
+        "5.02"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/6951/000119312522230188/d381404d8k.htm",
+      "submissions_file": "CIK0000006951.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-08-25",
+      "report_date": "2022-08-25",
+      "accepted_at": "2022-08-25T10:00:23.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-030076",
+      "primary_document": "tsm-6k_20220825.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022030076/tsm-6k_20220825.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "NVDA",
+      "cik": "0001045810",
+      "filing_date": "2022-08-31",
+      "report_date": "2022-08-26",
+      "accepted_at": "2022-08-31T21:00:22.000Z",
+      "form": "8-K",
+      "accession_number": "0001045810-22-000146",
+      "primary_document": "nvda-20220826.htm",
+      "items": [
+        "8.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000146/nvda-20220826.htm",
+      "submissions_file": "CIK0001045810.json"
+    },
+    {
+      "symbol": "AVGO",
+      "cik": "0001730168",
+      "filing_date": "2022-09-01",
+      "report_date": "2022-09-01",
+      "accepted_at": "2022-09-01T20:26:00.000Z",
+      "form": "8-K",
+      "accession_number": "0001730168-22-000091",
+      "primary_document": "avgo-20220901.htm",
+      "items": [
+        "2.02",
+        "8.01",
+        "9.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016822000091/avgo-20220901.htm",
+      "submissions_file": "CIK0001730168.json"
+    },
+    {
+      "symbol": "NVDA",
+      "cik": "0001045810",
+      "filing_date": "2022-09-01",
+      "report_date": "2022-08-31",
+      "accepted_at": "2022-09-01T11:05:16.000Z",
+      "form": "8-K",
+      "accession_number": "0001045810-22-000151",
+      "primary_document": "nvda-20220831.htm",
+      "items": [
+        "8.01"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000151/nvda-20220831.htm",
+      "submissions_file": "CIK0001045810.json"
+    },
+    {
+      "symbol": "AMAT",
+      "cik": "0000006951",
+      "filing_date": "2022-09-06",
+      "report_date": "2022-09-06",
+      "accepted_at": "2022-09-06T20:54:05.000Z",
+      "form": "8-K",
+      "accession_number": "0001193125-22-238999",
+      "primary_document": "d346046d8k.htm",
+      "items": [
+        "5.02"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/6951/000119312522238999/d346046d8k.htm",
+      "submissions_file": "CIK0000006951.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-09-08",
+      "report_date": "2022-09-08",
+      "accepted_at": "2022-09-08T10:02:55.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-031240",
+      "primary_document": "tsm-6k_20220908.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022031240/tsm-6k_20220908.htm",
+      "submissions_file": "CIK0001046179.json"
+    },
+    {
+      "symbol": "LRCX",
+      "cik": "0000707549",
+      "filing_date": "2022-09-19",
+      "report_date": "2022-09-14",
+      "accepted_at": "2022-09-19T20:09:24.000Z",
+      "form": "8-K",
+      "accession_number": "0000707549-22-000113",
+      "primary_document": "lrcx-20220914.htm",
+      "items": [
+        "5.02"
+      ],
+      "description": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/707549/000070754922000113/lrcx-20220914.htm",
+      "submissions_file": "CIK0000707549.json"
+    },
+    {
+      "symbol": "TSM",
+      "cik": "0001046179",
+      "filing_date": "2022-09-23",
+      "report_date": "2022-09-23",
+      "accepted_at": "2022-09-23T10:00:21.000Z",
+      "form": "6-K",
+      "accession_number": "0001564590-22-032163",
+      "primary_document": "tsm-6k_20220923.htm",
+      "items": [],
+      "description": "6-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000156459022032163/tsm-6k_20220923.htm",
+      "submissions_file": "CIK0001046179.json"
+    }
+  ]
+}
