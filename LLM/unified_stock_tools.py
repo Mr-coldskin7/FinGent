@@ -89,31 +89,40 @@ async def get_stock_price(
     返回包含日期、开盘、最高、最低、收盘、成交量的JSON数据
     """
     try:
+        from RAG.point_in_time import active_guard, effective_as_of
+
         # 添加延迟以避免并发请求超过 API 限制
         await asyncio.sleep(2)
 
+        # 回测/历史回放模式下强制遵循绑定截断日期，避免前视泄漏
+        resolved_as_of = effective_as_of(as_of_date)
+
         # 只请求必要区间的数据，避免一次性拉取过多历史数据
         end_date = (
-            datetime.strptime(as_of_date, "%Y-%m-%d").date()
-            if as_of_date
+            datetime.strptime(resolved_as_of, "%Y-%m-%d").date()
+            if resolved_as_of
             else datetime.now().date()
         )
+        end_date_str = end_date.strftime("%Y-%m-%d")
         start_date = end_date - timedelta(days=max(days * 2, 14))
         result = await _stock_service.fetch(
             symbol,
             [DataType.PRICE_DATA],
             start_date=start_date.strftime("%Y-%m-%d"),
-            end_date=end_date.strftime("%Y-%m-%d"),
+            end_date=end_date_str,
         )
 
         if not result.price_data:
             return f"错误：无法获取 {result.symbol} 的价格数据"
 
-        recent = (
-            result.price_data[-days:]
-            if len(result.price_data) > days
-            else result.price_data
-        )
+        # 当未启用 PointInTimeGuard 但绑定了历史截断日时，防御性截断所有晚于截断日的行情
+        price_rows = result.price_data
+        if resolved_as_of and active_guard() is None:
+            price_rows = [p for p in price_rows if str(p.date)[:10] <= end_date_str]
+            if not price_rows:
+                return f"错误：无法获取 {result.symbol} 截至 {end_date_str} 的价格数据"
+
+        recent = price_rows[-days:] if len(price_rows) > days else price_rows
         prices = [
             {
                 "date": p.date,
@@ -384,6 +393,13 @@ async def get_full_stock_analysis(symbol: str) -> str:
     适合需要全面分析的场景
     """
     try:
+        from RAG.point_in_time import active_guard, effective_as_of
+
+        resolved_as_of = effective_as_of(None)
+        fetch_kwargs: dict[str, str] = {}
+        if resolved_as_of:
+            fetch_kwargs["end_date"] = resolved_as_of
+
         result = await _stock_service.fetch(
             symbol,
             [
@@ -392,7 +408,13 @@ async def get_full_stock_analysis(symbol: str) -> str:
                 DataType.COMPANY_DESCRIPTION,
                 DataType.FINANCIAL_REPORT,
             ],
+            **fetch_kwargs,
         )
+
+        if resolved_as_of and active_guard() is None and result.price_data:
+            result.price_data = [
+                p for p in result.price_data if str(p.date)[:10] <= resolved_as_of
+            ]
 
         if result.market_type == "HK":
             return json.dumps(
@@ -502,6 +524,23 @@ async def bocha_search(
         JSON格式的搜索结果，包括标题、链接、摘要等信息
     """
     try:
+        from RAG.point_in_time import effective_as_of
+
+        bound_as_of = effective_as_of(None)
+        if bound_as_of and bound_as_of < datetime.now().date().isoformat():
+            return json.dumps(
+                {
+                    "status": "blocked_point_in_time",
+                    "as_of": bound_as_of,
+                    "message": (
+                        f"历史回测/回放模式已绑定截断日期 {bound_as_of}，"
+                        "已禁用实时网络搜索以防止前视泄漏（Lookahead Leakage）。"
+                    ),
+                    "query": query,
+                },
+                ensure_ascii=False,
+            )
+
         result = await web_search.search(
             query=query,
             freshness=freshness or "noLimit",
