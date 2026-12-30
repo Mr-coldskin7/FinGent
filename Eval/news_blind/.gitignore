@@ -1,0 +1,7 @@
+# Keep incoming annotations and delivery logs local until reviewed.
+labels_b*.json
+labels_b*.csv
+adjudicated*.json
+adjudicated*.csv
+push_log*
+new_pool/

@@ -1,0 +1,149 @@
+{
+  "pool_sha256": "15c7bdb6abfe80191237f57db9ad236dd79e2889592f2345aef8c041fb61f9b3",
+  "inputs_sha256": "36f57a7e3afdd6b912cdad893af0aa75b94a821b66320673fc9ca54984ab11b8",
+  "model": "Qwen2.5-1.5B-Instruct Q4_K_M",
+  "weights_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "predictions": [
+    {
+      "sample_ids": [
+        "N01"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"TSMC 股价下跌可能因市场对 2027 年芯片价格上涨的担忧。\"}",
+      "elapsed_ms": 6546.2514
+    },
+    {
+      "sample_ids": [
+        "N02"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"AI硬件和半导体受益者筛选器中的股票显示出对贸易规则变化和保护主义调整的暴露，这可能影响它们的财务稳定性和市场表现。\"}",
+      "elapsed_ms": 7700.0959
+    },
+    {
+      "sample_ids": [
+        "N03"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"SEC指控涉及多个知名科技和半导体公司，暗示这些公司可能受到负面影响。\"}",
+      "elapsed_ms": 5451.3816
+    },
+    {
+      "sample_ids": [
+        "N04"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"Baidu Inc. (BIDU) shares fell 3.96% to $60.90, approaching their 52-week low, indicating a significant sell-off in Chinese technology stocks due to U.S. restrictions on advanced AI chip exports.\"}",
+      "elapsed_ms": 9702.4674
+    },
+    {
+      "sample_ids": [
+        "N05"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"微软 Azure 与谷歌云服务的市场份额差距缩小至 25 亿美元，暗示微软云业务可能落后于谷歌，对微软股价构成下行压力。\"}",
+      "elapsed_ms": 7519.0422
+    },
+    {
+      "sample_ids": [
+        "N06"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"美国芯片制造商和稀土股票的下跌表明市场对特朗普政府的出口控制现代化法案持负面态度，这可能影响相关行业的投资情绪。\"}",
+      "elapsed_ms": 7177.0608
+    },
+    {
+      "sample_ids": [
+        "N07"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"Micron的股票持续下跌，暗示内存短缺问题可能持续，投资者对这一现象感到担忧。\"}",
+      "elapsed_ms": 5104.7868
+    },
+    {
+      "sample_ids": [
+        "N08"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"Meta 的股票面临 458 亿美元的法律罚款和结算，超过了 Meta 设置的储备金。这可能对 Meta 的股价构成下行压力。\"}",
+      "elapsed_ms": 6953.7915
+    },
+    {
+      "sample_ids": [
+        "N09"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"特朗普称芯片出口控制法案对美中关系造成严重损害，暗示可能抵制该法案，这可能影响半导体行业供应链，对相关公司构成下行风险。\"}",
+      "elapsed_ms": 5437.8614
+    },
+    {
+      "sample_ids": [
+        "N10"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bullish\", \"risk_level\": \"LOW\", \"reason\": \"AI芯片接近总收入的三分之二，利好 Broadcom 股价。\"}",
+      "elapsed_ms": 3912.2228
+    },
+    {
+      "sample_ids": [
+        "N11"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"KLA Corporation的股票价格可能被高估，因为最近的出口限制增加了市场对其价值的质疑。\"}",
+      "elapsed_ms": 5160.4509
+    },
+    {
+      "sample_ids": [
+        "N12"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"SEC的行动可能影响NVDA、MSFT、AAPL等科技股，这些股票可能面临下行风险。\"}",
+      "elapsed_ms": 5208.1155
+    },
+    {
+      "sample_ids": [
+        "N13"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"Nvidia的股票表现再次创下新低，这可能引发市场对该公司业绩下滑的担忧，尤其是考虑到其销售增长。\"}",
+      "elapsed_ms": 5644.259
+    },
+    {
+      "sample_ids": [
+        "N14"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"Lam Research (LRCX) 的股票价格可能接近合理价值，但其现金流量是否真正值此价格仍有待验证。过去五年，Lam Research 的回报率为 169.4%，这表明其累积的乐观情绪。新的美国出口控制立法针对先进的芯片和设备销售到美国，这可能对 LRCX 产生影响。\"}",
+      "elapsed_ms": 10448.8743
+    },
+    {
+      "sample_ids": [
+        "N15"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"NVDA 持仓受到负面新闻影响，显示下行风险。\"}",
+      "elapsed_ms": 4332.8302
+    },
+    {
+      "sample_ids": [
+        "N16"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"Nvidia和AMD的数据中心销售将被视为永久性损失，这可能对多头组合构成重大下行风险。\"}",
+      "elapsed_ms": 5563.1792
+    },
+    {
+      "sample_ids": [
+        "N17"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"Active Thermal Solutions的持仓中包含TSM，而TSM是Thermal Solutions Manufacturing的收购对象，这可能暗示Thermal Solutions Manufacturing的资产质量或盈利能力可能不如预期，从而影响Active Thermal Solutions的业绩。\"}",
+      "elapsed_ms": 8149.6114
+    },
+    {
+      "sample_ids": [
+        "N18"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"CXMT 的 5 年市场影响主要取决于三个因素：收益率、产能和 AI 驱动的短缺持续时间。以下是框架。输入来自覆盖的报道。\"}",
+      "elapsed_ms": 7137.0135
+    },
+    {
+      "sample_ids": [
+        "N19"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"SEC指控投资顾问RTW投资违反了重复披露所有权报告的违规行为，这可能影响到相关公司的股价。\"}",
+      "elapsed_ms": 6431.2514
+    },
+    {
+      "sample_ids": [
+        "N20"
+      ],
+      "raw": "{\"relevant\": true, \"sentiment\": \"bearish\", \"risk_level\": \"HIGH\", \"reason\": \"芯片出口控制和美国对古巴的袭击对市场情绪造成负面影响，显示下行风险。\"}",
+      "elapsed_ms": 6418.6748
+    }
+  ],
+  "predictions_sha256": "e8952d5dc5323cd54c8f2cd16838f17e4c0a7fe0c4e8c714e80a44c8d963b23b"
+}
