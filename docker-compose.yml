@@ -1,0 +1,78 @@
+x-python: &python
+  build: { context: ., dockerfile: Dockerfile }
+  image: ${FINGENT_IMAGE_PREFIX:-ghcr.io/mr-coldskin7/fingent}-backend:${FINGENT_IMAGE_TAG:-latest}
+  env_file:
+    - path: .env
+      required: false
+  environment: &shared-env
+    FINGENT_MEMORY_DB: /app/memory/l3_memory.db
+    FINGENT_SENTINEL_DB: /app/memory/sentinel.db
+    PYTHONUNBUFFERED: "1"
+  volumes:
+    - fingent_memory:/app/memory
+    - fingent_cache:/app/.cache
+    - fingent_logs:/app/logs
+  restart: unless-stopped
+
+services:
+  frontend:
+    build: { context: ., dockerfile: Frontend/Dockerfile }
+    image: ${FINGENT_IMAGE_PREFIX:-ghcr.io/mr-coldskin7/fingent}-frontend:${FINGENT_IMAGE_TAG:-latest}
+    hostname: frontend
+    ports:
+      - "${FINGENT_BIND_HOST:-127.0.0.1}:${FINGENT_WEB_PORT:-5173}:80"
+      - "${FINGENT_BIND_HOST:-127.0.0.1}:${API_PORT:-8000}:8000"
+    restart: unless-stopped
+
+  backend:
+    <<: *python
+    network_mode: "service:frontend"
+    depends_on: [frontend]
+    environment:
+      <<: *shared-env
+      API_HOST: 127.0.0.1
+      API_PORT: "8000"
+      # Uvicorn otherwise trusts X-Forwarded-For from the loopback proxy.
+      FORWARDED_ALLOW_IPS: ""
+      FINGENT_BIND_HOST: "${FINGENT_BIND_HOST:-127.0.0.1}"
+      FINGENT_API_TOKEN: "${FINGENT_API_TOKEN:-}"
+    # Nginx always appears local. Refuse remote publication without a token.
+    command:
+      - sh
+      - -ec
+      - |
+        if [ "$$FINGENT_BIND_HOST" != 127.0.0.1 ] && [ -z "$$FINGENT_API_TOKEN" ]; then
+          echo "Remote access requires FINGENT_API_TOKEN" >&2
+          exit 1
+        fi
+        exec uvicorn api_server:app --host 127.0.0.1 --port 8000
+
+  sentinel:
+    <<: *python
+    depends_on:
+      backend: { condition: service_healthy }
+    command:
+      - python
+      - -m
+      - Sentinel.runner
+      - --watch
+      - --interval
+      - "${SENTINEL_INTERVAL:-900}"
+      - --enable-all
+      - --relations
+      - config/relations.yaml
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from pathlib import Path; import sys; sys.exit(b'Sentinel.runner' not in Path('/proc/1/cmdline').read_bytes().split(bytes(1)))"
+      interval: 15s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+
+volumes:
+  fingent_memory:
+  fingent_cache:
+  fingent_logs:
