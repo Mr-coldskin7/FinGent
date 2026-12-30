@@ -305,13 +305,17 @@ def test_accounts_cannot_touch_each_others_feeds(client, monkeypatch):
     ] == [404] * 4
 
 
+# The sandbox image has no Frontend; the lint job of CI runs this one.
+AML_DEMO = Path(__file__).resolve().parents[2] / "Frontend/src/site/aml-demo.json"
+
+
+@pytest.mark.skipif(not AML_DEMO.is_file(), reason="Frontend is not here")
 def test_the_website_shows_the_same_bank_case_as_the_app(monkeypatch):
     import json
 
-    root = Path(__file__).resolve().parents[2]
-    monkeypatch.syspath_prepend(str(root / "scripts"))
+    monkeypatch.syspath_prepend(str(AML_DEMO.parents[3] / "scripts"))
     sys.modules.pop("export_risk_page", None)
     from export_risk_page import aml_demo  # pyright: ignore[reportMissingImports]
 
-    saved = (root / "Frontend/src/site/aml-demo.json").read_text(encoding="utf-8")
+    saved = AML_DEMO.read_text(encoding="utf-8")
     assert json.loads(saved) == json.loads(json.dumps(aml_demo()))
