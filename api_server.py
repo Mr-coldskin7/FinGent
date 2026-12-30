@@ -170,6 +170,10 @@ from routers.history import router as history_router
 
 app.include_router(history_router)
 
+from routers.market import router as market_router
+
+app.include_router(market_router)
+
 # 鉴权：判定逻辑见 api_auth.py（默认拒绝；公开接口清单也在那里）
 validate_token(settings.api_token)  # token 过短则拒绝启动
 if not settings.api_token and settings.api_host not in (
