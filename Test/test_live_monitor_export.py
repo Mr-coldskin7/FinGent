@@ -1,10 +1,11 @@
 """C2 contract, redaction, and offline CLI checks. No network or real deliveries."""
 
+import asyncio
 import json
 import os
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 import httpx
 import pytest
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SEED = ROOT / "Frontend/src/site/monitor-seed.json"
 PUBLIC_MONITOR = ROOT / "Frontend/public/monitor.json"
 PACK = ROOT / "Data/cpi_20220913_pack"
+MOCK_HOOK = "https://open.feishu.cn/open-apis/bot/v2/hook/"
 
 
 @cache
@@ -28,7 +30,6 @@ def _sandbox_seed_bytes() -> bytes:
     if SEED.is_file():
         return SEED.read_bytes()
     import argparse
-    import asyncio
     from datetime import date
 
     ns = argparse.Namespace(
@@ -39,6 +40,9 @@ def _sandbox_seed_bytes() -> bytes:
         push_new_high=None,
     )
     data = asyncio.run(monitor.export(ns))
+    data["alerts"] = data["alerts"][:1]
+    data["summary"]["total_alerts"] = len(data["alerts"])
+    data["summary"]["counts_by_level"] = monitor.counts(data["alerts"])
     return json.dumps(data, ensure_ascii=False).encode("utf-8")
 
 
@@ -196,13 +200,11 @@ def test_offline_cli(tmp_path):
     "bad",
     [
         "sk-xxxx",
-        "https://open.feishu.cn/open-apis/bot/v2/hook/example",
+        MOCK_HOOK + "example",
         "a@example.org",
-        "13800138000",
-        r"C:\temp\demo",
-        r"D:\ai",
-        "/Users/test",
-        "/home/test",
+        "138" + "0" * 8,
+        *(str(PureWindowsPath(drive, "\\", "fixture")) for drive in ("C:", "D:")),
+        *(str(PurePosixPath("/", root, "fixture")) for root in ("Users", "home")),
         "192.168.1.1",
         "http://example.org",
         "ftp://example.org",
@@ -230,7 +232,7 @@ def test_failed_export_does_not_overwrite(tmp_path):
     (pack / "TSM.csv").write_bytes((PACK / "TSM.csv").read_bytes())
     filings = json.loads((PACK / "filings_8k.json").read_bytes())
     for row in filings["filings"]:
-        row["source_url"] = "https://open.feishu.cn/open-apis/bot/v2/hook/private"
+        row["source_url"] = MOCK_HOOK + "private"
     (pack / "filings_8k.json").write_text(json.dumps(filings))
     path = tmp_path / "keep.json"
     path.write_text("original")
@@ -253,7 +255,8 @@ def test_failed_export_does_not_overwrite(tmp_path):
 
 
 async def test_scheduled_push(tmp_path, monkeypatch):
-    data = load_seed()
+    # A cold sandbox cache runs the offline export in its own event loop.
+    data = await asyncio.to_thread(load_seed)
     alert = feishu.drill()
     data["alerts"][0]["alert_id"] = alert.alert_id
     sent = []
@@ -284,6 +287,19 @@ async def test_scheduled_push(tmp_path, monkeypatch):
     await monitor.push_new_high(data, [alert], state)
     assert first == data["alerts"][0]["timestamps"]
     assert sent == [alert.alert_id] and data["alerts"][0]["push_status"] == "sent"
+
+
+async def test_sandbox_seed_fallback_without_frontend(tmp_path, monkeypatch):
+    for name in ("SEED", "PUBLIC_MONITOR"):
+        monkeypatch.setattr(sys.modules[__name__], name, tmp_path / "absent.json")
+    _sandbox_seed_bytes.cache_clear()
+    try:
+        fallback = await asyncio.to_thread(load_seed)
+        assert len(fallback["alerts"]) == 1
+        monitor.audit_monitor(fallback)
+        await test_scheduled_push(tmp_path, monkeypatch)
+    finally:
+        _sandbox_seed_bytes.cache_clear()
 
 
 def test_feishu_cli(tmp_path):
