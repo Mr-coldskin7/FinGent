@@ -18,6 +18,7 @@ interface BankTransaction {
   account_name: string;
   counterparty: string;
   direction: 'in' | 'out';
+  amount?: number;
   amount_usd: number;
   currency: string;
   timestamp: string;
@@ -93,19 +94,21 @@ interface AmlDemoResponse {
   cases: SuspiciousCase[];
 }
 
-const DEFAULT_DISCLAIMER =
-  '模拟数据 · 本页面使用合成银行流水演示反洗钱（AML）可疑交易监测与人工合规审查流程，不含真实客户数据。';
-
-const STATUS_LABEL: Record<ReviewStatus, string> = {
-  pending: '待人工复核',
-  confirmed_suspicious: '已确认可疑',
-  escalated: '已升级合规上报',
-  dismissed: '已标记误报',
-};
+function statusLabel(status: ReviewStatus): string {
+  switch (status) {
+    case 'confirmed_suspicious':
+      return tx('已确认可疑');
+    case 'escalated':
+      return tx('已升级合规上报');
+    case 'dismissed':
+      return tx('已标记误报');
+    default:
+      return tx('待人工复核');
+  }
+}
 
 const loading = ref(false);
 const error = ref('');
-const disclaimer = ref(DEFAULT_DISCLAIMER);
 const rules = ref<RuleDefinition[]>([]);
 const transactions = ref<BankTransaction[]>([]);
 const cases = ref<SuspiciousCase[]>([]);
@@ -201,7 +204,6 @@ async function loadDemo() {
     if (!res.ok || !body?.success) {
       throw httpError(res.status, body?.detail);
     }
-    disclaimer.value = DEFAULT_DISCLAIMER;
     rules.value = body.rules ?? [];
     transactions.value = body.transactions ?? [];
     cases.value = body.cases ?? [];
@@ -243,7 +245,7 @@ async function submitReview(action: ReviewAction) {
     const updated = body.case;
     cases.value = cases.value.map((c) => (c.case_id === updated.case_id ? updated : c));
     syncReviewForm(updated);
-    reviewNotice.value = tx('已保存人工复核结论：{0}', tx(STATUS_LABEL[updated.review_status]));
+    reviewNotice.value = tx('已保存人工复核结论：{0}', statusLabel(updated.review_status));
   } catch (e) {
     reviewError.value = friendlyError(e);
   } finally {
@@ -259,7 +261,7 @@ onMounted(loadDemo);
     <div class="pad">
       <div class="disclaimer" role="note" data-testid="aml-disclaimer">
         <span class="sim-badge">{{ tx('模拟数据') }}</span>
-        <p>{{ disclaimer }}</p>
+        <p>{{ tx('模拟数据 · 本页面使用合成银行流水演示反洗钱（AML）可疑交易监测与人工合规审查流程，不含真实客户数据。') }}</p>
       </div>
 
       <p v-if="error" class="fault" role="alert">{{ error }}</p>
@@ -325,7 +327,7 @@ onMounted(loadDemo);
               <i class="dot" :class="c.risk_level === 'HIGH' ? 'on' : ''" />
               {{ c.risk_level === 'HIGH' ? tx('高风险') : tx('中风险') }}
             </span>
-            <span class="small mute push status-tag">{{ tx(STATUS_LABEL[c.review_status]) }}</span>
+            <span class="small mute push status-tag">{{ statusLabel(c.review_status) }}</span>
           </div>
           <h3>{{ c.title }}</h3>
           <p class="small mute">
@@ -345,7 +347,7 @@ onMounted(loadDemo);
               <i class="dot" :class="activeCase.risk_level === 'HIGH' ? 'on' : ''" />
               {{ activeCase.risk_level === 'HIGH' ? tx('高风险') : tx('中风险') }}
             </span>
-            <span class="small mute" data-testid="detail-status">{{ tx(STATUS_LABEL[activeCase.review_status]) }}</span>
+            <span class="small mute" data-testid="detail-status">{{ statusLabel(activeCase.review_status) }}</span>
           </div>
         </div>
 
@@ -407,7 +409,7 @@ onMounted(loadDemo);
             <input
               v-model="operator"
               class="field op-input"
-              maxlength="40"
+              maxlength="64"
               :placeholder="tx('复核人')"
               :aria-label="tx('复核人')"
             />
@@ -451,7 +453,7 @@ onMounted(loadDemo);
           </div>
 
           <p v-if="activeCase.review_record" class="small mute audit-line" data-testid="review-record">
-            {{ tx('最近复核留痕') }}：{{ tx(STATUS_LABEL[activeCase.review_status]) }} ·
+            {{ tx('最近复核留痕') }}：{{ statusLabel(activeCase.review_status) }} ·
             {{ activeCase.review_record.operator }} ·
             {{ shortTime(activeCase.review_record.reviewed_at) }}
             <template v-if="activeCase.review_record.note"> · {{ activeCase.review_record.note }}</template>

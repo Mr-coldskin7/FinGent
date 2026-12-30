@@ -23,6 +23,7 @@ from Data.providers.yahoo_us import fetch_daily_bars
 from Live.collect import ET, Fetcher, bars_to_frame, collect
 from Quant.features import compute_features
 from Sentinel.schemas import Event
+from Sentinel.intelligence import article_keys
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 SQRT_252 = math.sqrt(252.0)
@@ -234,18 +235,42 @@ def merge_events(events: list[Event]) -> list[Event]:
     """合并同一事件（按 event_id 或 (symbol, trading_day, event_type) 去重），保证幂等一致。"""
     merged: dict[str, Event] = {}
     order: list[str] = []
+    aliases: dict[str, str] = {}
 
     for ev in events:
         trading_day = str(ev.raw_data.get("trading_day") or ev.occurred_at[:10])
         dedup_key = (
             ev.event_id or f"{ev.symbol or 'MACRO'}|{trading_day}|{ev.event_type}"
         )
+        if ev.event_type == "news_event":
+            keys = article_keys(ev)
+            dedup_key = next(
+                (aliases[key] for key in keys if key in aliases), dedup_key
+            )
+            aliases.update(dict.fromkeys(keys, dedup_key))
         if dedup_key not in merged:
             merged[dedup_key] = ev.model_copy(deep=True)
+            if ev.event_type == "news_event":
+                merged[dedup_key].raw_data.setdefault("merged_count", 1)
+                merged[dedup_key].raw_data.setdefault("merged_ids", [ev.event_id])
             order.append(dedup_key)
             continue
 
         existing = merged[dedup_key]
+        if existing.event_type == "news_event":
+            existing.raw_data["merged_ids"] = list(
+                dict.fromkeys(
+                    [
+                        *existing.raw_data["merged_ids"],
+                        *ev.raw_data.get("merged_ids", [ev.event_id]),
+                    ]
+                )
+            )
+            existing.raw_data["merged_count"] = len(existing.raw_data["merged_ids"])
+            if ev.symbol and ev.symbol not in existing.related_symbols:
+                existing.related_symbols.append(ev.symbol)
+            if ev.raw_data.get("news_severity") == "HIGH":
+                existing.raw_data["news_severity"] = "HIGH"
         # 合并 triggers 与 related_symbols（保序去重）
         old_triggers = list(existing.raw_data.get("triggers") or [])
         new_triggers = list(ev.raw_data.get("triggers") or [])
@@ -365,7 +390,11 @@ async def fetch_and_detect(
     """实时拉取行情（自动丢弃未收盘 bar）并执行异动检测。"""
     now = now_utc or datetime.now(timezone.utc)
     frames, failed = await collect(symbols, now, lookback_days, fetch)
-    detected_at = now.astimezone(SHANGHAI).isoformat(timespec="seconds")
+    detected_at = (
+        (now_utc or datetime.now(timezone.utc))
+        .astimezone(SHANGHAI)
+        .isoformat(timespec="seconds")
+    )
     events = detect_anomalies_batch(
         frames,
         target_day=target_day,

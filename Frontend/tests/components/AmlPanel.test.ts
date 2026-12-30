@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { lang } from '../../src/utils/i18n';
 
 const mockApiFetch = vi.fn();
 
@@ -37,7 +38,7 @@ const demoCases = [
         amount_usd: 9200,
         currency: 'USD',
         timestamp: '2026-04-15T09:15:00+08:00',
-        channel: 'FPS',
+        channel: 'SWIFT',
         memo: '模拟咨询服务拆分款-1',
         is_simulated: true,
       },
@@ -182,6 +183,10 @@ beforeEach(() => {
   });
 });
 
+afterEach(() => {
+  lang.value = 'zh';
+});
+
 it('顶部显著展示「模拟数据」免责声明，每张案例卡片均带「模拟数据」徽章，且支持规则筛选', async () => {
   const w = mount(AmlPanel);
   await flushPromises();
@@ -234,4 +239,23 @@ it('勾选合规核对项并提交人工复核会调用 POST /api/v1/aml/cases/.
   expect(w.get('[data-testid="detail-status"]').text()).toBe('已确认可疑');
   expect(w.get('[data-testid="pending-count"]').text()).toBe('2');
   expect(w.get('[data-testid="review-record"]').text()).toContain('陈合规');
+});
+
+it('切换到英文界面（lang = en）时顶部免责声明与复核状态完整翻译为英文', async () => {
+  lang.value = 'en';
+  const w = mount(AmlPanel);
+  await flushPromises();
+
+  const banner = w.get('[data-testid="aml-disclaimer"]');
+  expect(banner.text()).toContain('Simulated data');
+  expect(banner.text()).toContain(
+    'Simulated data · Synthetic bank transactions for demonstrating AML suspicious-transaction monitoring and human compliance review. No real customer data is included.',
+  );
+  expect(w.get('[data-testid="detail-status"]').text()).toBe('Awaiting review');
+
+  const confirmBtn = w.findAll('button').find((b) => b.text() === 'Confirm suspicious')!;
+  await confirmBtn.trigger('click');
+  await flushPromises();
+
+  expect(w.get('[data-testid="detail-status"]').text()).toBe('Confirmed suspicious');
 });

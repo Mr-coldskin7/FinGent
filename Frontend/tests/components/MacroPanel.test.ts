@@ -376,4 +376,57 @@ describe('MacroPanel', () => {
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
     expect(wrapper.findAll('.indicator-card')).toHaveLength(4);
   });
+
+  it('滞后指标显示月报归档、四舍五入为零显示持平、非 JSON 502 正常报错且近期记录展示公布值', async () => {
+    apiFetchMock.mockResolvedValueOnce(
+      new Response('<html>502 Bad Gateway</html>', {
+        status: 502,
+        headers: { 'Content-Type': 'text/html' },
+      }),
+    );
+    await mountPanel();
+    expect(wrapper.get('[role="alert"]').text()).toContain('502');
+
+    const [first, second, ...rest] = SAMPLE_OVERVIEW.indicators;
+    apiFetchMock.mockResolvedValueOnce(
+      jsonResponse({
+        ...SAMPLE_OVERVIEW,
+        upcoming_releases: [],
+        recent_releases: [
+          {
+            macro_id: 'US_CPI_20261210',
+            category: 'CPI',
+            title: '美国 11 月 CPI 同比',
+            release_date: '2026-12-10',
+            release_time_bj: '2026-12-10T21:30:00+08:00',
+            status: 'released',
+            days_left: 0,
+            hours_left: 0,
+            countdown_label: '已公布',
+            previous: 3.6,
+            forecast: 3.7,
+            actual: 3.73,
+            unit: '%',
+            related_symbols: ['NVDA'],
+            affected_sectors: ['Semiconductors'],
+            source_name: 'BLS',
+            source_url: 'https://www.bls.gov/',
+          },
+        ],
+        indicators: [
+          { ...first!, change: -0.004 },
+          { ...second!, id: 'hk_hibor_3m', name: '香港 3M HIBOR', stale: true, as_of: '2026-11-30' },
+          ...rest,
+        ],
+      }),
+    );
+    const retryBtn = wrapper.findAll('button').find((b) => b.text() === '重试')!;
+    await retryBtn.trigger('click');
+    await flushPromises();
+
+    expect(wrapper.get('[data-indicator-id="us_cpi"]').text()).toContain('持平');
+    expect(wrapper.get('[data-indicator-id="us_cpi"]').text()).not.toContain('-0.00%');
+    expect(wrapper.get('[data-indicator-id="hk_hibor_3m"]').text()).toContain('月报归档');
+    expect(wrapper.get('[data-testid="release-card"]').text()).toContain('公布值 3.73%');
+  });
 });

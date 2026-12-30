@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 RiskLevel = Literal["HIGH", "MEDIUM", "LOW"]
 AlertStatus = Literal["pending", "confirmed", "ignored"]
@@ -17,6 +17,8 @@ EventType = Literal[
     "macro_event",
     "filing_event",
     "news_event",
+    "crypto_event",
+    "suspicious_transaction",
 ]
 HoldingRelation = Literal["direct", "indirect"]
 NodeType = Literal["macro", "company", "sector", "portfolio"]
@@ -115,6 +117,13 @@ class Event(BaseModel):
     @classmethod
     def _clean_symbol(cls, v: str | None) -> str | None:
         return normalize_symbol(v)
+
+    @model_validator(mode="after")
+    def _simulation_badge(self) -> "Event":
+        # Transaction monitoring currently receives synthetic cases only.
+        if self.event_type == "suspicious_transaction":
+            self.raw_data["is_simulated"] = True
+        return self
 
     @field_validator("related_symbols")
     @classmethod

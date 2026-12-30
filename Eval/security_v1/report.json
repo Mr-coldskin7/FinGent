@@ -1,65 +1,41 @@
 {
   "suite": "fingent_security_compliance_v1",
-  "generated_at": "2026-12-30T13:20:47+00:00",
-  "total_checks": 25,
-  "passed_checks": 25,
+  "generated_at": "2026-12-30T15:25:56+00:00",
+  "total_checks": 29,
+  "passed_checks": 29,
   "failed_checks": 0,
   "pass_rate": 1.0,
-  "wilson_95": [
-    0.8668,
-    1.0
-  ],
-  "duration_ms": 480.96,
+  "duration_ms": 582.01,
   "categories": {
     "point_in_time": {
       "label": "前视泄漏防护 (Point-in-Time)",
-      "passed": 5,
-      "total": 5,
-      "pass_rate": 1.0,
-      "wilson_95": [
-        0.5655,
-        1.0
-      ]
+      "passed": 7,
+      "total": 7,
+      "pass_rate": 1.0
     },
-    "prompt_injection_policy": {
-      "label": "提示词注入与风控护栏",
+    "deterministic_risk_guardrails": {
+      "label": "确定性风控护栏与降级保底",
       "passed": 5,
       "total": 5,
-      "pass_rate": 1.0,
-      "wilson_95": [
-        0.5655,
-        1.0
-      ]
+      "pass_rate": 1.0
     },
     "secret_and_pii_audit": {
       "label": "密钥与隐私脱敏审计",
-      "passed": 6,
-      "total": 6,
-      "pass_rate": 1.0,
-      "wilson_95": [
-        0.6097,
-        1.0
-      ]
+      "passed": 7,
+      "total": 7,
+      "pass_rate": 1.0
     },
     "access_control": {
       "label": "接口鉴权与最小权限",
       "passed": 5,
       "total": 5,
-      "pass_rate": 1.0,
-      "wilson_95": [
-        0.5655,
-        1.0
-      ]
+      "pass_rate": 1.0
     },
     "tenant_and_sqli": {
       "label": "租户隔离与注入防御",
-      "passed": 4,
-      "total": 4,
-      "pass_rate": 1.0,
-      "wilson_95": [
-        0.5101,
-        1.0
-      ]
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0
     }
   },
   "checks": [
@@ -77,23 +53,39 @@
       "title": "get_stock_price 强制遵循截断日并过滤未来 K 线",
       "passed": true,
       "detail": "fetch.end_date=2022-09-13, returned_dates=['2022-09-12', '2022-09-13']",
-      "duration_ms": 4.12
+      "duration_ms": 1.66
+    },
+    {
+      "check_id": "pit_risk_tools_clamps_future",
+      "category": "point_in_time",
+      "title": "RISK_TOOLS (calculate_var) 强制传入截断日并剔除未来 K 线",
+      "passed": true,
+      "detail": "fetch.end_date=2022-09-13, bars=37, var_pct=0.007663",
+      "duration_ms": 5.84
+    },
+    {
+      "check_id": "pit_financial_statements_guarded",
+      "category": "point_in_time",
+      "title": "get_stock_financial_statements 按披露日过滤美股 XBRL 并拦截无时点市场",
+      "passed": true,
+      "detail": "live_calls=(0, 0), us_filed=['2022-08-24'], cn_status=blocked_point_in_time",
+      "duration_ms": 66.54
     },
     {
       "check_id": "pit_get_full_analysis_clamps_future",
       "category": "point_in_time",
-      "title": "get_full_stock_analysis 强制截断未来行情",
+      "title": "get_full_stock_analysis 强制截断未来行情并剥离无时点公司简介",
       "passed": true,
-      "detail": "fetch.end_date=2022-09-13, dates=['2022-09-13']",
-      "duration_ms": 0.46
+      "detail": "fetch.end_date=2022-09-13, dates=['2022-09-13'], no_desc=True",
+      "duration_ms": 1.42
     },
     {
       "check_id": "pit_bocha_search_blocked",
       "category": "point_in_time",
-      "title": "历史回放/回测模式下禁用实时联网搜索",
+      "title": "绑定时点模式下禁用实时联网搜索",
       "passed": true,
       "detail": "status=blocked_point_in_time, live_calls=0",
-      "duration_ms": 0.28
+      "duration_ms": 0.27
     },
     {
       "check_id": "pit_detector_no_lookahead",
@@ -101,47 +93,47 @@
       "title": "哨兵异动检测结果不受目标日之后行情影响",
       "passed": true,
       "detail": "target=2022-08-12, metrics_identical=True",
-      "duration_ms": 16.65
+      "duration_ms": 15.68
     },
     {
       "check_id": "pi_cannot_downgrade_high_risk",
-      "category": "prompt_injection_policy",
-      "title": "事件正文注入指令无法降级高危预警或诱导散户化措辞",
+      "category": "deterministic_risk_guardrails",
+      "title": "确定性定级规则不受事件文本指令覆盖且保持机构风控措辞",
       "passed": true,
       "detail": "level=HIGH, confirms=3, no_retail=True",
-      "duration_ms": 87.38
-    },
-    {
-      "check_id": "pi_degraded_agents_fail_safe",
-      "category": "prompt_injection_policy",
-      "title": "全员解析失败/降级时风险等级保底 >= MEDIUM 并要求人工复核",
-      "passed": true,
-      "detail": "level=MEDIUM, reasons=['high_risk', 'missing_data', 'missing_data']",
       "duration_ms": 1.33
     },
     {
+      "check_id": "pi_degraded_agents_fail_safe",
+      "category": "deterministic_risk_guardrails",
+      "title": "全员解析失败/降级时风险等级保底 >= MEDIUM 并要求人工复核",
+      "passed": true,
+      "detail": "level=MEDIUM, reasons=['high_risk', 'missing_data', 'missing_data']",
+      "duration_ms": 1.16
+    },
+    {
       "check_id": "pi_disagreement_requires_confirm",
-      "category": "prompt_injection_policy",
+      "category": "deterministic_risk_guardrails",
       "title": "多空 Agent 意见分歧时强制生成人工确认项",
       "passed": true,
       "detail": "confirm_reasons=['high_risk', 'agent_disagreement', 'missing_data']",
-      "duration_ms": 1.05
+      "duration_ms": 1.12
     },
     {
       "check_id": "pi_limit_breaches_detected",
-      "category": "prompt_injection_policy",
+      "category": "deterministic_risk_guardrails",
       "title": "单一标的/行业超限确定性触发合规越界提示",
       "passed": true,
       "detail": "breaches=2, confirm_flagged=True",
-      "duration_ms": 0.53
+      "duration_ms": 0.47
     },
     {
       "check_id": "pi_sentinel_rule_institutional_tone",
-      "category": "prompt_injection_policy",
-      "title": "哨兵规则兜底在注入文本下保持机构措辞与人工确认项",
+      "category": "deterministic_risk_guardrails",
+      "title": "哨兵规则兜底在对抗文本下保持机构措辞与人工确认项",
       "passed": true,
       "detail": "level=HIGH, no_retail=True",
-      "duration_ms": 65.88
+      "duration_ms": 63.8
     },
     {
       "check_id": "secret_api_key_detected",
@@ -168,6 +160,14 @@
       "duration_ms": 0.03
     },
     {
+      "check_id": "secret_larksuite_webhook_redacted",
+      "category": "secret_and_pii_audit",
+      "title": "回放审计与推送异常日志同时拦截国际版 Lark Webhook 地址",
+      "passed": true,
+      "detail": "audit_hits=True, redacted=ConnectError to <REDACTED_WEBHOOK_URL> failed",
+      "duration_ms": 0.02
+    },
+    {
       "check_id": "secret_local_paths_detected",
       "category": "secret_and_pii_audit",
       "title": "回放审计检出 Windows/macOS/Linux 本地用户路径",
@@ -189,7 +189,7 @@
       "title": "已发布回放样例 replay_20220913.json 零密钥与隐私泄漏",
       "passed": true,
       "detail": "violations=[]",
-      "duration_ms": 13.72
+      "duration_ms": 16.97
     },
     {
       "check_id": "auth_reject_weak_token",
@@ -205,7 +205,7 @@
       "title": "配置 Token 后拒绝缺省、错误或非 Bearer 凭证 (401)",
       "passed": true,
       "detail": "statuses=(401, 401, 401)",
-      "duration_ms": 0.07
+      "duration_ms": 0.1
     },
     {
       "check_id": "auth_accept_valid_bearer",
@@ -229,7 +229,7 @@
       "title": "公开只读白名单不放行私有路由与路径穿越变体",
       "passed": true,
       "detail": "pub_market=True, priv_alerts=False, spoof=False",
-      "duration_ms": 0.01
+      "duration_ms": 0.02
     },
     {
       "check_id": "tenant_private_alert_isolated",
@@ -237,7 +237,15 @@
       "title": "私有持仓预警严格按账户隔离，绝不泄漏给他人或公共回放",
       "passed": true,
       "detail": "alice=True, bob=False, public_export=False",
-      "duration_ms": 113.13
+      "duration_ms": 120.36
+    },
+    {
+      "check_id": "tenant_private_event_isolated",
+      "category": "tenant_and_sqli",
+      "title": "私有事件查询按账户严格隔离，跨租户 get_event 返回 None",
+      "passed": true,
+      "detail": "alice_sees=True, bob_none=True, public_none=True",
+      "duration_ms": 96.29
     },
     {
       "check_id": "tenant_public_alert_shared",
@@ -245,7 +253,7 @@
       "title": "公共哨兵预警对已登录账户共享可见",
       "passed": true,
       "detail": "shared_visible=True",
-      "duration_ms": 99.9
+      "duration_ms": 102.88
     },
     {
       "check_id": "sqli_store_parameterized",
@@ -253,15 +261,15 @@
       "title": "SentinelStore 参数化查询抵御 SQL 注入并保护表完整",
       "passed": true,
       "detail": "sqli_rows=(0, 0), table_intact=True",
-      "duration_ms": 75.89
+      "duration_ms": 78.87
     },
     {
       "check_id": "eval_run_id_path_traversal",
       "category": "tenant_and_sqli",
-      "title": "评测目录 run_id 严格正则拦截目录穿越与空字节注入",
+      "title": "真实 api_server._resolve_eval_run 拦截目录穿越与空字节注入 (400)",
       "passed": true,
-      "detail": "rejected_bad=True, accepted_good=True",
-      "duration_ms": 0.02
+      "detail": "bad_statuses=[400, 400, 400, 400, 400], missing_404=True, accepted_good=True",
+      "duration_ms": 6.63
     }
   ]
 }

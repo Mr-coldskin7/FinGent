@@ -77,7 +77,8 @@ def filings_for(symbol, cik, agent):
                 f"{symbol}: SEC history does not cover the requested dates"
             )
     return [
-        asdict(row)
+        # Keep the frozen historical pack schema independent of live receipt times.
+        {key: value for key, value in asdict(row).items() if key != "accepted_at"}
         for page in pages
         for row in parse_submissions_8k(
             symbol,
