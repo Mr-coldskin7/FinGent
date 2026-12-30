@@ -1,10 +1,10 @@
-"""宏观监测仪表盘数据提供层（US / HK / CN 多源实时拉取 + 官方基准兜底 + 持仓传导映射）。
+"""宏观监测仪表盘数据提供层（US / HK / CN 多源实时拉取 + 持仓传导映射）。
 
-数据源策略（单源失败自动降级，离线/超时永不报错）：
+数据源策略（单源失败时该指标返回空值，不用写死的数字代替）：
 - 美联储 FRED API（配置 FRED_API_KEY 时实时拉取 DFEDTARU / PAYEMS / UNRATE / CPIAUCSL）
 - Yahoo Finance 直连（无需 Key，通过 Data/providers/yahoo_us.py::fetch_daily_bars 拉取 ^TNX / ^IRX）
 - 香港金融管理局 HKMA Open API（免费免 Key，实时拉取 1M / 3M HIBOR）
-- AKShare 进程隔离层（可选拉取中国 CPI 与 1Y / 5Y LPR，超时自动降级至官方基准数据）
+- AKShare 进程隔离层（可选拉取中国 CPI 与 1Y / 5Y LPR，超时则为空）
 - 宏观日历（config/macro_calendar.yaml）与机构组合持仓影响映射（config/portfolios.yaml）
 """
 
@@ -33,7 +33,6 @@ SHANGHAI = ZoneInfo("Asia/Shanghai")
 CACHE_TTL_SECONDS = 300.0
 # The endpoint is public: a forced refresh must not become an outbound request amplifier.
 MIN_REFRESH_SECONDS = 30.0
-MIN_HISTORY_POINTS = 6
 
 FRED_OBSERVATIONS_URL = "https://api.stlouisfed.org/fred/series/observations"
 HKMA_HIBOR_URL = (
@@ -185,7 +184,7 @@ FOMC_RATE_TIMELINE: list[dict[str, Any]] = [
     },
 ]
 
-# ───────────────────────── 指标元信息与官方基准兜底 ─────────────────────────
+# ───────────────────────── 指标元信息 ─────────────────────────
 _INDICATOR_SPECS: list[dict[str, Any]] = [
     {
         "id": "us_rate",
@@ -201,20 +200,6 @@ _INDICATOR_SPECS: list[dict[str, Any]] = [
             "全球无风险利率定价锚。政策利率抬升推高权益贴现率并压制高估值科技与半导体成长倍数；"
             "降息周期则改善流动性与估值弹性。"
         ),
-        "fallback_history": [
-            {"date": "2023-07-26", "value": 5.50},
-            {"date": "2024-05-01", "value": 5.50},
-            {"date": "2024-07-31", "value": 5.50},
-            {"date": "2024-09-18", "value": 5.00},
-            {"date": "2024-11-07", "value": 4.75},
-            {"date": "2024-12-18", "value": 4.50},
-            {"date": "2025-03-19", "value": 4.50},
-            {"date": "2025-06-18", "value": 4.50},
-            {"date": "2025-09-17", "value": 4.25},
-            {"date": "2025-10-29", "value": 4.00},
-            {"date": "2025-12-10", "value": 3.75},
-            {"date": "2026-01-28", "value": 3.75},
-        ],
     },
     {
         "id": "us_cpi",
@@ -230,20 +215,6 @@ _INDICATOR_SPECS: list[dict[str, Any]] = [
             "直接牵动美联储利率路径与长端美债收益率。CPI 超预期上行往往引发"
             "「CPI 之夜」式高久期科技股杀估值与波动率飙升。"
         ),
-        "fallback_history": [
-            {"date": "2025-03-01", "value": 2.4},
-            {"date": "2025-04-01", "value": 2.3},
-            {"date": "2025-05-01", "value": 2.4},
-            {"date": "2025-06-01", "value": 2.7},
-            {"date": "2025-07-01", "value": 2.7},
-            {"date": "2025-08-01", "value": 2.9},
-            {"date": "2025-09-01", "value": 3.0},
-            {"date": "2025-10-01", "value": 2.8},
-            {"date": "2025-11-01", "value": 2.7},
-            {"date": "2025-12-01", "value": 2.7},
-            {"date": "2026-01-01", "value": 2.6},
-            {"date": "2026-02-01", "value": 2.5},
-        ],
     },
     {
         "id": "us_nfp",
@@ -259,20 +230,6 @@ _INDICATOR_SPECS: list[dict[str, Any]] = [
             "衡量美国劳动力市场景气的核心高频指标。新增就业过热推迟降息预期；"
             "骤降则加剧衰退担忧并波及企业 IT 与消费电子资本开支。"
         ),
-        "fallback_history": [
-            {"date": "2025-03-01", "value": 185.0},
-            {"date": "2025-04-01", "value": 158.0},
-            {"date": "2025-05-01", "value": 144.0},
-            {"date": "2025-06-01", "value": 147.0},
-            {"date": "2025-07-01", "value": 114.0},
-            {"date": "2025-08-01", "value": 122.0},
-            {"date": "2025-09-01", "value": 135.0},
-            {"date": "2025-10-01", "value": 118.0},
-            {"date": "2025-11-01", "value": 142.0},
-            {"date": "2025-12-01", "value": 156.0},
-            {"date": "2026-01-01", "value": 148.0},
-            {"date": "2026-02-01", "value": 151.0},
-        ],
     },
     {
         "id": "us_unemployment",
@@ -288,20 +245,6 @@ _INDICATOR_SPECS: list[dict[str, Any]] = [
             "监测美国经济软着陆与萨姆规则风险的关键指标。温和抬升为宽松留出空间，"
             "快速攀升则触发周期敏感与高贝塔科技板块避险抛售。"
         ),
-        "fallback_history": [
-            {"date": "2025-03-01", "value": 4.2},
-            {"date": "2025-04-01", "value": 4.2},
-            {"date": "2025-05-01", "value": 4.2},
-            {"date": "2025-06-01", "value": 4.1},
-            {"date": "2025-07-01", "value": 4.2},
-            {"date": "2025-08-01", "value": 4.3},
-            {"date": "2025-09-01", "value": 4.3},
-            {"date": "2025-10-01", "value": 4.4},
-            {"date": "2025-11-01", "value": 4.3},
-            {"date": "2025-12-01", "value": 4.2},
-            {"date": "2026-01-01", "value": 4.2},
-            {"date": "2026-02-01", "value": 4.1},
-        ],
     },
     {
         "id": "us_10y",
@@ -316,20 +259,6 @@ _INDICATOR_SPECS: list[dict[str, Any]] = [
             "权益资产 DCF 估值的核心分母。10Y 收益率急升对 AI 算力、云软件与半导体设备"
             "等长久期成长股估值冲击最为显著。"
         ),
-        "fallback_history": [
-            {"date": "2025-10-15", "value": 4.04},
-            {"date": "2025-10-31", "value": 4.11},
-            {"date": "2025-11-14", "value": 4.15},
-            {"date": "2025-11-28", "value": 4.08},
-            {"date": "2025-12-12", "value": 4.18},
-            {"date": "2025-12-26", "value": 4.22},
-            {"date": "2026-01-09", "value": 4.27},
-            {"date": "2026-01-23", "value": 4.24},
-            {"date": "2026-02-06", "value": 4.19},
-            {"date": "2026-02-20", "value": 4.25},
-            {"date": "2026-03-06", "value": 4.21},
-            {"date": "2026-03-20", "value": 4.23},
-        ],
     },
     {
         "id": "us_3m",
@@ -344,20 +273,6 @@ _INDICATOR_SPECS: list[dict[str, Any]] = [
             "紧贴联邦基金利率预期的短端基准。与 10 年期国债收益率的利差（10Y−3M）"
             "是判断收益率曲线倒挂与衰退周期的核心前瞻信号。"
         ),
-        "fallback_history": [
-            {"date": "2025-10-15", "value": 3.92},
-            {"date": "2025-10-31", "value": 3.84},
-            {"date": "2025-11-14", "value": 3.82},
-            {"date": "2025-11-28", "value": 3.79},
-            {"date": "2025-12-12", "value": 3.68},
-            {"date": "2025-12-26", "value": 3.66},
-            {"date": "2026-01-09", "value": 3.65},
-            {"date": "2026-01-23", "value": 3.64},
-            {"date": "2026-02-06", "value": 3.63},
-            {"date": "2026-02-20", "value": 3.65},
-            {"date": "2026-03-06", "value": 3.62},
-            {"date": "2026-03-20", "value": 3.64},
-        ],
     },
     {
         "id": "hk_hibor_1m",
@@ -372,20 +287,6 @@ _INDICATOR_SPECS: list[dict[str, Any]] = [
             "港元拆息与按揭利率定价核心，在联系汇率制下紧密跟随美元流动性。"
             "1M HIBOR 走高收紧香港银行间资金面，压制港股及亚太科技外资风险偏好。"
         ),
-        "fallback_history": [
-            {"date": "2025-10-15", "value": 3.82},
-            {"date": "2025-10-31", "value": 3.78},
-            {"date": "2025-11-14", "value": 3.74},
-            {"date": "2025-11-28", "value": 3.79},
-            {"date": "2025-12-12", "value": 3.71},
-            {"date": "2025-12-29", "value": 3.85},
-            {"date": "2026-01-09", "value": 3.62},
-            {"date": "2026-01-23", "value": 3.55},
-            {"date": "2026-02-06", "value": 3.48},
-            {"date": "2026-02-20", "value": 3.51},
-            {"date": "2026-03-06", "value": 3.46},
-            {"date": "2026-03-20", "value": 3.44},
-        ],
     },
     {
         "id": "hk_hibor_3m",
@@ -400,20 +301,6 @@ _INDICATOR_SPECS: list[dict[str, Any]] = [
             "反映香港银行间中期资金成本与企业融资利率水平。与短端美债的利差决定港元套息流向"
             "及外资配置亚太半导体与大中华区科技资产的资金成本。"
         ),
-        "fallback_history": [
-            {"date": "2025-10-15", "value": 3.91},
-            {"date": "2025-10-31", "value": 3.87},
-            {"date": "2025-11-14", "value": 3.83},
-            {"date": "2025-11-28", "value": 3.85},
-            {"date": "2025-12-12", "value": 3.79},
-            {"date": "2025-12-29", "value": 3.88},
-            {"date": "2026-01-09", "value": 3.72},
-            {"date": "2026-01-23", "value": 3.66},
-            {"date": "2026-02-06", "value": 3.60},
-            {"date": "2026-02-20", "value": 3.62},
-            {"date": "2026-03-06", "value": 3.57},
-            {"date": "2026-03-20", "value": 3.55},
-        ],
     },
     {
         "id": "cn_cpi",
@@ -428,20 +315,6 @@ _INDICATOR_SPECS: list[dict[str, Any]] = [
             "反映中国内需修复与消费物价弹性。CPI 温和回升提振消费电子及大中华区终端需求预期，"
             "偏弱则强化稳增长与逆周期政策发力预期。"
         ),
-        "fallback_history": [
-            {"date": "2025-03-01", "value": -0.1},
-            {"date": "2025-04-01", "value": -0.1},
-            {"date": "2025-05-01", "value": -0.1},
-            {"date": "2025-06-01", "value": 0.1},
-            {"date": "2025-07-01", "value": 0.0},
-            {"date": "2025-08-01", "value": 0.2},
-            {"date": "2025-09-01", "value": 0.2},
-            {"date": "2025-10-01", "value": 0.3},
-            {"date": "2025-11-01", "value": 0.3},
-            {"date": "2025-12-01", "value": 0.4},
-            {"date": "2026-01-01", "value": 0.5},
-            {"date": "2026-02-01", "value": 0.4},
-        ],
     },
     {
         "id": "cn_lpr_1y",
@@ -456,18 +329,6 @@ _INDICATOR_SPECS: list[dict[str, Any]] = [
             "中国企业中短期贷款定价基准。1Y LPR 下调降低实体融资成本，"
             "有利于制造业与半导体设备供应链资本开支预期改善。"
         ),
-        "fallback_history": [
-            {"date": "2024-06-20", "value": 3.45},
-            {"date": "2024-07-22", "value": 3.35},
-            {"date": "2024-10-21", "value": 3.10},
-            {"date": "2025-01-20", "value": 3.10},
-            {"date": "2025-05-20", "value": 3.00},
-            {"date": "2025-08-20", "value": 3.00},
-            {"date": "2025-11-20", "value": 3.00},
-            {"date": "2026-01-20", "value": 3.00},
-            {"date": "2026-02-20", "value": 3.00},
-            {"date": "2026-03-20", "value": 3.00},
-        ],
     },
     {
         "id": "cn_lpr_5y",
@@ -482,18 +343,6 @@ _INDICATOR_SPECS: list[dict[str, Any]] = [
             "中国中长期贷款与居民房贷基准利率。下调有助于缓释居民偿债负担、"
             "提振大中华区消费电子与上游晶圆代工及存储芯片需求景气。"
         ),
-        "fallback_history": [
-            {"date": "2024-02-20", "value": 3.95},
-            {"date": "2024-07-22", "value": 3.85},
-            {"date": "2024-10-21", "value": 3.60},
-            {"date": "2025-01-20", "value": 3.60},
-            {"date": "2025-05-20", "value": 3.50},
-            {"date": "2025-08-20", "value": 3.50},
-            {"date": "2025-11-20", "value": 3.50},
-            {"date": "2026-01-20", "value": 3.50},
-            {"date": "2026-02-20", "value": 3.50},
-            {"date": "2026-03-20", "value": 3.50},
-        ],
     },
 ]
 
@@ -767,7 +616,7 @@ def _extract_dataframe_series(
 async def fetch_cn_macro_akshare(
     timeout: float = 8.0,
 ) -> dict[str, list[dict[str, Any]]]:
-    """可选通过 ak_isolated.ak_call 拉取中国 CPI 与 LPR；超时或异常时返回空字典以触发基准兜底。"""
+    """可选通过 ak_isolated.ak_call 拉取中国 CPI 与 LPR；超时或异常时返回空字典。"""
     out: dict[str, list[dict[str, Any]]] = {}
     try:
         cpi_df = await ak_call("macro_china_cpi_yearly", timeout=timeout)
@@ -1118,37 +967,20 @@ def build_macro_calendar(
 
 
 # ───────────────────────── 指标构建与总览聚合 ─────────────────────────
-def _ensure_min_history(
-    live_history: list[dict[str, Any]],
-    fallback_history: list[dict[str, Any]],
-) -> list[dict[str, Any]]:
-    """确保返回的序列按日期升序且至少包含 MIN_HISTORY_POINTS 个点以便图表展示。"""
-    if len(live_history) >= MIN_HISTORY_POINTS:
-        return live_history[-30:]
-    if not live_history:
-        return [dict(p) for p in fallback_history]
-    earliest_live = live_history[0]["date"]
-    prefix = [dict(p) for p in fallback_history if p["date"] < earliest_live]
-    merged = [*prefix, *live_history]
-    return merged[-30:]
-
-
 def _build_indicator(
     spec: dict[str, Any],
     live_history: list[dict[str, Any]] | None,
     portfolios: list[Portfolio],
 ) -> dict[str, Any]:
-    is_live = bool(live_history)
-    history = (
-        _ensure_min_history(live_history, spec["fallback_history"])
-        if is_live and live_history is not None
-        else [dict(p) for p in spec["fallback_history"]]
+    # Never substitute stored numbers: the page names official sources.
+    history = (live_history or [])[-30:]
+    value = round(float(history[-1]["value"]), 4) if history else None
+    previous = round(float(history[-2]["value"]), 4) if len(history) >= 2 else None
+    change = (
+        round(value - previous, 4)
+        if value is not None and previous is not None
+        else None
     )
-    latest = history[-1]
-    prev_point = history[-2] if len(history) >= 2 else None
-    value = round(float(latest["value"]), 4)
-    previous = round(float(prev_point["value"]), 4) if prev_point is not None else None
-    change = round(value - previous, 4) if previous is not None else None
 
     return {
         "id": spec["id"],
@@ -1159,8 +991,8 @@ def _build_indicator(
         "previous": previous,
         "change": change,
         "unit": spec["unit"],
-        "as_of": str(latest["date"]),
-        "live": is_live,
+        "as_of": str(history[-1]["date"]) if history else None,
+        "live": bool(history),
         "source_name": spec["source_name"],
         "source_url": spec["source_url"],
         "history": history,
@@ -1169,10 +1001,12 @@ def _build_indicator(
     }
 
 
-def _compute_yield_spread(indicators: list[dict[str, Any]]) -> dict[str, Any]:
+def _compute_yield_spread(indicators: list[dict[str, Any]]) -> dict[str, Any] | None:
     by_id = {ind["id"]: ind for ind in indicators}
-    us_10y = float(by_id["us_10y"]["value"])
-    us_3m = float(by_id["us_3m"]["value"])
+    us_10y = by_id["us_10y"]["value"]
+    us_3m = by_id["us_3m"]["value"]
+    if us_10y is None or us_3m is None:
+        return None
     spread = round(us_10y - us_3m, 3)
     inverted = spread < 0
     return {

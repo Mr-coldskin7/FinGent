@@ -14,7 +14,7 @@ import MacroPanel from '../../src/components/MacroPanel.vue';
 const SAMPLE_OVERVIEW: MacroOverviewResponse = {
   success: true,
   updated_at: '2026-03-20T14:30:00+08:00',
-  live_count: 2,
+  live_count: 4,
   total_count: 4,
   yield_spread_10y_3m: {
     spread: -0.25,
@@ -36,7 +36,7 @@ const SAMPLE_OVERVIEW: MacroOverviewResponse = {
       change: -0.1,
       unit: '%',
       as_of: '2026-02-01',
-      live: false,
+      live: true,
       source_name: 'U.S. Bureau of Labor Statistics (FRED CPIAUCSL)',
       source_url: 'https://fred.stlouisfed.org/series/CPIAUCSL',
       history: [
@@ -110,7 +110,7 @@ const SAMPLE_OVERVIEW: MacroOverviewResponse = {
       change: 0.0,
       unit: '%',
       as_of: '2026-03-20',
-      live: false,
+      live: true,
       source_name: '中国人民银行',
       source_url: 'https://www.pbc.gov.cn/',
       history: [
@@ -261,14 +261,13 @@ describe('MacroPanel', () => {
 
     expect(apiFetchMock).toHaveBeenCalledWith('http://localhost:8000/api/v1/macro/overview');
 
-    // 4 张指标卡片全部渲染，且带实时 / 基准标签与迷你 sparkline
+    // 4 张指标卡片全部渲染，且带实时标签与迷你 sparkline
     const cards = wrapper.findAll('.indicator-card');
     expect(cards).toHaveLength(4);
     expect(wrapper.text()).toContain('美国 CPI 同比');
     expect(wrapper.text()).toContain('香港 1M HIBOR');
     expect(wrapper.text()).toContain('中国 1 年期 LPR');
     expect(wrapper.text()).toContain('实时');
-    expect(wrapper.text()).toContain('基准');
     expect(wrapper.findAll('.sparkline path')).toHaveLength(4);
 
     // 收益率利差徽章
@@ -287,6 +286,30 @@ describe('MacroPanel', () => {
     expect(timeline.text()).toContain('+75bp');
     expect(timeline.text()).toContain('维持');
     expect(timeline.text()).toContain('-25bp');
+  });
+
+  it('数据源不可用时显示暂无数据，不显示利差和图表', async () => {
+    const [first, ...rest] = SAMPLE_OVERVIEW.indicators;
+    apiFetchMock.mockResolvedValue(
+      jsonResponse({
+        ...SAMPLE_OVERVIEW,
+        yield_spread_10y_3m: null,
+        indicators: [
+          { ...first!, value: null, previous: null, change: null, as_of: null, live: false, history: [] },
+          ...rest,
+        ],
+      }),
+    );
+    await mountPanel();
+
+    const card = wrapper.get('[data-indicator-id="us_cpi"]');
+    expect(card.text()).toContain('暂无数据');
+    expect(card.text()).toContain('未获取');
+    expect(wrapper.find('[data-testid="yield-spread"]').exists()).toBe(false);
+    const detail = wrapper.get('[data-testid="indicator-detail"]');
+    expect(detail.text()).toContain('暂无数据');
+    expect(detail.text()).toContain('NVIDIA');
+    expect(detail.find('.trend-svg').exists()).toBe(false);
   });
 
   it('按区域筛选过滤指标卡片并联动更新详情面板', async () => {

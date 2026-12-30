@@ -1072,7 +1072,7 @@ export const EN: Record<string, string> = {
   "核心宏观指标": "Key indicators",
   "点击任意指标查看历史走势与组合持仓传导": "Select an indicator for its history and affected holdings",
   "实时": "Live",
-  "基准": "Built-in, not live",
+  "未获取": "Unavailable",
   "{0} 只关联标的": "{0} related holdings",
   "较前值": "vs previous",
   "最低": "Low",
@@ -1089,4 +1089,5 @@ export const EN: Record<string, string> = {
   "传导路径说明": "How it is affected",
   "美联储 FOMC 利率周期时间轴": "FOMC rate timeline",
   "2022–2026 加息、维持与降息关键决议": "Key hikes, holds and cuts, 2022–2026",
+  "暂无数据": "No data",
 };

@@ -21,11 +21,11 @@ export interface MacroIndicator {
   name: string;
   region: MacroRegion;
   category: string;
-  value: number;
+  value: number | null;
   previous: number | null;
   change: number | null;
   unit: string;
-  as_of: string;
+  as_of: string | null;
   live: boolean;
   source_name: string;
   source_url: string;
@@ -79,7 +79,7 @@ export interface MacroOverviewResponse {
   updated_at: string;
   live_count: number;
   total_count: number;
-  yield_spread_10y_3m: YieldSpread;
+  yield_spread_10y_3m: YieldSpread | null;
   indicators: MacroIndicator[];
   upcoming_releases: MacroRelease[];
   recent_releases: MacroRelease[];
@@ -200,7 +200,8 @@ function formatNumber(val: number, unit: string): string {
   return val.toFixed(2);
 }
 
-function formatValue(val: number, unit: string): string {
+function formatValue(val: number | null, unit: string): string {
+  if (val === null) return tx('暂无数据');
   const num = formatNumber(val, unit);
   return unit === '千人' ? `${num} ${tx('千人')}` : `${num}${unit}`;
 }
@@ -435,7 +436,7 @@ const activePoint = computed<ChartPoint | null>(() => {
                 <span class="tag">{{ REGION_TAG[ind.region] }} · {{ ind.category }}</span>
                 <span class="source-pill push" :class="{ live: ind.live }">
                   <i class="dot" :class="ind.live ? 'on' : 'off'" />
-                  {{ ind.live ? tx('实时') : tx('基准') }}
+                  {{ ind.live ? tx('实时') : tx('未获取') }}
                 </span>
               </div>
 
@@ -443,7 +444,7 @@ const activePoint = computed<ChartPoint | null>(() => {
 
               <div class="flex card-metrics">
                 <span class="num card-value">{{ formatValue(ind.value, ind.unit) }}</span>
-                <span class="small mute push">{{ formatDelta(ind.change, ind.unit) }}</span>
+                <span v-if="ind.value !== null" class="small mute push">{{ formatDelta(ind.change, ind.unit) }}</span>
               </div>
 
               <svg
@@ -464,14 +465,14 @@ const activePoint = computed<ChartPoint | null>(() => {
         </section>
 
         <!-- d) 选中指标详情：交互式 SVG 趋势图 + 受影响组合持仓表 -->
-        <section v-if="selectedIndicator && detailChart" class="section detail-box" data-testid="indicator-detail">
+        <section v-if="selectedIndicator" class="section detail-box" data-testid="indicator-detail">
           <div class="flex detail-head">
             <div>
               <div class="flex detail-tags">
                 <span class="tag">{{ REGION_TAG[selectedIndicator.region] }} · {{ selectedIndicator.category }}</span>
                 <span class="source-pill" :class="{ live: selectedIndicator.live }">
                   <i class="dot" :class="selectedIndicator.live ? 'on' : 'off'" />
-                  {{ selectedIndicator.live ? tx('实时') : tx('基准') }}
+                  {{ selectedIndicator.live ? tx('实时') : tx('未获取') }}
                 </span>
                 <a
                   v-if="selectedIndicator.source_url"
@@ -487,7 +488,7 @@ const activePoint = computed<ChartPoint | null>(() => {
             </div>
             <div class="detail-latest push">
               <span class="num detail-big">{{ formatValue(selectedIndicator.value, selectedIndicator.unit) }}</span>
-              <span class="small mute">
+              <span v-if="selectedIndicator.value !== null" class="small mute">
                 {{ tx('较前值') }} {{ formatDelta(selectedIndicator.change, selectedIndicator.unit) }} · {{ selectedIndicator.as_of }}
               </span>
             </div>
@@ -496,7 +497,7 @@ const activePoint = computed<ChartPoint | null>(() => {
           <p class="impact-note">{{ selectedIndicator.impact_summary }}</p>
 
           <!-- 图表统计摘要 + 悬停读数 -->
-          <div class="flex chart-meta small">
+          <div v-if="detailChart" class="flex chart-meta small">
             <span class="mute">
               {{ tx('最低') }} <strong class="num stat-num">{{ formatValue(detailChart.minVal, selectedIndicator.unit) }}</strong>
             </span>
@@ -512,7 +513,7 @@ const activePoint = computed<ChartPoint | null>(() => {
             </span>
           </div>
 
-          <figure class="chart-wrap">
+          <figure v-if="detailChart" class="chart-wrap">
             <svg
               class="trend-svg"
               :viewBox="`0 0 ${CHART_W} ${CHART_H}`"

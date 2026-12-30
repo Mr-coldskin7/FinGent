@@ -114,9 +114,9 @@ def test_fred_series_transform_pc1_yoy_percent():
     ]
 
 
-# ───────────────────────── 3. 全源失败兜底与部分实时降级测试 ─────────────────────────
+# ───────────────────────── 3. 全源失败为空与部分实时测试 ─────────────────────────
 @pytest.mark.asyncio
-async def test_overview_graceful_fallback_when_all_live_fetchers_fail(monkeypatch):
+async def test_overview_has_no_values_when_all_live_fetchers_fail(monkeypatch):
     async def fail_fred(*args, **kwargs):
         raise RuntimeError("FRED offline")
 
@@ -158,17 +158,16 @@ async def test_overview_graceful_fallback_when_all_live_fetchers_fail(monkeypatc
     for ind in indicators:
         assert ind["live"] is False
         assert ind["region"] in {"US", "HK", "CN"}
-        assert isinstance(ind["value"], float)
-        assert len(ind["history"]) >= 6
-        dates = [p["date"] for p in ind["history"]]
-        assert dates == sorted(dates)
+        assert ind["value"] is None
+        assert ind["previous"] is None
+        assert ind["change"] is None
+        assert ind["as_of"] is None
+        assert ind["history"] == []
         assert ind["impact_summary"]
         assert isinstance(ind["affected_holdings"], list)
         assert len(ind["affected_holdings"]) >= 1
 
-    spread = overview["yield_spread_10y_3m"]
-    assert spread["spread"] == round(spread["us_10y"] - spread["us_3m"], 3)
-    assert isinstance(spread["inverted"], bool)
+    assert overview["yield_spread_10y_3m"] is None
     assert len(overview["rate_timeline"]) >= 10
 
 
@@ -296,7 +295,7 @@ def test_macro_router_endpoints(monkeypatch):
     series_body = r_series.json()
     assert series_body["success"] is True
     assert series_body["indicator"]["id"] == "hk_hibor_1m"
-    assert len(series_body["indicator"]["history"]) >= 6
+    assert series_body["indicator"]["history"] == []
     assert len(series_body["indicator"]["affected_holdings"]) >= 1
 
     # 未知指标返回 404
@@ -332,3 +331,24 @@ async def test_forced_refresh_is_rate_limited(monkeypatch):
         assert calls == 2
     finally:
         md.clear_macro_cache()
+
+
+def test_yield_spread_needs_both_live_yields():
+    def rows(ten, three):
+        return [{"id": "us_10y", "value": ten}, {"id": "us_3m", "value": three}]
+
+    assert md._compute_yield_spread(rows(4.1, None)) is None
+    assert md._compute_yield_spread(rows(None, 4.3)) is None
+    spread = md._compute_yield_spread(rows(4.1, 4.35))
+    assert spread is not None
+    assert spread["spread"] == -0.25
+    assert spread["inverted"] is True
+
+
+def test_short_live_history_is_not_padded():
+    spec = md._SPEC_BY_ID["us_cpi"]
+    ind = md._build_indicator(spec, [{"date": "2026-11-01", "value": 2.5}], [])
+    assert ind["live"] is True
+    assert ind["history"] == [{"date": "2026-11-01", "value": 2.5}]
+    assert ind["previous"] is None
+    assert ind["change"] is None
