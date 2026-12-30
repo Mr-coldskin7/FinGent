@@ -12,6 +12,7 @@ import json
 import os
 import shutil
 import stat
+import subprocess
 import threading
 from dataclasses import dataclass
 from datetime import date
@@ -86,6 +87,8 @@ FIELDS: tuple[Field, ...] = (
     _f("FEISHU_WEBHOOK_URL", "push", "secret"),
     _f("FEISHU_WEBHOOK_SECRET", "push", "secret"),
     _f("WECOM_WEBHOOK_URL", "push", "secret"),
+    _f("ILINK_BRIDGE_PATH", "push"),
+    _f("ILINK_DATA_DIR", "push", default="./memory/ilink"),
     _f("OLLAMA_BASE_URL", "rag", "url", "http://localhost:11434"),
     _f("RAG_EMBED_MODEL", "rag", default="bge-m3"),
     # A database URL carries its password.
@@ -260,6 +263,34 @@ def save(changes: Mapping[str, Optional[str]]) -> list[str]:
     return [k for k in clean if BY_KEY[k].restart]
 
 
+def _restrict_env_file(path: str) -> None:
+    """Restrict the final file after dotenv's atomic rewrite, including on NTFS."""
+    if os.name != "nt":
+        os.chmod(path, stat.S_IRUSR | stat.S_IWUSR)
+        return
+
+    # Windows chmod only changes the read-only attribute. Use the process SID
+    # so local and domain users work regardless of the system language.
+    system = os.path.join(os.environ["SystemRoot"], "System32")
+    user = subprocess.check_output(
+        [os.path.join(system, "whoami.exe"), "/user", "/fo", "csv", "/nh"],
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    sid = user.strip().rsplit(b",", 1)[-1].strip(b'"').decode("ascii")
+    subprocess.run(
+        [
+            os.path.join(system, "icacls.exe"),
+            os.path.abspath(path),
+            "/inheritance:r",
+            "/grant:r",
+            f"*{sid}:(F)",
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+
+
 def _write(path: str, changes: Mapping[str, Optional[str]]) -> None:
     """Edit a private copy next to the file, then swap it in: a crash never leaves half a file."""
     tmp = f"{path}.tmp"
@@ -275,6 +306,7 @@ def _write(path: str, changes: Mapping[str, Optional[str]]) -> None:
                 set_key(tmp, key, value, quote_mode="auto", encoding="utf-8")
             elif key in present:
                 unset_key(tmp, key, encoding="utf-8")
+        _restrict_env_file(tmp)
         os.replace(tmp, os.path.realpath(path))
     finally:
         if os.path.exists(tmp):

@@ -1,8 +1,8 @@
-"""飞书 / 企业微信主动推送模块（仅自动推送 HIGH / MEDIUM 风险，带去重与脱敏）。
+"""飞书 / 企业微信 / 微信 iLink 主动推送模块（仅自动推送 HIGH / MEDIUM 风险，带去重与脱敏）。
 
 安全约束：
 - Webhook URL 与签名密钥仅从环境变量读取，绝不写入数据库、日志或错误文本；
-- 同一 (alert_id, channel) 已成功推送时自动跳过，避免重复打扰；
+- 同一 push_id 已成功推送时自动跳过，避免重复打扰；
 - 卡片/消息标题默认包含「风险预警」关键词，兼容飞书/企微关键词安全校验。
 """
 
@@ -15,11 +15,13 @@ import os
 import re
 import time
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Awaitable, Callable, Optional
 from zoneinfo import ZoneInfo
 
 import httpx
 
+from Sentinel.ilink_bridge import ilink_paths, push_ilink
 from Sentinel.schemas import PushChannel, PushLog, RiskAlert
 from Sentinel.store import SentinelStore
 
@@ -181,6 +183,8 @@ async def notify_alert(
     feishu_url: str | None = None,
     wecom_url: str | None = None,
     feishu_secret: str | None = None,
+    ilink_bridge_path: str | Path | None = None,
+    ilink_data_dir: str | Path | None = None,
     dry_run: bool = False,
     sender: WebhookSender | None = None,
     now_iso: str | None = None,
@@ -222,43 +226,50 @@ async def notify_alert(
     if resolved_wecom:
         targets.append(("wecom", resolved_wecom, build_wecom_markdown(alert)))
 
-    # 未配置任何 webhook 或显式 dry_run 时，记录一条模拟推送以便回放与调试
-    if dry_run or not targets:
-        ch: PushChannel = targets[0][0] if targets else "dry_run"
-        if store is not None and store.has_pushed(alert.alert_id, ch):
-            return []
-        log = PushLog(
-            push_id=_push_id(alert.alert_id, ch),
-            alert_id=alert.alert_id,
-            channel=ch,
-            risk_level=alert.risk_level,
-            sent_at=sent_at,
-            status="dry_run",
-            title=title,
-            preview_lines=preview,
-        )
-        if store is not None:
-            store.record_push_log(log)
-        return [log]
+    script, data_dir = ilink_paths(ilink_bridge_path, ilink_data_dir)
+    # Keep the existing one-webhook preview. iLink gets its own preview and key.
+    if dry_run:
+        targets = targets[:1]
+    if not targets and script is None:
+        targets.append(("dry_run", "", {}))
+        dry_run = True
 
     logs: list[PushLog] = []
-    for channel, url, payload in targets:
-        if store is not None and store.has_pushed(alert.alert_id, channel):
-            continue
-        ok, err = await send(url, payload)
+    completed = {
+        log.push_id
+        for log in (store.list_push_logs(alert.alert_id) if store else [])
+        if log.status in ("sent", "dry_run")
+    }
+
+    def record(channel: PushChannel, push_id: str, ok: bool, error: str | None) -> None:
         log = PushLog(
-            push_id=_push_id(alert.alert_id, channel),
+            push_id=push_id,
             alert_id=alert.alert_id,
             channel=channel,
             risk_level=alert.risk_level,
             sent_at=sent_at,
-            status="sent" if ok else "failed",
+            status="dry_run" if dry_run else ("sent" if ok else "failed"),
             title=title,
             preview_lines=preview,
-            error=sanitize_error(err),
+            error=sanitize_error(error),
         )
         if store is not None:
             store.record_push_log(log)
         logs.append(log)
 
+    for channel, url, payload in targets:
+        key = _push_id(alert.alert_id, channel)
+        if key not in completed:
+            ok, err = (True, None) if dry_run else await send(url, payload)
+            record(channel, key, ok, err)
+
+    if script is not None:
+        key = _push_id(alert.alert_id, "wecom_ilink" if resolved_wecom else "wecom")
+        if key not in completed:
+            ok, err = (
+                (True, None)
+                if dry_run
+                else await push_ilink(script, data_dir, alert, key)
+            )
+            record("wecom", key, ok, err)
     return logs

@@ -2,6 +2,7 @@
 
 import os
 import stat
+import subprocess
 
 import pytest
 from fastapi.testclient import TestClient
@@ -58,7 +59,29 @@ def test_save_updates_file_and_running_settings(env_file, client):
     text = env_file.read_text()
     assert text.startswith("# my notes\n") and "CUSTOM=keep me" in text
     assert dotenv_values(env_file)["TIINGO_API_KEY"] == "new key#1"
-    assert stat.S_IMODE(env_file.stat().st_mode) == 0o600
+    if os.name == "nt":
+        # NTFS permissions are represented by the DACL, not by st_mode.
+        subprocess.run(
+            [
+                "powershell.exe",
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                """
+            $ErrorActionPreference = 'Stop'
+            $acl = [IO.File]::GetAccessControl($env:FINGENT_TEST_PATH)
+            $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User
+            $rules = $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])
+            if (!$acl.AreAccessRulesProtected -or $rules.Count -ne 1 -or
+                $rules[0].IdentityReference -ne $sid -or $rules[0].AccessControlType -ne 'Allow' -or
+                $rules[0].FileSystemRights -ne 'FullControl') { exit 1 }
+            """,
+            ],
+            env={**os.environ, "FINGENT_TEST_PATH": str(env_file)},
+            check=True,
+        )
+    else:
+        assert stat.S_IMODE(env_file.stat().st_mode) == 0o600
 
 
 def test_empty_value_restores_the_default(env_file):

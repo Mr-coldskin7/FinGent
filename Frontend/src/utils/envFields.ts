@@ -58,6 +58,8 @@ export const FIELD_TEXT: Record<string, [string, string?]> = {
   FEISHU_WEBHOOK_URL: ['飞书机器人地址'],
   FEISHU_WEBHOOK_SECRET: ['飞书签名密钥'],
   WECOM_WEBHOOK_URL: ['企业微信机器人地址'],
+  ILINK_BRIDGE_PATH: ['微信 iLink 桥接脚本路径', '指向 wechat-ilink-muse-bridge 的 ilink.py，用微信扫码绑定后主动推送预警'],
+  ILINK_DATA_DIR: ['微信 iLink 会话目录', '存放本地扫码登录态与绑定白名单，请勿提交到仓库'],
   OLLAMA_BASE_URL: ['Ollama 地址'],
   RAG_EMBED_MODEL: ['向量模型', '换模型后需要重新建立索引'],
   FINGENT_DATABASE_URL: ['历史记录数据库', '对话和回测存在这里。留空用本机 SQLite；也可以填 MySQL，例如 mysql+pymysql://用户@主机:3306/fingent?charset=utf8mb4，密码写在用户名后面、用冒号隔开。保存时会试连'],
