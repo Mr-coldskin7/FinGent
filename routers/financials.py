@@ -13,6 +13,7 @@ from Sentinel.financials import (
     SHANGHAI,
     fetch_financial_events,
     load_credit_watch,
+    snapshot_to_event,
 )
 from Sentinel.portfolios import followed, universe_symbols
 from Sentinel.store import SentinelStore
@@ -28,19 +29,23 @@ async def list_financials() -> dict[str, Any]:
     watch = load_credit_watch()
     watched = {c["symbol"]: c["name"] for c in watch["companies"]}
     snapshots: list[dict[str, Any]] = []
-    events = await fetch_financial_events(
+    now = datetime.now(SHANGHAI)
+    await fetch_financial_events(
         symbols=[*universe_symbols(portfolios), *watched],
-        target_day=datetime.now(SHANGHAI).date(),
+        target_day=now.date(),
         failed_sources=[],
         snapshots=snapshots,
     )
-    # Only a recent filing makes an event; an older one is shown without an action.
-    recent = {s: e for e in events for s in e.related_symbols}
     store = SentinelStore(owner=user_id)
     rows = []
     for snap in snapshots:
         symbol = snap["symbol"]
-        event = recent.get(symbol)
+        # The patrol leaves old filings alone; here a person may still ask about them.
+        event = (
+            snapshot_to_event(snap, now.isoformat(timespec="seconds"))
+            if snap["findings"]
+            else None
+        )
         alert = store.alert_for_event(event.event_id) if event else None
         rows.append(
             {
