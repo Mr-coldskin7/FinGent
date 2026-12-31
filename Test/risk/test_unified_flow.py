@@ -308,6 +308,33 @@ def test_simulated_cases_stay_out_of_the_replay(tmp_path):
     assert bundle.alerts == [] and bundle.events == []
 
 
+async def test_payment_instructions_need_no_account_or_rule_fields():
+    raw = {
+        "kind": "payment_instruction",
+        "payment": {"payment_id": "SIM-PAY-2001", "memo": "勿致电"},
+        "findings": [{"detail": "换了账户", "related_ids": ["SIM-PAY-1003"]}],
+        "matched_tx_ids": ["SIM-PAY-2001", "SIM-PAY-1003"],
+    }
+    alert = await add(
+        SentinelStore(), "suspicious_transaction", 1, symbol=None, raw_data=raw
+    )
+    model = Model(*[say("建议上报", tx="SIM-PAY-2001")] * 3)
+    c = client(model)
+    assert [a["category"] for a in rows(c, category="payment")] == ["payment"]
+    assert flow(c, alert.alert_id)["关联对象"] == ("done", "2 笔交易")
+    assert consult(c, alert.alert_id)[-1]["type"] == "result"
+    assert "勿致电" in model.prompts[0][1]
+    with pytest.raises(ValueError):
+        answer = json.loads(say("建议上报", tx="SIM-PAY-2001", text="见 SIM-PAY-9"))
+        aml.read_opinion("aml-analyst", answer, raw["matched_tx_ids"])
+
+
+async def test_financial_statement_alerts_are_operations():
+    raw = {"source_id": "sec_financials"}
+    await add(SentinelStore(), "filing_event", 1, raw_data=raw)
+    assert len(rows(client(), category="operations")) == 1
+
+
 # ── the panel ─────────────────────────────────────────────
 
 

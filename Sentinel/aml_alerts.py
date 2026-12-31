@@ -13,17 +13,22 @@ from Sentinel.store import SentinelStore, owner_suffix
 from Sentinel.suspicious_tx import (
     AmlReviewAction,
     AmlReviewStore,
-    SuspiciousCase,
     case_to_event_dict,
     detect_suspicious_cases,
     get_simulated_transactions,
 )
 
 
-def case_event(case: SuspiciousCase, owner: str) -> Event:
-    event = Event.model_validate(case_to_event_dict(case))
-    event.event_id += owner_suffix(owner)
-    return event
+def simulated_cases(owner: str) -> dict[str, Event]:
+    """Case id -> event of this account. Every simulated source joins the common list here."""
+    found = detect_suspicious_cases(get_simulated_transactions())
+    out: dict[str, Event] = {}
+    for row in map(case_to_event_dict, found):
+        event = Event.model_validate(row)
+        case_id = str(event.raw_data.get("case_id") or event.event_id)
+        event.event_id += owner_suffix(owner)
+        out[case_id] = event
+    return out
 
 
 def _resolution(review: dict) -> ResolutionRecord:
@@ -44,14 +49,13 @@ def sync_aml_alerts(owner: str) -> dict[str, RiskAlert]:
     store, reviews = SentinelStore(owner=owner), AmlReviewStore(owner=owner)
     decided = reviews.list_reviews()
     out: dict[str, RiskAlert] = {}
-    for case in detect_suspicious_cases(get_simulated_transactions()):
-        event = case_event(case, owner)
+    for case_id, event in simulated_cases(owner).items():
         alert = store.alert_for_event(event.event_id)
         if alert is None:
             store.save_event(event)
             alert = aml_rule_alert(event)
             store.save_alert(alert)
-        review = decided.get(case.case_id)
+        review = decided.get(case_id)
         if review is None and alert.resolution is not None:
             # Handled before the two were connected: carry the decision over once.
             old = alert.resolution
@@ -60,7 +64,7 @@ def sync_aml_alerts(owner: str) -> dict[str, RiskAlert]:
             )
             items = {i.id for i in alert.human_confirm_items}
             review = reviews.save_review(
-                case.case_id,
+                case_id,
                 action=action,
                 checked_item_ids=[i for i in old.checked_item_ids if i in items],
                 operator=old.operator,
@@ -69,7 +73,7 @@ def sync_aml_alerts(owner: str) -> dict[str, RiskAlert]:
             )
         if review is not None and alert.resolution != (new := _resolution(review)):
             alert = store.resolve(alert.alert_id, new) or alert
-        out[case.case_id] = alert
+        out[case_id] = alert
     return out
 
 

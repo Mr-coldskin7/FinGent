@@ -42,12 +42,16 @@ CATEGORY_LABELS = {
     "macro": "宏观",
     "crypto": "加密",
     "aml": "可疑交易",
+    "payment": "付款指令",
+    "operations": "经营异常",
     "rss": "信息源",
     "other": "其他",
 }
 # Derived on every read, so alerts stored by older versions have a category too.
 _CATEGORY = f"""CASE
     WHEN substr(a.event_id, 1, {len(RSS_EVENT_PREFIX)}) = '{RSS_EVENT_PREFIX}' THEN 'rss'
+    WHEN json_extract(e.payload, '$.raw_data.kind') = 'payment_instruction' THEN 'payment'
+    WHEN json_extract(e.payload, '$.raw_data.source_id') = 'sec_financials' THEN 'operations'
     WHEN e.event_type = 'suspicious_transaction' THEN 'aml'
     WHEN e.event_type = 'price_volume_anomaly' THEN 'market'
     WHEN e.event_type = 'filing_event' THEN 'filing'

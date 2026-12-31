@@ -36,11 +36,14 @@ def _found(event: Event | None) -> tuple[StepState, str, str | None]:
 
 def _linked(alert: RiskAlert, event: Event | None) -> tuple[StepState, str]:
     if event is not None and event.event_type == "suspicious_transaction":
-        raw = event.raw_data
-        if not raw.get("account_id"):
-            return "none", "没有关联账户"
-        count = len(raw.get("matched_tx_ids") or [])
-        return "done", f"账户 {raw['account_id']}，{count} 笔交易"
+        account = event.raw_data.get("account_id")
+        count = len(event.raw_data.get("matched_tx_ids") or [])
+        if not count:
+            return "none", "没有关联交易"
+        return (
+            "done",
+            f"账户 {account}，{count} 笔交易" if account else f"{count} 笔交易",
+        )
     held = alert.affected_holdings
     if not held:
         return "none", "没有关联到持仓"
