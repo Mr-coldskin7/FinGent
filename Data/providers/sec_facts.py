@@ -44,6 +44,10 @@ async def fetch_company_facts(symbol: str) -> Mapping[str, Any]:
     cik = get_cik_code_by_symbol0rName(symbol)
     if cik is None:
         raise ValueError(f"找不到 {symbol} 的 SEC CIK")
+    return await fetch_facts_by_cik(cik)
+
+
+async def fetch_facts_by_cik(cik: str) -> Mapping[str, Any]:
     headers = {"User-Agent": get_settings().sec_user_agent}
     async with httpx.AsyncClient(timeout=30.0, headers=headers) as client:
         r = await client.get(FACTS_URL.format(cik=_cik10(cik)))

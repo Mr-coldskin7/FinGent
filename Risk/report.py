@@ -61,6 +61,26 @@ def render_report(c: Mapping[str, Any]) -> str:
                 for x in a["causes"]
             ],
         )
+    if panel := a.get("aml_panel"):
+        out += [
+            "## 可疑交易会诊",
+            "",
+            f"**{panel['recommendation']}**：{panel['summary']}",
+            "",
+        ]
+        out += _table(
+            ["角色", "意见", "理由与交易编号"],
+            [
+                [
+                    o["agent_label"],
+                    o["recommendation"] or f"未完成：{o['error']}",
+                    "；".join(
+                        f"{r['text']}（{'、'.join(r['tx_ids'])}）" for r in o["reasons"]
+                    ),
+                ]
+                for o in panel["opinions"]
+            ],
+        )
     out += ["## 受影响持仓", ""]
     if a.get("affected_holdings"):
         out += _table(

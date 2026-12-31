@@ -359,10 +359,21 @@ def export_replay_file(
     if bundle is None:
         if store is None:
             raise ValueError("必须提供 store 或 bundle 之一")
+        # The replay is labelled as a record of real events, so simulated cases stay out.
+        rows = [
+            r["alert"]
+            for r in store.list_alert_rows(limit=500)
+            if not r["is_simulated"]
+        ]
+        shown = {a.alert_id for a in rows}
         bundle = build_replay_bundle(
-            events=store.list_events(),
-            alerts=store.list_alerts(limit=500),
-            push_logs=store.list_push_logs(),
+            events=[
+                e
+                for e in store.list_events()
+                if e.raw_data.get("is_simulated") is not True
+            ],
+            alerts=rows,
+            push_logs=[p for p in store.list_push_logs() if p.alert_id in shown],
             portfolios=portfolios or [],
             relations=relations,
             evaluation=evaluation,

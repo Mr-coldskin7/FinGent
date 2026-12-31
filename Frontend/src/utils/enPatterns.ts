@@ -51,6 +51,22 @@ export const PATTERNS: [RegExp, string][] = [
   [/^将 (.+) 列入重点观察，下一次巡检时复评$/, 'Put $1 on the watch list and review it at the next check'],
   [/^排查关联标的 (.+) 的间接敞口（(.+)）$/, 'Check indirect exposure through $1 ($2)'],
   [/^复核(.*)的 (.+) 仓位敞口与限额$/, 'Review $2 exposure and limits in $1'],
+  // 风险总览的六个环节
+  [/^账户 (.+)，(\d+) 笔交易$/, 'Account $1, $2 transactions'],
+  [/^(\d+) 笔交易$/, '$1 transactions'],
+  [/^直接持仓 (\d+) 处，间接 (\d+) 处$/, '$1 direct and $2 indirect holdings'],
+  [/^(建议上报|补充资料|建议排除)，(\d+ 个角色完成.*)$/, '$1, $2'],
+  [/^(\d+) 个角色完成$/, '$1 agents finished'],
+  [/^(\d+) 个角色完成，(\d+) 个未完成$/, '$1 agents finished, $2 did not'],
+  [/^待确认，(\d+) 项要核对$/, 'To review, $1 items to check'],
+  [/^已推送到(.+)$/, 'Sent to $1'],
+  [/^推送到(.+)失败$/, 'Sending to $1 failed'],
+  [/^(\d+) 个角色(建议上报|补充资料|建议排除)$/, '$2: $1'],
+  [/^(\d+) 个角色没有完成$/, 'not finished: $1'],
+  [/^(\d+ 个角色[^，]+)，(.+)$/, '$1, $2'],
+  [/^引用了不在案例中的交易：(.+)$/, 'Cited transactions outside the case: $1'],
+  [/^会诊没有完成：(.+)$/, 'The consultation did not finish: $1'],
+  [/^【模拟数据】(.+)$/, '[Simulated] $1'],
   // 回测
   [/^行情从 (\S+) 开始，晚于所选的开始日期。$/, 'Prices start on $1, later than the chosen start date.'],
   [/^样本外从 (\S+) 开始。只有在看结果之前就定好参数，样本外表现才有意义。$/, 'Out-of-sample starts on $1. It only means something if the parameters were fixed before looking at results.'],
@@ -86,4 +102,9 @@ export const PATTERNS: [RegExp, string][] = [
   [/^(.+) 没有正文$/, '$1 has no text'],
   [/^(.+) 不是 UTF-8 文本$/, '$1 is not UTF-8 text'],
   [/^一次最多读取 (\d+) 个 skill，请选小一点的文件夹$/, 'At most $1 skills at once. Choose a smaller folder.'],
+  // 付款指令检查
+  [/^以前付到尾号 (\S+)，这次是尾号 (\S+)$/, 'Earlier payments went to the account ending $1; this one ends $2'],
+  [/^以前没有向该收款方付过款，本次 (\S+)$/, 'Never paid before; this payment is $1'],
+  [/^以往 (\d+) 笔的中位数是 (\S+)，本次是它的 (\S+) 倍$/, 'The median of $1 earlier payments is $2; this one is $3 times that'],
+  [/^24 小时内已向同一账户提交过 (\S+)$/, '$1 was already submitted to the same account within 24 hours'],
 ];

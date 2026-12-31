@@ -30,6 +30,7 @@ Link = Literal["direct", "indirect"]
 ReasonType = Literal[
     "high_risk", "agent_disagreement", "low_confidence", "missing_data"
 ]
+AmlRecommendation = Literal["建议上报", "补充资料", "建议排除"]
 NodeType = Literal["macro", "company", "sector", "portfolio"]
 RelationType = Literal["impacts", "supplier_of", "belongs_to", "held_by"]
 StepType = Literal["tool_call", "finding", "debate", "stress_test", "vote_summary"]
@@ -266,6 +267,33 @@ class Debate(BaseModel):
     unresolved: list[str] = Field(default_factory=list)
 
 
+class AmlReason(BaseModel):
+    text: str
+    tx_ids: list[str] = Field(min_length=1)
+
+
+class AmlOpinion(BaseModel):
+    """One role on a suspicious-transaction case. `recommendation` is None when it failed."""
+
+    agent: str
+    agent_label: str
+    recommendation: Optional[AmlRecommendation] = None
+    summary: str = ""
+    reasons: list[AmlReason] = Field(default_factory=list)
+    missing: list[str] = Field(default_factory=list)
+    rejected_tx_ids: list[str] = Field(default_factory=list)
+    error: str = ""
+
+
+class AmlPanel(BaseModel):
+    recommendation: AmlRecommendation
+    summary: str
+    reasons: list[AmlReason]
+    missing: list[str] = Field(default_factory=list)
+    opinions: list[AmlOpinion]
+    rule_level: str = ""
+
+
 class RiskAlert(BaseModel):
     """契约 §3 的 RiskAlert。"""
 
@@ -291,4 +319,5 @@ class RiskAlert(BaseModel):
     causes: list[Cause] = Field(default_factory=list)
     stress_tests: list[StressResult] = Field(default_factory=list)
     debate: Optional[Debate] = None
+    aml_panel: Optional[AmlPanel] = None
     rule_version: str = ""

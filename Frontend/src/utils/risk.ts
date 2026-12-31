@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { tr, tx } from './i18n';
 import { API_BASE, apiFetch } from './api';
 import { httpError } from './errors';
+import { call } from './studio';
 
 export type Level = 'HIGH' | 'MEDIUM' | 'LOW';
 export interface Step {
@@ -12,6 +13,16 @@ export interface Step {
   step_type: string;
   title: string;
   detail: string;
+}
+export type AmlRecommendation = '建议上报' | '补充资料' | '建议排除';
+export interface AmlReason { text: string; tx_ids: string[] }
+export interface AmlResult {
+  recommendation: AmlRecommendation;
+  summary: string;
+  reasons: AmlReason[];
+  missing: string[];
+  /** recommendation 为空 = 这个角色没有完成，原因在 error */
+  opinions: { agent: string; agent_label: string; recommendation: AmlRecommendation | null; summary: string; reasons: AmlReason[]; rejected_tx_ids: string[]; error: string }[];
 }
 export interface Alert {
   alert_id: string;
@@ -27,7 +38,16 @@ export interface Alert {
   agent_votes: { agent: string; agent_label: string; vote: string; summary: string; degraded?: boolean }[];
   consultation_steps: Step[];
   status: 'pending' | 'confirmed' | 'ignored';
-  resolution: { resolved_at: string; note?: string; reason?: string } | null;
+  resolution: { resolved_at: string; note?: string; reason?: string; decision?: string | null } | null;
+  /** 列表和详情接口附带：来源类别、是否模拟、是否真的会诊过 */
+  category?: string;
+  category_label?: string;
+  is_simulated?: boolean;
+  /** 只有自己能看到；否则所有账号共用 */
+  private?: boolean;
+  consulted?: boolean;
+  /** 只有可疑交易案例会诊后才有 */
+  aml_panel?: AmlResult | null;
   /** 只有风控大脑会诊过的预警才有下面几项 */
   risk_score?: number;
   risk_drivers?: string[];
@@ -44,8 +64,44 @@ export interface Holding {
   event: Record<string, unknown>;
 }
 
+/** 一个环节的实际状态，由后端按存下来的记录给出 */
+export interface FlowStep { step: string; state: 'done' | 'waiting' | 'none' | 'failed' | 'dry_run'; text: string; at: string | null }
+export interface AlertList {
+  alerts: Alert[];
+  categories: { id: string; label: string; count: number }[];
+  counts: { pending: number; simulated: number };
+}
+export interface AlertDetail { alert: Alert; event: { source_name?: string } | null; flow: FlowStep[] }
+export interface Decision { action: 'confirm' | 'ignore'; decision?: 'confirmed_suspicious' | 'escalated'; checked: string[]; note: string }
+
+/** 会诊的对象：一个新事件，或一条已有的预警（结论写回这条预警） */
+export type Subject = { event: Record<string, unknown> | string } | { alert_id: string; aml: boolean };
 /** 别的页面请求的会诊；现场会诊页取走后清空 */
-export const requested = ref<{ event: Record<string, unknown>; title: string } | null>(null);
+export const requested = ref<(Subject & { title: string }) | null>(null);
+/** 别的页面要求打开的预警；风险总览取走后清空 */
+export const opened = ref<string | null>(null);
+/** 可疑交易和付款指令：不涉及买卖，结论有三种 */
+export const isCase = (a: Alert): boolean => a.category === 'aml' || a.category === 'payment';
+
+/** 风险总览从这里取数。官网可以换成一份导出的 JSON；没有 decide / consult 时不显示对应按钮。 */
+export interface AlertSource {
+  list(filter: { category: string; risk_level: string; status: string }): Promise<AlertList>;
+  detail(id: string): Promise<AlertDetail>;
+  decide?(id: string, d: Decision): Promise<unknown>;
+  consult?(a: Alert): void;
+}
+export async function decideAlert(id: string, d: Decision): Promise<Alert> {
+  const { alert } = await call<{ alert: Alert }>(`/alerts/${encodeURIComponent(id)}/${d.action}`, 'POST', d.action === 'confirm'
+    ? { checked_item_ids: d.checked, note: d.note, ...(d.decision ? { decision: d.decision } : {}) }
+    : { reason: d.note });
+  return alert;
+}
+export const liveAlerts: AlertSource = {
+  list: (filter) => call<AlertList>(`/alerts?${new URLSearchParams([['sort', 'urgent'], ['limit', '200'], ...Object.entries(filter).filter(([, v]) => v)])}`),
+  detail: (id) => call<AlertDetail>(`/alerts/${encodeURIComponent(id)}`),
+  decide: decideAlert,
+  consult: (a) => { requested.value = { alert_id: a.alert_id, aml: isCase(a), title: a.title }; },
+};
 
 export type Message =
   | { type: 'stage'; t_ms: number; stage: string; agent?: string; error?: boolean; vote?: string }
@@ -75,8 +131,22 @@ export interface LiveRun extends Activity {
   title: string;
   startedAt: number;
   stage: string;
+  /** 可疑交易会诊：环节不同，没有买卖投票 */
+  aml: boolean;
 }
 
+/** 规则预警的标题以英文等级开头，页面已经用圆点显示等级 */
+export const plainTitle = (a: Alert): string => tr(a.title.replace(/^(HIGH|MEDIUM|LOW)：/, ''));
+export const STATUS = { pending: '待确认', confirmed: '已确认', ignored: '已忽略' };
+export const CASE_STATUS: Record<string, string> = {
+  pending: '待人工复核', confirmed_suspicious: '已确认可疑', escalated: '已升级合规上报', dismissed: '已标记误报',
+};
+/** 可疑交易有三种结论，不能只显示已确认或已忽略 */
+export const PAYMENT_STATUS: Record<string, string> = {
+  confirmed_suspicious: '已拒绝付款', escalated: '已升级处理', dismissed: '核实无误，已放行',
+};
+export const statusText = (a: Alert): string =>
+  (a.category === 'payment' ? PAYMENT_STATUS : CASE_STATUS)[a.resolution?.decision ?? ''] ?? STATUS[a.status];
 export const LEVELS: Record<Level, string> = { HIGH: '高风险', MEDIUM: '中风险', LOW: '低风险' };
 export const VOTES: Record<string, string> = {
   STRONG_BUY: '强烈买入', BUY: '买入', HOLD: '观望', REDUCE: '减仓', SELL: '卖出', STRONG_SELL: '强烈卖出',
@@ -86,11 +156,12 @@ export const TRIGGERS: Record<string, string> = {
 };
 const STAGES: Record<string, string> = {
   preprocess: '识别事件', route: '识别事件', agent_start: '角色分析', agent_done: '角色分析',
-  debate: '正反辩论', voting: '汇总投票', stress_test: '压力测试',
+  debate: '正反辩论', voting: '汇总投票', aml_summary: '汇总意见', stress_test: '压力测试',
 };
 
 /** 进度条上的环节，最后一步由人完成 */
 export const STAGE_ORDER = ['识别事件', '角色分析', '正反辩论', '汇总投票', '压力测试', '人工确认'];
+export const AML_STAGES = ['识别事件', '角色分析', '汇总意见', '人工确认'];
 
 /** '{"symbol": "NVDA"}' -> 'NVDA' */
 const inputText = (raw = ''): string =>

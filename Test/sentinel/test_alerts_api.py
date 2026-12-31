@@ -85,7 +85,8 @@ def test_alerts_api_list_detail_confirm_and_ignore(tmp_path: Path, monkeypatch):
     client = TestClient(_build_test_app(), client=("127.0.0.1", 50000))
 
     # 1. 列表与筛选
-    res = client.get("/api/v1/alerts", params={"risk_level": "HIGH"})
+    # The simulated bank cases are in the same list, so ask for this stock only.
+    res = client.get("/api/v1/alerts", params={"risk_level": "HIGH", "symbol": "NVDA"})
     assert res.status_code == 200
     body = res.json()
     assert body["success"] is True

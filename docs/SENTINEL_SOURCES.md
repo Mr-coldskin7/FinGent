@@ -15,6 +15,7 @@ uv run python -m Sentinel.runner --watch --interval 300 --enable-all --dry-run-p
 | --- | --- |
 | `--enable-regulatory` | [披露易](https://www1.hkexnews.hk/listedco/listconews/index/lci.html?lang=zh)主板和创业板、[金管局](https://apidocs.hkma.gov.hk/documentation/press-releases/)、[香港证监会](https://www.sfc.hk/TC/RSS-Feeds/Press-releases)、[美国 SEC 新闻稿](https://www.sec.gov/news/pressreleases.rss)。按香港日期筛选。披露易有港股监测标的时按代码过滤，每个板块最多查 10 页，无港股时保留两个板块合计最新 20 条。 |
 | `--enable-cn` | [东财 7×24](https://kuaixun.eastmoney.com/) 最近 50 条中当天的快讯和[持仓公告](https://data.eastmoney.com/notices/)。公告按实际展示时间过滤，每个市场最多 10 页，每页 100 条。同时启用监管源时，港股公告由披露易提供。 |
+| `--enable-financials` | SEC 财务报表：持仓、供应商和 `config/credit_watch.yaml` 里的演示名单，最新一期和去年同期对比。规则和局限见 [FINANCIALS.md](FINANCIALS.md)。 |
 | `--enable-crypto` | Kraken 的 BTC、ETH、USDT、USDC 美元现货五分钟收盘价，以及 Binance 的 BTCUSDT、ETHUSDT 永续合约资金费率。组合中请使用 `BTC-USD`、`ETH-USD`、`USDT-USD`、`USDC-USD`。裸代码 BTC 和 ETH 沿用美股 ETF 语义。 |
 | `--enable-intraday` | Yahoo Finance 的股票五分钟行情。使用已完成的 K 线。A 股可用 `600519.SS`、`000001.SZ`，港股可用 `0700.HK`。 |
 | `--enable-rss` | 用户在“风险指挥中心 → 信息源”里添加的 RSS 或 Atom 链接，每个账号最多 20 个。按关键词、内置风险词或全部新内容预警，每个源每轮最多 10 条。添加时已有的内容只列出，不预警。只访问公网地址。 |
@@ -33,7 +34,7 @@ uv run python -m Sentinel.runner --once --enable-regulatory --enable-news --judg
 
 同一事件编号、去除跟踪参数后相同的文章链接，或北京时间同日规范化标题相同的新闻，会复用事件。不同来源记录的数量写入 `merged_count`，轮询次数不计入。相似改写仍可能分开，同标题也可能误合并。已有预警和已筛除事件在重启后继续复用，模型失败时保存规则判断并上报。独立评测规则和模型时，将 `FINGENT_SENTINEL_DB` 分别指向两个新库，避免命中旧判断。每个库使用一个巡检进程。
 
-如需叠加香港银行可疑交易案例，单独传入 `--enable-aml-demo`。它直接读取内置合成交易，保留原有规则等级、人工核对项和建议。`--enable-all` 不启用该演练。演练事件单独模拟推送，不进入交易会诊。指定 `--date` 时只载入匹配该日的案例。
+如需叠加香港银行可疑交易案例，单独传入 `--enable-aml-demo`。它直接读取内置合成交易，保留原有规则等级、人工核对项和建议。`--enable-all` 不启用该演练。演练事件单独模拟推送，不进入交易会诊，可在风险总览里单独会诊。导出的历史回放不含模拟案例。指定 `--date` 时只载入匹配该日的案例。
 
 ## 监控与评测字段
 

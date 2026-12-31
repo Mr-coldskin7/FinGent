@@ -18,6 +18,7 @@ it('官网有单独的风险指挥中心页，可疑交易不连后端也能复�
   const w = mount(Site);
   await flushPromises();
   expect(w.get('h1').text()).toBe('风险指挥中心');
+  await tab(w, '可疑交易').trigger('click');
   expect(w.findAll('[data-testid="aml-case-card"]')).toHaveLength(3);
   expect(w.text()).toContain('模拟数据');
   await w.findAll('button').find((b) => b.text() === '标记误报')!.trigger('click');
@@ -53,4 +54,24 @@ it('公告读取不到时说明，不影响其他部分', async () => {
   await flushPromises();
   await tab(w, '信息源').trigger('click');
   expect(w.get('[role="alert"]').text()).toContain('暂时读取不到');
+});
+
+it('风险总览在浏览器里筛选和下结论，会诊没有做过就不显示做过', async () => {
+  vi.stubGlobal('fetch', async () => new Response('', { status: 404 }));
+  const w = mount(RiskPage);
+  await flushPromises();
+  const all = w.findAll('[data-testid=alert-row]').length;
+  await w.get('select[aria-label="来源"]').setValue('payment');
+  await flushPromises();
+  const rows = w.findAll('[data-testid=alert-row]');
+  expect(rows.length).toBeGreaterThan(0);
+  expect(rows.length).toBeLessThan(all);
+  expect(rows.every((r) => r.text().includes('模拟数据'))).toBe(true);
+  await rows[0]!.trigger('click');
+  await flushPromises();
+  expect(w.findAll('button').some((b) => b.text().includes('发起会诊'))).toBe(false);
+  await w.findAll('button').find((b) => b.text() === '核实无误，放行')!.trigger('click');
+  await flushPromises();
+  expect(w.get('.steps').text()).toContain('你在这个页面做了结论');
+  expect(w.text()).toContain('核实无误，已放行');
 });

@@ -309,6 +309,8 @@ def consultation_steps(
             add(s, "stress-test", "stress_test", "压力测试未完成", s.get("error"))
         elif kind == "vote_result":
             add(s, "voting", "vote_summary", "加权汇总与风险分级", s.get("detail"))
+        elif kind == "aml_result":
+            add(s, "voting", "vote_summary", "汇总意见", s.get("detail"))
     return out
 
 

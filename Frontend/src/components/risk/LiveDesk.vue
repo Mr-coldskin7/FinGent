@@ -6,11 +6,12 @@ import { holdingsVersion } from '../../utils/holdings';
 import { voteLabel } from '../../utils/chat';
 import { friendlyError } from '../../utils/errors';
 import {
-  STAGE_ORDER, TRIGGERS, applyMessage, clock, requested, streamConsultation,
-  type Alert, type Holding, type LiveRun,
+  AML_STAGES, STAGE_ORDER, TRIGGERS, applyMessage, clock, decideAlert, opened, requested, statusText, streamConsultation,
+  type Alert, type Decision, type Holding, type LiveRun, type Subject,
 } from '../../utils/risk';
 import { call, loadWorkflows, workflows } from '../../utils/studio';
 import { trend } from '../../utils/theme';
+import { agentLabel } from '../../utils/agents';
 import RiskDots from '../dots/RiskDots.vue';
 import ProcessLog from '../dots/ProcessLog.vue';
 import ThoughtBox from '../dots/ThoughtBox.vue';
@@ -35,9 +36,9 @@ let timer: ReturnType<typeof setInterval> | undefined;
 
 const pct = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v * 100).toFixed(1)}%`;
 const IDEAS = ['美国 CPI 高于预期，科技股盘前走弱', '台积电下调明年资本开支', '英伟达最大客户宣布自研芯片'];
-const STATUS = { pending: '待确认', confirmed: '已确认', ignored: '已忽略' };
 /** 阶段只往前走：正反辩论等环节可能被跳过，回退的事件不影响进度条 */
-const stageAt = computed(() => Math.max(0, STAGE_ORDER.indexOf(run.value?.stage ?? '')));
+const stages = computed(() => (run.value?.aml ? AML_STAGES : STAGE_ORDER));
+const stageAt = computed(() => Math.max(0, stages.value.indexOf(run.value?.stage ?? '')));
 const seats = computed<VoteRow[]>(() =>
   (run.value?.seats ?? []).map((s) => ({
     name: s.name, vote: s.vote, status: s.status,
@@ -63,10 +64,11 @@ async function loadHistory() {
 const fetchAlert = async (id: string) =>
   (await call<{ alert: Alert }>(`/alerts/${encodeURIComponent(id)}`)).alert;
 
-async function start(event: Record<string, unknown> | string, title: string) {
+async function start(subject: Subject, title: string) {
   if (running.value) return;
-  const flow = workflows.value.find((w) => w.id === flowId.value);
-  const live: LiveRun = reactive({ title, startedAt: Date.now(), stage: STAGE_ORDER[0]!, seats: [], log: [], thoughts: {} });
+  const aml = 'aml' in subject && subject.aml;
+  const flow = aml ? undefined : workflows.value.find((w) => w.id === flowId.value);
+  const live: LiveRun = reactive({ title, aml, startedAt: Date.now(), stage: STAGE_ORDER[0]!, seats: [], log: [], thoughts: {} });
   run.value = live;
   shown.value = null;
   error.value = '';
@@ -78,7 +80,7 @@ async function start(event: Record<string, unknown> | string, title: string) {
     let alertId = '';
     await streamConsultation(
       {
-        event,
+        ...('alert_id' in subject ? { alert_id: subject.alert_id } : { event: subject.event }),
         ...(flow ? { workflow: { nodes: flow.nodes.map((n) => n.agent), edges: flow.edges } } : {}),
       },
       (m) => {
@@ -100,23 +102,13 @@ async function start(event: Record<string, unknown> | string, title: string) {
   }
 }
 
-async function open(id: string) {
-  if (running.value) return;
-  error.value = '';
-  try {
-    shown.value = await fetchAlert(id);
-    run.value = null;
-  } catch (e) {
-    error.value = friendlyError(e);
-  }
-}
 function close() {
   shown.value = null;
   run.value = null;
   error.value = '';
 }
-function reviewed(a: Alert) {
-  shown.value = a;
+async function decide(d: Decision) {
+  shown.value = await decideAlert(shown.value!.alert_id, d);
   void loadHistory().catch(() => {});
 }
 
@@ -126,7 +118,7 @@ function takeRequest() {
   if (!asked) return;
   requested.value = null;
   if (running.value) error.value = tx('上一场会诊还没结束，结束后再发起新的');
-  else void start(asked.event, asked.title);
+  else void start(asked, asked.title);
 }
 watch(requested, takeRequest);
 watch(holdingsVersion, () => void loadScan());
@@ -153,7 +145,7 @@ onUnmounted(() => {
         <p v-else-if="scan" class="small mute hint">{{ tx('{0} 检查 {1} 只，{2}{3}', scan.scanned_at.slice(11, 16), scan.holdings.length, abnormal ? tx('{0} 只异动', abnormal) : tx('没有异动'), scan.failed.length ? tx('，{0} 只取数失败', scan.failed.length) : '') }}</p>
         <button
           v-for="a in scan?.holdings ?? []" :key="a.symbol" type="button" class="item" :disabled="running"
-          :title="tx('对{0}发起会诊', tr(a.name))" @click="start(a.event, tr(String(a.event.title)))"
+          :title="tx('对{0}发起会诊', tr(a.name))" @click="start({ event: a.event }, tr(String(a.event.title)))"
         >
           <i class="dot" :class="a.triggers.length ? 'on' : 'off'" />
           <span class="grow"><b>{{ tr(a.name) }}</b><span class="small mute">{{ a.triggers.length ? a.triggers.map((t) => tx(TRIGGERS[t] ?? t)).join(tx('、')) : tx('正常') }}{{ tx('，{0} 收盘', a.as_of.slice(5)) }}</span></span>
@@ -163,17 +155,17 @@ onUnmounted(() => {
       <section>
         <div class="title"><h3>{{ tx('预警记录') }}</h3></div>
         <p v-if="!past.length" class="small mute hint">{{ tx('还没有记录') }}</p>
-        <button v-for="h in past" :key="h.alert_id" type="button" class="item" :class="{ sel: shown?.alert_id === h.alert_id }" :disabled="running" @click="open(h.alert_id)">
-          <span class="grow"><b>{{ tr(h.title) }}</b><span class="small mute">{{ h.created_at.slice(5, 16).replace('T', ' ') }}{{ tx('，') }}{{ tx(STATUS[h.status]) }}</span></span>
+        <button v-for="h in past" :key="h.alert_id" type="button" class="item" :class="{ sel: shown?.alert_id === h.alert_id }" @click="opened = h.alert_id">
+          <span class="grow"><b>{{ tr(h.title) }}</b><span class="small mute">{{ h.created_at.slice(5, 16).replace('T', ' ') }}{{ tx('，') }}{{ tx(statusText(h)) }}<template v-if="h.is_simulated">{{ tx('，') }}{{ tx('模拟数据') }}</template></span></span>
           <RiskDots :level="h.risk_level" />
         </button>
       </section>
     </aside>
 
     <div class="desk">
-      <div v-if="!run && !shown" class="idle">
+      <div v-if="!run" class="idle">
         <h1>{{ tx('今天有什么风险需要会诊？') }}</h1>
-        <form @submit.prevent="start(text.trim(), text.trim().slice(0, 80))">
+        <form @submit.prevent="start({ event: text.trim() }, text.trim().slice(0, 80))">
           <div class="askbar">
             <input v-model="text" maxlength="2000" :placeholder="tx('粘贴一条新闻或公告')" :aria-label="tx('事件内容')" />
             <button type="submit" class="btn main" :disabled="!text.trim()">{{ tx('开始会诊') }}</button>
@@ -191,7 +183,7 @@ onUnmounted(() => {
       </div>
 
       <div v-else class="sheet">
-        <section v-if="run" class="run">
+        <section class="run">
           <h2>{{ run.title }}</h2>
           <div class="flex">
             <span class="mute" role="status">{{ tx('{0}，用时 {1}', running ? tx(run.stage) : shown ? tx('会诊完成') : tx('没有完成'), clock(seconds * 1000)) }}</span>
@@ -200,22 +192,24 @@ onUnmounted(() => {
           </div>
           <p v-if="error" class="fault" role="alert">{{ tr(error) }}</p>
           <ul class="flow">
-            <li v-for="(s, i) in STAGE_ORDER" :key="s" :class="{ did: shown ? i < STAGE_ORDER.length - 1 : i <= stageAt }">
-              <i class="dot" :class="shown ? (i < STAGE_ORDER.length - 1 || shown.status !== 'pending' ? 'on' : '') : i < stageAt ? 'on' : i === stageAt && running ? 'run' : 'off'" />{{ tx(s) }}
+            <li v-for="(s, i) in stages" :key="s" :class="{ did: shown ? i < stages.length - 1 : i <= stageAt }">
+              <i class="dot" :class="shown ? (i < stages.length - 1 || shown.status !== 'pending' ? 'on' : '') : i < stageAt ? 'on' : i === stageAt && running ? 'run' : 'off'" />{{ tx(s) }}
             </li>
           </ul>
-          <VoteGrid v-if="seats.length && !shown" :rows="seats" />
+          <ul v-if="run.aml && !shown" class="roles">
+            <li v-for="s in run.seats" :key="s.name" class="seat"><i class="dot" :class="s.status === 'running' ? 'run' : s.status === 'done' ? 'on' : 'off'" />{{ agentLabel(s.name) }} <span class="mute">{{ s.status === 'running' ? s.doing : s.status === 'error' ? tx('没有完成') : tr(s.vote) }}</span></li>
+          </ul>
+          <VoteGrid v-else-if="seats.length && !shown" :rows="seats" />
           <details class="fold" :open="running">
             <summary>{{ tx('会诊过程，{0} 步', run.log.length) }}</summary>
             <ProcessLog :log="run.log" :running="running" />
           </details>
           <ThoughtBox :thoughts="run.thoughts" :running="running" />
         </section>
-        <template v-else>
-          <button type="button" class="quiet small back" @click="close">{{ tx('返回') }}</button>
-          <p v-if="error" class="fault" role="alert">{{ tr(error) }}</p>
+        <template v-if="shown">
+          <button type="button" class="quiet small back" @click="opened = shown.alert_id">{{ tx('在风险总览中查看') }}</button>
+          <AlertReport :key="shown.alert_id + shown.status" :alert="shown" :decide="decide" />
         </template>
-        <AlertReport v-if="shown" :key="shown.alert_id + shown.status" :alert="shown" :with-steps="!run" @reviewed="reviewed" />
       </div>
     </div>
   </div>
@@ -241,6 +235,8 @@ aside section + section { margin-top: 28px; }
 .sheet { max-width: 800px; margin: 0 auto; padding: 30px 32px 60px; }
 .run { display: flex; flex-direction: column; gap: 14px; margin-bottom: 40px; }
 .back { margin-bottom: 14px; }
+.roles { list-style: none; }
+.roles li { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
 .flow { display: flex; margin: 12px 0 10px; }
 .flow li { list-style: none; flex: 1; position: relative; font-size: 13px; color: var(--mute); }
 .flow li .dot { display: block; margin-bottom: 8px; }
