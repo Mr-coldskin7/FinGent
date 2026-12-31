@@ -10,7 +10,6 @@ it('成绩表和逐件原文来自评测结果，不好的一面也写出来', a
   const w = mount(ReviewEval);
   const ours = w.get('tr.ours').text();
   expect(ours).toContain(`${Math.round(data.rates.D.false_positive_rate * 100)}%`);
-  expect(w.get('.highlights').text()).toContain('74% → 11%');
   expect(w.findAll('tbody tr')).toHaveLength(7);
   expect(w.text()).toContain('它找联系没有单个大模型全');
   expect(w.findAll('article')).toHaveLength(data.filings.filter((f) => f.held).length);

@@ -37,23 +37,12 @@ const signed = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}`;
 const intro: Text = [
       `${d.batches} 批、${d.companies} 份真实的 SEC 公告，由程序抽取。客户持有这家公司，而且公告后股价明显跑输大盘，才算应该报警，共 ${d.alerts} 件。所有方法用同一个模型（${d.model}）和同一份原文。`,
       `${d.companies} real SEC filings in ${d.batches} batches, drawn by a program. An alarm is right when the client holds the company and its shares clearly lagged the market after the filing: ${d.alerts} cases. Every method uses the same model (${d.model}) and the same original text.`];
-const headline = computed(() => {
-  const { D, O, B } = d.rates;
-  return [
-    { label: t(['误报率 · 改进前 → 现在', 'False alarms · before → now']), value: `${pct(O?.false_positive_rate)} → ${pct(D?.false_positive_rate)}`, note: t([`单个大模型 ${pct(B?.false_positive_rate)}`, `One model: ${pct(B?.false_positive_rate)}`]) },
-    { label: t(['漏报率', 'Missed']), value: pct(D?.false_negative_rate), note: t([`单个大模型 ${pct(B?.false_negative_rate)}`, `One model: ${pct(B?.false_negative_rate)}`]) },
-    { label: t(['报警准确率', 'Alarm precision']), value: pct(D?.precision), note: t([`单个大模型 ${pct(B?.precision)}`, `One model: ${pct(B?.precision)}`]) },
-  ];
-});
 </script>
 
 <template>
   <section>
     <h2>{{ t(['审查链路对比评测', 'Review chain comparison']) }}</h2>
     <p class="mute">{{ t(intro) }}</p>
-    <div class="highlights">
-      <div v-for="h in headline" :key="h.label"><small>{{ h.label }}</small><strong>{{ h.value }}</strong><small>{{ h.note }}</small></div>
-    </div>
     <div class="scroll" tabindex="0">
       <table>
         <thead><tr><th>{{ t(['方法', 'Method']) }}</th><th v-for="[k, label] in columns" :key="k">{{ t(label) }}</th></tr></thead>
@@ -115,9 +104,4 @@ article p + * { margin-top: 5px; }
 }
 .ours th, .ours td { background: var(--soft); font-weight: 600; }
 .flex { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-.highlights { display: grid; grid-template-columns: 1.5fr 1fr 1fr; margin: 24px 0 4px; background: var(--soft); border-radius: 16px; padding: 22px 0; }
-.highlights div { padding: 0 24px; border-left: 1px solid var(--line); }
-.highlights div:first-child { border: 0; }
-strong { font: 400 clamp(28px, 4vw, 46px)/1.3 var(--serif); white-space: nowrap; }
-@media (max-width: 640px) { .highlights { grid-template-columns: 1fr; gap: 14px; } .highlights div { border: 0; } }
 </style>

@@ -6,12 +6,9 @@ import AgentAvatar from '../components/studio/AgentAvatar.vue';
 import { lang } from '../utils/i18n';
 import { theme } from '../utils/theme';
 import LiveDemo from './LiveDemo.vue';
-import MonitorPage from './MonitorPage.vue';
-import EvalPage from './EvalPage.vue';
-import ReviewEval from './ReviewEval.vue';
 import RiskPage from './RiskPage.vue';
 import WordMark from './WordMark.vue';
-import { COMMANDS, DOCS, FEATURES, FILM, NAV, PAGES, PITCH, REPO, SKILL_SAMPLE, STEPS, TAGLINE, TEAM, TRAITS, doc, type Text } from './content';
+import { COMMANDS, DOCS, FEATURES, FILM, INSIDE_RISK, NAV, PAGES, PITCH, REPO, SKILL_SAMPLE, STEPS, TAGLINE, TEAM, TRAITS, doc, type Text } from './content';
 
 const shots = import.meta.glob<string>('./shots/*.webp', { eager: true, query: '?url', import: 'default' });
 const t = (text: Text) => text[lang.value === 'en' ? 1 : 0];
@@ -21,7 +18,8 @@ const taglineSize = (width: number) => Math.min(54, Math.max(27, width * 0.036))
 /** Long pages live at #/name; every other hash is a place on the front page. */
 const texts = import.meta.glob<string>('./pages/*.*.md', { eager: true, query: '?raw', import: 'default' });
 const hash = ref(location.hash);
-const page = computed(() => PAGES.find((p) => hash.value === `#/${p.id}`));
+const place = computed(() => hash.value.replace(/^#\//, ''));
+const page = computed(() => (hash.value.startsWith('#/') ? PAGES.find((p) => p.id === (INSIDE_RISK.includes(place.value) ? 'risk' : place.value)) : undefined));
 // Our own files, fixed at build time, so the HTML needs no cleaning.
 const article = computed(() => {
   const text = (l: string) => texts[`./pages/${page.value?.id}.${l}.md`]?.trim();
@@ -32,8 +30,8 @@ async function onHash() {
   hash.value = location.hash;
   if (!page.value && !was) return; // the browser scrolls within the front page itself
   await nextTick();
-  const place = page.value ? null : document.getElementById(location.hash.slice(1));
-  if (place) place.scrollIntoView({ behavior: 'instant' });
+  const target = page.value ? null : document.getElementById(location.hash.slice(1));
+  if (target) target.scrollIntoView({ behavior: 'instant' });
   else scrollTo({ top: 0, behavior: 'instant' });
   onScroll();
 }
@@ -72,13 +70,11 @@ async function copy() {
     <a class="btn slim" :href="REPO">GitHub</a>
   </header>
 
-  <main v-if="page" class="page" :class="{ wide: ['risk', 'monitor', 'eval'].includes(page.id) }">
+  <main v-if="page" class="page" :class="{ wide: page.id === 'risk' }">
     <a class="quiet" href="#top">{{ t(['回到首页', 'Back to the front page']) }}</a>
     <h1>{{ t(page.name) }}</h1>
     <p class="lead mute">{{ t(page.lead) }}</p>
-    <RiskPage v-if="page.id === 'risk'" />
-    <template v-else-if="page.id === 'eval'"><ReviewEval /><EvalPage /></template>
-    <MonitorPage v-else-if="page.id === 'monitor'" />
+    <RiskPage v-if="page.id === 'risk'" :open="place" />
     <article v-else-if="article" class="text" v-html="article" />
     <p v-else class="unwritten">{{ t(['这一页还在写。', 'This page is still being written.']) }}</p>
   </main>

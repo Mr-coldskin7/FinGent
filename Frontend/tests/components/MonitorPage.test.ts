@@ -38,7 +38,8 @@ it('enters through the homepage, shows source health, paths and the three timest
   dispatchEvent(new Event('hashchange'));
   await flushPromises();
   expect(request).toHaveBeenCalledWith('./monitor.json', { cache: 'no-store' });
-  expect(w.get('.page h1').text()).toBe('实时监控');
+  expect(w.get('.page h1').text()).toBe('风险指挥中心');
+  expect(w.get('.risk [aria-selected=true]').text()).toBe('实时监控');
   expect(w.get('.patrol').text()).toContain('上次巡检时间');
   expect(w.get('.monitor .heading').text()).toContain('正常 8 / 总计 10');
   expect(w.findAll('.sources .ok')).toHaveLength(8);

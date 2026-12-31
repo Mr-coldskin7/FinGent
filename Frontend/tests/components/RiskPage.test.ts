@@ -14,6 +14,29 @@ afterEach(() => {
   reset();
   history.replaceState(null, '', '/');
 });
+it('评委只看这一页：数字在最上面，监控和成绩是其中两栏，旧链接直接打开对应的一栏', async () => {
+  vi.stubGlobal('fetch', async () => new Response('', { status: 404 }));
+  history.replaceState(null, '', '/#/risk');
+  const w = mount(Site);
+  await flushPromises();
+  expect(w.get('.numbers').text()).toContain('74% → 11%');
+  const links = w.findAll('header nav a').map((a) => a.attributes('href'));
+  expect(links).toContain('#/risk');
+  expect(links).not.toContain('#/eval');
+  expect(links).not.toContain('#/monitor');
+  const open = () => w.get('.risk [aria-selected=true]').text();
+  expect(open()).toBe('审查');
+  await w.get('.numbers button').trigger('click');
+  expect(open()).toBe('评测成绩');
+  expect(w.find('tr.ours').exists()).toBe(true);
+  for (const [hash, name] of [['#/monitor', '实时监控'], ['#/eval', '评测成绩'], ['#/risk', '审查']]) {
+    history.replaceState(null, '', `/${hash}`);
+    dispatchEvent(new Event('hashchange'));
+    await flushPromises();
+    expect(open()).toBe(name);
+  }
+  w.unmount();
+});
 const tab = (w: ReturnType<typeof mount>, name: string) => w.findAll('.risk [role=tab]').find((b) => b.text() === name)!;
 
 it('官网有单独的风险指挥中心页，可疑交易不连后端也能复核', async () => {
