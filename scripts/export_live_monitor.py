@@ -30,7 +30,7 @@ from scripts.audit_release_replay import (
     write_checked,
 )
 from scripts.probe_sources import SOURCES, probe_sources
-from Sentinel.export_replay import audit_replay_payload
+from Sentinel.export_replay import KEY_PREFIX, audit_replay_payload
 from Sentinel.notifier import notify_alert
 from Sentinel.portfolios import load_portfolios
 from Sentinel.runner import SHANGHAI, run_sentinel_cycle
@@ -177,7 +177,7 @@ def audit_monitor(data: Row) -> None:
     decoded = unquote(text)
     require(
         not re.search(
-            r"(?<![a-z0-9])sk-[\w-]+|(?<![a-z])[a-z]:[/\\]|/(?:Users|home)/",
+            rf"(?<![a-z0-9]){KEY_PREFIX}[\w-]+|(?<![a-z])[a-z]:[/\\]|/(?:Users|home)/",
             decoded,
             re.I,
         ),
