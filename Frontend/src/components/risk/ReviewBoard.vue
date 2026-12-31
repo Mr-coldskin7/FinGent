@@ -7,7 +7,7 @@ import { tr, tx } from '../../utils/i18n';
 import { sources as feeds } from '../../utils/inbox';
 import {
   CATEGORY, DAYS, KINDS, MAX_MATTERS, SHORT, WHO, emptySkill, backend, isFeed, kindName, matterCount, pick, rank, reads,
-  saveScope, saveSkill, savedScope, skills, wire, type Item, type Matter, type Review, type ReviewSource, type Skill,
+  saveScope, savedScope, skills, wire, type Item, type Matter, type Review, type ReviewSource, type Skill,
 } from '../../utils/review';
 import { clock } from '../../utils/risk';
 import AgentAvatar from '../studio/AgentAvatar.vue';
@@ -15,12 +15,12 @@ import MatterView from './MatterView.vue';
 import ReviewerEditor from './ReviewerEditor.vue';
 
 const props = withDefaults(defineProps<{ shown?: boolean; source?: ReviewSource }>(), { source: () => backend });
-const fixed = props.source.fixed;
+const demo = props.source.demo;
 const emit = defineEmits<{ import: []; list: [category: string]; open: [alertId: string]; rules: [] }>();
 
 const items = ref<Item[]>([]);
 const review = ref<Review | null>(null);
-const scope = reactive(fixed ? { off: [], who: '' as const, days: 0 } : savedScope());
+const scope = reactive(demo ? { off: [], who: '' as const, days: 0 } : savedScope());
 const loading = ref(true);
 const error = ref('');
 const running = ref(false);
@@ -49,13 +49,14 @@ const results = computed(() => (review.value?.matters.filter((m) => m.done) ?? [
 const waiting = computed(() => results.value.filter((m) => !m.decided).length);
 const matter = computed(() => results.value.find((m) => m.key === chosen.value));
 const count = (kind: string) => picked.value.filter((i) => i.kind === kind).length;
+const plan = computed(() => (skills.value.length ? props.source.plan?.(picked.value.map((i) => i.alert_id)) : undefined) ?? {});
 const problem = computed(() => {
   if (loading.value || running.value) return '';
   if (!items.value.length) return tx('没有待处理的内容。可以导入信息源，或等下一次巡检。');
   if (!matters.value) return tx('这个范围里没有内容，请放宽范围。');
   if (matters.value > MAX_MATTERS) return tx('选中了 {0} 件事，一次最多审查 {1} 件，请缩小范围。', matters.value, MAX_MATTERS);
   if (orphans.value.length) return tx('没有角色负责：{0}。从它右边的圆点拉一条线到角色。', orphans.value.map((k) => kindName(k, feeds.value)).join(tx('、')));
-  return '';
+  return plan.value.problem ?? '';
 });
 const status = (s: Skill): string => {
   if (!s.enabled) return tx('已停用');
@@ -117,6 +118,7 @@ async function start() {
   for (const k of Object.keys(doing)) delete doing[k];
   running.value = false;
 }
+defineExpose({ load });
 async function decided() {
   await load();
   chosen.value = '';
@@ -124,7 +126,7 @@ async function decided() {
 function toggle(kind: string) {
   scope.off = scope.off.includes(kind) ? scope.off.filter((k) => k !== kind) : [...scope.off, kind];
 }
-if (!fixed) watch(scope, () => saveScope({ ...scope }), { deep: true });
+if (!demo) watch(scope, () => saveScope({ ...scope }), { deep: true });
 watch(() => props.shown, (now) => now && void load());
 
 // ── 连线：从信息源拖到角色就是交给它查，点线断开 ──
@@ -142,7 +144,7 @@ function draw() {
     if (a && b) out.push({ id: `${from}>${to}`, go, d: curve(a.right - box.left + 5, a.top + a.height / 2 - box.top, b.left - box.left - 5, b.top + b.height / 2 - box.top), ...more });
   };
   for (const s of readers.value) {
-    for (const k of kinds.value) if (reads(s, k)) join(k, s.name, active(s) && live.value.includes(k), fixed ? {} : { cut: () => connect(k, s, false), title: tx('断开 {0} 和 {1}', kindName(k, feeds.value), s.label) });
+    for (const k of kinds.value) if (reads(s, k)) join(k, s.name, active(s) && live.value.includes(k), { cut: () => connect(k, s, false), title: tx('断开 {0} 和 {1}', kindName(k, feeds.value), s.label) });
     if (s.enabled) join(s.name, checkers.value[0]?.name ?? 'grade', checkers.value.some(active));
   }
   join('grade', 'out', running.value && !!results.value.length);
@@ -151,7 +153,7 @@ function draw() {
 async function connect(kind: string, s: Skill, on: boolean) {
   if (running.value || reads(s, kind) === on) return;
   try {
-    await saveSkill({ ...s, covers: wire(s, kind, on) });
+    await props.source.save({ ...s, covers: wire(s, kind, on) });
   } catch (e) {
     error.value = friendlyError(e);
   }
@@ -196,18 +198,18 @@ const short = (m: Matter) => m.symbol || m.title.split(/[，：]| HK\$/)[0]!.sli
     <MatterView v-if="matter" :key="matter.key" :matter="matter" :feeds="feeds" :running="running" :decide="source.decide" @back="chosen = ''" @decided="decided" @open="emit('open', $event)" />
     <div v-show="!matter" class="home">
       <div class="flex top">
-        <h1>{{ fixed ? tx('这批消息，一次查完') : tx('这次要审查什么？') }}</h1>
+        <h1>{{ demo ? tx('这批消息，一次查完') : tx('这次要审查什么？') }}</h1>
         <span v-if="running" class="mute push" role="status">{{ tx('已用 {0}', clock(seconds * 1000)) }}</span>
         <button type="button" class="btn" :class="{ main: !running, push: !running }" data-test="run" :disabled="!running && (loading || !!problem)" @click="start">{{ running ? tx('停止') : tx('开始审查') }}</button>
       </div>
-      <div v-if="!fixed" class="flex scope">
+      <div v-if="!demo" class="flex scope">
         <fieldset :disabled="running"><legend class="small mute">{{ tx('对象') }}</legend><button v-for="[id, name] in WHO" :key="id" type="button" class="chip" :aria-pressed="scope.who === id" @click="scope.who = id">{{ tx(name) }}</button></fieldset>
         <fieldset :disabled="running"><legend class="small mute">{{ tx('时间') }}</legend><button v-for="[n, name] in DAYS" :key="n" type="button" class="chip" :aria-pressed="scope.days === n" @click="scope.days = n">{{ tx(name) }}</button></fieldset>
       </div>
       <p v-if="error" class="fault" role="alert">{{ error }}</p>
       <p v-if="loading" class="small mute" role="status"><i class="dot run" /> {{ tx('加载中') }}</p>
       <p v-else-if="problem" class="small" role="status" data-test="problem">{{ problem }}</p>
-      <p v-else-if="!running" class="small mute" role="status" data-test="sum">{{ tx('选中 {0} 条消息，合并成 {1} 件事，由 {2} 个角色一次查完', picked.length, matters, readers.filter(works).length + [...checkers, ...(matters > 1 ? chains : [])].filter((s) => s.enabled).length) }}</p>
+      <p v-else-if="!running" class="small mute" role="status" data-test="sum">{{ tx('选中 {0} 条消息，合并成 {1} 件事，由 {2} 个角色一次查完', picked.length, matters, readers.filter(works).length + [...checkers, ...(matters > 1 ? chains : [])].filter((s) => s.enabled).length) }}<template v-if="plan.note">{{ tx('。') }}{{ plan.note }}</template></p>
 
       <div ref="chart" class="chart">
         <svg class="wires" aria-hidden="true">
@@ -219,12 +221,12 @@ const short = (m: Matter) => m.symbol || m.title.split(/[，：]| HK\$/)[0]!.sli
           <h3>{{ tx('信息源') }}</h3>
           <div class="mid">
             <div v-for="k in kinds" :key="k" class="node src" :class="{ dim: !count(k) }" :data-n="k">
-              <input v-if="!fixed" type="checkbox" :checked="!scope.off.includes(k)" :disabled="running" :aria-label="tx('这次审查 {0}', kindName(k, feeds))" @change="toggle(k)" />
+              <input type="checkbox" :checked="!scope.off.includes(k)" :disabled="running" :aria-label="tx('这次审查 {0}', kindName(k, feeds))" @change="toggle(k)" />
               <button type="button" class="grow" :title="tx('逐条查看')" @click="emit('list', isFeed(k) ? 'rss' : CATEGORY[k]!)"><b>{{ kindName(k, feeds) }}</b><span class="small mute">{{ scope.off.includes(k) ? tx('这次不查') : count(k) ? tx('{0} 条', count(k)) : tx('没有内容') }}</span></button>
-              <i v-if="!fixed" class="port" :title="tx('拖到右边的角色，交给它查')" @pointerdown="pull($event, k)" />
+              <i class="port" :title="tx('拖到右边的角色，交给它查')" @pointerdown="pull($event, k)" />
             </div>
           </div>
-          <button v-if="!fixed" type="button" class="quiet small add" @click="emit('import')">{{ tx('＋ 导入信息源') }}</button>
+          <button type="button" class="quiet small add" @click="emit('import')">{{ tx('＋ 导入信息源') }}</button>
         </section>
 
         <section>
@@ -234,7 +236,7 @@ const short = (m: Matter) => m.symbol || m.title.split(/[，：]| HK\$/)[0]!.sli
               <AgentAvatar :name="s.name" :size="40" :mood="active(s) ? 'busy' : finished[s.name] ? 'happy' : 'idle'" /><span class="grow"><b>{{ tr(s.label) }}</b><span class="small mute">{{ status(s) }}</span></span>
             </button>
           </div>
-          <button v-if="!fixed" type="button" class="quiet small add" @click="editing = emptySkill()">{{ tx('＋ 加一个审查角色') }}</button>
+          <button type="button" class="quiet small add" @click="editing = emptySkill()">{{ tx('＋ 加一个审查角色') }}</button>
         </section>
 
         <section>
@@ -276,10 +278,9 @@ const short = (m: Matter) => m.symbol || m.title.split(/[，：]| HK\$/)[0]!.sli
           <p v-if="names([review.chain.first]).length"><b>{{ tx('先处理：') }}</b><button type="button" class="quiet" @click="chosen = review.chain.first">{{ short(names([review.chain.first])[0]!) }}</button><br />{{ review.chain.first_why }}</p>
         </template>
       </section>
-      <p v-if="fixed" class="small mute foot">{{ tx('点信息源逐条查看，点角色看它的 skill。') }}</p>
-      <p v-else class="small mute foot">{{ tx('点信息源逐条查看，点角色改它的 skill。从信息源右边的圆点拉线到角色，就是交给它查；点一下线就断开。') }}<button type="button" class="quiet small" @click="emit('rules')">{{ tx('检测规则') }}</button></p>
+      <p class="small mute foot">{{ tx('点信息源逐条查看，点角色改它的 skill。从信息源右边的圆点拉线到角色，就是交给它查；点一下线就断开。') }}<button v-if="!demo" type="button" class="quiet small" @click="emit('rules')">{{ tx('检测规则') }}</button></p>
     </div>
-    <ReviewerEditor v-if="editing" :key="editing.name" :skill="editing" :kinds="kinds.map((k) => [k, kindName(k, feeds)])" :locked="running" :readonly="fixed" @close="editing = null" />
+    <ReviewerEditor v-if="editing" :key="editing.name" :skill="editing" :kinds="kinds.map((k) => [k, kindName(k, feeds)])" :locked="running" :source="source" @close="editing = null" />
   </div>
 </template>
 

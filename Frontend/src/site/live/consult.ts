@@ -3,6 +3,7 @@ import type { Lang } from '../../utils/i18n';
 import type { Text } from '../content';
 import { caseMessages, type CaseAsk } from './case';
 import type { Message } from './model';
+import { reviewMessages, type ReviewAsk } from './review';
 
 export interface Role {
   name: string;
@@ -23,7 +24,7 @@ End with one separate line, exactly VIEW: up, VIEW: flat or VIEW: down. It is wh
 const WRITE: Record<Lang, string> = { zh: 'Write in Simplified Chinese.', en: 'Write in English.' };
 
 /** One question to the model, as data. The free service gets this instead of a prompt, so it cannot be used as a general chatbot. */
-export type Ask = CaseAsk | StockAsk;
+export type Ask = CaseAsk | StockAsk | ReviewAsk;
 type StockAsk = { facts: string; question: string; lang: Lang } & (
   | { role: string; own?: string }
   | { said: { label: string; text: string }[] }
@@ -34,6 +35,7 @@ export const OWN_ROLE = 'own';
 export function toMessages(ask: Ask, maxOwn = MAX_SKILL): Message[] | null {
   const ok = (v: unknown, max: number): v is string => typeof v === 'string' && !!v.trim() && v.length <= max;
   if (ask && 'desk' in ask) return caseMessages(ask);
+  if (ask && 'review' in ask) return reviewMessages(ask);
   if (!ask || !ok(ask.facts, 2000) || !ok(ask.question, 300) || !['zh', 'en'].includes(ask.lang)) return null;
   const about = `Facts:\n${ask.facts}\n\nQuestion: ${ask.question}`;
   if ('said' in ask) {

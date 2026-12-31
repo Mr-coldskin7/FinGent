@@ -1,5 +1,5 @@
 import tapes from '../../src/site/consult-demo.json';
-import { SPEED, caseTime, ending, items, took } from '../../src/site/review-tape';
+import { SPEED, caseItems, caseTime, ending, items, reset, took } from '../../src/site/review-tape';
 import { flushPromises, mount } from '@vue/test-utils';
 import { recorded } from '../../src/site/recorded';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -11,6 +11,7 @@ vi.mock('@vue-flow/core', () => import('../setup-flow'));
 vi.mock('../../src/replay/Replay.vue', () => ({ __esModule: true, default: { template: '<div data-replay />' } }));
 afterEach(() => {
   vi.unstubAllGlobals();
+  reset();
   history.replaceState(null, '', '/');
 });
 const tab = (w: ReturnType<typeof mount>, name: string) => w.findAll('.risk [role=tab]').find((b) => b.text() === name)!;
@@ -117,8 +118,7 @@ it('审查页播放录好的一次审查，写明真实和模拟的部分，决�
   await flushPromises();
   const board = w.get('.board');
   expect(w.text()).toContain('基金、持仓和付款是模拟的');
-  // The recording covers all of it, so nothing here can be changed.
-  expect(board.find('.scope').exists() || board.find('.port').exists() || board.find('.add').exists()).toBe(false);
+  expect(board.get('[data-test=sum]').text()).toContain('会播放录好的审查');
   await board.get('[data-n=payment] button').trigger('click');
   await flushPromises();
   expect(w.get('dialog').text()).toContain('模拟数据');
@@ -127,7 +127,7 @@ it('审查页播放录好的一次审查，写明真实和模拟的部分，决�
   await vi.advanceTimersByTimeAsync((took * 1000) / SPEED + 1000);
   await flushPromises();
   const found = board.findAll('[data-test=matter]');
-  expect(found).toHaveLength(new Set(items.map((i) => i.key)).size);
+  expect(found).toHaveLength(new Set(items.value.map((i) => i.key)).size);
   expect(board.get('[data-test=chain]').text()).toContain(ending.review.chain!.summary.slice(0, 20));
   await found.find((m) => m.text().includes('模拟数据'))!.trigger('click');
   await board.findAll('button').find((b) => b.text() === '拒绝付款')!.trigger('click');
@@ -139,8 +139,27 @@ it('审查页播放录好的一次审查，写明真实和模拟的部分，决�
 });
 
 it('案例里每条真实消息都有原文链接，且不晚于案例的时间', () => {
-  for (const i of items) {
+  for (const i of caseItems) {
     expect(i.simulated ? i.url === '' : /^https:/.test(i.url)).toBe(true);
     expect(i.date <= caseTime.slice(0, 10)).toBe(true);
   }
+});
+
+it('加了自己的信息源就不再播放录像；没有免费额度时说明，恢复后可以再看', async () => {
+  HTMLDialogElement.prototype.showModal ??= () => undefined;
+  vi.stubGlobal('fetch', async () => Response.json(feeds));
+  const w = mount(RiskPage, { attachTo: document.body });
+  await flushPromises();
+  await w.findAll('.board button').find((b) => b.text().includes('导入信息源'))!.trigger('click');
+  await flushPromises();
+  await w.findAll('dialog button').find((b) => b.text() === '香港金管局公告')!.trigger('click');
+  await flushPromises();
+  expect(w.get('[data-n="feed:own1"]').text()).toContain('3 条');
+  // This build has no free service.
+  expect(w.get('[data-test=problem]').text()).toContain('暂时用不了');
+  await w.findAll('button').find((b) => b.text() === '恢复原来的案例')!.trigger('click');
+  await flushPromises();
+  expect(w.find('[data-n="feed:own1"]').exists()).toBe(false);
+  expect(w.get('[data-test=sum]').text()).toContain('会播放录好的审查');
+  w.unmount();
 });

@@ -109,17 +109,23 @@ export const runReview = (ids: string[], hear: (m: ReviewMessage) => void, signa
   streamEvents('/risk/review/run', { alert_ids: ids }, hear, signal);
 /** 审查台从哪里取数：默认连后端，官网用一次录好的审查 */
 export interface ReviewSource {
-  /** 录好的审查：范围、连线和角色只能看不能改 */
-  fixed: boolean;
+  /** 官网的演示：没有对象和时间筛选，也不记住范围 */
+  demo: boolean;
+  maxBody: number;
   items: () => Promise<Item[]>;
   latest: () => Promise<Review | null>;
   /** 角色和自己接入的信息源 */
   prepare: () => Promise<unknown>;
   run: typeof runReview;
   decide: (alertId: string, d: Decision) => Promise<unknown>;
+  save: (s: Skill) => Promise<unknown>;
+  forget: (name: string) => Promise<unknown>;
+  draft?: (want: string) => Promise<Skill>;
+  /** 开始之前要说明的，或不能开始的原因 */
+  plan?: (ids: string[]) => { note?: string; problem?: string };
 }
 export const backend: ReviewSource = {
-  fixed: false, items: loadItems, latest: latestReview, run: runReview, decide: decideAlert,
+  demo: false, maxBody: 8000, save: saveSkill, forget: forgetSkill, draft: draftSkill, items: loadItems, latest: latestReview, run: runReview, decide: decideAlert,
   prepare: () => Promise.all([loadSkills(), loadSources()]),
 };
 export const emptySkill = (): Skill => ({ name: '', label: '', description: '', covers: [], tools: [], body: '', enabled: true, builtin: false, changed: false });
