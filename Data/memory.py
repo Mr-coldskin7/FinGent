@@ -1065,6 +1065,45 @@ class MemoryManager:
     # Memory Injection Helpers
     # ------------------------------------------------------------------
 
+    def _latest_verified_vote(
+        self, user_id: str, stock_symbol: str, agent_name: str
+    ) -> str:
+        """Look beyond the three recent analyses, which may all be awaiting prices."""
+        from RAG.point_in_time import active_guard, effective_as_of
+
+        # Replays must not see later results. asyncio.to_thread carries the request context.
+        if active_guard() is not None or effective_as_of(None) is not None:
+            return ""
+
+        with self._sync_conn() as conn:
+            row = conn.execute(
+                """
+                SELECT date(a.created_at), o.vote, date(o.exit_date), o.excess_return, o.correct
+                FROM analysis_history a
+                JOIN agent_outcomes o ON o.analysis_id = a.id
+                WHERE a.user_id = ? AND a.stock_symbol = ? AND a.market_outcome = 'verified'
+                  AND o.agent_name = ? AND o.horizon_days = ?
+                  AND o.correct IN (0, 1) AND typeof(o.excess_return) IN ('real', 'integer')
+                  AND date(o.exit_date) > date(a.created_at) AND date(o.exit_date) <= date('now')
+                ORDER BY a.created_at DESC, a.id DESC LIMIT 1
+                """,
+                (
+                    user_id,
+                    stock_symbol.upper(),
+                    canonical_agent_name(agent_name),
+                    PRIMARY_HORIZON,
+                ),
+            ).fetchone()
+        if row is None:
+            return ""
+        day, vote, end, excess, correct = row
+        result = "命中" if correct else "未命中"
+        return (
+            f"【{stock_symbol} 你的最近一次已验证投票】"
+            f"{day} 投票 {vote}，截至 {end} 的 {PRIMARY_HORIZON} 个交易日内，"
+            f"个股相对基准的超额收益为 {excess:+.2%}，该票{result}。"
+        )
+
     async def build_memory_context(
         self,
         user_id: str,
@@ -1087,6 +1126,13 @@ class MemoryManager:
                     parts.append(
                         f"- {r.created_at[:10]} 综合决策: {r.final_decision}{fb}"
                     )
+
+                if agent_name:
+                    outcome = await asyncio.to_thread(
+                        self._latest_verified_vote, user_id, stock_symbol, agent_name
+                    )
+                    if outcome:
+                        parts.append(outcome)
 
         # 2. Agent-specific stats
         if agent_name:
