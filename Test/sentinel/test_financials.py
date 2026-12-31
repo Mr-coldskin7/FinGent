@@ -417,5 +417,5 @@ def test_credit_watch_is_marked_as_demo(tmp_path: Path) -> None:
     watch = load_credit_watch()
     assert watch["demo"] is True
     assert "不是任何机构的借款人" in watch["notice"]
-    assert 2 <= len(watch["companies"]) <= 3
+    assert watch["companies"]
     assert load_credit_watch(tmp_path / "none.yaml")["companies"] == []

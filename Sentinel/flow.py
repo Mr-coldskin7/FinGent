@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
+from Sentinel.financials import SOURCE_ID, load_credit_watch
 from Sentinel.schemas import Event, PushLog, RiskAlert
 
 StepState = Literal["done", "waiting", "none", "failed", "dry_run"]
@@ -50,6 +51,9 @@ def _linked(alert: RiskAlert, event: Event | None) -> tuple[StepState, str]:
             f"账户 {account}，{count} 笔交易" if account else f"{count} 笔交易",
         )
     held = alert.affected_holdings
+    if not held and event and event.raw_data.get("source_id") == SOURCE_ID:
+        if event.symbol in {c["symbol"] for c in load_credit_watch()["companies"]}:
+            return "done", "在贷后观察名单里（演示），不在持仓里"
     if not held:
         return "none", "没有关联到持仓"
     direct = sum(h.relation == "direct" for h in held)

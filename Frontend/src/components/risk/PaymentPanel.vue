@@ -13,7 +13,7 @@ interface Row {
   findings: { rule_code: string; label: string; detail: string }[];
   alert_id: string | null; decision: string | null;
 }
-interface Checks { disclaimer: string; rules: { rule_code: string; label: string; description: string }[]; payments: Row[] }
+export interface Checks { disclaimer: string; rules: { rule_code: string; label: string; description: string }[]; payments: Row[] }
 
 const props = defineProps<{ demo?: Checks }>();
 const found = ref<Checks | null>(null);

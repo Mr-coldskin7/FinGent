@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from routers import financials as api
 from Sentinel import runner
 from Sentinel.financials import build_snapshot, snapshot_to_event
+from Sentinel.flow import flow_steps
 from Sentinel.schemas import Event
 from Sentinel.store import SentinelStore
 
@@ -49,6 +50,7 @@ async def test_the_alert_keeps_the_checklist_and_advice_of_the_statement():
     ids = [i.id for i in alert.human_confirm_items]
     assert ids[0] == "fin_source" and "hc_1" not in ids
     assert alert.action_recommendations == ev.raw_data["action_recommendations"]
+    assert "贷后观察名单" in flow_steps(alert, ev, [], private=False)[1]["text"]
 
 
 def test_the_page_links_a_company_to_its_alert(monkeypatch, tmp_path):

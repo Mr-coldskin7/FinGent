@@ -135,6 +135,8 @@ export interface LiveRun extends Activity {
   aml: boolean;
 }
 
+/** 规则预警的标题以英文等级开头，页面已经用圆点显示等级 */
+export const plainTitle = (a: Alert): string => tr(a.title.replace(/^(HIGH|MEDIUM|LOW)：/, ''));
 export const STATUS = { pending: '待确认', confirmed: '已确认', ignored: '已忽略' };
 export const CASE_STATUS: Record<string, string> = {
   pending: '待人工复核', confirmed_suspicious: '已确认可疑', escalated: '已升级合规上报', dismissed: '已标记误报',

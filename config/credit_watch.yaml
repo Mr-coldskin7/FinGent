@@ -5,5 +5,6 @@ demo: true
 notice: 演示名单：选用几家大型上市公司展示功能，它们不是任何机构的借款人，与本系统也没有业务关系。
 companies:
   - { symbol: BA, name: 波音 }
+  - { symbol: NKE, name: 耐克 }
   - { symbol: INTC, name: 英特尔 }
   - { symbol: WMT, name: 沃尔玛 }

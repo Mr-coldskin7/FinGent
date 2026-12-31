@@ -1,10 +1,14 @@
 <script setup lang="ts">
-/** 官网的风险指挥中心：会诊回放、可疑交易和信息源，全部在浏览器里运行，不连后端。 */
+/** 官网的风险指挥中心：一次巡检的记录、模拟案例和会诊回放，全部在浏览器里运行，不连后端。 */
 import { computed, defineAsyncComponent, onMounted, ref, shallowRef } from 'vue';
 import AmlPanel from '../components/risk/AmlPanel.vue';
+import FinancialsPanel from '../components/risk/FinancialsPanel.vue';
+import Overview from '../components/risk/Overview.vue';
+import PaymentPanel from '../components/risk/PaymentPanel.vue';
 import { lang } from '../utils/i18n';
 import aml from './aml-demo.json';
 import type { Text } from './content';
+import { financials, payments, recorded, recordedAt } from './recorded';
 
 interface Item { title: string; url: string; published_at: string }
 interface Feed { name_zh: string; name_en: string; url: string; ok: boolean; read_at: string | null; items: Item[] }
@@ -12,9 +16,13 @@ interface Snapshot { schema_version: string; checked_at: string; feeds: Feed[] }
 
 const Replay = defineAsyncComponent(() => import('../replay/Replay.vue'));
 const t = (text: Text) => text[lang.value === 'en' ? 1 : 0];
-const tab = ref<'aml' | 'rss' | 'replay'>('aml');
-const TABS: ['aml' | 'rss' | 'replay', Text][] = [
+type Tab = 'all' | 'aml' | 'payment' | 'financials' | 'rss' | 'replay';
+const tab = ref<Tab>('all');
+const TABS: [Tab, Text][] = [
+  ['all', ['风险总览', 'All alerts']],
   ['aml', ['可疑交易', 'Suspicious transactions']],
+  ['payment', ['付款指令', 'Payment instructions']],
+  ['financials', ['经营监测', 'Financials']],
   ['rss', ['信息源', 'Feeds']],
   ['replay', ['会诊回放', 'Consultation replay']],
 ];
@@ -54,6 +62,14 @@ onMounted(async () => {
     <nav class="tabs" role="tablist" :aria-label="t(['风险指挥中心', 'Risk command centre'])">
       <button v-for="[id, name] in TABS" :key="id" type="button" role="tab" :aria-selected="tab === id" @click="tab = id"><i class="dot" />{{ t(name) }}</button>
     </nav>
+
+    <div v-show="tab === 'all'" class="aml">
+      <p class="mute">{{ t(['所有来源的预警在同一个列表里，点开一条，看它走到了哪一步，再自己做一次人工确认。', 'Alerts from every source share one list. Open one to see how far it got, then make the human decision yourself.']) }}</p>
+      <p class="small mute">{{ t(['行情、新闻和财报来自一次真实巡检，推送是演练。可疑交易和付款指令是模拟数据。你的结论只留在这个页面，各标签互不影响。', 'Prices, news and statements come from one real patrol; pushes were a dry run. Transactions and payments are simulated. Your decisions stay on this page, separately in each tab. Alert details are in Chinese.']) }} {{ t(['记录于', 'Recorded']) }} {{ when(recordedAt) }} UTC+8</p>
+      <Overview :source="recorded" />
+    </div>
+    <div v-if="tab === 'payment'" class="aml"><PaymentPanel :demo="payments" /></div>
+    <div v-if="tab === 'financials'" class="aml"><p class="small mute">{{ t(['记录于', 'Recorded']) }} {{ when(recordedAt) }} UTC+8</p><FinancialsPanel :demo="financials" /></div>
 
     <!-- v-show keeps the decisions while another tab is open -->
     <div v-show="tab === 'aml'" class="aml">

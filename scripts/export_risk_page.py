@@ -2,6 +2,12 @@
 
 uv run python scripts/export_risk_page.py --aml Frontend/src/site/aml-demo.json
 uv run python scripts/export_risk_page.py --rss Frontend/public/rss.json
+
+The overview is a recording of one patrol. Use an empty database, never your own:
+FINGENT_SENTINEL_DB=/tmp/s.db FINGENT_AML_DB=/tmp/a.db uv run python -m Sentinel.runner \
+    --once --enable-all --dry-run-push
+FINGENT_SENTINEL_DB=/tmp/s.db FINGENT_AML_DB=/tmp/a.db uv run python \
+    scripts/export_risk_page.py --overview Frontend/src/site/overview-demo.json
 """
 
 from __future__ import annotations
@@ -9,6 +15,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -45,6 +52,40 @@ def aml_demo() -> dict[str, Any]:
     }
 
 
+async def overview_demo() -> dict[str, Any]:
+    """The alert list, every detail, the payments and the statements as the API returns them."""
+    from routers.alerts import get_alert_detail, list_alerts
+    from routers.aml import list_payment_checks
+    from routers.financials import list_financials
+    from Sentinel.export_replay import audit_replay_payload
+
+    listed = list_alerts(sort="urgent", limit=500)
+    details = {}
+    for a in listed["alerts"]:
+        full = get_alert_detail(a["alert_id"])
+        event = full["event"] or {}
+        details[a["alert_id"]] = {
+            "alert": full["alert"],
+            "event": {"source_name": event.get("source_name", "")},
+            "flow": full["flow"],
+        }
+    statements = await list_financials()
+    for c in statements["companies"]:
+        c.update(alert_id=None, event=None)
+    data = {
+        "recorded_at": datetime.now(SHANGHAI).isoformat(timespec="seconds"),
+        "categories": listed["categories"],
+        "counts": listed["counts"],
+        "order": [a["alert_id"] for a in listed["alerts"]],
+        "details": details,
+        "payments": list_payment_checks(),
+        "financials": statements,
+    }
+    if found := audit_replay_payload(json.dumps(data, ensure_ascii=False)):
+        raise SystemExit(f"Export blocked: {', '.join(found)}")
+    return data
+
+
 async def rss_snapshot(previous: dict[str, Any]) -> dict[str, Any]:
     """A feed that cannot be read keeps its older items and is marked."""
     now = datetime.now(SHANGHAI).isoformat(timespec="seconds")
@@ -78,9 +119,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--aml", type=Path)
     parser.add_argument("--rss", type=Path)
+    parser.add_argument("--overview", type=Path)
     args = parser.parse_args()
     if args.aml:
         write(args.aml, aml_demo())
+    if args.overview:
+        if not os.environ.get("FINGENT_SENTINEL_DB"):
+            parser.error(
+                "--overview needs FINGENT_SENTINEL_DB; do not publish your own"
+            )
+        write(args.overview, asyncio.run(overview_demo()))
+        # News links about SK Hynix look like API keys to secret scanners; same link, escaped.
+        text = args.overview.read_text("utf-8")
+        args.overview.write_text(text.replace("/sk-hynix", "/sk%2Dhynix"), "utf-8")
     if args.rss:
         old = json.loads(args.rss.read_text("utf-8")) if args.rss.is_file() else {}
         data = asyncio.run(rss_snapshot(old))

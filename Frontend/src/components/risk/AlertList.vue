@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** 预警列表，只负责显示。 */
-import { tr, tx } from '../../utils/i18n';
-import { statusText, type Alert } from '../../utils/risk';
+import { tx } from '../../utils/i18n';
+import { plainTitle, statusText, type Alert } from '../../utils/risk';
 import RiskDots from '../dots/RiskDots.vue';
 
 defineProps<{ alerts: Alert[] }>();
@@ -14,7 +14,7 @@ defineEmits<{ open: [id: string] }>();
       <button type="button" data-testid="alert-row" @click="$emit('open', a.alert_id)">
         <RiskDots :level="a.risk_level" />
         <span class="grow">
-          <b>{{ tr(a.title) }}</b>
+          <b>{{ plainTitle(a) }}</b>
           <span class="small mute">{{ tx(a.category_label ?? '其他') }} · {{ a.created_at.slice(0, 16).replace('T', ' ') }} · {{ a.consulted ? tx('已会诊') : tx('未会诊') }}</span>
         </span>
         <span v-if="a.is_simulated" class="tag">{{ tx('模拟数据') }}</span>

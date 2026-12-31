@@ -5,7 +5,7 @@ import { tr, tx } from '../../utils/i18n';
 import { computed, ref } from 'vue';
 import { friendlyError } from '../../utils/errors';
 import { voteLabel } from '../../utils/chat';
-import { brief, isCase, statusText, type Alert, type Decision } from '../../utils/risk';
+import { brief, isCase, plainTitle, statusText, type Alert, type Decision } from '../../utils/risk';
 import HundredDots from '../dots/HundredDots.vue';
 import RiskDots from '../dots/RiskDots.vue';
 import AmlOpinions from './AmlOpinions.vue';
@@ -54,7 +54,7 @@ async function submit(action: Decision['action'], decision?: Decision['decision'
 
 <template>
   <article>
-    <h2>{{ alert.title }}</h2>
+    <h2>{{ plainTitle(alert) }}</h2>
     <div class="flex">
       <RiskDots :level="alert.risk_level" text />
       <span v-if="alert.is_simulated" class="tag">{{ tx('模拟数据') }}</span>

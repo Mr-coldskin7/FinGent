@@ -14,7 +14,7 @@ interface Company {
   risk_level: Level | null; rule_reason: string; form?: string; filed?: string; period_end?: string; stale?: boolean; source_url?: string;
   alert_id: string | null; event: Record<string, unknown> | null;
 }
-interface Found { watch: { demo: boolean; notice: string }; companies: Company[] }
+export interface Found { watch: { demo: boolean; notice: string }; companies: Company[] }
 
 const props = defineProps<{ demo?: Found }>();
 const found = ref<Found | null>(null);

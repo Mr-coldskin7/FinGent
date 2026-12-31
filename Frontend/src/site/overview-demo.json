@@ -1,0 +1,5464 @@
+{
+ "recorded_at": "2026-12-31T16:59:23+08:00",
+ "categories": [
+  {
+   "id": "market",
+   "label": "行情",
+   "count": 1
+  },
+  {
+   "id": "news",
+   "label": "新闻",
+   "count": 9
+  },
+  {
+   "id": "aml",
+   "label": "可疑交易",
+   "count": 3
+  },
+  {
+   "id": "payment",
+   "label": "付款指令",
+   "count": 3
+  },
+  {
+   "id": "operations",
+   "label": "经营异常",
+   "count": 1
+  }
+ ],
+ "counts": {
+  "HIGH": 5,
+  "MEDIUM": 6,
+  "LOW": 0,
+  "pending": 11,
+  "confirmed": 0,
+  "ignored": 0,
+  "simulated": 6
+ },
+ "order": [
+  "alt_20261230_LRCX_f819ac377209bc23",
+  "alt_20261230_LRCX_d917cc40a92cb53d",
+  "alt_20261230_KLAC_770bd5e2be2098b9",
+  "alt_20261228_KLAC_e5d809c537753333",
+  "alt_20261231_AVGO_bc2ec7e1fc47ac99",
+  "alt_20261230_MACRO_0b79798a3f1c612c",
+  "alt_20260415_MACRO_ee14ab1ce174675c",
+  "alt_20260415_MACRO_b5896410eb2b31fd",
+  "alt_20260415_MACRO_4b66e6c23233ae59",
+  "alt_20261231_MU_02e1d47a607a0280",
+  "alt_20261231_NVDA_73151af3d71a0088",
+  "alt_20261230_ASML_04d810705f1fc7ab",
+  "alt_20261231_AVGO_da640af1de016684",
+  "alt_20261230_NKE_a5a0977861d4d05f",
+  "alt_20261230_AAPL_001",
+  "alt_20261230_MACRO_69252f41063ec773",
+  "alt_20261230_MACRO_b04e3540ef8ea987"
+ ],
+ "details": {
+  "alt_20261230_LRCX_f819ac377209bc23": {
+   "alert": {
+    "alert_id": "alt_20261230_LRCX_f819ac377209bc23",
+    "event_id": "evt_20261230_LRCX_news_2a3512d9",
+    "symbol": "LRCX",
+    "title": "HIGH：LRCX 重大风险新闻：Dear Lam Research Stock Fans, Mark Your Calendars for January 1",
+    "risk_level": "HIGH",
+    "confidence": 0.82,
+    "created_at": "2026-12-31T16:56:49+08:00",
+    "affected_holdings": [
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "LRCX",
+      "relation": "direct",
+      "weight": 0.09,
+      "transmission_path": [
+       "LRCX",
+       "pf_semi_supply"
+      ],
+      "impact_note": "直接持仓（权重 9.0%），命中事件 LRCX 重大风险新闻：Dear Lam Research Stock Fans, Mark Your Calendars for January 1"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "NVDA",
+      "relation": "indirect",
+      "weight": 0.14,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "NVDA",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AAPL",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "AAPL",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（自研芯片晶圆代工风险，权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AVGO",
+      "relation": "indirect",
+      "weight": 0.09,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "AVGO",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（定制及网络芯片代工风险，权重 9.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AMD",
+      "relation": "indirect",
+      "weight": 0.07,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "AMD",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "TSM",
+      "relation": "indirect",
+      "weight": 0.13,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（刻蚀与薄膜沉积设备，权重 13.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "ASML",
+      "relation": "indirect",
+      "weight": 0.12,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "ASML",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "AMAT",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "AMAT",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "KLAC",
+      "relation": "indirect",
+      "weight": 0.08,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "KLAC",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+     }
+    ],
+    "impact_analysis": "命中风险关键词（export control）：Lam Research is facing tighter China export controls, but AI-driven chipmaking demand could help offset the policy risks.\n命中风险词：export control",
+    "action_recommendations": [
+     "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+     "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "hc_1",
+      "reason_type": "high_risk",
+      "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+      "checked": false
+     },
+     {
+      "id": "hc_2",
+      "reason_type": "agent_disagreement",
+      "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "Yahoo Finance RSS — LRCX 重大风险新闻：Dear Lam Research Stock Fans, Mark Your Calendars for January 1",
+      "source_type": "yahoo_rss",
+      "url": "https://www.barchart.com/story/news/9480692/dear-lam-research-stock-fans-mark-your-calendars-for-january-1?.tsrc=rss",
+      "published_at": "2026-12-30T23:35:52+08:00",
+      "excerpt": "命中风险关键词（export control）：Lam Research is facing tighter China export controls, but AI-driven chipmaking demand could help offset the policy risks."
+     }
+    ],
+    "agent_votes": [
+     {
+      "agent": "sentinel-rule",
+      "agent_label": "哨兵规则基线",
+      "vote": "REDUCE",
+      "risk_level": "HIGH",
+      "target_position_pct": 0.1,
+      "confidence": 0.82,
+      "summary": "命中风险关键词（export control）：Lam Research is facing tighter China export controls, but AI-driven chipmaking demand could help offset the policy risks.",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "consultation_steps": [
+     {
+      "step_id": "cs_evt_20261230_LRCX_news_2a3512d9_01",
+      "timestamp": "2026-12-31T16:56:49+08:00",
+      "agent": "sentinel-detector",
+      "agent_label": "全天候哨兵",
+      "step_type": "tool_call",
+      "title": "多源信号核验（news_event）",
+      "tool_name": "yahoo_rss",
+      "detail": "命中风险关键词（export control）：Lam Research is facing tighter China export controls, but AI-driven chipmaking demand could help offset the policy risks.（触发信号=news_high）",
+      "evidence_ids": [
+       "E01"
+      ]
+     },
+     {
+      "step_id": "cs_evt_20261230_LRCX_news_2a3512d9_02",
+      "timestamp": "2026-12-31T16:56:49+08:00",
+      "agent": "risk-committee",
+      "agent_label": "风控规则兜底评估",
+      "step_type": "vote_summary",
+      "title": "组合敞口映射与风险分级",
+      "tool_name": null,
+      "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 8 处间接传导敞口，生成 2 项人工确认事项。",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "status": "pending",
+    "resolution": null,
+    "category": "news",
+    "category_label": "新闻",
+    "is_simulated": false,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "Yahoo Finance RSS"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "Yahoo Finance RSS",
+     "at": "2026-12-31T16:56:49+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "直接持仓 1 处，间接 8 处",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "高风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，2 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "dry_run",
+     "text": "演练，没有真的发出",
+     "at": "2026-12-31T16:56:50+08:00"
+    }
+   ]
+  },
+  "alt_20261230_LRCX_d917cc40a92cb53d": {
+   "alert": {
+    "alert_id": "alt_20261230_LRCX_d917cc40a92cb53d",
+    "event_id": "evt_20261230_LRCX_news_0635a9f0",
+    "symbol": "LRCX",
+    "title": "HIGH：LRCX 重大风险新闻：Lam Research (LRCX) Stock May Be Near Fair Value After Export Control Law",
+    "risk_level": "HIGH",
+    "confidence": 0.82,
+    "created_at": "2026-12-31T16:56:49+08:00",
+    "affected_holdings": [
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "LRCX",
+      "relation": "direct",
+      "weight": 0.09,
+      "transmission_path": [
+       "LRCX",
+       "pf_semi_supply"
+      ],
+      "impact_note": "直接持仓（权重 9.0%），命中事件 LRCX 重大风险新闻：Lam Research (LRCX) Stock May Be Near Fair Value After Export Control Law"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "NVDA",
+      "relation": "indirect",
+      "weight": 0.14,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "NVDA",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AAPL",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "AAPL",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（自研芯片晶圆代工风险，权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AVGO",
+      "relation": "indirect",
+      "weight": 0.09,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "AVGO",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（定制及网络芯片代工风险，权重 9.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AMD",
+      "relation": "indirect",
+      "weight": 0.07,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "AMD",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "TSM",
+      "relation": "indirect",
+      "weight": 0.13,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（刻蚀与薄膜沉积设备，权重 13.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "ASML",
+      "relation": "indirect",
+      "weight": 0.12,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "ASML",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "AMAT",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "AMAT",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "KLAC",
+      "relation": "indirect",
+      "weight": 0.08,
+      "transmission_path": [
+       "LRCX",
+       "TSM",
+       "KLAC",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+     }
+    ],
+    "impact_analysis": "命中风险关键词（export control）：Lam Research has enjoyed a powerful run over the past few years, and recent policy headlines have added fresh volatility, so the question now is whether the current share price lines up with the cash flows the business i\n命中风险词：export control",
+    "action_recommendations": [
+     "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+     "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "hc_1",
+      "reason_type": "high_risk",
+      "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+      "checked": false
+     },
+     {
+      "id": "hc_2",
+      "reason_type": "agent_disagreement",
+      "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "Yahoo Finance RSS — LRCX 重大风险新闻：Lam Research (LRCX) Stock May Be Near Fair Value After Export Control Law",
+      "source_type": "yahoo_rss",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/lam-research-lrcx-stock-may-191942395.html?.tsrc=rss",
+      "published_at": "2026-12-30T03:19:42+08:00",
+      "excerpt": "命中风险关键词（export control）：Lam Research has enjoyed a powerful run over the past few years, and recent policy headlines have added fresh volatility, so the question now is whether the current share price lines up with the cash flows the business i"
+     }
+    ],
+    "agent_votes": [
+     {
+      "agent": "sentinel-rule",
+      "agent_label": "哨兵规则基线",
+      "vote": "REDUCE",
+      "risk_level": "HIGH",
+      "target_position_pct": 0.1,
+      "confidence": 0.82,
+      "summary": "命中风险关键词（export control）：Lam Research has enjoyed a powerful run over the past few years, and recent policy headlines have added fresh volatility, so the question now is whether the current share price lines up with the cash flows the business i",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "consultation_steps": [
+     {
+      "step_id": "cs_evt_20261230_LRCX_news_0635a9f0_01",
+      "timestamp": "2026-12-31T16:56:49+08:00",
+      "agent": "sentinel-detector",
+      "agent_label": "全天候哨兵",
+      "step_type": "tool_call",
+      "title": "多源信号核验（news_event）",
+      "tool_name": "yahoo_rss",
+      "detail": "命中风险关键词（export control）：Lam Research has enjoyed a powerful run over the past few years, and recent policy headlines have added fresh volatility, so the question now is whether the current share price lines up with the cash flows the business i（触发信号=news_high）",
+      "evidence_ids": [
+       "E01"
+      ]
+     },
+     {
+      "step_id": "cs_evt_20261230_LRCX_news_0635a9f0_02",
+      "timestamp": "2026-12-31T16:56:49+08:00",
+      "agent": "risk-committee",
+      "agent_label": "风控规则兜底评估",
+      "step_type": "vote_summary",
+      "title": "组合敞口映射与风险分级",
+      "tool_name": null,
+      "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 8 处间接传导敞口，生成 2 项人工确认事项。",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "status": "pending",
+    "resolution": null,
+    "category": "news",
+    "category_label": "新闻",
+    "is_simulated": false,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "Yahoo Finance RSS"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "Yahoo Finance RSS",
+     "at": "2026-12-31T16:56:49+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "直接持仓 1 处，间接 8 处",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "高风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，2 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "dry_run",
+     "text": "演练，没有真的发出",
+     "at": "2026-12-31T16:56:50+08:00"
+    }
+   ]
+  },
+  "alt_20261230_KLAC_770bd5e2be2098b9": {
+   "alert": {
+    "alert_id": "alt_20261230_KLAC_770bd5e2be2098b9",
+    "event_id": "evt_20261230_KLAC_news_fb0e28ef",
+    "symbol": "KLAC",
+    "title": "HIGH：KLAC 重大风险新闻：KLA (KLAC) Stock Could Be 44% Overvalued Following Export Curbs",
+    "risk_level": "HIGH",
+    "confidence": 0.82,
+    "created_at": "2026-12-31T16:56:49+08:00",
+    "affected_holdings": [
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "KLAC",
+      "relation": "direct",
+      "weight": 0.08,
+      "transmission_path": [
+       "KLAC",
+       "pf_semi_supply"
+      ],
+      "impact_note": "直接持仓（权重 8.0%），命中事件 KLAC 重大风险新闻：KLA (KLAC) Stock Could Be 44% Overvalued Following Export Curbs"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "NVDA",
+      "relation": "indirect",
+      "weight": 0.14,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "NVDA",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AAPL",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "AAPL",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（自研芯片晶圆代工风险，权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AVGO",
+      "relation": "indirect",
+      "weight": 0.09,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "AVGO",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（定制及网络芯片代工风险，权重 9.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AMD",
+      "relation": "indirect",
+      "weight": 0.07,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "AMD",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "TSM",
+      "relation": "indirect",
+      "weight": 0.13,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（制程控制与良率检测设备，权重 13.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "ASML",
+      "relation": "indirect",
+      "weight": 0.12,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "ASML",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "AMAT",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "AMAT",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "LRCX",
+      "relation": "indirect",
+      "weight": 0.09,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "LRCX",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+     }
+    ],
+    "impact_analysis": "命中风险关键词（export control）：KLA Corporation has ridden a powerful multi year upswing in its share price, and recent swings around fresh export controls on chip equipment now put the focus squarely on whether that market value lines up with the cash\n命中风险词：export control",
+    "action_recommendations": [
+     "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+     "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "hc_1",
+      "reason_type": "high_risk",
+      "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+      "checked": false
+     },
+     {
+      "id": "hc_2",
+      "reason_type": "agent_disagreement",
+      "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "Yahoo Finance RSS — KLAC 重大风险新闻：KLA (KLAC) Stock Could Be 44% Overvalued Following Export Curbs",
+      "source_type": "yahoo_rss",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/kla-klac-stock-could-44-010754620.html?.tsrc=rss",
+      "published_at": "2026-12-30T09:07:54+08:00",
+      "excerpt": "命中风险关键词（export control）：KLA Corporation has ridden a powerful multi year upswing in its share price, and recent swings around fresh export controls on chip equipment now put the focus squarely on whether that market value lines up with the cash"
+     }
+    ],
+    "agent_votes": [
+     {
+      "agent": "sentinel-rule",
+      "agent_label": "哨兵规则基线",
+      "vote": "REDUCE",
+      "risk_level": "HIGH",
+      "target_position_pct": 0.1,
+      "confidence": 0.82,
+      "summary": "命中风险关键词（export control）：KLA Corporation has ridden a powerful multi year upswing in its share price, and recent swings around fresh export controls on chip equipment now put the focus squarely on whether that market value lines up with the cash",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "consultation_steps": [
+     {
+      "step_id": "cs_evt_20261230_KLAC_news_fb0e28ef_01",
+      "timestamp": "2026-12-31T16:56:49+08:00",
+      "agent": "sentinel-detector",
+      "agent_label": "全天候哨兵",
+      "step_type": "tool_call",
+      "title": "多源信号核验（news_event）",
+      "tool_name": "yahoo_rss",
+      "detail": "命中风险关键词（export control）：KLA Corporation has ridden a powerful multi year upswing in its share price, and recent swings around fresh export controls on chip equipment now put the focus squarely on whether that market value lines up with the cash（触发信号=news_high）",
+      "evidence_ids": [
+       "E01"
+      ]
+     },
+     {
+      "step_id": "cs_evt_20261230_KLAC_news_fb0e28ef_02",
+      "timestamp": "2026-12-31T16:56:49+08:00",
+      "agent": "risk-committee",
+      "agent_label": "风控规则兜底评估",
+      "step_type": "vote_summary",
+      "title": "组合敞口映射与风险分级",
+      "tool_name": null,
+      "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 8 处间接传导敞口，生成 2 项人工确认事项。",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "status": "pending",
+    "resolution": null,
+    "category": "news",
+    "category_label": "新闻",
+    "is_simulated": false,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "Yahoo Finance RSS"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "Yahoo Finance RSS",
+     "at": "2026-12-31T16:56:49+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "直接持仓 1 处，间接 8 处",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "高风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，2 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "dry_run",
+     "text": "演练，没有真的发出",
+     "at": "2026-12-31T16:56:50+08:00"
+    }
+   ]
+  },
+  "alt_20261228_KLAC_e5d809c537753333": {
+   "alert": {
+    "alert_id": "alt_20261228_KLAC_e5d809c537753333",
+    "event_id": "evt_20261228_KLAC_news_de7c0426",
+    "symbol": "KLAC",
+    "title": "HIGH：KLAC 重大风险新闻：Update: Shares of US Chipmakers Fall, Rare Earth Stocks Rise Premarket as Trump to Allow Export Controls Modernization Act to Become Law",
+    "risk_level": "HIGH",
+    "confidence": 0.82,
+    "created_at": "2026-12-31T16:56:49+08:00",
+    "affected_holdings": [
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "KLAC",
+      "relation": "direct",
+      "weight": 0.08,
+      "transmission_path": [
+       "KLAC",
+       "pf_semi_supply"
+      ],
+      "impact_note": "直接持仓（权重 8.0%），命中事件 KLAC 重大风险新闻：Update: Shares of US Chipmakers Fall, Rare Earth Stocks Rise Premarket as Trump to Allow Export Controls Modernization Act to Become Law"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "NVDA",
+      "relation": "indirect",
+      "weight": 0.14,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "NVDA",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AAPL",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "AAPL",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（自研芯片晶圆代工风险，权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AVGO",
+      "relation": "indirect",
+      "weight": 0.09,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "AVGO",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（定制及网络芯片代工风险，权重 9.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AMD",
+      "relation": "indirect",
+      "weight": 0.07,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "AMD",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "TSM",
+      "relation": "indirect",
+      "weight": 0.13,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（制程控制与良率检测设备，权重 13.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "ASML",
+      "relation": "indirect",
+      "weight": 0.12,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "ASML",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "AMAT",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "AMAT",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "LRCX",
+      "relation": "indirect",
+      "weight": 0.09,
+      "transmission_path": [
+       "KLAC",
+       "TSM",
+       "LRCX",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+     }
+    ],
+    "impact_analysis": "命中风险关键词（export control）：(Updates with additional context in the second paragraph and details about rare earth stocks in the\n命中风险词：export control",
+    "action_recommendations": [
+     "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+     "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "hc_1",
+      "reason_type": "high_risk",
+      "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+      "checked": false
+     },
+     {
+      "id": "hc_2",
+      "reason_type": "agent_disagreement",
+      "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "Yahoo Finance RSS — KLAC 重大风险新闻：Update: Shares of US Chipmakers Fall, Rare Earth Stocks Rise Premarket as Trump to Allow Export Controls Modernization Act to Become Law",
+      "source_type": "yahoo_rss",
+      "url": "https://finance.yahoo.com/technology/articles/shares-us-chipmakers-fall-rare-141203027.html?.tsrc=rss",
+      "published_at": "2026-12-28T22:12:03+08:00",
+      "excerpt": "命中风险关键词（export control）：(Updates with additional context in the second paragraph and details about rare earth stocks in the"
+     }
+    ],
+    "agent_votes": [
+     {
+      "agent": "sentinel-rule",
+      "agent_label": "哨兵规则基线",
+      "vote": "REDUCE",
+      "risk_level": "HIGH",
+      "target_position_pct": 0.1,
+      "confidence": 0.82,
+      "summary": "命中风险关键词（export control）：(Updates with additional context in the second paragraph and details about rare earth stocks in the",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "consultation_steps": [
+     {
+      "step_id": "cs_evt_20261228_KLAC_news_de7c0426_01",
+      "timestamp": "2026-12-31T16:56:49+08:00",
+      "agent": "sentinel-detector",
+      "agent_label": "全天候哨兵",
+      "step_type": "tool_call",
+      "title": "多源信号核验（news_event）",
+      "tool_name": "yahoo_rss",
+      "detail": "命中风险关键词（export control）：(Updates with additional context in the second paragraph and details about rare earth stocks in the（触发信号=news_high）",
+      "evidence_ids": [
+       "E01"
+      ]
+     },
+     {
+      "step_id": "cs_evt_20261228_KLAC_news_de7c0426_02",
+      "timestamp": "2026-12-31T16:56:49+08:00",
+      "agent": "risk-committee",
+      "agent_label": "风控规则兜底评估",
+      "step_type": "vote_summary",
+      "title": "组合敞口映射与风险分级",
+      "tool_name": null,
+      "detail": "风险分级 HIGH，扫描到 1 处直接持仓与 8 处间接传导敞口，生成 2 项人工确认事项。",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "status": "pending",
+    "resolution": null,
+    "category": "news",
+    "category_label": "新闻",
+    "is_simulated": false,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "Yahoo Finance RSS"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "Yahoo Finance RSS",
+     "at": "2026-12-31T16:56:49+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "直接持仓 1 处，间接 8 处",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "高风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，2 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "dry_run",
+     "text": "演练，没有真的发出",
+     "at": "2026-12-31T16:56:50+08:00"
+    }
+   ]
+  },
+  "alt_20261231_AVGO_bc2ec7e1fc47ac99": {
+   "alert": {
+    "alert_id": "alt_20261231_AVGO_bc2ec7e1fc47ac99",
+    "event_id": "evt_20261231_AVGO_news_262de755",
+    "symbol": "AVGO",
+    "title": "HIGH：AVGO 重大风险新闻：Hydra Host co-founder thinks OpenAI Jalapeno chip unlikely to dent Nvidia's lead",
+    "risk_level": "HIGH",
+    "confidence": 0.82,
+    "created_at": "2026-12-31T16:56:46+08:00",
+    "affected_holdings": [
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AVGO",
+      "relation": "direct",
+      "weight": 0.09,
+      "transmission_path": [
+       "AVGO",
+       "pf_tech_growth"
+      ],
+      "impact_note": "直接持仓（权重 9.0%），命中事件 AVGO 重大风险新闻：Hydra Host co-founder thinks OpenAI Jalapeno chip unlikely to dent Nvidia's lead"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AMD",
+      "relation": "direct",
+      "weight": 0.07,
+      "transmission_path": [
+       "AMD",
+       "pf_tech_growth"
+      ],
+      "impact_note": "直接持仓（权重 7.0%），命中事件 AVGO 重大风险新闻：Hydra Host co-founder thinks OpenAI Jalapeno chip unlikely to dent Nvidia's lead"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "TSM",
+      "relation": "direct",
+      "weight": 0.13,
+      "transmission_path": [
+       "TSM",
+       "pf_semi_supply"
+      ],
+      "impact_note": "直接持仓（权重 13.0%），命中事件 AVGO 重大风险新闻：Hydra Host co-founder thinks OpenAI Jalapeno chip unlikely to dent Nvidia's lead"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "NVDA",
+      "relation": "indirect",
+      "weight": 0.14,
+      "transmission_path": [
+       "TSM",
+       "NVDA",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "MSFT",
+      "relation": "indirect",
+      "weight": 0.12,
+      "transmission_path": [
+       "TSM",
+       "NVDA",
+       "MSFT",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（Azure 云 GPU 算力，权重 12.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AAPL",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "AVGO",
+       "AAPL",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（无线射频与连接芯片，权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "META",
+      "relation": "indirect",
+      "weight": 0.08,
+      "transmission_path": [
+       "TSM",
+       "NVDA",
+       "META",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（AI 训练集群 GPU，权重 8.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "ASML",
+      "relation": "indirect",
+      "weight": 0.12,
+      "transmission_path": [
+       "TSM",
+       "ASML",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "AMAT",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "TSM",
+       "AMAT",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "LRCX",
+      "relation": "indirect",
+      "weight": 0.09,
+      "transmission_path": [
+       "TSM",
+       "LRCX",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "MU",
+      "relation": "indirect",
+      "weight": 0.08,
+      "transmission_path": [
+       "TSM",
+       "NVDA",
+       "MU",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（GPU 显存供应），权重 8.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "KLAC",
+      "relation": "indirect",
+      "weight": 0.08,
+      "transmission_path": [
+       "TSM",
+       "KLAC",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+     }
+    ],
+    "impact_analysis": "命中风险关键词（export control）：Hydra Host co-founder Aaron Ginn joins Yahoo Finance's Deirdre Bosa to discuss Oracle's (ORCL) $15.7 billion borrowing from Broadcom (AVGO), OpenAI's (OPAI.PVT) custom chips, GPU pricing, and the chip export controls bil\n命中风险词：export control",
+    "action_recommendations": [
+     "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+     "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "hc_1",
+      "reason_type": "high_risk",
+      "text": "核实 SEC 8-K / 供应商公告或宏观细项是否对核心持仓基本面形成实质冲击",
+      "checked": false
+     },
+     {
+      "id": "hc_2",
+      "reason_type": "agent_disagreement",
+      "text": "确认受影响的 3 处直接持仓与 9 处间接传导敞口是否需要调整仓位上限或增加对冲",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "Yahoo Finance RSS — AVGO 重大风险新闻：Hydra Host co-founder thinks OpenAI Jalapeno chip unlikely to dent Nvidia's lead",
+      "source_type": "yahoo_rss",
+      "url": "https://finance.yahoo.com/video/hydra-host-co-founder-thinks-220500391.html?.tsrc=rss",
+      "published_at": "2026-12-31T06:05:00+08:00",
+      "excerpt": "命中风险关键词（export control）：Hydra Host co-founder Aaron Ginn joins Yahoo Finance's Deirdre Bosa to discuss Oracle's (ORCL) $15.7 billion borrowing from Broadcom (AVGO), OpenAI's (OPAI.PVT) custom chips, GPU pricing, and the chip export controls bil"
+     }
+    ],
+    "agent_votes": [
+     {
+      "agent": "sentinel-rule",
+      "agent_label": "哨兵规则基线",
+      "vote": "REDUCE",
+      "risk_level": "HIGH",
+      "target_position_pct": 0.1,
+      "confidence": 0.82,
+      "summary": "命中风险关键词（export control）：Hydra Host co-founder Aaron Ginn joins Yahoo Finance's Deirdre Bosa to discuss Oracle's (ORCL) $15.7 billion borrowing from Broadcom (AVGO), OpenAI's (OPAI.PVT) custom chips, GPU pricing, and the chip export controls bil",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "consultation_steps": [
+     {
+      "step_id": "cs_evt_20261231_AVGO_news_262de755_01",
+      "timestamp": "2026-12-31T16:56:46+08:00",
+      "agent": "sentinel-detector",
+      "agent_label": "全天候哨兵",
+      "step_type": "tool_call",
+      "title": "多源信号核验（news_event）",
+      "tool_name": "yahoo_rss",
+      "detail": "命中风险关键词（export control）：Hydra Host co-founder Aaron Ginn joins Yahoo Finance's Deirdre Bosa to discuss Oracle's (ORCL) $15.7 billion borrowing from Broadcom (AVGO), OpenAI's (OPAI.PVT) custom chips, GPU pricing, and the chip export controls bil（触发信号=news_high）",
+      "evidence_ids": [
+       "E01"
+      ]
+     },
+     {
+      "step_id": "cs_evt_20261231_AVGO_news_262de755_02",
+      "timestamp": "2026-12-31T16:56:46+08:00",
+      "agent": "risk-committee",
+      "agent_label": "风控规则兜底评估",
+      "step_type": "vote_summary",
+      "title": "组合敞口映射与风险分级",
+      "tool_name": null,
+      "detail": "风险分级 HIGH，扫描到 3 处直接持仓与 9 处间接传导敞口，生成 2 项人工确认事项。",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "status": "pending",
+    "resolution": null,
+    "category": "news",
+    "category_label": "新闻",
+    "is_simulated": false,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "Yahoo Finance RSS"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "Yahoo Finance RSS",
+     "at": "2026-12-31T16:56:46+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "直接持仓 3 处，间接 9 处",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "高风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，2 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "dry_run",
+     "text": "演练，没有真的发出",
+     "at": "2026-12-31T16:56:49+08:00"
+    }
+   ]
+  },
+  "alt_20261230_MACRO_0b79798a3f1c612c": {
+   "alert": {
+    "alert_id": "alt_20261230_MACRO_0b79798a3f1c612c",
+    "event_id": "evt_20261230_payment_bfcec65fa1c1",
+    "symbol": null,
+    "title": "【模拟数据】付款指令待核实：模拟供应商·启明纸业 HK$468,000，收款账户变更、金额远超往常",
+    "risk_level": "HIGH",
+    "confidence": 0.5,
+    "created_at": "2026-12-30T17:52:00+08:00",
+    "affected_holdings": [],
+    "impact_analysis": "模拟付款企业·海港贸易 向 模拟供应商·启明纸业 付款 HK$468,000，尚未执行。收款账户变更：以前付到尾号 0001，这次是尾号 0017；金额远超往常：以往 3 笔的中位数是 HK$82,000，本次是它的 5.7 倍。备注里有催促或要求保密的用语（紧急、勿致电）。",
+    "action_recommendations": [
+     "先暂缓执行，核实完成后再决定放行或拒绝",
+     "用以前留存的电话联系收款方，确认是否更换了收款账户，不要用指令里的联系方式",
+     "向申请部门确认这次金额为什么比以往高"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "hc_account_changed",
+      "reason_type": "high_risk",
+      "text": "用以前留存的电话联系收款方，确认是否更换了收款账户，不要用指令里的联系方式",
+      "checked": false
+     },
+     {
+      "id": "hc_amount_outlier",
+      "reason_type": "high_risk",
+      "text": "向申请部门确认这次金额为什么比以往高",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "付款指令检查（模拟数据）",
+      "source_type": "simulated_transaction",
+      "url": "",
+      "published_at": "2026-12-30T17:52:00+08:00",
+      "excerpt": "模拟付款企业·海港贸易 向 模拟供应商·启明纸业 付款 HK$468,000，尚未执行。收款账户变更：以前付到尾号 0001，这次是尾号 0017；金额远超往常：以往 3 笔的中位数是 HK$82,000，本次是它的 5.7 倍。备注里有催促或要求保密的用语（紧急、勿致电）。"
+     }
+    ],
+    "agent_votes": [],
+    "consultation_steps": [],
+    "status": "pending",
+    "resolution": null,
+    "category": "payment",
+    "category_label": "付款指令",
+    "is_simulated": true,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "付款指令检查（模拟数据）"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "付款指令检查（模拟数据）",
+     "at": "2026-12-30T17:52:00+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "4 笔交易",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "高风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，2 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "none",
+     "text": "模拟数据，不推送",
+     "at": null
+    }
+   ]
+  },
+  "alt_20260415_MACRO_ee14ab1ce174675c": {
+   "alert": {
+    "alert_id": "alt_20260415_MACRO_ee14ab1ce174675c",
+    "event_id": "evt_20260415_SIM-HK-8801_structuring",
+    "symbol": null,
+    "title": "【模拟数据】【拆分转账预警】SIM-HK-8801 在 7.2 小时内连续 4 笔贴槛转出",
+    "risk_level": "HIGH",
+    "confidence": 0.5,
+    "created_at": "2026-04-15T16:31:00+08:00",
+    "affected_holdings": [],
+    "impact_analysis": "模拟账户·港岛跨境贸易样本 A（SIM-HK-8801）在 7.2 小时内向外部对手方发起 4 笔转出，单笔均位于 $5,000–$10,000 区间，累计 $36,600.00，疑似拆分规避行内交易监测规则阈值 $10,000（约 HK$78,000；香港第 615 章非经常交易 CDD 基准为 HK$120,000，JFIU STR 按可疑性质判定无固定金额下限，需人工合规复核）。",
+    "action_recommendations": [
+     "将关联账户近 30 日贴近行内监测阈值（$10,000 / 约 HK$78,000）的拆分转出流水纳入增强尽职审查（EDD），排查化整为零模式",
+     "要求客户经理补充收款对手方贸易单据与实益拥有人信息，严禁未经人工复核自动冻结账户",
+     "如核查无法解释拆分合理性，由洗钱报告主任（MLRO）/合规复核员依香港第 615 章可疑性质原则签批并评估向 JFIU 提交 STR"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "aml_20260415_SIM-HK-8801_structuring_hc_1",
+      "reason_type": "high_risk",
+      "text": "核对账户 KYC 经营规模与多笔拆分收款对手方是否存在关联关系",
+      "checked": false
+     },
+     {
+      "id": "aml_20260415_SIM-HK-8801_structuring_hc_2",
+      "reason_type": "missing_data",
+      "text": "查验 24 小时内多笔贴近行内监测阈值（$10,000 / 约 HK$78,000，参照香港第 615 章 HK$120,000 CDD 基准）转出的贸易合同、发票或真实用途证明",
+      "checked": false
+     },
+     {
+      "id": "aml_20260415_SIM-HK-8801_structuring_hc_3",
+      "reason_type": "high_risk",
+      "text": "依据香港《打击洗钱及恐怖分子资金筹集条例》（第 615 章）按可疑性质（无固定金额下限）评估是否向联合财富情报组（JFIU）提交可疑交易报告（STR）",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "银行反洗钱规则引擎（模拟数据）",
+      "source_type": "simulated_transaction",
+      "url": "",
+      "published_at": "2026-04-15T16:30:00+08:00",
+      "excerpt": "模拟账户·港岛跨境贸易样本 A（SIM-HK-8801）在 7.2 小时内向外部对手方发起 4 笔转出，单笔均位于 $5,000–$10,000 区间，累计 $36,600.00，疑似拆分规避行内交易监测规则阈值 $10,000（约 HK$78,000；香港第 615 章非经常交易 CDD 基准为 HK$120,000，JFIU STR 按可疑性质判定无固定金额下限，需人工合规复核）。"
+     }
+    ],
+    "agent_votes": [],
+    "consultation_steps": [],
+    "status": "pending",
+    "resolution": null,
+    "category": "aml",
+    "category_label": "可疑交易",
+    "is_simulated": true,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "银行反洗钱规则引擎（模拟数据）"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "银行反洗钱规则引擎（模拟数据）",
+     "at": "2026-04-15T16:31:00+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "账户 SIM-HK-8801，4 笔交易",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "高风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，3 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "none",
+     "text": "模拟数据，不推送",
+     "at": null
+    }
+   ]
+  },
+  "alt_20260415_MACRO_b5896410eb2b31fd": {
+   "alert": {
+    "alert_id": "alt_20260415_MACRO_b5896410eb2b31fd",
+    "event_id": "evt_20260415_SIM-HK-8802_rapid_pass_through",
+    "symbol": null,
+    "title": "【模拟数据】【快进快出预警】SIM-HK-8802 大额入账后 73 分钟内转出 93.3%",
+    "risk_level": "HIGH",
+    "confidence": 0.5,
+    "created_at": "2026-04-15T16:31:00+08:00",
+    "affected_holdings": [],
+    "impact_analysis": "模拟账户·九龙离岸结算样本 B（SIM-HK-8802）收到 $120,000.00 转入后，仅 73 分钟内经 2 笔向外部对手方累计转出 $112,000.00（占该笔入账 93.3%），符合快进快出异常特征（模拟数据，需人工合规复核）。",
+    "action_recommendations": [
+     "追踪上游入账方与下游外转对手方资金链路，排查空壳公司或地下汇兑过桥特征",
+     "调取该账户近 90 日留存余额与资金周转率，与同业正常企业结算基线比对",
+     "经合规官人工复核确认异常后，采取分级限额观察或按香港第 615 章流程升级提交 JFIU STR 研判"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "aml_20260415_SIM-HK-8802_rapid_pass_through_hc_1",
+      "reason_type": "high_risk",
+      "text": "核验大额转入资金来源方身份并完成反洗钱/制裁名单筛查",
+      "checked": false
+     },
+     {
+      "id": "aml_20260415_SIM-HK-8802_rapid_pass_through_hc_2",
+      "reason_type": "missing_data",
+      "text": "核查 120 分钟内高比例过桥转出至外部收款方的真实商业背景与单据",
+      "checked": false
+     },
+     {
+      "id": "aml_20260415_SIM-HK-8802_rapid_pass_through_hc_3",
+      "reason_type": "high_risk",
+      "text": "确认是否需由合规官审批临时交易限额观察并留存人工复核记录",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "银行反洗钱规则引擎（模拟数据）",
+      "source_type": "simulated_transaction",
+      "url": "",
+      "published_at": "2026-04-15T11:18:00+08:00",
+      "excerpt": "模拟账户·九龙离岸结算样本 B（SIM-HK-8802）收到 $120,000.00 转入后，仅 73 分钟内经 2 笔向外部对手方累计转出 $112,000.00（占该笔入账 93.3%），符合快进快出异常特征（模拟数据，需人工合规复核）。"
+     }
+    ],
+    "agent_votes": [],
+    "consultation_steps": [],
+    "status": "pending",
+    "resolution": null,
+    "category": "aml",
+    "category_label": "可疑交易",
+    "is_simulated": true,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "银行反洗钱规则引擎（模拟数据）"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "银行反洗钱规则引擎（模拟数据）",
+     "at": "2026-04-15T16:31:00+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "账户 SIM-HK-8802，3 笔交易",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "高风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，3 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "none",
+     "text": "模拟数据，不推送",
+     "at": null
+    }
+   ]
+  },
+  "alt_20260415_MACRO_4b66e6c23233ae59": {
+   "alert": {
+    "alert_id": "alt_20260415_MACRO_4b66e6c23233ae59",
+    "event_id": "evt_20260415_SIM-HK-8803_late_night_large",
+    "symbol": null,
+    "title": "【模拟数据】【深夜大额预警】SIM-HK-8803 于 02:18（+08:00）异常大额转出 $88,000",
+    "risk_level": "HIGH",
+    "confidence": 0.5,
+    "created_at": "2026-04-15T16:31:00+08:00",
+    "affected_holdings": [],
+    "impact_analysis": "模拟账户·中环私人财富样本 C（SIM-HK-8803）在非营业时段（02:18 +08:00）向外部对手方发生 1 笔大额转出合计 $88,000.00，单笔金额为该笔发生前历史日间转出均值 $15,000.00 的 5.9 倍（模拟数据，需人工合规复核）。",
+    "action_recommendations": [
+     "立即复核登录设备指纹、IP 属地及双因素认证日志，确认是否存在非本人操作风险",
+     "对比客户既往日间交易习惯与本次深夜转出对手方属性，补充大额用途核验材料",
+     "完成人工合规复核并留痕后，决定维持正常放行、列入重点监测或升级 MLRO 评估 JFIU STR 上报"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "aml_20260415_SIM-HK-8803_late_night_large_hc_1",
+      "reason_type": "high_risk",
+      "text": "回访核实深夜大额转出指令是否为客户本人授权（排除盗用或社工欺诈）",
+      "checked": false
+     },
+     {
+      "id": "aml_20260415_SIM-HK-8803_late_night_large_hc_2",
+      "reason_type": "high_risk",
+      "text": "审查跨境收款方司法辖区与通道风险等级并排查高风险对手方",
+      "checked": false
+     },
+     {
+      "id": "aml_20260415_SIM-HK-8803_late_night_large_hc_3",
+      "reason_type": "missing_data",
+      "text": "比对账户此前历史经营时段与近期业务变更，决定是否升级合规部门研判",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "银行反洗钱规则引擎（模拟数据）",
+      "source_type": "simulated_transaction",
+      "url": "",
+      "published_at": "2026-04-15T02:18:00+08:00",
+      "excerpt": "模拟账户·中环私人财富样本 C（SIM-HK-8803）在非营业时段（02:18 +08:00）向外部对手方发生 1 笔大额转出合计 $88,000.00，单笔金额为该笔发生前历史日间转出均值 $15,000.00 的 5.9 倍（模拟数据，需人工合规复核）。"
+     }
+    ],
+    "agent_votes": [],
+    "consultation_steps": [],
+    "status": "pending",
+    "resolution": null,
+    "category": "aml",
+    "category_label": "可疑交易",
+    "is_simulated": true,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "银行反洗钱规则引擎（模拟数据）"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "银行反洗钱规则引擎（模拟数据）",
+     "at": "2026-04-15T16:31:00+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "账户 SIM-HK-8803，1 笔交易",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "高风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，3 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "none",
+     "text": "模拟数据，不推送",
+     "at": null
+    }
+   ]
+  },
+  "alt_20261231_MU_02e1d47a607a0280": {
+   "alert": {
+    "alert_id": "alt_20261231_MU_02e1d47a607a0280",
+    "event_id": "evt_20261231_MU_news_fc8fb8b0",
+    "symbol": "MU",
+    "title": "MEDIUM：MU 重大风险新闻：Micron Is Up 150% in 2026, and Its CEO Doesn’t “See When Supply Catches Up.” Take Profits, or Buy More?",
+    "risk_level": "MEDIUM",
+    "confidence": 0.72,
+    "created_at": "2026-12-31T16:56:48+08:00",
+    "affected_holdings": [
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "MU",
+      "relation": "direct",
+      "weight": 0.08,
+      "transmission_path": [
+       "MU",
+       "pf_semi_supply"
+      ],
+      "impact_note": "直接持仓（权重 8.0%），命中事件 MU 重大风险新闻：Micron Is Up 150% in 2026, and Its CEO Doesn’t “See When Supply Catches Up.” Take Profits, or Buy More?"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "NVDA",
+      "relation": "indirect",
+      "weight": 0.14,
+      "transmission_path": [
+       "MU",
+       "NVDA",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（GPU 显存供应，权重 14.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "MSFT",
+      "relation": "indirect",
+      "weight": 0.12,
+      "transmission_path": [
+       "MU",
+       "NVDA",
+       "MSFT",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（Azure 云 GPU 算力，权重 12.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "META",
+      "relation": "indirect",
+      "weight": 0.08,
+      "transmission_path": [
+       "MU",
+       "NVDA",
+       "META",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（AI 训练集群 GPU，权重 8.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "TSM",
+      "relation": "indirect",
+      "weight": 0.13,
+      "transmission_path": [
+       "MU",
+       "NVDA",
+       "TSM",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（晶圆代工与先进封装风险），权重 13.0%）"
+     }
+    ],
+    "impact_analysis": "命中风险关键词（shortage）：Key TakeawaysMicron is up 150% in 2026 because an AI memory shortage more than tripled its fiscal 2026 revenue, but the stock is still 43% below its June 25 high. Fears about AI spending, China and memory prices have hit\n命中风险词：shortage",
+    "action_recommendations": [
+     "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+     "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "hc_2",
+      "reason_type": "low_confidence",
+      "text": "确认受影响的 1 处直接持仓与 4 处间接传导敞口是否需要调整仓位上限或增加对冲",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "Yahoo Finance RSS — MU 重大风险新闻：Micron Is Up 150% in 2026, and Its CEO Doesn’t “See When Supply Catches Up.” Take Profits, or Buy More?",
+      "source_type": "yahoo_rss",
+      "url": "https://www.tikr.com/blog/micron-is-up-150-in-2026-and-its-ceo-doesnt-see-when-supply-catches-up-take-profits-or-buy-more?ref=yahoofinance&tlnk=yf-261230-p7qjrxjq&.tsrc=rss",
+      "published_at": "2026-12-31T05:36:43+08:00",
+      "excerpt": "命中风险关键词（shortage）：Key TakeawaysMicron is up 150% in 2026 because an AI memory shortage more than tripled its fiscal 2026 revenue, but the stock is still 43% below its June 25 high. Fears about AI spending, China and memory prices have hit"
+     }
+    ],
+    "agent_votes": [
+     {
+      "agent": "sentinel-rule",
+      "agent_label": "哨兵规则基线",
+      "vote": "HOLD",
+      "risk_level": "MEDIUM",
+      "target_position_pct": 0.15,
+      "confidence": 0.72,
+      "summary": "命中风险关键词（shortage）：Key TakeawaysMicron is up 150% in 2026 because an AI memory shortage more than tripled its fiscal 2026 revenue, but the stock is still 43% below its June 25 high. Fears about AI spending, China and memory prices have hit",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "consultation_steps": [
+     {
+      "step_id": "cs_evt_20261231_MU_news_fc8fb8b0_01",
+      "timestamp": "2026-12-31T16:56:48+08:00",
+      "agent": "sentinel-detector",
+      "agent_label": "全天候哨兵",
+      "step_type": "tool_call",
+      "title": "多源信号核验（news_event）",
+      "tool_name": "yahoo_rss",
+      "detail": "命中风险关键词（shortage）：Key TakeawaysMicron is up 150% in 2026 because an AI memory shortage more than tripled its fiscal 2026 revenue, but the stock is still 43% below its June 25 high. Fears about AI spending, China and memory prices have hit（触发信号=news_medium）",
+      "evidence_ids": [
+       "E01"
+      ]
+     },
+     {
+      "step_id": "cs_evt_20261231_MU_news_fc8fb8b0_02",
+      "timestamp": "2026-12-31T16:56:48+08:00",
+      "agent": "risk-committee",
+      "agent_label": "风控规则兜底评估",
+      "step_type": "vote_summary",
+      "title": "组合敞口映射与风险分级",
+      "tool_name": null,
+      "detail": "风险分级 MEDIUM，扫描到 1 处直接持仓与 4 处间接传导敞口，生成 1 项人工确认事项。",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "status": "pending",
+    "resolution": null,
+    "category": "news",
+    "category_label": "新闻",
+    "is_simulated": false,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "Yahoo Finance RSS"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "Yahoo Finance RSS",
+     "at": "2026-12-31T16:56:48+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "直接持仓 1 处，间接 4 处",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "中风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，1 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "dry_run",
+     "text": "演练，没有真的发出",
+     "at": "2026-12-31T16:56:50+08:00"
+    }
+   ]
+  },
+  "alt_20261231_NVDA_73151af3d71a0088": {
+   "alert": {
+    "alert_id": "alt_20261231_NVDA_73151af3d71a0088",
+    "event_id": "evt_20261231_NVDA_news_9204d78f",
+    "symbol": "NVDA",
+    "title": "MEDIUM：NVDA 重大风险新闻：Cash, Bribes And Restricted Nvidia Chips: Super Micro Lawsuit Lifts Lid On Alleged $2.5 Billion China Smuggling Scheme",
+    "risk_level": "MEDIUM",
+    "confidence": 0.72,
+    "created_at": "2026-12-31T16:56:47+08:00",
+    "affected_holdings": [
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "NVDA",
+      "relation": "direct",
+      "weight": 0.14,
+      "transmission_path": [
+       "NVDA",
+       "pf_tech_growth"
+      ],
+      "impact_note": "直接持仓（权重 14.0%），命中事件 NVDA 重大风险新闻：Cash, Bribes And Restricted Nvidia Chips: Super Micro Lawsuit Lifts Lid On Alleged $2.5 Billion China Smuggling Scheme"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "MSFT",
+      "relation": "indirect",
+      "weight": 0.12,
+      "transmission_path": [
+       "NVDA",
+       "MSFT",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（Azure 云 GPU 算力，权重 12.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AAPL",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "NVDA",
+       "TSM",
+       "AAPL",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（自研芯片晶圆代工风险，权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AVGO",
+      "relation": "indirect",
+      "weight": 0.09,
+      "transmission_path": [
+       "NVDA",
+       "TSM",
+       "AVGO",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（定制及网络芯片代工风险，权重 9.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AMD",
+      "relation": "indirect",
+      "weight": 0.07,
+      "transmission_path": [
+       "NVDA",
+       "TSM",
+       "AMD",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "META",
+      "relation": "indirect",
+      "weight": 0.08,
+      "transmission_path": [
+       "NVDA",
+       "META",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（AI 训练集群 GPU，权重 8.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "TSM",
+      "relation": "indirect",
+      "weight": 0.13,
+      "transmission_path": [
+       "NVDA",
+       "TSM",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（晶圆代工与先进封装风险），权重 13.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "ASML",
+      "relation": "indirect",
+      "weight": 0.12,
+      "transmission_path": [
+       "NVDA",
+       "TSM",
+       "ASML",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "AMAT",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "NVDA",
+       "TSM",
+       "AMAT",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "LRCX",
+      "relation": "indirect",
+      "weight": 0.09,
+      "transmission_path": [
+       "NVDA",
+       "TSM",
+       "LRCX",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "MU",
+      "relation": "indirect",
+      "weight": 0.08,
+      "transmission_path": [
+       "NVDA",
+       "MU",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（GPU 显存供应），权重 8.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "KLAC",
+      "relation": "indirect",
+      "weight": 0.08,
+      "transmission_path": [
+       "NVDA",
+       "TSM",
+       "KLAC",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+     }
+    ],
+    "impact_analysis": "命中风险关键词（lawsuit）：An Nvidia Corp. (NASDAQ:NVDA) employee was paid off to let data center inspections pass in an alleged $2.5 billion scheme to get restricted servers into China, a shareholder lawsuit against Super Micro Computer Inc. (NAS\n命中风险词：lawsuit",
+    "action_recommendations": [
+     "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+     "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "hc_2",
+      "reason_type": "low_confidence",
+      "text": "确认受影响的 1 处直接持仓与 11 处间接传导敞口是否需要调整仓位上限或增加对冲",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "Yahoo Finance RSS — NVDA 重大风险新闻：Cash, Bribes And Restricted Nvidia Chips: Super Micro Lawsuit Lifts Lid On Alleged $2.5 Billion China Smuggling Scheme",
+      "source_type": "yahoo_rss",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/cash-bribes-restricted-nvidia-chips-061321451.html?.tsrc=rss",
+      "published_at": "2026-12-31T14:13:21+08:00",
+      "excerpt": "命中风险关键词（lawsuit）：An Nvidia Corp. (NASDAQ:NVDA) employee was paid off to let data center inspections pass in an alleged $2.5 billion scheme to get restricted servers into China, a shareholder lawsuit against Super Micro Computer Inc. (NAS"
+     }
+    ],
+    "agent_votes": [
+     {
+      "agent": "sentinel-rule",
+      "agent_label": "哨兵规则基线",
+      "vote": "HOLD",
+      "risk_level": "MEDIUM",
+      "target_position_pct": 0.15,
+      "confidence": 0.72,
+      "summary": "命中风险关键词（lawsuit）：An Nvidia Corp. (NASDAQ:NVDA) employee was paid off to let data center inspections pass in an alleged $2.5 billion scheme to get restricted servers into China, a shareholder lawsuit against Super Micro Computer Inc. (NAS",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "consultation_steps": [
+     {
+      "step_id": "cs_evt_20261231_NVDA_news_9204d78f_01",
+      "timestamp": "2026-12-31T16:56:47+08:00",
+      "agent": "sentinel-detector",
+      "agent_label": "全天候哨兵",
+      "step_type": "tool_call",
+      "title": "多源信号核验（news_event）",
+      "tool_name": "yahoo_rss",
+      "detail": "命中风险关键词（lawsuit）：An Nvidia Corp. (NASDAQ:NVDA) employee was paid off to let data center inspections pass in an alleged $2.5 billion scheme to get restricted servers into China, a shareholder lawsuit against Super Micro Computer Inc. (NAS（触发信号=news_medium）",
+      "evidence_ids": [
+       "E01"
+      ]
+     },
+     {
+      "step_id": "cs_evt_20261231_NVDA_news_9204d78f_02",
+      "timestamp": "2026-12-31T16:56:47+08:00",
+      "agent": "risk-committee",
+      "agent_label": "风控规则兜底评估",
+      "step_type": "vote_summary",
+      "title": "组合敞口映射与风险分级",
+      "tool_name": null,
+      "detail": "风险分级 MEDIUM，扫描到 1 处直接持仓与 11 处间接传导敞口，生成 1 项人工确认事项。",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "status": "pending",
+    "resolution": null,
+    "category": "news",
+    "category_label": "新闻",
+    "is_simulated": false,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "Yahoo Finance RSS"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "Yahoo Finance RSS",
+     "at": "2026-12-31T16:56:47+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "直接持仓 1 处，间接 11 处",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "中风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，1 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "dry_run",
+     "text": "演练，没有真的发出",
+     "at": "2026-12-31T16:56:49+08:00"
+    }
+   ]
+  },
+  "alt_20261230_ASML_04d810705f1fc7ab": {
+   "alert": {
+    "alert_id": "alt_20261230_ASML_04d810705f1fc7ab",
+    "event_id": "evt_20261230_ASML_news_bde97e10",
+    "symbol": "ASML",
+    "title": "MEDIUM：ASML 重大风险新闻：SK Hynix Stock Gains After $7 Billion ASML Equipment Deal",
+    "risk_level": "MEDIUM",
+    "confidence": 0.72,
+    "created_at": "2026-12-31T16:56:47+08:00",
+    "affected_holdings": [
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "ASML",
+      "relation": "direct",
+      "weight": 0.12,
+      "transmission_path": [
+       "ASML",
+       "pf_semi_supply"
+      ],
+      "impact_note": "直接持仓（权重 12.0%），命中事件 ASML 重大风险新闻：SK Hynix Stock Gains After $7 Billion ASML Equipment Deal"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "NVDA",
+      "relation": "indirect",
+      "weight": 0.14,
+      "transmission_path": [
+       "ASML",
+       "TSM",
+       "NVDA",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AAPL",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "ASML",
+       "TSM",
+       "AAPL",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（自研芯片晶圆代工风险，权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AVGO",
+      "relation": "indirect",
+      "weight": 0.09,
+      "transmission_path": [
+       "ASML",
+       "TSM",
+       "AVGO",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（定制及网络芯片代工风险，权重 9.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AMD",
+      "relation": "indirect",
+      "weight": 0.07,
+      "transmission_path": [
+       "ASML",
+       "TSM",
+       "AMD",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "TSM",
+      "relation": "indirect",
+      "weight": 0.13,
+      "transmission_path": [
+       "ASML",
+       "TSM",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（先进制程 EUV 光刻系统，权重 13.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "AMAT",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "ASML",
+       "TSM",
+       "AMAT",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "LRCX",
+      "relation": "indirect",
+      "weight": 0.09,
+      "transmission_path": [
+       "ASML",
+       "TSM",
+       "LRCX",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "KLAC",
+      "relation": "indirect",
+      "weight": 0.08,
+      "transmission_path": [
+       "ASML",
+       "TSM",
+       "KLAC",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+     }
+    ],
+    "impact_analysis": "命中风险关键词（shortage）：SK Hynix Makes Huge ASML Bet as Memory Shortages Push Prices Higher\n命中风险词：shortage",
+    "action_recommendations": [
+     "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+     "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "hc_2",
+      "reason_type": "low_confidence",
+      "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "Yahoo Finance RSS — ASML 重大风险新闻：SK Hynix Stock Gains After $7 Billion ASML Equipment Deal",
+      "source_type": "yahoo_rss",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/sk%2Dhynix-stock-gains-7-120942934.html?.tsrc=rss",
+      "published_at": "2026-12-30T20:09:42+08:00",
+      "excerpt": "命中风险关键词（shortage）：SK Hynix Makes Huge ASML Bet as Memory Shortages Push Prices Higher"
+     }
+    ],
+    "agent_votes": [
+     {
+      "agent": "sentinel-rule",
+      "agent_label": "哨兵规则基线",
+      "vote": "HOLD",
+      "risk_level": "MEDIUM",
+      "target_position_pct": 0.15,
+      "confidence": 0.72,
+      "summary": "命中风险关键词（shortage）：SK Hynix Makes Huge ASML Bet as Memory Shortages Push Prices Higher",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "consultation_steps": [
+     {
+      "step_id": "cs_evt_20261230_ASML_news_bde97e10_01",
+      "timestamp": "2026-12-31T16:56:47+08:00",
+      "agent": "sentinel-detector",
+      "agent_label": "全天候哨兵",
+      "step_type": "tool_call",
+      "title": "多源信号核验（news_event）",
+      "tool_name": "yahoo_rss",
+      "detail": "命中风险关键词（shortage）：SK Hynix Makes Huge ASML Bet as Memory Shortages Push Prices Higher（触发信号=news_medium）",
+      "evidence_ids": [
+       "E01"
+      ]
+     },
+     {
+      "step_id": "cs_evt_20261230_ASML_news_bde97e10_02",
+      "timestamp": "2026-12-31T16:56:47+08:00",
+      "agent": "risk-committee",
+      "agent_label": "风控规则兜底评估",
+      "step_type": "vote_summary",
+      "title": "组合敞口映射与风险分级",
+      "tool_name": null,
+      "detail": "风险分级 MEDIUM，扫描到 1 处直接持仓与 8 处间接传导敞口，生成 1 项人工确认事项。",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "status": "pending",
+    "resolution": null,
+    "category": "news",
+    "category_label": "新闻",
+    "is_simulated": false,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "Yahoo Finance RSS"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "Yahoo Finance RSS",
+     "at": "2026-12-31T16:56:47+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "直接持仓 1 处，间接 8 处",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "中风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，1 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "dry_run",
+     "text": "演练，没有真的发出",
+     "at": "2026-12-31T16:56:49+08:00"
+    }
+   ]
+  },
+  "alt_20261231_AVGO_da640af1de016684": {
+   "alert": {
+    "alert_id": "alt_20261231_AVGO_da640af1de016684",
+    "event_id": "evt_20261231_AVGO_news_9c2415c2",
+    "symbol": "AVGO",
+    "title": "MEDIUM：AVGO 重大风险新闻：A “Shortage of DSP Chips” Is Credo’s Opening Against Marvell’s Estimated 60% to 70% Share",
+    "risk_level": "MEDIUM",
+    "confidence": 0.72,
+    "created_at": "2026-12-31T16:56:46+08:00",
+    "affected_holdings": [
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AVGO",
+      "relation": "direct",
+      "weight": 0.09,
+      "transmission_path": [
+       "AVGO",
+       "pf_tech_growth"
+      ],
+      "impact_note": "直接持仓（权重 9.0%），命中事件 AVGO 重大风险新闻：A “Shortage of DSP Chips” Is Credo’s Opening Against Marvell’s Estimated 60% to 70% Share"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "NVDA",
+      "relation": "indirect",
+      "weight": 0.14,
+      "transmission_path": [
+       "AVGO",
+       "TSM",
+       "NVDA",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AAPL",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "AVGO",
+       "AAPL",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（无线射频与连接芯片，权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AMD",
+      "relation": "indirect",
+      "weight": 0.07,
+      "transmission_path": [
+       "AVGO",
+       "TSM",
+       "AMD",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "TSM",
+      "relation": "indirect",
+      "weight": 0.13,
+      "transmission_path": [
+       "AVGO",
+       "TSM",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（定制及网络芯片代工风险），权重 13.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "ASML",
+      "relation": "indirect",
+      "weight": 0.12,
+      "transmission_path": [
+       "AVGO",
+       "TSM",
+       "ASML",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "AMAT",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "AVGO",
+       "TSM",
+       "AMAT",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "LRCX",
+      "relation": "indirect",
+      "weight": 0.09,
+      "transmission_path": [
+       "AVGO",
+       "TSM",
+       "LRCX",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "KLAC",
+      "relation": "indirect",
+      "weight": 0.08,
+      "transmission_path": [
+       "AVGO",
+       "TSM",
+       "KLAC",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+     }
+    ],
+    "impact_analysis": "命中风险关键词（shortage）：Key TakeawaysCredo Technology (CRDO) has an opening as shortages squeeze a high-end optical DSP market where Marvell Technology (MRVL) holds an estimated 60% to 70% share. Broadcom (AVGO) accounts for another 20% to 30% \n命中风险词：shortage",
+    "action_recommendations": [
+     "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+     "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "hc_2",
+      "reason_type": "low_confidence",
+      "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "Yahoo Finance RSS — AVGO 重大风险新闻：A “Shortage of DSP Chips” Is Credo’s Opening Against Marvell’s Estimated 60% to 70% Share",
+      "source_type": "yahoo_rss",
+      "url": "https://www.tikr.com/blog/a-shortage-of-dsp-chips-is-credos-opening-against-marvells-estimated-60-to-70-share?ref=yahoofinance&tlnk=yf-261230-w9c656fg&.tsrc=rss",
+      "published_at": "2026-12-31T05:36:38+08:00",
+      "excerpt": "命中风险关键词（shortage）：Key TakeawaysCredo Technology (CRDO) has an opening as shortages squeeze a high-end optical DSP market where Marvell Technology (MRVL) holds an estimated 60% to 70% share. Broadcom (AVGO) accounts for another 20% to 30% "
+     }
+    ],
+    "agent_votes": [
+     {
+      "agent": "sentinel-rule",
+      "agent_label": "哨兵规则基线",
+      "vote": "HOLD",
+      "risk_level": "MEDIUM",
+      "target_position_pct": 0.15,
+      "confidence": 0.72,
+      "summary": "命中风险关键词（shortage）：Key TakeawaysCredo Technology (CRDO) has an opening as shortages squeeze a high-end optical DSP market where Marvell Technology (MRVL) holds an estimated 60% to 70% share. Broadcom (AVGO) accounts for another 20% to 30% ",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "consultation_steps": [
+     {
+      "step_id": "cs_evt_20261231_AVGO_news_9c2415c2_01",
+      "timestamp": "2026-12-31T16:56:46+08:00",
+      "agent": "sentinel-detector",
+      "agent_label": "全天候哨兵",
+      "step_type": "tool_call",
+      "title": "多源信号核验（news_event）",
+      "tool_name": "yahoo_rss",
+      "detail": "命中风险关键词（shortage）：Key TakeawaysCredo Technology (CRDO) has an opening as shortages squeeze a high-end optical DSP market where Marvell Technology (MRVL) holds an estimated 60% to 70% share. Broadcom (AVGO) accounts for another 20% to 30% （触发信号=news_medium）",
+      "evidence_ids": [
+       "E01"
+      ]
+     },
+     {
+      "step_id": "cs_evt_20261231_AVGO_news_9c2415c2_02",
+      "timestamp": "2026-12-31T16:56:46+08:00",
+      "agent": "risk-committee",
+      "agent_label": "风控规则兜底评估",
+      "step_type": "vote_summary",
+      "title": "组合敞口映射与风险分级",
+      "tool_name": null,
+      "detail": "风险分级 MEDIUM，扫描到 1 处直接持仓与 8 处间接传导敞口，生成 1 项人工确认事项。",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "status": "pending",
+    "resolution": null,
+    "category": "news",
+    "category_label": "新闻",
+    "is_simulated": false,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "Yahoo Finance RSS"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "Yahoo Finance RSS",
+     "at": "2026-12-31T16:56:46+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "直接持仓 1 处，间接 8 处",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "中风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，1 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "dry_run",
+     "text": "演练，没有真的发出",
+     "at": "2026-12-31T16:56:49+08:00"
+    }
+   ]
+  },
+  "alt_20261230_NKE_a5a0977861d4d05f": {
+   "alert": {
+    "alert_id": "alt_20261230_NKE_a5a0977861d4d05f",
+    "event_id": "evt_20261230_NKE_fin_000032018726000235",
+    "symbol": "NKE",
+    "title": "MEDIUM：NKE 财报出现经营异常：收入、经营现金流",
+    "risk_level": "MEDIUM",
+    "confidence": 0.72,
+    "created_at": "2026-12-31T16:56:33+08:00",
+    "affected_holdings": [],
+    "impact_analysis": "NIKE, Inc. 于 2026-12-30 提交 10-Q，报告期截至 2026-11-30。营业收入 110.23 亿美元，去年同期 124.27 亿美元，下降 11.3%；经营现金流 5.51 亿美元（2026-06-01 至 2026-11-30），去年同期 8.01 亿美元，同期净利润 12.55 亿美元。\n四个方面中有 2 个出现异常（收入、经营现金流），按固定规则分级",
+    "action_recommendations": [
+     "向公司了解收入下降的原因，核对主要客户和订单的变化",
+     "核对应收账款、存货和现金余额，评估短期还款来源"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "fin_source",
+      "reason_type": "low_confidence",
+      "text": "打开 SEC 原文，核对上面的数字，并确认变化是否来自一次性项目、业务出售或并购",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "SEC 财务报表 — NKE 财报出现经营异常：收入、经营现金流",
+      "source_type": "sec_financials",
+      "url": "https://www.sec.gov/Archives/edgar/data/320187/000032018726000235/0000320187-26-000235-index.htm",
+      "published_at": "2026-12-30",
+      "excerpt": "NIKE, Inc. 于 2026-12-30 提交 10-Q，报告期截至 2026-11-30。营业收入 110.23 亿美元，去年同期 124.27 亿美元，下降 11.3%；经营现金流 5.51 亿美元（2026-06-01 至 2026-11-30），去年同期 8.01 亿美元，同期净利润 12.55 亿美元。"
+     }
+    ],
+    "agent_votes": [
+     {
+      "agent": "sentinel-rule",
+      "agent_label": "哨兵规则基线",
+      "vote": "HOLD",
+      "risk_level": "MEDIUM",
+      "target_position_pct": 0.15,
+      "confidence": 0.72,
+      "summary": "NIKE, Inc. 于 2026-12-30 提交 10-Q，报告期截至 2026-11-30。营业收入 110.23 亿美元，去年同期 124.27 亿美元，下降 11.3%；经营现金流 5.51 亿美元（2026-06-01 至 2026-11-30），去年同期 8.01 亿美元，同期净利润 12.55 亿美元。",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "consultation_steps": [
+     {
+      "step_id": "cs_evt_20261230_NKE_fin_000032018726000235_01",
+      "timestamp": "2026-12-31T16:56:33+08:00",
+      "agent": "sentinel-detector",
+      "agent_label": "全天候哨兵",
+      "step_type": "tool_call",
+      "title": "多源信号核验（filing_event）",
+      "tool_name": "sec_financials",
+      "detail": "NIKE, Inc. 于 2026-12-30 提交 10-Q，报告期截至 2026-11-30。营业收入 110.23 亿美元，去年同期 124.27 亿美元，下降 11.3%；经营现金流 5.51 亿美元（2026-06-01 至 2026-11-30），去年同期 8.01 亿美元，同期净利润 12.55 亿美元。（触发信号=fin_revenue, fin_operating_cash_flow）",
+      "evidence_ids": [
+       "E01"
+      ]
+     },
+     {
+      "step_id": "cs_evt_20261230_NKE_fin_000032018726000235_02",
+      "timestamp": "2026-12-31T16:56:33+08:00",
+      "agent": "risk-committee",
+      "agent_label": "风控规则兜底评估",
+      "step_type": "vote_summary",
+      "title": "组合敞口映射与风险分级",
+      "tool_name": null,
+      "detail": "风险分级 MEDIUM，扫描到 0 处直接持仓与 0 处间接传导敞口，生成 1 项人工确认事项。",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "status": "pending",
+    "resolution": null,
+    "category": "operations",
+    "category_label": "经营异常",
+    "is_simulated": false,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "SEC 财务报表"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "SEC 财务报表",
+     "at": "2026-12-31T16:56:33+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "在贷后观察名单里（演示），不在持仓里",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "中风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，1 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "dry_run",
+     "text": "演练，没有真的发出",
+     "at": "2026-12-31T16:56:49+08:00"
+    }
+   ]
+  },
+  "alt_20261230_AAPL_001": {
+   "alert": {
+    "alert_id": "alt_20261230_AAPL_001",
+    "event_id": "evt_20261230_AAPL_anomaly",
+    "symbol": "AAPL",
+    "title": "MEDIUM：AAPL 触发异动预警：向下跌破MA20",
+    "risk_level": "MEDIUM",
+    "confidence": 0.72,
+    "created_at": "2026-12-31T16:56:18+08:00",
+    "affected_holdings": [
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AAPL",
+      "relation": "direct",
+      "weight": 0.1,
+      "transmission_path": [
+       "AAPL",
+       "pf_tech_growth"
+      ],
+      "impact_note": "直接持仓（权重 10.0%），命中事件 AAPL 触发异动预警：向下跌破MA20"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "NVDA",
+      "relation": "indirect",
+      "weight": 0.14,
+      "transmission_path": [
+       "AAPL",
+       "TSM",
+       "NVDA",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（晶圆代工与先进封装风险，权重 14.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AVGO",
+      "relation": "indirect",
+      "weight": 0.09,
+      "transmission_path": [
+       "AAPL",
+       "AVGO",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（供应链联动（无线射频与连接芯片），权重 9.0%）"
+     },
+     {
+      "portfolio_id": "pf_tech_growth",
+      "portfolio_name": "北美科技成长组合",
+      "symbol": "AMD",
+      "relation": "indirect",
+      "weight": 0.07,
+      "transmission_path": [
+       "AAPL",
+       "TSM",
+       "AMD",
+       "pf_tech_growth"
+      ],
+      "impact_note": "间接风险（先进制程 CPU/GPU 晶圆代工，权重 7.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "TSM",
+      "relation": "indirect",
+      "weight": 0.13,
+      "transmission_path": [
+       "AAPL",
+       "TSM",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（自研芯片晶圆代工风险），权重 13.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "ASML",
+      "relation": "indirect",
+      "weight": 0.12,
+      "transmission_path": [
+       "AAPL",
+       "TSM",
+       "ASML",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（先进制程 EUV 光刻系统），权重 12.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "AMAT",
+      "relation": "indirect",
+      "weight": 0.1,
+      "transmission_path": [
+       "AAPL",
+       "TSM",
+       "AMAT",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（沉积、刻蚀与材料工程设备），权重 10.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "LRCX",
+      "relation": "indirect",
+      "weight": 0.09,
+      "transmission_path": [
+       "AAPL",
+       "TSM",
+       "LRCX",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（刻蚀与薄膜沉积设备），权重 9.0%）"
+     },
+     {
+      "portfolio_id": "pf_semi_supply",
+      "portfolio_name": "半导体产业链组合",
+      "symbol": "KLAC",
+      "relation": "indirect",
+      "weight": 0.08,
+      "transmission_path": [
+       "AAPL",
+       "TSM",
+       "KLAC",
+       "pf_semi_supply"
+      ],
+      "impact_note": "间接风险（供应链联动（制程控制与良率检测设备），权重 8.0%）"
+     }
+    ],
+    "impact_analysis": "AAPL 当日下跌 -1.00%；向下跌破 MA20（341.59）。",
+    "action_recommendations": [
+     "复核受影响组合的单一标的与行业敞口是否触及内部风控阈值",
+     "如属高波动回撤或重大事件窗口，评估 T+1 压力测试情景与临时对冲预案"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "hc_2",
+      "reason_type": "low_confidence",
+      "text": "确认受影响的 1 处直接持仓与 8 处间接传导敞口是否需要调整仓位上限或增加对冲",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "Yahoo Finance — AAPL 触发异动预警：向下跌破MA20",
+      "source_type": "market_data",
+      "url": "https://finance.yahoo.com/quote/AAPL",
+      "published_at": "2026-12-31T05:00:00+08:00",
+      "excerpt": "AAPL 当日下跌 -1.00%；向下跌破 MA20（341.59）。"
+     }
+    ],
+    "agent_votes": [
+     {
+      "agent": "sentinel-rule",
+      "agent_label": "哨兵规则基线",
+      "vote": "HOLD",
+      "risk_level": "MEDIUM",
+      "target_position_pct": 0.15,
+      "confidence": 0.72,
+      "summary": "AAPL 当日下跌 -1.00%；向下跌破 MA20（341.59）。",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "consultation_steps": [
+     {
+      "step_id": "cs_evt_20261230_AAPL_anomaly_01",
+      "timestamp": "2026-12-31T16:56:18+08:00",
+      "agent": "sentinel-detector",
+      "agent_label": "全天候哨兵",
+      "step_type": "tool_call",
+      "title": "多源信号核验（price_volume_anomaly）",
+      "tool_name": "detect_symbol_anomaly",
+      "detail": "AAPL 当日下跌 -1.00%；向下跌破 MA20（341.59）。（σ倍数=0.776，量比=0.675）",
+      "evidence_ids": [
+       "E01"
+      ]
+     },
+     {
+      "step_id": "cs_evt_20261230_AAPL_anomaly_02",
+      "timestamp": "2026-12-31T16:56:18+08:00",
+      "agent": "risk-committee",
+      "agent_label": "风控规则兜底评估",
+      "step_type": "vote_summary",
+      "title": "组合敞口映射与风险分级",
+      "tool_name": null,
+      "detail": "风险分级 MEDIUM，扫描到 1 处直接持仓与 8 处间接传导敞口，生成 1 项人工确认事项。",
+      "evidence_ids": [
+       "E01"
+      ]
+     }
+    ],
+    "status": "pending",
+    "resolution": null,
+    "category": "market",
+    "category_label": "行情",
+    "is_simulated": false,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "Yahoo Finance"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "Yahoo Finance",
+     "at": "2026-12-31T16:56:18+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "直接持仓 1 处，间接 8 处",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "中风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，1 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "dry_run",
+     "text": "演练，没有真的发出",
+     "at": "2026-12-31T16:56:49+08:00"
+    }
+   ]
+  },
+  "alt_20261230_MACRO_69252f41063ec773": {
+   "alert": {
+    "alert_id": "alt_20261230_MACRO_69252f41063ec773",
+    "event_id": "evt_20261230_payment_ed390bed1bc0",
+    "symbol": null,
+    "title": "【模拟数据】付款指令待核实：模拟咨询公司·云帆顾问 HK$880,000，首次收款且金额大",
+    "risk_level": "MEDIUM",
+    "confidence": 0.5,
+    "created_at": "2026-12-30T15:20:00+08:00",
+    "affected_holdings": [],
+    "impact_analysis": "模拟付款企业·海港贸易 向 模拟咨询公司·云帆顾问 付款 HK$880,000，尚未执行。首次收款且金额大：以前没有向该收款方付过款，本次 HK$880,000。",
+    "action_recommendations": [
+     "先暂缓执行，核实完成后再决定放行或拒绝",
+     "核对合同、发票和收款方的开户资料"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "hc_new_payee_large",
+      "reason_type": "high_risk",
+      "text": "核对合同、发票和收款方的开户资料",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "付款指令检查（模拟数据）",
+      "source_type": "simulated_transaction",
+      "url": "",
+      "published_at": "2026-12-30T15:20:00+08:00",
+      "excerpt": "模拟付款企业·海港贸易 向 模拟咨询公司·云帆顾问 付款 HK$880,000，尚未执行。首次收款且金额大：以前没有向该收款方付过款，本次 HK$880,000。"
+     }
+    ],
+    "agent_votes": [],
+    "consultation_steps": [],
+    "status": "pending",
+    "resolution": null,
+    "category": "payment",
+    "category_label": "付款指令",
+    "is_simulated": true,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "付款指令检查（模拟数据）"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "付款指令检查（模拟数据）",
+     "at": "2026-12-30T15:20:00+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "1 笔交易",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "中风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，1 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "none",
+     "text": "模拟数据，不推送",
+     "at": null
+    }
+   ]
+  },
+  "alt_20261230_MACRO_b04e3540ef8ea987": {
+   "alert": {
+    "alert_id": "alt_20261230_MACRO_b04e3540ef8ea987",
+    "event_id": "evt_20261230_payment_c9981813dda5",
+    "symbol": null,
+    "title": "【模拟数据】付款指令待核实：模拟公用事业·港岛电力 HK$12,400，疑似重复付款",
+    "risk_level": "MEDIUM",
+    "confidence": 0.5,
+    "created_at": "2026-12-30T09:10:00+08:00",
+    "affected_holdings": [],
+    "impact_analysis": "模拟付款企业·海港贸易 向 模拟公用事业·港岛电力 付款 HK$12,400，尚未执行。疑似重复付款：24 小时内已向同一账户提交过 HK$12,400。",
+    "action_recommendations": [
+     "先暂缓执行，核实完成后再决定放行或拒绝",
+     "核对发票号，确认不是同一笔账单付了两次"
+    ],
+    "human_confirm_items": [
+     {
+      "id": "hc_possible_duplicate",
+      "reason_type": "high_risk",
+      "text": "核对发票号，确认不是同一笔账单付了两次",
+      "checked": false
+     }
+    ],
+    "evidence": [
+     {
+      "id": "E01",
+      "title": "付款指令检查（模拟数据）",
+      "source_type": "simulated_transaction",
+      "url": "",
+      "published_at": "2026-12-30T09:10:00+08:00",
+      "excerpt": "模拟付款企业·海港贸易 向 模拟公用事业·港岛电力 付款 HK$12,400，尚未执行。疑似重复付款：24 小时内已向同一账户提交过 HK$12,400。"
+     }
+    ],
+    "agent_votes": [],
+    "consultation_steps": [],
+    "status": "pending",
+    "resolution": null,
+    "category": "payment",
+    "category_label": "付款指令",
+    "is_simulated": true,
+    "private": false,
+    "consulted": false
+   },
+   "event": {
+    "source_name": "付款指令检查（模拟数据）"
+   },
+   "flow": [
+    {
+     "step": "发现",
+     "state": "done",
+     "text": "付款指令检查（模拟数据）",
+     "at": "2026-12-30T09:10:00+08:00"
+    },
+    {
+     "step": "关联对象",
+     "state": "done",
+     "text": "2 笔交易",
+     "at": null
+    },
+    {
+     "step": "分级",
+     "state": "done",
+     "text": "中风险",
+     "at": null
+    },
+    {
+     "step": "会诊",
+     "state": "none",
+     "text": "未会诊",
+     "at": null
+    },
+    {
+     "step": "人工确认",
+     "state": "waiting",
+     "text": "待确认，1 项要核对",
+     "at": null
+    },
+    {
+     "step": "推送",
+     "state": "none",
+     "text": "模拟数据，不推送",
+     "at": null
+    }
+   ]
+  }
+ },
+ "payments": {
+  "success": true,
+  "is_simulated": true,
+  "disclaimer": "以下付款指令、公司和账号全部为模拟数据，不涉及真实客户或真实付款。",
+  "rules": [
+   {
+    "rule_code": "account_changed",
+    "label": "收款账户变更",
+    "description": "同一收款方以前收过款，这次换成了从没用过的账户。"
+   },
+   {
+    "rule_code": "new_payee_large",
+    "label": "首次收款且金额大",
+    "description": "以前没有付过款的收款方，单笔达到 HK$500,000。"
+   },
+   {
+    "rule_code": "amount_outlier",
+    "label": "金额远超往常",
+    "description": "金额达到该收款方以往付款中位数的 5 倍，至少有 3 笔历史才判断。"
+   },
+   {
+    "rule_code": "possible_duplicate",
+    "label": "疑似重复付款",
+    "description": "24 小时内向同一账户提交过同样金额。"
+   }
+  ],
+  "payments": [
+   {
+    "payment": {
+     "payment_id": "SIM-PAY-2001",
+     "payer": "模拟付款企业·海港贸易",
+     "payee": "模拟供应商·启明纸业",
+     "payee_account": "SIM-391-40490017",
+     "amount_hkd": 468000.0,
+     "submitted_at": "2026-12-30T17:52:00+08:00",
+     "memo": "账户已更换，请紧急处理，勿致电原联系人"
+    },
+    "findings": [
+     {
+      "rule_code": "account_changed",
+      "label": "收款账户变更",
+      "detail": "以前付到尾号 0001，这次是尾号 0017",
+      "related_ids": [
+       "SIM-PAY-1003"
+      ]
+     },
+     {
+      "rule_code": "amount_outlier",
+      "label": "金额远超往常",
+      "detail": "以往 3 笔的中位数是 HK$82,000，本次是它的 5.7 倍",
+      "related_ids": [
+       "SIM-PAY-1001",
+       "SIM-PAY-1002",
+       "SIM-PAY-1003"
+      ]
+     }
+    ],
+    "pressure_words": [
+     "紧急",
+     "勿致电"
+    ],
+    "risk_level": "HIGH",
+    "related": [
+     {
+      "payment_id": "SIM-PAY-1001",
+      "payer": "模拟付款企业·海港贸易",
+      "payee": "模拟供应商·启明纸业",
+      "payee_account": "SIM-012-88810001",
+      "amount_hkd": 82000.0,
+      "submitted_at": "2026-10-12T10:20:00+08:00",
+      "memo": "9 月货款"
+     },
+     {
+      "payment_id": "SIM-PAY-1002",
+      "payer": "模拟付款企业·海港贸易",
+      "payee": "模拟供应商·启明纸业",
+      "payee_account": "SIM-012-88810001",
+      "amount_hkd": 79500.0,
+      "submitted_at": "2026-11-11T11:05:00+08:00",
+      "memo": "10 月货款"
+     },
+     {
+      "payment_id": "SIM-PAY-1003",
+      "payer": "模拟付款企业·海港贸易",
+      "payee": "模拟供应商·启明纸业",
+      "payee_account": "SIM-012-88810001",
+      "amount_hkd": 86300.0,
+      "submitted_at": "2026-12-10T10:40:00+08:00",
+      "memo": "11 月货款"
+     }
+    ],
+    "held": true,
+    "alert_id": "alt_20261230_MACRO_0b79798a3f1c612c",
+    "decision": null
+   },
+   {
+    "payment": {
+     "payment_id": "SIM-PAY-2002",
+     "payer": "模拟付款企业·海港贸易",
+     "payee": "模拟咨询公司·云帆顾问",
+     "payee_account": "SIM-388-60660021",
+     "amount_hkd": 880000.0,
+     "submitted_at": "2026-12-30T15:20:00+08:00",
+     "memo": "咨询费"
+    },
+    "findings": [
+     {
+      "rule_code": "new_payee_large",
+      "label": "首次收款且金额大",
+      "detail": "以前没有向该收款方付过款，本次 HK$880,000",
+      "related_ids": []
+     }
+    ],
+    "pressure_words": [],
+    "risk_level": "MEDIUM",
+    "related": [],
+    "held": true,
+    "alert_id": "alt_20261230_MACRO_69252f41063ec773",
+    "decision": null
+   },
+   {
+    "payment": {
+     "payment_id": "SIM-PAY-2003",
+     "payer": "模拟付款企业·海港贸易",
+     "payee": "模拟公用事业·港岛电力",
+     "payee_account": "SIM-003-77730003",
+     "amount_hkd": 12400.0,
+     "submitted_at": "2026-12-30T09:10:00+08:00",
+     "memo": "12 月电费"
+    },
+    "findings": [
+     {
+      "rule_code": "possible_duplicate",
+      "label": "疑似重复付款",
+      "detail": "24 小时内已向同一账户提交过 HK$12,400",
+      "related_ids": [
+       "SIM-PAY-1007"
+      ]
+     }
+    ],
+    "pressure_words": [],
+    "risk_level": "MEDIUM",
+    "related": [
+     {
+      "payment_id": "SIM-PAY-1007",
+      "payer": "模拟付款企业·海港贸易",
+      "payee": "模拟公用事业·港岛电力",
+      "payee_account": "SIM-003-77730003",
+      "amount_hkd": 12400.0,
+      "submitted_at": "2026-12-29T09:30:00+08:00",
+      "memo": "12 月电费"
+     }
+    ],
+    "held": true,
+    "alert_id": "alt_20261230_MACRO_b04e3540ef8ea987",
+    "decision": null
+   },
+   {
+    "payment": {
+     "payment_id": "SIM-PAY-2004",
+     "payer": "模拟付款企业·海港贸易",
+     "payee": "模拟物流·远航货运",
+     "payee_account": "SIM-024-55520002",
+     "amount_hkd": 44100.0,
+     "submitted_at": "2026-12-30T11:30:00+08:00",
+     "memo": "运费"
+    },
+    "findings": [],
+    "pressure_words": [],
+    "risk_level": "LOW",
+    "related": [],
+    "held": false,
+    "alert_id": null,
+    "decision": null
+   }
+  ]
+ },
+ "financials": {
+  "success": true,
+  "own": false,
+  "watch": {
+   "demo": true,
+   "notice": "演示名单：选用几家大型上市公司展示功能，它们不是任何机构的借款人，与本系统也没有业务关系。"
+  },
+  "companies": [
+   {
+    "symbol": "META",
+    "company": "Meta Platforms, Inc.",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 64601000000,
+      "previous": 51242000000,
+      "change": 0.2607041099098395,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-07-01 至 2026-09-30",
+      "previous_period": "2025-07-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-22",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-22"
+     },
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.2010495193572855,
+      "previous": 0.4007454822216151,
+      "change": -0.1996959628643296,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-07-01 至 2026-09-30",
+      "previous_period": "2025-07-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-22",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-22"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": 9860000000,
+      "previous": 2709000000,
+      "change": 2.6397194536729423,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-07-01 至 2026-09-30",
+      "previous_period": "2025-07-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-22",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-22"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 96873000000,
+      "previous": 79586000000,
+      "change": 0.2172115698740984,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-01-01 至 2026-09-30",
+      "previous_period": "2025-01-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-22",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-22"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.4311497047005655,
+      "previous": 0.36129724463869617,
+      "change": 0.06985246006186935,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-30",
+      "previous_period": "2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-22",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-10-30"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 1.902842360857628,
+      "previous": 1.9784079225066291,
+      "change": -0.07556556164900119,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-30",
+      "previous_period": "2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-22",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-10-30"
+     }
+    ],
+    "findings": [
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.2010495193572855,
+      "previous": 0.4007454822216151,
+      "change": -0.1996959628643296,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-07-01 至 2026-09-30",
+      "previous_period": "2025-07-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-22",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-22",
+      "severity": "strong",
+      "text": "营业利润率 20.1%，去年同期 40.1%，下降 20.0 个百分点"
+     }
+    ],
+    "not_computed": [],
+    "risk_level": "MEDIUM",
+    "rule_reason": "四个方面中有 1 个出现异常（盈利），其中有明显恶化的指标，按固定规则分级",
+    "cik": "0001326801",
+    "form": "10-Q",
+    "filed": "2026-10-22",
+    "accession_number": "0001628280-26-066773",
+    "period_end": "2026-09-30",
+    "currency": "USD",
+    "stale": false,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm",
+    "name": "Meta Platforms",
+    "held": true,
+    "watched": false,
+    "alert_id": null,
+    "event": null
+   },
+   {
+    "symbol": "NKE",
+    "company": "NIKE, Inc.",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 11023000000,
+      "previous": 12427000000,
+      "change": -0.11297980204393654,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-09-01 至 2026-11-30",
+      "previous_period": "2025-09-01 至 2025-11-30",
+      "form": "10-Q",
+      "filed": "2026-12-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-12-30"
+     },
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.07438991200217726,
+      "previous": 0.08095276414259274,
+      "change": -0.006562852140415479,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-01 至 2026-11-30",
+      "previous_period": "2025-09-01 至 2025-11-30",
+      "form": "10-Q",
+      "filed": "2026-12-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-12-30"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": 543000000,
+      "previous": 792000000,
+      "change": -0.31439393939393945,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-09-01 至 2026-11-30",
+      "previous_period": "2025-09-01 至 2025-11-30",
+      "form": "10-Q",
+      "filed": "2026-12-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-12-30"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 551000000,
+      "previous": 801000000,
+      "change": -0.3121098626716604,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-06-01 至 2026-11-30",
+      "previous_period": "2025-06-01 至 2025-11-30",
+      "form": "10-Q",
+      "filed": "2026-12-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-12-30"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.5781495742719236,
+      "previous": 0.6272527588853309,
+      "change": -0.04910318461340735,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-11-30",
+      "previous_period": "2025-11-30",
+      "form": "10-Q",
+      "filed": "2026-12-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-12-30"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 2.214340935446463,
+      "previous": 2.0631443298969074,
+      "change": 0.1511966055495555,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-11-30",
+      "previous_period": "2025-11-30",
+      "form": "10-Q",
+      "filed": "2026-12-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-12-30"
+     }
+    ],
+    "findings": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 11023000000,
+      "previous": 12427000000,
+      "change": -0.11297980204393654,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-09-01 至 2026-11-30",
+      "previous_period": "2025-09-01 至 2025-11-30",
+      "form": "10-Q",
+      "filed": "2026-12-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-12-30",
+      "severity": "weak",
+      "text": "营业收入 110.23 亿美元，去年同期 124.27 亿美元，下降 11.3%"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 551000000,
+      "previous": 801000000,
+      "change": -0.3121098626716604,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-06-01 至 2026-11-30",
+      "previous_period": "2025-06-01 至 2025-11-30",
+      "form": "10-Q",
+      "filed": "2026-12-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-12-30",
+      "severity": "weak",
+      "text": "经营现金流 5.51 亿美元（2026-06-01 至 2026-11-30），去年同期 8.01 亿美元，同期净利润 12.55 亿美元"
+     }
+    ],
+    "not_computed": [],
+    "risk_level": "MEDIUM",
+    "rule_reason": "四个方面中有 2 个出现异常（收入、经营现金流），按固定规则分级",
+    "cik": "0000320187",
+    "form": "10-Q",
+    "filed": "2026-12-30",
+    "accession_number": "0000320187-26-000235",
+    "period_end": "2026-11-30",
+    "currency": "USD",
+    "stale": false,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/320187/000032018726000235/0000320187-26-000235-index.htm",
+    "name": "耐克",
+    "held": false,
+    "watched": true,
+    "alert_id": null,
+    "event": null
+   },
+   {
+    "symbol": "BA",
+    "company": "THE BOEING COMPANY",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 24188000000,
+      "previous": 23270000000,
+      "change": 0.03944993553932097,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-07-01 至 2026-09-30",
+      "previous_period": "2025-07-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-27",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-27"
+     },
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.014635356375062015,
+      "previous": -0.2054576708207993,
+      "change": 0.22009302719586132,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-07-01 至 2026-09-30",
+      "previous_period": "2025-07-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-27",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-27"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": -116000000,
+      "previous": -5337000000,
+      "change": 5221000000,
+      "change_type": "difference",
+      "unit": "USD",
+      "period": "2026-07-01 至 2026-09-30",
+      "previous_period": "2025-07-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-27",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-27"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 2681000000,
+      "previous": -266000000,
+      "change": 2947000000,
+      "change_type": "difference",
+      "unit": "USD",
+      "period": "2026-01-01 至 2026-09-30",
+      "previous_period": "2025-01-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-27",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-27"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.9615670702065726,
+      "previous": 1.055011564893383,
+      "change": -0.09344449468681049,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-30",
+      "previous_period": "2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-27",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-10-29"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 1.1343529804055774,
+      "previous": 1.1820293445859626,
+      "change": -0.04767636418038523,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-30",
+      "previous_period": "2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-27",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-10-29"
+     }
+    ],
+    "findings": [
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": -116000000,
+      "previous": -5337000000,
+      "change": 5221000000,
+      "change_type": "difference",
+      "unit": "USD",
+      "period": "2026-07-01 至 2026-09-30",
+      "previous_period": "2025-07-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-27",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-27",
+      "severity": "weak",
+      "text": "净亏损 1.16 亿美元，去年同期亏损 53.37 亿美元"
+     }
+    ],
+    "not_computed": [],
+    "risk_level": "LOW",
+    "rule_reason": "四个方面中有 1 个出现异常（盈利），按固定规则分级",
+    "cik": "0000012927",
+    "form": "10-Q",
+    "filed": "2026-10-27",
+    "accession_number": "0001628280-26-067508",
+    "period_end": "2026-09-30",
+    "currency": "USD",
+    "stale": false,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/12927/000162828026067508/0001628280-26-067508-index.htm",
+    "name": "波音",
+    "held": false,
+    "watched": true,
+    "alert_id": null,
+    "event": null
+   },
+   {
+    "symbol": "NVDA",
+    "company": "NVIDIA CORP",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 115844000000,
+      "previous": 57006000000,
+      "change": 1.032136968038452,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-07-27 至 2026-10-25",
+      "previous_period": "2025-07-28 至 2025-10-26",
+      "form": "10-Q",
+      "filed": "2026-12-09",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-12-09"
+     },
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.6691757881288629,
+      "previous": 0.6316878925025436,
+      "change": 0.03748789562631927,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-07-27 至 2026-10-25",
+      "previous_period": "2025-07-28 至 2025-10-26",
+      "form": "10-Q",
+      "filed": "2026-12-09",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-12-09"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": 65287000000,
+      "previous": 31910000000,
+      "change": 1.0459730492008776,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-07-27 至 2026-10-25",
+      "previous_period": "2025-07-28 至 2025-10-26",
+      "form": "10-Q",
+      "filed": "2026-12-09",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-12-09"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 122675000000,
+      "previous": 66530000000,
+      "change": 0.8439050052607846,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-01-26 至 2026-10-25",
+      "previous_period": "2025-01-27 至 2025-10-26",
+      "form": "10-Q",
+      "filed": "2026-12-09",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-12-09"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.28351800702870594,
+      "previous": 0.26218755429791246,
+      "change": 0.02133045273079348,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-10-25",
+      "previous_period": "2025-10-26",
+      "form": "10-Q",
+      "filed": "2026-12-09",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-11-19"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 4.0836997111900075,
+      "previous": 4.467574304889741,
+      "change": -0.3838745936997334,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-10-25",
+      "previous_period": "2025-10-26",
+      "form": "10-Q",
+      "filed": "2026-12-09",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-11-19"
+     }
+    ],
+    "findings": [],
+    "not_computed": [],
+    "risk_level": null,
+    "rule_reason": "能计算的 6 项指标都没有超过阈值",
+    "cik": "0001045810",
+    "form": "10-Q",
+    "filed": "2026-12-09",
+    "accession_number": "0001045810-26-000101",
+    "period_end": "2026-10-25",
+    "currency": "USD",
+    "stale": false,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/0001045810-26-000101-index.htm",
+    "name": "NVIDIA",
+    "held": true,
+    "watched": false,
+    "alert_id": null,
+    "event": null
+   },
+   {
+    "symbol": "MSFT",
+    "company": "MICROSOFT CORP",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 92279000000,
+      "previous": 77673000000,
+      "change": 0.18804475171552526,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-07-01 至 2026-09-30",
+      "previous_period": "2025-07-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-28",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-28"
+     },
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.4975671604590427,
+      "previous": 0.48872838695557014,
+      "change": 0.008838773503472563,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-07-01 至 2026-09-30",
+      "previous_period": "2025-07-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-28",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-28"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": 36629000000,
+      "previous": 27747000000,
+      "change": 0.32010667819944505,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-07-01 至 2026-09-30",
+      "previous_period": "2025-07-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-28",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-28"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 58000000000,
+      "previous": 45057000000,
+      "change": 0.2872583616308231,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-07-01 至 2026-09-30",
+      "previous_period": "2025-07-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-28",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-28"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.3963212869337172,
+      "previous": 0.4294406703218821,
+      "change": -0.03311938338816489,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-30",
+      "previous_period": "2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-28",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-10-29"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 1.2248433880817013,
+      "previous": 1.4005303860855136,
+      "change": -0.17568699800381227,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-30",
+      "previous_period": "2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-28",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-10-29"
+     }
+    ],
+    "findings": [],
+    "not_computed": [],
+    "risk_level": null,
+    "rule_reason": "能计算的 6 项指标都没有超过阈值",
+    "cik": "0000789019",
+    "form": "10-Q",
+    "filed": "2026-10-28",
+    "accession_number": "0001193125-26-436133",
+    "period_end": "2026-09-30",
+    "currency": "USD",
+    "stale": false,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/0001193125-26-436133-index.htm",
+    "name": "Microsoft",
+    "held": true,
+    "watched": false,
+    "alert_id": null,
+    "event": null
+   },
+   {
+    "symbol": "AAPL",
+    "company": "Apple Inc.",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 478834000000,
+      "previous": 416161000000,
+      "change": 0.1505979656911629,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2025-09-28 至 2026-09-26",
+      "previous_period": "2024-09-29 至 2025-09-27",
+      "form": "10-K",
+      "filed": "2026-11-03",
+      "previous_form": "10-K",
+      "previous_filed": "2026-11-03"
+     },
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.3300997840587761,
+      "previous": 0.31970799762591884,
+      "change": 0.010391786432857264,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2025-09-28 至 2026-09-26",
+      "previous_period": "2024-09-29 至 2025-09-27",
+      "form": "10-K",
+      "filed": "2026-11-03",
+      "previous_form": "10-K",
+      "previous_filed": "2026-11-03"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": 132175000000,
+      "previous": 112010000000,
+      "change": 0.18002856887777874,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2025-09-28 至 2026-09-26",
+      "previous_period": "2024-09-29 至 2025-09-27",
+      "form": "10-K",
+      "filed": "2026-11-03",
+      "previous_form": "10-K",
+      "previous_filed": "2026-11-03"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 145097000000,
+      "previous": 111482000000,
+      "change": 0.3015284978740962,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2025-09-28 至 2026-09-26",
+      "previous_period": "2024-09-29 至 2025-09-27",
+      "form": "10-K",
+      "filed": "2026-11-03",
+      "previous_form": "10-K",
+      "previous_filed": "2026-11-03"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.7229179232130675,
+      "previous": 0.7947533828265705,
+      "change": -0.07183545961350302,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-26",
+      "previous_period": "2025-09-27",
+      "form": "10-K",
+      "filed": "2026-11-03",
+      "previous_form": "10-K",
+      "previous_filed": "2026-11-03"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 1.0231998352117235,
+      "previous": 0.8932929222186667,
+      "change": 0.1299069129930568,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-26",
+      "previous_period": "2025-09-27",
+      "form": "10-K",
+      "filed": "2026-11-03",
+      "previous_form": "10-K",
+      "previous_filed": "2026-11-03"
+     }
+    ],
+    "findings": [],
+    "not_computed": [],
+    "risk_level": null,
+    "rule_reason": "能计算的 6 项指标都没有超过阈值",
+    "cik": "0000320193",
+    "form": "10-K",
+    "filed": "2026-11-03",
+    "accession_number": "0000320193-26-000026",
+    "period_end": "2026-09-26",
+    "currency": "USD",
+    "stale": false,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm",
+    "name": "Apple",
+    "held": true,
+    "watched": false,
+    "alert_id": null,
+    "event": null
+   },
+   {
+    "symbol": "AVGO",
+    "company": "Broadcom Inc.",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 106531000000,
+      "previous": 63887000000,
+      "change": 0.6674910388654969,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2025-11-03 至 2026-11-01",
+      "previous_period": "2024-11-04 至 2025-11-02",
+      "form": "10-K",
+      "filed": "2026-12-16",
+      "previous_form": "10-K",
+      "previous_filed": "2026-12-16"
+     },
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.513859815452779,
+      "previous": 0.3988917933225852,
+      "change": 0.11496802213019386,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2025-11-03 至 2026-11-01",
+      "previous_period": "2024-11-04 至 2025-11-02",
+      "form": "10-K",
+      "filed": "2026-12-16",
+      "previous_form": "10-K",
+      "previous_filed": "2026-12-16"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": 45466000000,
+      "previous": 23126000000,
+      "change": 0.9660122805500302,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2025-11-03 至 2026-11-01",
+      "previous_period": "2024-11-04 至 2025-11-02",
+      "form": "10-K",
+      "filed": "2026-12-16",
+      "previous_form": "10-K",
+      "previous_filed": "2026-12-16"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 47239000000,
+      "previous": 27537000000,
+      "change": 0.7154737262592148,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2025-11-03 至 2026-11-01",
+      "previous_period": "2024-11-04 至 2025-11-02",
+      "form": "10-K",
+      "filed": "2026-12-16",
+      "previous_form": "10-K",
+      "previous_filed": "2026-12-16"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.4464254956865794,
+      "previous": 0.5248638159586655,
+      "change": -0.07843832027208608,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-11-01",
+      "previous_period": "2025-11-02",
+      "form": "10-K",
+      "filed": "2026-12-16",
+      "previous_form": "10-K",
+      "previous_filed": "2026-12-16"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 2.9365802382620885,
+      "previous": 1.7053581073782003,
+      "change": 1.2312221308838882,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-11-01",
+      "previous_period": "2025-11-02",
+      "form": "10-K",
+      "filed": "2026-12-16",
+      "previous_form": "10-K",
+      "previous_filed": "2026-12-16"
+     }
+    ],
+    "findings": [],
+    "not_computed": [],
+    "risk_level": null,
+    "rule_reason": "能计算的 6 项指标都没有超过阈值",
+    "cik": "0001730168",
+    "form": "10-K",
+    "filed": "2026-12-16",
+    "accession_number": "0001730168-26-000094",
+    "period_end": "2026-11-01",
+    "currency": "USD",
+    "stale": false,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/0001730168-26-000094-index.htm",
+    "name": "Broadcom",
+    "held": true,
+    "watched": false,
+    "alert_id": null,
+    "event": null
+   },
+   {
+    "symbol": "AMD",
+    "company": "ADVANCED MICRO DEVICES INC",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 13377000000,
+      "previous": 9246000000,
+      "change": 0.4467878001297858,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-06-28 至 2026-09-26",
+      "previous_period": "2025-06-29 至 2025-09-27",
+      "form": "10-Q",
+      "filed": "2026-11-04",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-11-04"
+     },
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.21170666068625252,
+      "previous": 0.13735669478693488,
+      "change": 0.07434996589931764,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-06-28 至 2026-09-26",
+      "previous_period": "2025-06-29 至 2025-09-27",
+      "form": "10-Q",
+      "filed": "2026-11-04",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-11-04"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": 2428000000,
+      "previous": 1243000000,
+      "change": 0.9533386967015285,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-06-28 至 2026-09-26",
+      "previous_period": "2025-06-29 至 2025-09-27",
+      "form": "10-Q",
+      "filed": "2026-11-04",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-11-04"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 6523000000,
+      "previous": 5109000000,
+      "change": 0.27676649050694846,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2025-12-28 至 2026-09-26",
+      "previous_period": "2024-12-29 至 2025-09-27",
+      "form": "10-Q",
+      "filed": "2026-11-04",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-11-04"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.27868835168544065,
+      "previous": 0.20940031993341224,
+      "change": 0.06928803175202841,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-26",
+      "previous_period": "2025-09-27",
+      "form": "10-Q",
+      "filed": "2026-11-04",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-11-05"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 2.724768742233881,
+      "previous": 2.3076923076923075,
+      "change": 0.4170764345415736,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-26",
+      "previous_period": "2025-09-27",
+      "form": "10-Q",
+      "filed": "2026-11-04",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-11-05"
+     }
+    ],
+    "findings": [],
+    "not_computed": [],
+    "risk_level": null,
+    "rule_reason": "能计算的 6 项指标都没有超过阈值",
+    "cik": "0000002488",
+    "form": "10-Q",
+    "filed": "2026-11-04",
+    "accession_number": "0000002488-26-000191",
+    "period_end": "2026-09-26",
+    "currency": "USD",
+    "stale": false,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/0000002488-26-000191-index.htm",
+    "name": "AMD",
+    "held": true,
+    "watched": false,
+    "alert_id": null,
+    "event": null
+   },
+   {
+    "symbol": "TSM",
+    "company": "Taiwan Semiconductor Manufacturing Company Limited",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 2894307700000,
+      "previous": 2161735800000,
+      "change": 0.3388813286063912,
+      "change_type": "relative",
+      "unit": "TWD",
+      "period": "2024-01-01 至 2024-12-31",
+      "previous_period": "2023-01-01 至 2023-12-31",
+      "form": "20-F",
+      "filed": "2025-04-17",
+      "previous_form": "20-F",
+      "previous_filed": "2025-04-17"
+     },
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.45677693494717236,
+      "previous": 0.42626189564885775,
+      "change": 0.030515039298314617,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2024-01-01 至 2024-12-31",
+      "previous_period": "2023-01-01 至 2023-12-31",
+      "form": "20-F",
+      "filed": "2025-04-17",
+      "previous_form": "20-F",
+      "previous_filed": "2025-04-17"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": 1158380200000,
+      "previous": 851740000000,
+      "change": 0.3600162021274098,
+      "change_type": "relative",
+      "unit": "TWD",
+      "period": "2024-01-01 至 2024-12-31",
+      "previous_period": "2023-01-01 至 2023-12-31",
+      "form": "20-F",
+      "filed": "2025-04-17",
+      "previous_form": "20-F",
+      "previous_filed": "2025-04-17"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 1826177100000,
+      "previous": 1241967300000,
+      "change": 0.4703906455508129,
+      "change_type": "relative",
+      "unit": "TWD",
+      "period": "2024-01-01 至 2024-12-31",
+      "previous_period": "2023-01-01 至 2023-12-31",
+      "form": "20-F",
+      "filed": "2025-04-17",
+      "previous_form": "20-F",
+      "previous_filed": "2025-04-17"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.36051672587949785,
+      "previous": 0.3756790024418149,
+      "change": -0.015162276562317056,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2024-12-31",
+      "previous_period": "2023-12-31",
+      "form": "20-F",
+      "filed": "2025-04-17",
+      "previous_form": "20-F",
+      "previous_filed": "2025-04-17"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 2.359942059635386,
+      "previous": 2.327133041601069,
+      "change": 0.03280901803431702,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2024-12-31",
+      "previous_period": "2023-12-31",
+      "form": "20-F",
+      "filed": "2025-04-17",
+      "previous_form": "20-F",
+      "previous_filed": "2025-04-17"
+     }
+    ],
+    "findings": [],
+    "not_computed": [],
+    "risk_level": null,
+    "rule_reason": "能计算的 6 项指标都没有超过阈值。注意：SEC 数据里最新一期只到 2024-12-31，可能已经过时",
+    "cik": "0001046179",
+    "form": "20-F",
+    "filed": "2025-04-17",
+    "accession_number": "0001193125-25-083423",
+    "period_end": "2024-12-31",
+    "currency": "TWD",
+    "stale": true,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000119312525083423/0001193125-25-083423-index.htm",
+    "name": "TSMC",
+    "held": true,
+    "watched": false,
+    "alert_id": null,
+    "event": null
+   },
+   {
+    "symbol": "ASML",
+    "company": "ASML HOLDING NV",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 32667300000,
+      "previous": 28262900000,
+      "change": 0.15583680372502462,
+      "change_type": "relative",
+      "unit": "EUR",
+      "period": "2025-01-01 至 2025-12-31",
+      "previous_period": "2024-01-01 至 2024-12-31",
+      "form": "20-F",
+      "filed": "2026-02-25",
+      "previous_form": "20-F",
+      "previous_filed": "2026-02-25"
+     },
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.34595451720833986,
+      "previous": 0.31923829472559434,
+      "change": 0.026716222482745522,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2025-01-01 至 2025-12-31",
+      "previous_period": "2024-01-01 至 2024-12-31",
+      "form": "20-F",
+      "filed": "2026-02-25",
+      "previous_form": "20-F",
+      "previous_filed": "2026-02-25"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": 9609400000,
+      "previous": 7571600000,
+      "change": 0.26913730255164037,
+      "change_type": "relative",
+      "unit": "EUR",
+      "period": "2025-01-01 至 2025-12-31",
+      "previous_period": "2024-01-01 至 2024-12-31",
+      "form": "20-F",
+      "filed": "2026-02-25",
+      "previous_form": "20-F",
+      "previous_filed": "2026-02-25"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 12658500000,
+      "previous": 11166200000,
+      "change": 0.13364439110888227,
+      "change_type": "relative",
+      "unit": "EUR",
+      "period": "2025-01-01 至 2025-12-31",
+      "previous_period": "2024-01-01 至 2024-12-31",
+      "form": "20-F",
+      "filed": "2026-02-25",
+      "previous_form": "20-F",
+      "previous_filed": "2026-02-25"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.6121511036929514,
+      "previous": 0.6197375570080841,
+      "change": -0.007586453315132635,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2025-12-31",
+      "previous_period": "2024-12-31",
+      "form": "20-F",
+      "filed": "2026-02-25",
+      "previous_form": "20-F",
+      "previous_filed": "2026-02-25"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 1.2617963311751201,
+      "previous": 1.532930368951794,
+      "change": -0.2711340377766738,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2025-12-31",
+      "previous_period": "2024-12-31",
+      "form": "20-F",
+      "filed": "2026-02-25",
+      "previous_form": "20-F",
+      "previous_filed": "2026-02-25"
+     }
+    ],
+    "findings": [],
+    "not_computed": [],
+    "risk_level": null,
+    "rule_reason": "能计算的 6 项指标都没有超过阈值",
+    "cik": "0000937966",
+    "form": "20-F",
+    "filed": "2026-02-25",
+    "accession_number": "0001628280-26-011378",
+    "period_end": "2025-12-31",
+    "currency": "EUR",
+    "stale": false,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/0001628280-26-011378-index.htm",
+    "name": "ASML",
+    "held": true,
+    "watched": false,
+    "alert_id": null,
+    "event": null
+   },
+   {
+    "symbol": "AMAT",
+    "company": "APPLIED MATERIALS INC /DE",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 34446000000,
+      "previous": 28368000000,
+      "change": 0.21425549915397624,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2025-10-27 至 2026-10-25",
+      "previous_period": "2024-10-28 至 2025-10-26",
+      "form": "10-K",
+      "filed": "2026-12-11",
+      "previous_form": "10-K",
+      "previous_filed": "2026-12-11"
+     },
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.3218661092724845,
+      "previous": 0.2921954314720812,
+      "change": 0.029670677800403278,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2025-10-27 至 2026-10-25",
+      "previous_period": "2024-10-28 至 2025-10-26",
+      "form": "10-K",
+      "filed": "2026-12-11",
+      "previous_form": "10-K",
+      "previous_filed": "2026-12-11"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": 10088000000,
+      "previous": 6998000000,
+      "change": 0.44155472992283507,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2025-10-27 至 2026-10-25",
+      "previous_period": "2024-10-28 至 2025-10-26",
+      "form": "10-K",
+      "filed": "2026-12-11",
+      "previous_form": "10-K",
+      "previous_filed": "2026-12-11"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 8868000000,
+      "previous": 7958000000,
+      "change": 0.1143503392812264,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2025-10-27 至 2026-10-25",
+      "previous_period": "2024-10-28 至 2025-10-26",
+      "form": "10-K",
+      "filed": "2026-12-11",
+      "previous_form": "10-K",
+      "previous_filed": "2026-12-11"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.42497797356828193,
+      "previous": 0.437587812336428,
+      "change": -0.012609838768146087,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-10-25",
+      "previous_period": "2025-10-26",
+      "form": "10-K",
+      "filed": "2026-12-11",
+      "previous_form": "10-K",
+      "previous_filed": "2026-12-11"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 2.343609671848014,
+      "previous": 2.6104513064133017,
+      "change": -0.26684163456528776,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-10-25",
+      "previous_period": "2025-10-26",
+      "form": "10-K",
+      "filed": "2026-12-11",
+      "previous_form": "10-K",
+      "previous_filed": "2026-12-11"
+     }
+    ],
+    "findings": [],
+    "not_computed": [],
+    "risk_level": null,
+    "rule_reason": "能计算的 6 项指标都没有超过阈值",
+    "cik": "0000006951",
+    "form": "10-K",
+    "filed": "2026-12-11",
+    "accession_number": "0001628280-26-078645",
+    "period_end": "2026-10-25",
+    "currency": "USD",
+    "stale": false,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026078645/0001628280-26-078645-index.htm",
+    "name": "Applied Materials",
+    "held": true,
+    "watched": false,
+    "alert_id": null,
+    "event": null
+   },
+   {
+    "symbol": "LRCX",
+    "company": "LAM RESEARCH CORPORATION",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 8219418000,
+      "previous": 5324173000,
+      "change": 0.5437924349941297,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-06-29 至 2026-09-27",
+      "previous_period": "2025-06-30 至 2025-09-28",
+      "form": "10-Q",
+      "filed": "2026-10-22",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-22"
+     },
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.3995084566814828,
+      "previous": 0.34354405839179153,
+      "change": 0.0559643982896913,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-06-29 至 2026-09-27",
+      "previous_period": "2025-06-30 至 2025-09-28",
+      "form": "10-Q",
+      "filed": "2026-10-22",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-22"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": 2753138000,
+      "previous": 1568660000,
+      "change": 0.7550890569020692,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-06-29 至 2026-09-27",
+      "previous_period": "2025-06-30 至 2025-09-28",
+      "form": "10-Q",
+      "filed": "2026-10-22",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-22"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 3497652000,
+      "previous": 1778964000,
+      "change": 0.9661173581927458,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-06-29 至 2026-09-27",
+      "previous_period": "2025-06-30 至 2025-09-28",
+      "form": "10-Q",
+      "filed": "2026-10-22",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-22"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.47222538441082507,
+      "previous": 0.5345820184106902,
+      "change": -0.06235663399986513,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-27",
+      "previous_period": "2025-09-28",
+      "form": "10-Q",
+      "filed": "2026-10-22",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-10-24"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 2.4785113816767703,
+      "previous": 2.2073513210523097,
+      "change": 0.27116006062446063,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-27",
+      "previous_period": "2025-09-28",
+      "form": "10-Q",
+      "filed": "2026-10-22",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-10-24"
+     }
+    ],
+    "findings": [],
+    "not_computed": [],
+    "risk_level": null,
+    "rule_reason": "能计算的 6 项指标都没有超过阈值",
+    "cik": "0000707549",
+    "form": "10-Q",
+    "filed": "2026-10-22",
+    "accession_number": "0000707549-26-000054",
+    "period_end": "2026-09-27",
+    "currency": "USD",
+    "stale": false,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/707549/000070754926000054/0000707549-26-000054-index.htm",
+    "name": "Lam Research",
+    "held": true,
+    "watched": false,
+    "alert_id": null,
+    "event": null
+   },
+   {
+    "symbol": "MU",
+    "company": "MICRON TECHNOLOGY INC",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 63613000000,
+      "previous": 13643000000,
+      "change": 3.662684160375284,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-09-04 至 2026-12-03",
+      "previous_period": "2025-08-29 至 2025-11-27",
+      "form": "10-Q",
+      "filed": "2026-12-18",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-12-18"
+     },
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.8294373791520601,
+      "previous": 0.4497544528329546,
+      "change": 0.37968292631910544,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-04 至 2026-12-03",
+      "previous_period": "2025-08-29 至 2025-11-27",
+      "form": "10-Q",
+      "filed": "2026-12-18",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-12-18"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": 47211000000,
+      "previous": 5240000000,
+      "change": 8.00973282442748,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-09-04 至 2026-12-03",
+      "previous_period": "2025-08-29 至 2025-11-27",
+      "form": "10-Q",
+      "filed": "2026-12-18",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-12-18"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 48248000000,
+      "previous": 8411000000,
+      "change": 4.736297705385804,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-09-04 至 2026-12-03",
+      "previous_period": "2025-08-29 至 2025-11-27",
+      "form": "10-Q",
+      "filed": "2026-12-18",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-12-18"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.30566372015002735,
+      "previous": 0.3159786439613358,
+      "change": -0.01031492381130844,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-12-03",
+      "previous_period": "2025-11-27",
+      "form": "10-Q",
+      "filed": "2026-12-18",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-12-18"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 4.108103874949096,
+      "previous": 2.4597844112769485,
+      "change": 1.6483194636721477,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-12-03",
+      "previous_period": "2025-11-27",
+      "form": "10-Q",
+      "filed": "2026-12-18",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-12-18"
+     }
+    ],
+    "findings": [],
+    "not_computed": [],
+    "risk_level": null,
+    "rule_reason": "能计算的 6 项指标都没有超过阈值",
+    "cik": "0000723125",
+    "form": "10-Q",
+    "filed": "2026-12-18",
+    "accession_number": "0000723125-26-000044",
+    "period_end": "2026-12-03",
+    "currency": "USD",
+    "stale": false,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/0000723125-26-000044-index.htm",
+    "name": "Micron Technology",
+    "held": true,
+    "watched": false,
+    "alert_id": null,
+    "event": null
+   },
+   {
+    "symbol": "KLAC",
+    "company": "KLA CORP",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 4136015000,
+      "previous": 3209696000,
+      "change": 0.28860022880671554,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-07-01 至 2026-09-30",
+      "previous_period": "2025-07-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-29"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": 1548588000,
+      "previous": 1121040000,
+      "change": 0.3813851423678014,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-07-01 至 2026-09-30",
+      "previous_period": "2025-07-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-29"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 1530939000,
+      "previous": 1161591000,
+      "change": 0.3179673396229825,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-07-01 至 2026-09-30",
+      "previous_period": "2025-07-01 至 2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-29"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.6455582218380216,
+      "previous": 0.6945042932413056,
+      "change": -0.048946071403284,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-30",
+      "previous_period": "2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-10-31"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 2.7603024399539327,
+      "previous": 2.691664382699131,
+      "change": 0.06863805725480177,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-30",
+      "previous_period": "2025-09-30",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-10-31"
+     }
+    ],
+    "findings": [],
+    "not_computed": [
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "reason": "最新一期财报的数据里没有这个科目"
+     }
+    ],
+    "risk_level": null,
+    "rule_reason": "能计算的 5 项指标都没有超过阈值",
+    "cik": "0000319201",
+    "form": "10-Q",
+    "filed": "2026-10-29",
+    "accession_number": "0000319201-26-000034",
+    "period_end": "2026-09-30",
+    "currency": "USD",
+    "stale": false,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/319201/000031920126000034/0000319201-26-000034-index.htm",
+    "name": "KLA Corp",
+    "held": true,
+    "watched": false,
+    "alert_id": null,
+    "event": null
+   },
+   {
+    "symbol": "INTC",
+    "company": "Intel Corporation",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 16513000000,
+      "previous": 13653000000,
+      "change": 0.20947777045338012,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-06-28 至 2026-09-26",
+      "previous_period": "2025-06-29 至 2025-09-27",
+      "form": "10-Q",
+      "filed": "2026-10-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-30"
+     },
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.15272815357597044,
+      "previous": 0.05002563539148905,
+      "change": 0.1027025181844814,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-06-28 至 2026-09-26",
+      "previous_period": "2025-06-29 至 2025-09-27",
+      "form": "10-Q",
+      "filed": "2026-10-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-30"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": 3320000000,
+      "previous": 4063000000,
+      "change": -0.1828698006399212,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-06-28 至 2026-09-26",
+      "previous_period": "2025-06-29 至 2025-09-27",
+      "form": "10-Q",
+      "filed": "2026-10-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-30"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 13184000000,
+      "previous": 5409000000,
+      "change": 1.4374191162876686,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2025-12-28 至 2026-09-26",
+      "previous_period": "2024-12-29 至 2025-09-27",
+      "form": "10-Q",
+      "filed": "2026-10-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-10-30"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.42444897494903183,
+      "previous": 0.429232228600487,
+      "change": -0.004783253651455155,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-26",
+      "previous_period": "2025-09-27",
+      "form": "10-Q",
+      "filed": "2026-10-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-11-06"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 2.2080971226869184,
+      "previous": 1.6017277146484195,
+      "change": 0.6063694080384989,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-09-26",
+      "previous_period": "2025-09-27",
+      "form": "10-Q",
+      "filed": "2026-10-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2025-11-06"
+     }
+    ],
+    "findings": [],
+    "not_computed": [],
+    "risk_level": null,
+    "rule_reason": "能计算的 6 项指标都没有超过阈值",
+    "cik": "0000050863",
+    "form": "10-Q",
+    "filed": "2026-10-30",
+    "accession_number": "0000050863-26-000191",
+    "period_end": "2026-09-26",
+    "currency": "USD",
+    "stale": false,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000191/0000050863-26-000191-index.htm",
+    "name": "英特尔",
+    "held": false,
+    "watched": true,
+    "alert_id": null,
+    "event": null
+   },
+   {
+    "symbol": "WMT",
+    "company": "Walmart Inc.",
+    "as_of": "2026-12-31",
+    "status": "ok",
+    "metrics": [
+     {
+      "metric": "revenue",
+      "area": "revenue",
+      "label": "营业收入",
+      "current": 188835000000,
+      "previous": 179496000000,
+      "change": 0.052029014574140886,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-08-01 至 2026-10-31",
+      "previous_period": "2025-08-01 至 2025-10-31",
+      "form": "10-Q",
+      "filed": "2026-11-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-11-30"
+     },
+     {
+      "metric": "operating_margin",
+      "area": "profitability",
+      "label": "营业利润率",
+      "current": 0.04114703312415601,
+      "previous": 0.03730445246690734,
+      "change": 0.0038425806572486704,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-08-01 至 2026-10-31",
+      "previous_period": "2025-08-01 至 2025-10-31",
+      "form": "10-Q",
+      "filed": "2026-11-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-11-30"
+     },
+     {
+      "metric": "net_income",
+      "area": "profitability",
+      "label": "净利润",
+      "current": 4945000000,
+      "previous": 6143000000,
+      "change": -0.19501872049487223,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-08-01 至 2026-10-31",
+      "previous_period": "2025-08-01 至 2025-10-31",
+      "form": "10-Q",
+      "filed": "2026-11-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-11-30"
+     },
+     {
+      "metric": "operating_cash_flow",
+      "area": "cash_flow",
+      "label": "经营现金流",
+      "current": 29436000000,
+      "previous": 27452000000,
+      "change": 0.07227160134052157,
+      "change_type": "relative",
+      "unit": "USD",
+      "period": "2026-02-01 至 2026-10-31",
+      "previous_period": "2025-02-01 至 2025-10-31",
+      "form": "10-Q",
+      "filed": "2026-11-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-11-30"
+     },
+     {
+      "metric": "liabilities_to_assets",
+      "area": "debt",
+      "label": "负债占资产的比例",
+      "current": 0.6583348041653964,
+      "previous": 0.6459233340839411,
+      "change": 0.012411470081455267,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-10-31",
+      "previous_period": "2025-10-31",
+      "form": "10-Q",
+      "filed": "2026-11-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-11-30"
+     },
+     {
+      "metric": "current_ratio",
+      "area": "debt",
+      "label": "流动比率",
+      "current": 0.8144288512797456,
+      "previous": 0.8028894342100715,
+      "change": 0.011539417069674096,
+      "change_type": "difference",
+      "unit": "ratio",
+      "period": "2026-10-31",
+      "previous_period": "2025-10-31",
+      "form": "10-Q",
+      "filed": "2026-11-30",
+      "previous_form": "10-Q",
+      "previous_filed": "2026-11-30"
+     }
+    ],
+    "findings": [],
+    "not_computed": [],
+    "risk_level": null,
+    "rule_reason": "能计算的 6 项指标都没有超过阈值",
+    "cik": "0000104169",
+    "form": "10-Q",
+    "filed": "2026-11-30",
+    "accession_number": "0000104169-26-000174",
+    "period_end": "2026-10-31",
+    "currency": "USD",
+    "stale": false,
+    "source_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/0000104169-26-000174-index.htm",
+    "name": "沃尔玛",
+    "held": false,
+    "watched": true,
+    "alert_id": null,
+    "event": null
+   }
+  ]
+ }
+}
