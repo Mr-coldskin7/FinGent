@@ -26,8 +26,10 @@ from Sentinel.store import SentinelStore
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 
 # 发布前敏感信息扫描规则（与契约第 6 节一致）
+# News links name the SK companies ("sk" + "-hynix-stock-..."); those are not keys.
+KEY_PREFIX = r"sk-(?!(?:hynix|telecom|innovation|square|group|on)-)"
 _SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("疑似 API Key (sk-...)", re.compile(r"\bsk-[A-Za-z0-9_-]{16,}\b")),
+    ("疑似 API Key (sk-...)", re.compile(rf"\b{KEY_PREFIX}[A-Za-z0-9_-]{{16,}}\b")),
     ("疑似 Bearer Token", re.compile(r"\bBearer\s+[A-Za-z0-9._-]{16,}\b")),
     (
         "疑似飞书/Lark Webhook 地址",
