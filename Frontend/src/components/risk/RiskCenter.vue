@@ -1,22 +1,27 @@
 <script setup lang="ts">
-/** 风险指挥中心：预警和它的会诊链路在一页；规则和历史回放是旁边的辅助页，导入是弹窗。 */
+/** 风险指挥中心：首页是一次审查的整条链；逐条的预警、规则和历史回放是旁边的页，导入是弹窗。 */
 import { defineAsyncComponent, onActivated, onDeactivated, ref, watch } from 'vue';
 import { tx } from '../../utils/i18n';
 import { opened, requested } from '../../utils/risk';
 import ImportDialog from './ImportDialog.vue';
+import ReviewBoard from './ReviewBoard.vue';
 import Workspace from './Workspace.vue';
 
 const Replay = defineAsyncComponent(() => import('../../replay/Replay.vue'));
 const SourcePanel = defineAsyncComponent(() => import('./SourcePanel.vue'));
 const emit = defineEmits<{ studio: [] }>();
-type Page = 'desk' | 'rules' | 'replay';
-const PAGES: [Page, string][] = [['desk', '预警'], ['rules', '规则与数据'], ['replay', '历史回放']];
+type Page = 'review' | 'desk' | 'rules' | 'replay';
+const PAGES: [Page, string][] = [['review', '审查'], ['desk', '预警'], ['rules', '规则与数据'], ['replay', '历史回放']];
 const KINDS: [string, string][] = [['grading', '分级规则'], ['transaction', '银行流水'], ['payment', '付款指令'], ['financials', '经营监测']];
-const page = ref<Page>('desk');
+const page = ref<Page>('review');
 const kind = ref('grading');
 const importing = ref(false);
 const desk = ref<InstanceType<typeof Workspace>>();
 watch([requested, opened], ([r, o]) => { if (!r && !o) return; page.value = 'desk'; importing.value = false; });
+function list(category: string) {
+  page.value = 'desk';
+  desk.value?.only(category);
+}
 const visible = ref(true);
 onActivated(() => (visible.value = true));
 onDeactivated(() => (visible.value = false));
@@ -26,9 +31,10 @@ onDeactivated(() => (visible.value = false));
   <div class="center">
     <nav class="flex" :aria-label="tx('风险指挥中心')">
       <button v-for="[id, name] in PAGES" :key="id" type="button" class="page" :aria-current="page === id ? 'page' : undefined" @click="page = id">{{ tx(name) }}</button>
-      <button type="button" class="btn slim push" @click="(page = 'desk'), desk?.home()">{{ tx('新会诊') }}</button>
-      <button type="button" class="btn slim main" @click="importing = true">{{ tx('导入') }}</button>
+      <button v-if="page === 'desk'" type="button" class="btn slim push" @click="desk?.home()">{{ tx('新会诊') }}</button>
+      <button type="button" class="btn slim main" :class="{ push: page !== 'desk' }" @click="importing = true">{{ tx('导入') }}</button>
     </nav>
+    <ReviewBoard v-show="page === 'review'" :shown="page === 'review' && visible && !importing" @import="importing = true" @list="list" @open="opened = $event" @rules="(page = 'rules'), (kind = 'grading')" />
     <Workspace ref="desk" v-show="page === 'desk'" @rules="(page = 'rules'), (kind = 'grading')" :shown="page === 'desk' && visible && !importing" @studio="emit('studio')" />
     <div v-if="page === 'rules'" class="sources">
       <aside role="tablist" :aria-label="tx('规则与数据')">

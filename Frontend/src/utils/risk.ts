@@ -236,10 +236,10 @@ export function brief(s: Step): { title: string; text: string; failed: boolean }
 }
 
 /** 逐条读取 SSE；连接中断而没有结果时由调用方判断。 */
-export async function streamConsultation(
-  body: unknown, onMessage: (m: Message) => void, signal: AbortSignal,
-): Promise<void> {
-  const res = await apiFetch(`${API_BASE}/api/v1/risk/stream`, {
+export const streamConsultation = (body: unknown, onMessage: (m: Message) => void, signal: AbortSignal): Promise<void> =>
+  streamEvents('/risk/stream', body, onMessage, signal);
+export async function streamEvents<M>(path: string, body: unknown, onMessage: (m: M) => void, signal: AbortSignal): Promise<void> {
+  const res = await apiFetch(`${API_BASE}/api/v1${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -254,7 +254,7 @@ export async function streamConsultation(
     buffer += decoder.decode(value, { stream: !done });
     const lines = buffer.split(/\r?\n/);
     buffer = lines.pop() ?? '';
-    for (const line of lines) if (line.startsWith('data:')) onMessage(JSON.parse(line.slice(5)) as Message);
+    for (const line of lines) if (line.startsWith('data:')) onMessage(JSON.parse(line.slice(5)) as M);
     if (done) return;
   }
 }

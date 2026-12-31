@@ -190,7 +190,13 @@ const decide = computed(() => {
 
 /** After a decision: the most urgent one still open */
 const next = computed(() => (filter.status === 'pending' ? found.value?.alerts.find((a) => a.status === 'pending' && a.alert_id !== detail.value?.alert.alert_id) : undefined));
-defineExpose({ home });
+/** 只看一个来源的预警 */
+function only(category: string) {
+  Object.assign(filter, { category, risk_level: '', status: 'pending' });
+  filtering.value = !!category;
+  home();
+}
+defineExpose({ home, only });
 
 // ── 新会诊：持仓或一段消息 ──
 const text = ref('');

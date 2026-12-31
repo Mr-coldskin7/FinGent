@@ -1,4 +1,5 @@
 import tapes from '../../src/site/consult-demo.json';
+import { SPEED, caseTime, ending, items, took } from '../../src/site/review-tape';
 import { flushPromises, mount } from '@vue/test-utils';
 import { recorded } from '../../src/site/recorded';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -104,5 +105,42 @@ it('每条演示预警都有录好的会诊，角色齐全', async () => {
     const tape = (tapes as Record<string, { roles: Record<string, { text: string; call: string | null }>; chair: string }>)[a.alert_id]!;
     expect(Object.keys(tape.roles)).toEqual((await recorded.team(a.alert_id)).roles);
     expect(Object.values(tape.roles).every((r) => r.text && r.call) && tape.chair).toBeTruthy();
+  }
+});
+
+it('审查页播放录好的一次审查，写明真实和模拟的部分，决定只留在页面里', async () => {
+  const fetchMock = vi.fn(async (_url: string) => new Response('', { status: 404 }));
+  vi.stubGlobal('fetch', fetchMock);
+  HTMLDialogElement.prototype.showModal ??= () => undefined;
+  vi.useFakeTimers();
+  const w = mount(RiskPage, { attachTo: document.body });
+  await flushPromises();
+  const board = w.get('.board');
+  expect(w.text()).toContain('基金、持仓和付款是模拟的');
+  // The recording covers all of it, so nothing here can be changed.
+  expect(board.find('.scope').exists() || board.find('.port').exists() || board.find('.add').exists()).toBe(false);
+  await board.get('[data-n=payment] button').trigger('click');
+  await flushPromises();
+  expect(w.get('dialog').text()).toContain('模拟数据');
+
+  await board.get('[data-test=run]').trigger('click');
+  await vi.advanceTimersByTimeAsync((took * 1000) / SPEED + 1000);
+  await flushPromises();
+  const found = board.findAll('[data-test=matter]');
+  expect(found).toHaveLength(new Set(items.map((i) => i.key)).size);
+  expect(board.get('[data-test=chain]').text()).toContain(ending.review.chain!.summary.slice(0, 20));
+  await found.find((m) => m.text().includes('模拟数据'))!.trigger('click');
+  await board.findAll('button').find((b) => b.text() === '拒绝付款')!.trigger('click');
+  await flushPromises();
+  expect(board.findAll('[data-test=matter]').some((m) => m.text().includes('已处理'))).toBe(true);
+  expect(fetchMock.mock.calls.map(([u]) => u)).toEqual(['./rss.json']);
+  vi.useRealTimers();
+  w.unmount();
+});
+
+it('案例里每条真实消息都有原文链接，且不晚于案例的时间', () => {
+  for (const i of items) {
+    expect(i.simulated ? i.url === '' : /^https:/.test(i.url)).toBe(true);
+    expect(i.date <= caseTime.slice(0, 10)).toBe(true);
   }
 });
