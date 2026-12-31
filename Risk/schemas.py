@@ -325,3 +325,4 @@ class RiskAlert(BaseModel):
     debate: Optional[Debate] = None
     aml_panel: Optional[AmlPanel] = None
     rule_version: str = ""
+    final_vote: str = ""  # lets the grade be worked out again with other rules

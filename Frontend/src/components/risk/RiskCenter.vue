@@ -21,15 +21,16 @@ onDeactivated(() => (visible.value = false));
   <div class="center">
     <nav class="flex">
       <template v-if="page === 'desk'">
-        <button type="button" class="btn slim push" @click="page = 'sources'">{{ tx('数据来源与导入') }}</button>
+        <button type="button" class="btn slim push" @click="page = 'sources'">{{ tx('设置与导入') }}</button>
         <button type="button" class="quiet small" @click="page = 'replay'">{{ tx('历史回放') }}</button>
       </template>
-      <template v-else><button type="button" class="quiet" @click="page = 'desk'">{{ tx('返回会诊') }}</button><b>{{ page === 'sources' ? tx('数据来源与导入') : tx('历史回放') }}</b></template>
+      <template v-else><button type="button" class="quiet" @click="page = 'desk'">{{ tx('返回会诊') }}</button><b>{{ page === 'sources' ? tx('设置与导入') : tx('历史回放') }}</b></template>
     </nav>
-    <Workspace v-show="page === 'desk'" :shown="page === 'desk' && visible" @studio="emit('studio')" />
+    <Workspace v-show="page === 'desk'" @rules="(page = 'sources'), (kind = 'grading')" :shown="page === 'desk' && visible" @studio="emit('studio')" />
     <div v-if="page === 'sources'" class="sources">
-      <aside role="tablist" :aria-label="tx('数据源')">
+      <aside role="tablist" :aria-label="tx('设置与导入')">
         <button v-for="(s, id) in SOURCES" :key="id" type="button" role="tab" :aria-selected="kind === id" @click="kind = id">{{ tx(s.label) }}</button>
+        <button type="button" role="tab" :aria-selected="kind === 'grading'" @click="kind = 'grading'">{{ tx('分级规则') }}</button>
       </aside>
       <!-- 切走后保留没提交的备注和没保存的信息源 -->
       <div class="view"><KeepAlive><SourcePanel :key="kind" :kind="kind" /></KeepAlive></div>

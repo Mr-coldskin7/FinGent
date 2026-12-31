@@ -28,6 +28,7 @@ from Risk.aml import AML_ROLES
 from Risk.consult import RiskRequest, analyze
 from Risk.labels import TOOL_TITLES
 from Risk.materials import Material, gather, prompt_blocks
+from Risk.policy import ActiveRules, Grading, use_rules
 from Risk.schemas import BEIJING, MarketEvent, iso
 from Risk.transcript import _INTERNAL_TOOLS, _clean, consultation_steps, listen, redact
 from Sentinel.detector import (
@@ -43,6 +44,7 @@ from Sentinel.portfolios import (
 )
 from Sentinel.runner import deterministic_alert_id
 from Sentinel.schemas import Event, Portfolio, RiskAlert
+from Sentinel.policy import PolicyStore
 from Sentinel.store import SentinelStore, owner_suffix
 
 SCAN_TTL_S = 300
@@ -294,6 +296,7 @@ async def stream(
     note: str = "",
     target: Optional[Target] = None,
     materials: Optional[list[Material]] = None,
+    rules: Optional[ActiveRules] = None,
 ) -> AsyncIterator[dict[str, Any]]:
     queue: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
 
@@ -321,6 +324,7 @@ async def stream(
 
     async def work() -> None:
         set_note(note)  # this task has its own context
+        use_rules(rules or ActiveRules())
         try:
             with listen(on_step):
                 out = await analyze(req, run, on_result)
@@ -386,10 +390,12 @@ def build_router(run: Run) -> APIRouter:
         )
         assert event is not None  # the request has an event or an alert
         materials = await gather(event, user_id, req.alert_id or "")
+        rules = await asyncio.to_thread(PolicyStore(user_id).active)
+        own = rules.grading != Grading() or any(m.private for m in materials)
         if target:
-            if not target.owner and user_id and any(m.private for m in materials):
-                # Everybody reads a shared alert. With private material the consultation
-                # goes into this account's own copy instead.
+            if not target.owner and user_id and own:
+                # Everybody reads a shared alert. With private material or rules the
+                # consultation goes into this account's own copy instead.
                 copy = await asyncio.to_thread(
                     SentinelStore(owner=user_id).own_copy, target.alert_id
                 )
@@ -404,7 +410,9 @@ def build_router(run: Run) -> APIRouter:
         request = await asyncio.to_thread(req.risk_request, user_id)
 
         async def events():
-            async for m in stream(request, run, user_id, note, target, materials):
+            async for m in stream(
+                request, run, user_id, note, target, materials, rules
+            ):
                 yield {"data": json.dumps(m, ensure_ascii=False, default=str)}
 
         return EventSourceResponse(

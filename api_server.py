@@ -166,6 +166,7 @@ from routers.alerts import router as sentinel_alerts_router
 from routers.aml import router as aml_router
 from routers.financials import router as financials_router
 from routers.imports import router as imports_router
+from routers.policy import router as policy_router
 from routers.rss import router as rss_router
 
 app.include_router(sentinel_alerts_router)
@@ -173,6 +174,7 @@ app.include_router(aml_router)
 app.include_router(financials_router)
 app.include_router(rss_router)
 app.include_router(imports_router)
+app.include_router(policy_router)
 
 from Data import history
 from routers.history import router as history_router

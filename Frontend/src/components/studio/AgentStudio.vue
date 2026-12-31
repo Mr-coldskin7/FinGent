@@ -44,7 +44,7 @@ const editing = ref<{ name: string | null } | null>(null);
 /** 右侧正在设置的数据源 */
 const source = ref('');
 function edit(name: string | null) {
-  source.value = name && isSource(name) ? kindOf(name) : '';
+  source.value = name === '分级' ? 'grading' : name && isSource(name) ? kindOf(name) : '';
   editing.value = source.value ? null : { name };
 }
 const label = (id: string) => (isSource(id) ? tx(SOURCES[kindOf(id)]?.label ?? '') : agentLabel(id));
@@ -67,7 +67,7 @@ const missing = computed(() => roles.value.filter((n) => !known.value.has(n)));
 
 /** 风控模式里首尾固定的环节，只显示，不能改 */
 const STEPS: Record<string, string> = {
-  发现: '哨兵巡检、信息源或导入的数据触发', 关联对象: '匹配持仓、上下游和交易方', 分级: '汇总各角色意见，按规则定级',
+  发现: '哨兵巡检、信息源或导入的数据触发', 关联对象: '匹配持仓、上下游和交易方', 分级: '汇总各角色意见，按规则定级。双击修改规则',
   人工确认: '由人逐项核对后下结论', 推送: '高、中风险发到飞书、企业微信或钉钉',
 };
 const fixed = computed(() => (mode.value === 'risk' ? stepPlaces(nodes.value) : []));
@@ -335,7 +335,7 @@ onActivated(() => {
           id="agent-studio" :nodes="flowNodes" :edges="flowEdges" :nodes-draggable="!loading" :nodes-connectable="!loading"
           :delete-key-code="null" :min-zoom="0.3" :max-zoom="1.6" :connection-radius="35"
           @connect="connect" @node-drag-stop="moved" @node-click="names.includes($event.node.id) && (picked = { node: $event.node.id })"
-          @node-double-click="names.includes($event.node.id) && edit($event.node.id)" @edge-click="edges.some((e) => edgeId(e) === $event.edge.id) && (picked = { edge: $event.edge.id })" @pane-click="picked = {}"
+          @node-double-click="(names.includes($event.node.id) || $event.node.id === '分级') && edit($event.node.id)" @edge-click="edges.some((e) => edgeId(e) === $event.edge.id) && (picked = { edge: $event.edge.id })" @pane-click="picked = {}"
         >
           <template #node-agent="{ id: agent }">
             <AgentNode :id="agent" :selected="picked.node === agent" :run="runs[agent]" :missing="agents.length > 0 && !known.has(agent)" />
@@ -364,7 +364,7 @@ onActivated(() => {
       <AgentEditor :key="editing.name ?? 'new'" :name="editing.name" @saved="agentSaved" @deleted="agentDeleted" @close="editing = null" />
     </aside>
     <aside v-else-if="source" class="editor-side">
-      <div class="flex side-head"><h3>{{ tx(SOURCES[source]!.label) }}</h3><button type="button" class="quiet small push" @click="source = ''">{{ tx('关闭') }}</button></div>
+      <div class="flex side-head"><h3>{{ source === 'grading' ? tx('分级规则') : tx(SOURCES[source]!.label) }}</h3><button type="button" class="quiet small push" @click="source = ''">{{ tx('关闭') }}</button></div>
       <SourcePanel :key="source" :kind="source" />
     </aside>
   </div>

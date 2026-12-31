@@ -39,6 +39,7 @@ from LLM.language import language, language_note
 from LLM.workflow import Workflow, remaining_depth
 from LLM.voting import MAX_SINGLE_POSITION, vote_thresholds, weighted_vote
 from Risk.aml import AML_ROLES, aml_alert, run_aml_panel
+from Risk.policy import active_rules
 from Risk.assess import assess
 from Risk.attribution import check_causes
 from Risk.debate import needs_debate, run_debate
@@ -1448,6 +1449,8 @@ class FinGraph:
                 weights.update(loaded)
             except Exception as e:
                 print(f"│  ⚠️ 权重加载失败: {e}")
+        rules = active_rules().grading  # the weights this account set for its roles
+        weights = {n: w * rules.weight_of(n) for n, w in weights.items()}
 
         # 加权投票统计（纯函数见 LLM/voting.py，与 agentic 版共用）
         print(f"│  股票: {symbol}")

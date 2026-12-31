@@ -17,8 +17,14 @@ from pydantic import BaseModel, Field
 from Data.accounts import owner
 from Sentinel.aml_alerts import decide_case, sync_aml_alerts
 from Sentinel.payments import DISCLAIMER as PAYMENT_DISCLAIMER
-from Sentinel.payments import RULES as PAYMENT_RULES
-from Sentinel.payments import check_waiting, simulated_payments, to_event
+from Sentinel.payments import (
+    RULE_NAMES,
+    check_waiting,
+    describe_rules,
+    simulated_payments,
+    to_event,
+)
+from Sentinel.policy import PolicyStore
 from Sentinel.schemas import RiskAlert
 from Sentinel.suspicious_tx import (
     AML_DISCLAIMER,
@@ -101,9 +107,10 @@ def _load_demo_payload(
     current_owner: str, rule_code: AmlRuleCode | None
 ) -> dict[str, Any]:
     transactions = get_simulated_transactions()
+    rules = PolicyStore(current_owner).current().policy.aml
     alerts = sync_aml_alerts(current_owner)
     store = get_aml_review_store(current_owner)
-    all_cases = store.apply_reviews(detect_suspicious_cases(transactions))
+    all_cases = store.apply_reviews(detect_suspicious_cases(transactions, config=rules))
     shown_cases = (
         [c for c in all_cases if c.rule_code == rule_code]
         if rule_code is not None
@@ -113,7 +120,7 @@ def _load_demo_payload(
         "success": True,
         "is_simulated": True,
         "disclaimer": AML_DISCLAIMER,
-        "rules": list_rule_definitions(),
+        "rules": list_rule_definitions(rules),
         "summary": _build_summary(transactions, all_cases),
         "transactions": [tx.model_dump(mode="json") for tx in transactions],
         "cases": [_with_alert(c, alerts[c.case_id]) for c in shown_cases],
@@ -125,7 +132,8 @@ def _save_case_review(
     current_owner: str, case_id: str, req: AmlReviewRequest
 ) -> tuple[SuspiciousCase, RiskAlert]:
     transactions = get_simulated_transactions()
-    demo_cases = detect_suspicious_cases(transactions)
+    rules = PolicyStore(current_owner).current().policy.aml
+    demo_cases = detect_suspicious_cases(transactions, config=rules)
     target = next((c for c in demo_cases if c.case_id == case_id), None)
     if target is None:
         raise HTTPException(status_code=404, detail=f"可疑交易案例不存在: {case_id}")
@@ -154,9 +162,10 @@ def _save_case_review(
 @router.get("/payments")
 def list_payment_checks() -> dict[str, Any]:
     """待执行付款指令的检查结果（模拟数据）；被暂缓的可以在风险指挥中心里会诊和处理。"""
+    rules = PolicyStore(owner()).current().policy.payments
     alerts = sync_aml_alerts(owner())
     rows = []
-    for check in check_waiting(*simulated_payments()):
+    for check in check_waiting(*simulated_payments(), rules):
         alert = alerts[to_event(check)["event_id"]] if check.held else None
         rows.append(
             {
@@ -173,8 +182,8 @@ def list_payment_checks() -> dict[str, Any]:
         "is_simulated": True,
         "disclaimer": PAYMENT_DISCLAIMER,
         "rules": [
-            {"rule_code": code, "label": label, "description": text}
-            for code, (label, text) in PAYMENT_RULES.items()
+            {"rule_code": code, "label": RULE_NAMES[code], "description": text}
+            for code, text in describe_rules(rules).items()
         ],
         "payments": rows,
     }

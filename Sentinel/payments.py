@@ -10,45 +10,67 @@ from __future__ import annotations
 import hashlib
 from datetime import datetime, timedelta
 from statistics import median
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo
 
-from pydantic import AwareDatetime, BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
 
 HK = ZoneInfo("Asia/Hong_Kong")
 SOURCE_NAME = "付款指令检查（模拟数据）"
 IMPORT_SOURCE = "付款指令检查（导入的数据）"
 DISCLAIMER = "以下付款指令、公司和账号全部为模拟数据，不涉及真实客户或真实付款。"
 
-NEW_PAYEE_AMOUNT = 500_000.0  # HKD
-OUTLIER_MULTIPLE = 5.0
-OUTLIER_MIN_HISTORY = 3
-DUPLICATE_WINDOW = timedelta(hours=24)
-# Wording typical of payment fraud. It only supports another finding, never flags alone.
-PRESSURE = ("紧急", "立即", "保密", "勿致电", "不要联系", "urgent", "confidential")
+Word = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)
+]
+
+
+class PaymentRules(BaseModel):
+    """Every account can set its own. The defaults are examples, not calibrated."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    new_payee_amount_hkd: float = Field(default=500_000, gt=0, allow_inf_nan=False)
+    outlier_multiple: float = Field(default=5, gt=1, le=1000, allow_inf_nan=False)
+    outlier_min_history: int = Field(default=3, ge=1, le=100)
+    duplicate_hours: float = Field(default=24, gt=0, le=8760, allow_inf_nan=False)
+    # Wording typical of payment fraud. It only supports another finding, never flags alone.
+    pressure_words: list[Word] = Field(
+        default=[
+            "紧急",
+            "立即",
+            "保密",
+            "勿致电",
+            "不要联系",
+            "urgent",
+            "confidential",
+        ],
+        max_length=50,
+    )
+
 
 RuleCode = Literal[
     "account_changed", "new_payee_large", "amount_outlier", "possible_duplicate"
 ]
-RULES: dict[RuleCode, tuple[str, str]] = {
-    "account_changed": (
-        "收款账户变更",
-        "同一收款方以前收过款，这次换成了从没用过的账户。",
-    ),
-    "new_payee_large": (
-        "首次收款且金额大",
-        f"以前没有付过款的收款方，单笔达到 HK${NEW_PAYEE_AMOUNT:,.0f}。",
-    ),
-    "amount_outlier": (
-        "金额远超往常",
-        f"金额达到该收款方以往付款中位数的 {OUTLIER_MULTIPLE:.0f} 倍，"
-        f"至少有 {OUTLIER_MIN_HISTORY} 笔历史才判断。",
-    ),
-    "possible_duplicate": (
-        "疑似重复付款",
-        "24 小时内向同一账户提交过同样金额。",
-    ),
+RULE_NAMES: dict[RuleCode, str] = {
+    "account_changed": "收款账户变更",
+    "new_payee_large": "首次收款且金额大",
+    "amount_outlier": "金额远超往常",
+    "possible_duplicate": "疑似重复付款",
 }
+
+
+def describe_rules(rules: PaymentRules) -> dict[RuleCode, str]:
+    return {
+        "account_changed": "同一收款方以前收过款，这次换成了从没用过的账户。",
+        "new_payee_large": "以前没有付过款的收款方，"
+        f"单笔达到 HK${rules.new_payee_amount_hkd:,.0f}。",
+        "amount_outlier": f"金额达到该收款方以往付款中位数的 {rules.outlier_multiple:g} 倍，"
+        f"至少有 {rules.outlier_min_history} 笔历史才判断。",
+        "possible_duplicate": f"{rules.duplicate_hours:g} 小时内向同一账户提交过同样金额。",
+    }
+
+
 _CHECKS: dict[RuleCode, str] = {
     "account_changed": "用以前留存的电话联系收款方，确认是否更换了收款账户，不要用指令里的联系方式",
     "new_payee_large": "核对合同、发票和收款方的开户资料",
@@ -95,8 +117,11 @@ def _money(value: float) -> str:
     return f"HK${value:,.0f}"
 
 
-def check_payment(payment: Payment, others: list[Payment]) -> PaymentCheck:
+def check_payment(
+    payment: Payment, others: list[Payment], rules: PaymentRules | None = None
+) -> PaymentCheck:
     """`others`: executed or submitted payments; later ones and the payment itself are ignored."""
+    rules = rules or PaymentRules()
     earlier = [
         p
         for p in others
@@ -113,7 +138,7 @@ def check_payment(payment: Payment, others: list[Payment]) -> PaymentCheck:
         found.append(
             Finding(
                 rule_code=code,
-                label=RULES[code][0],
+                label=RULE_NAMES[code],
                 detail=detail,
                 related_ids=[p.payment_id for p in related],
             )
@@ -126,15 +151,19 @@ def check_payment(payment: Payment, others: list[Payment]) -> PaymentCheck:
             f"以前付到尾号 {last.payee_account[-4:]}，这次是尾号 {payment.payee_account[-4:]}",
             [last],
         )
-    if not same_payee and not same_account and payment.amount_hkd >= NEW_PAYEE_AMOUNT:
+    if (
+        not same_payee
+        and not same_account
+        and payment.amount_hkd >= rules.new_payee_amount_hkd
+    ):
         add(
             "new_payee_large",
             f"以前没有向该收款方付过款，本次 {_money(payment.amount_hkd)}",
             [],
         )
-    if len(same_payee) >= OUTLIER_MIN_HISTORY:
+    if len(same_payee) >= rules.outlier_min_history:
         usual = median(p.amount_hkd for p in same_payee)
-        if payment.amount_hkd >= usual * OUTLIER_MULTIPLE:
+        if payment.amount_hkd >= usual * rules.outlier_multiple:
             add(
                 "amount_outlier",
                 f"以往 {len(same_payee)} 笔的中位数是 {_money(usual)}，"
@@ -145,17 +174,18 @@ def check_payment(payment: Payment, others: list[Payment]) -> PaymentCheck:
         p
         for p in same_account
         if p.amount_hkd == payment.amount_hkd
-        and payment.submitted_at - p.submitted_at <= DUPLICATE_WINDOW
+        and payment.submitted_at - p.submitted_at
+        <= timedelta(hours=rules.duplicate_hours)
     ]
     if repeated:
         add(
             "possible_duplicate",
-            f"24 小时内已向同一账户提交过 {_money(payment.amount_hkd)}",
+            f"{rules.duplicate_hours:g} 小时内已向同一账户提交过 {_money(payment.amount_hkd)}",
             repeated,
         )
 
     memo = payment.memo.casefold()
-    words = [w for w in PRESSURE if w in memo] if found else []
+    words = [w for w in rules.pressure_words if w.casefold() in memo] if found else []
     changed = any(f.rule_code == "account_changed" for f in found)
     level = "LOW"
     if found:
@@ -295,10 +325,13 @@ def simulated_payments() -> tuple[list[Payment], list[Payment]]:
 
 
 def check_waiting(
-    executed: list[Payment], waiting: list[Payment]
+    executed: list[Payment],
+    waiting: list[Payment],
+    rules: PaymentRules | None = None,
 ) -> list[PaymentCheck]:
-    return [check_payment(p, [*executed, *waiting]) for p in waiting]
+    return [check_payment(p, [*executed, *waiting], rules) for p in waiting]
 
 
-def simulated_events() -> list[dict[str, Any]]:
-    return [to_event(c) for c in check_waiting(*simulated_payments()) if c.held]
+def simulated_events(rules: PaymentRules | None = None) -> list[dict[str, Any]]:
+    checks = check_waiting(*simulated_payments(), rules)
+    return [to_event(c) for c in checks if c.held]

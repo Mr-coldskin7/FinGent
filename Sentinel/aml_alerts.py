@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from Sentinel.imports import ImportStore
 from Sentinel.payments import Payment, check_waiting, simulated_events, to_event
+from Sentinel.policy import Policy, PolicyStore
 from Sentinel.runner import aml_rule_alert
 from Sentinel.schemas import Event, ResolutionRecord, RiskAlert
 from Sentinel.store import SentinelStore, owner_suffix
@@ -22,13 +23,13 @@ from Sentinel.suspicious_tx import (
 )
 
 
-def _imported_rows(owner: str) -> list[dict]:
+def _imported_rows(owner: str, policy: Policy) -> list[dict]:
     """The same rules over the records this account imported."""
     store = ImportStore(owner)
     transactions = [
         BankTransaction.model_validate(r) for r in store.rows("transactions")
     ]
-    cases = detect_suspicious_cases(transactions)
+    cases = detect_suspicious_cases(transactions, config=policy.aml)
     executed, waiting = split_payments(store.rows("payments"))
     return [
         *(
@@ -37,7 +38,7 @@ def _imported_rows(owner: str) -> list[dict]:
         ),
         *(
             to_event(c, imported=True)
-            for c in check_waiting(executed, waiting)
+            for c in check_waiting(executed, waiting, policy.payments)
             if c.held
         ),
     ]
@@ -52,14 +53,16 @@ def split_payments(rows: list[dict]) -> tuple[list[Payment], list[Payment]]:
     return executed, waiting
 
 
-def bank_cases(owner: str) -> dict[str, Event]:
-    """Case id -> event of this account. Every bank record joins the common list here."""
-    found = detect_suspicious_cases(get_simulated_transactions())
+def bank_cases(owner: str, policy: Policy | None = None) -> dict[str, Event]:
+    """Case id -> event of this account, by its own rules unless others are given. Every bank
+    record joins the common list here."""
+    policy = policy or PolicyStore(owner).current().policy
+    found = detect_suspicious_cases(get_simulated_transactions(), config=policy.aml)
     out: dict[str, Event] = {}
     for row in [
         *map(case_to_event_dict, found),
-        *simulated_events(),
-        *_imported_rows(owner),
+        *simulated_events(policy.payments),
+        *_imported_rows(owner, policy),
     ]:
         event = Event.model_validate(row)
         case_id = str(event.raw_data.get("case_id") or event.event_id)
@@ -92,6 +95,11 @@ def _refresh(store: SentinelStore, event: Event, alert: RiskAlert) -> RiskAlert:
         event.summary,
     ):  # other facts: an earlier consultation no longer applies
         return store.replace_pending_alert(aml_rule_alert(event))
+    fresh = aml_rule_alert(event).risk_level
+    if alert.status == "pending" and alert.risk_level != fresh:  # other rules
+        return store.replace_pending_alert(
+            alert.model_copy(update={"risk_level": fresh})
+        )
     return alert
 
 

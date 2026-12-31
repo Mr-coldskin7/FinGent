@@ -20,7 +20,7 @@ const props = defineProps<{
   running?: boolean;
   kind: string;
 }>();
-const emit = defineEmits<{ pick: [kind: string] }>();
+const emit = defineEmits<{ pick: [kind: string]; rules: [] }>();
 
 const { fitView, onPaneReady } = useVueFlow('risk-chain');
 const refit = () => nextTick(() => setTimeout(() => fitView({ padding: 0.06, maxZoom: 1 }), 30));
@@ -53,7 +53,8 @@ const edges = computed(() => {
 });
 const note = (kind: string) => (props.materials ? (count(kind) ? tx('{0} 条', count(kind)) : tx('无记录')) : '…');
 function click(id: string) {
-  if (isSource(id)) emit('pick', props.kind === kindOf(id) ? '' : kindOf(id));
+  if (id === '分级') emit('rules');
+  else if (isSource(id)) emit('pick', props.kind === kindOf(id) ? '' : kindOf(id));
 }
 
 onPaneReady(refit);

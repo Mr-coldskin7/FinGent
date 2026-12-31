@@ -511,16 +511,24 @@ class SentinelStore:
 
     def forget_imported(self, keep: set[str]) -> None:
         """Drop open alerts of imported records that no longer exist. Decided ones stay."""
-        for r in self._query(
-            f"SELECT a.alert_id, a.event_id FROM {_JOINED} WHERE a.owner = ? "
-            "AND a.status = 'pending' AND json_extract(e.payload, '$.raw_data.imported') = 1",
+        rows = self._query(
+            f"SELECT a.event_id FROM {_JOINED} WHERE a.owner = ? "
+            "AND json_extract(e.payload, '$.raw_data.imported') = 1",
             (self.owner,),
-        ):
-            if r["event_id"] not in keep:
-                self._exec("DELETE FROM alerts WHERE alert_id = ?", (r["alert_id"],))
+        )
+        self.forget_open({r["event_id"] for r in rows} - keep)
+
+    def forget_open(self, event_ids: set[str]) -> None:
+        """Drop these events of this account as far as nobody has decided about them."""
+        for event_id in event_ids:
+            cur = self._exec(
+                "DELETE FROM alerts WHERE owner = ? AND event_id = ? AND status = 'pending'",
+                (self.owner, event_id),
+            )
+            if cur.rowcount:
                 self._exec(
                     "DELETE FROM events WHERE event_id = ? AND owner = ?",
-                    (r["event_id"], self.owner),
+                    (event_id, self.owner),
                 )
 
     def confirm_alert(

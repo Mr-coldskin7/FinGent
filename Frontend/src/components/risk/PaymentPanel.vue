@@ -52,7 +52,7 @@ onActivated(load);
           <ul v-if="r.findings.length"><li v-for="f in r.findings" :key="f.rule_code"><b>{{ tx(f.label) }}</b> <span class="mute">{{ tr(f.detail) }}</span></li></ul>
           <button v-if="r.alert_id && !demo" type="button" class="btn slim" @click="opened = r.alert_id">{{ tx('会诊和处理') }}</button>
         </article>
-        <details class="fold"><summary>{{ tx('检查规则') }}</summary><p v-for="x in found.rules" :key="x.rule_code"><b>{{ tx(x.label) }}</b> <span class="mute">{{ tx(x.description) }}</span></p></details>
+        <details class="fold"><summary>{{ tx('检查规则') }}</summary><p v-for="x in found.rules" :key="x.rule_code"><b>{{ tx(x.label) }}</b> <span class="mute">{{ tr(x.description) }}</span></p></details>
         <p class="small mute">{{ tx(found.disclaimer) }}</p>
       </template>
     </div>

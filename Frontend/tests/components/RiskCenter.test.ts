@@ -21,7 +21,7 @@ it('会诊是主页，数据来源在旁边，切换时不丢没提交的内容'
   };
   expect(w.find('[data-work]').isVisible()).toBe(true);
   expect(w.findAll('[role=tab]')).toHaveLength(0);
-  await click('数据来源与导入');
+  await click('设置与导入');
   await vi.waitFor(() => expect(w.find('[data-kind=payment]').exists()).toBe(true));
   await w.get('[data-note]').setValue('没提交');
   await click('信息源');

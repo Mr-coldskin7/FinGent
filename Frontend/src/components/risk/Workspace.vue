@@ -20,7 +20,7 @@ import ChainView from './ChainView.vue';
 
 interface Scan { scanned_at: string; portfolios: string[]; own?: boolean; holdings: Holding[]; failed: string[] }
 const props = withDefaults(defineProps<{ source?: AlertSource; shown?: boolean }>(), { source: () => liveAlerts, shown: true });
-const emit = defineEmits<{ studio: [] }>();
+const emit = defineEmits<{ studio: []; rules: [] }>();
 
 const filter = reactive({ category: '', risk_level: '', status: '' });
 const found = ref<AlertList | null>(null);
@@ -325,7 +325,7 @@ onUnmounted(() => {
         <p v-if="error" class="fault" role="alert">{{ error }}</p>
         <ChainView
           :steps="detail?.flow ?? NEW_STEPS" :graph="graph" :materials="materials" :runs="runs" :running="running && !!here"
-          :kind="kind" @pick="kind = $event"
+          :kind="kind" @pick="kind = $event" @rules="source.live && emit('rules')"
         />
         <p v-if="source.live && bank" class="small mute">{{ tx('可疑交易和付款指令固定由这三个角色会诊，不使用自己编排的工作流。') }}</p>
         <p v-else-if="canConsult && !detail!.alert.private" class="small mute">{{ tx('这条预警所有账号共用。用到你的私有数据时，结论只写进你自己的副本。') }}</p>
