@@ -14,7 +14,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from typing import Any
 
-from Sentinel.intelligence import article_keys
+from Sentinel.intelligence import article_keys, fingerprint, normalized
 from Sentinel.markets import region_for
 from Sentinel.news_monitor import (
     NewsItem,
@@ -56,6 +56,8 @@ def _plain_event(item: NewsItem) -> Event:
 
 def _news(item: NewsItem) -> dict[str, Any]:
     event = news_item_to_event(item) or _plain_event(item)
+    # NewsStore uses the id as a primary key. Keep editions of a rolling headline.
+    event.event_id += "_" + fingerprint(normalized(item.summary))
     event.raw_data["region"] = region_for(item.symbol)
     if len(item.published_at) == 10:
         event.raw_data.update(time_precision="unknown", latency_eligible=False)

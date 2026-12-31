@@ -51,6 +51,7 @@ from Sentinel.detector import (
 from Sentinel.export_replay import build_replay_bundle, export_replay_file
 from Sentinel.intelligence import (
     Judge,
+    add_news_context,
     build_judge,
     prepare_news,
     enrich_existing,
@@ -394,11 +395,14 @@ async def default_rule_analyzer(
     if risk_level == "LOW":
         actions = ["持续观察后续交易日量价与公告进展，暂无需立即调仓"]
 
+    title = event.title or event.event_id
+    if event.event_type == "news_event" and event.symbol:
+        title = f"{event.symbol} · {title}"
     return RiskAlert(
         alert_id=deterministic_alert_id(event),
         event_id=event.event_id,
         symbol=event.symbol,
-        title=f"{risk_level}：{event.title or event.event_id}",
+        title=f"{risk_level}：{title}",
         risk_level=risk_level,
         confidence=0.82 if risk_level == "HIGH" else 0.72,
         created_at=event.detected_at,
@@ -442,7 +446,10 @@ def _screened_analyzer(
             return await default_rule_analyzer(ev, portfolios, relations)
         if not await screen_event(ev, db, watchlist, judge, failures):
             return None
-        return await analyze(ev, portfolios, relations)
+        alert = await analyze(ev, portfolios, relations)
+        if ev.event_type == "news_event":
+            add_news_context(ev, alert, db)
+        return alert
 
     return run
 

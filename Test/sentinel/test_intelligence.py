@@ -78,7 +78,8 @@ async def test_persistent_screening_and_first_observation(setup, monkeypatch):
     monkeypatch.setenv("FEISHU_WEBHOOK_URL", "https://hooks.example/test")
     first = news()
     second = news("b", "AMD", "交付时间调整", first.source_url + "?utm_source=rss")
-    third = news("c", "AAPL", "供应商调整计划！", "https://elsewhere.example/c")
+    # A third ticker belongs here only with evidence of a common article.
+    third = news("c", "AAPL", "供应商调整计划！", first.source_url + "?utm_medium=feed")
     unrelated = news("d", "MSFT", "活动日程", "https://news.example/d")
     setup.update(judge_fn=judge, brain_fn=brain, sender=sender)
     report = await runner.run_sentinel_cycle(

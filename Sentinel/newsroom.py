@@ -12,7 +12,6 @@ import hashlib
 import json
 import re
 import time
-import unicodedata
 from contextlib import closing
 from datetime import datetime, timedelta
 from typing import Any
@@ -22,6 +21,7 @@ import httpx
 from pydantic import BaseModel
 
 from Sentinel import cn_feeds, rss, stock_news
+from Sentinel.intelligence import fingerprint, normalized
 from Sentinel.mine import NEWS_KINDS, MineStore, NewsKind
 from Sentinel.news_monitor import match_risk_keywords
 from Sentinel.portfolios import followed
@@ -96,8 +96,19 @@ def _beijing(text: str) -> str:
 
 
 def title_key(title: str) -> str:
-    text = unicodedata.normalize("NFKC", title).casefold()
-    return re.sub(r"[\s，,。！!？?、\"“”'：:]+", "", text)
+    return normalized(title)
+
+
+def story_key(item: dict[str, Any]) -> str:
+    """Do not suppress another issuer's story or a correction in the daily digest."""
+    subjects = sorted(set(item.get("symbols", [])) | set(item.get("codes", [])))
+    return fingerprint(
+        item["published_at"][:10],
+        subjects,
+        title_key(item["title"]),
+        normalized(item.get("summary", "")),
+        item.get("url", "") if not subjects else "",
+    )
 
 
 def _id(source: str, key: str) -> str:
@@ -138,7 +149,7 @@ class NewsStore:
         seen: dict[str, Headline] = {}
         for r in rows:
             h = Headline.model_validate_json(r["payload"])
-            first = seen.setdefault(title_key(h.title), h)
+            first = seen.setdefault(story_key(h.model_dump()), h)
             if first is not h:
                 first.marked |= h.marked
                 first.wanted |= h.wanted

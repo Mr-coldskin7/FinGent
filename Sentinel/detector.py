@@ -23,7 +23,7 @@ from Data.providers.yahoo_us import fetch_daily_bars
 from Live.collect import ET, Fetcher, bars_to_frame, collect
 from Quant.features import compute_features
 from Sentinel.schemas import Event
-from Sentinel.intelligence import article_keys
+from Sentinel.intelligence import article_keys, enrich_existing, fingerprint
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 SQRT_252 = math.sqrt(252.0)
@@ -244,13 +244,16 @@ def merge_events(events: list[Event]) -> list[Event]:
         )
         if ev.event_type == "news_event":
             keys = article_keys(ev)
-            dedup_key = next(
-                (aliases[key] for key in keys if key in aliases), dedup_key
-            )
+            match = next((aliases[key] for key in keys if key in aliases), None)
+            if match is not None:
+                dedup_key = match
+            elif dedup_key in merged:
+                dedup_key = f"{dedup_key}_{fingerprint(keys[0])}"
             aliases.update(dict.fromkeys(keys, dedup_key))
         if dedup_key not in merged:
             merged[dedup_key] = ev.model_copy(deep=True)
             if ev.event_type == "news_event":
+                merged[dedup_key].event_id = dedup_key
                 merged[dedup_key].raw_data.setdefault("merged_count", 1)
                 merged[dedup_key].raw_data.setdefault("merged_ids", [ev.event_id])
             order.append(dedup_key)
@@ -258,15 +261,7 @@ def merge_events(events: list[Event]) -> list[Event]:
 
         existing = merged[dedup_key]
         if existing.event_type == "news_event":
-            existing.raw_data["merged_ids"] = list(
-                dict.fromkeys(
-                    [
-                        *existing.raw_data["merged_ids"],
-                        *ev.raw_data.get("merged_ids", [ev.event_id]),
-                    ]
-                )
-            )
-            existing.raw_data["merged_count"] = len(existing.raw_data["merged_ids"])
+            enrich_existing(existing, ev)
             if ev.symbol and ev.symbol not in existing.related_symbols:
                 existing.related_symbols.append(ev.symbol)
             if ev.raw_data.get("news_severity") == "HIGH":
