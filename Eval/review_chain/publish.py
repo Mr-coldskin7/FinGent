@@ -51,7 +51,6 @@ def published() -> dict[str, Any]:
         "links": sum(len(b["truth"]["links"]) for b in cases["real"]),
         "rates": report["real"]["rates"],
         "spans": report["real"]["intervals"]["rates"],
-        "gaps": report["real"]["intervals"]["d_minus"],
         "renamed": report["renamed"]["rates"],
         "filings": filings,
     }

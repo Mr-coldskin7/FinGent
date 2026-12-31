@@ -22,6 +22,9 @@ METHODS = {
     "D": "完整审查链路",
     "E": "审查链路，去掉反方复核",
     "O": "改进前的审查链路",
+    # Added after the results were seen: how much of the gain is this one rule?
+    "G": "单个大模型，加上没有持仓就定低的规则",
+    "H": "单个大模型 5 次投票，加上没有持仓就定低的规则",
 }
 RESAMPLES = 2000
 ALARM = {"MEDIUM", "HIGH"}
@@ -145,6 +148,22 @@ def rule_only(batch: dict[str, Any], run: dict[str, Any]) -> dict[str, str]:
     }
 
 
+def held_only(batch: dict[str, Any], got: dict[str, str]) -> dict[str, str]:
+    held = {h["symbol"] for h in batch["holdings"]}
+    return {s: level if s in held else "LOW" for s, level in got.items()}
+
+
+def scored(batch: dict[str, Any]) -> dict[str, Any]:
+    """The truth without companies whose invented ticker came out in mixed case.
+
+    One company is named like its ticker; the product writes tickers in capitals, so
+    in the renamed version its answers cannot be matched for any method.
+    """
+    t = batch["truth"]
+    alert = {s: v for s, v in t["alert"].items() if s == s.upper()}
+    return {**t, "alert": alert}
+
+
 Scores = dict[str, dict[str, Counter[str]]]  # method -> batch -> counts
 
 
@@ -204,14 +223,19 @@ def report() -> dict[str, Any]:
         for b in cases[variant]:
             single = runs[variant, "single", b["id"]]
             chain = runs[variant, "chain", b["id"]]
-            t = b["truth"]
+            t = scored(b)
             some = next(r for r in [*chain, *single] if len(r["matters"]) > 1)
             scores["A"][b["id"]] = count(t, rule_only(b, some), set())
             scores["B"][b["id"]] = add(
                 [count(t, levels(r), _links(r)) for r in single[:3]]
             )
+            scores["G"][b["id"]] = add(
+                [count(t, held_only(b, levels(r)), _links(r)) for r in single[:3]]
+            )
             if variant == "real":
-                scores["C"][b["id"]] = count(t, *vote(single))
+                voted, agreed = vote(single)
+                scores["C"][b["id"]] = count(t, voted, agreed)
+                scores["H"][b["id"]] = count(t, held_only(b, voted), agreed)
             scores["D"][b["id"]] = add([count(t, levels(r), _links(r)) for r in chain])
             scores["E"][b["id"]] = add(
                 [count(t, levels(r, sceptic=False), _links(r)) for r in chain]

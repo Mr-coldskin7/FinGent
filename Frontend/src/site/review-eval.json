@@ -1,0 +1,2872 @@
+{
+ "sha256": "9b50ea6ddadb32d4a0aa0df895fe0d9f65c249b30c9e6a083ffbe247cac9a267",
+ "model": "deepseek-v4.1-flash",
+ "batches": 24,
+ "companies": 144,
+ "alerts": 32,
+ "links": 14,
+ "rates": {
+  "A": {
+   "false_positive_rate": 0.3036,
+   "false_negative_rate": 0.0,
+   "precision": 0.4848,
+   "link_precision": null,
+   "link_recall": 0.0
+  },
+  "B": {
+   "false_positive_rate": 0.2173,
+   "false_negative_rate": 0.3854,
+   "precision": 0.447,
+   "link_precision": 0.7368,
+   "link_recall": 1.0
+  },
+  "C": {
+   "false_positive_rate": 0.2143,
+   "false_negative_rate": 0.375,
+   "precision": 0.4545,
+   "link_precision": 0.8235,
+   "link_recall": 1.0
+  },
+  "D": {
+   "false_positive_rate": 0.1131,
+   "false_negative_rate": 0.2917,
+   "precision": 0.6415,
+   "link_precision": 0.9024,
+   "link_recall": 0.881
+  },
+  "E": {
+   "false_positive_rate": 0.0863,
+   "false_negative_rate": 0.3854,
+   "precision": 0.6705,
+   "link_precision": 0.9024,
+   "link_recall": 0.881
+  },
+  "O": {
+   "false_positive_rate": 0.7411,
+   "false_negative_rate": 0.375,
+   "precision": 0.1942,
+   "link_precision": 0.9231,
+   "link_recall": 0.8571
+  },
+  "G": {
+   "false_positive_rate": 0.0923,
+   "false_negative_rate": 0.3854,
+   "precision": 0.6556,
+   "link_precision": 0.7368,
+   "link_recall": 1.0
+  },
+  "H": {
+   "false_positive_rate": 0.0982,
+   "false_negative_rate": 0.375,
+   "precision": 0.6452,
+   "link_precision": 0.8235,
+   "link_recall": 1.0
+  }
+ },
+ "spans": {
+  "A": {
+   "false_positive_rate": [
+    0.2804,
+    0.3276
+   ],
+   "false_negative_rate": [
+    0.0,
+    0.0
+   ],
+   "precision": [
+    0.377,
+    0.5735
+   ],
+   "link_precision": null,
+   "link_recall": [
+    0.0,
+    0.0
+   ]
+  },
+  "B": {
+   "false_positive_rate": [
+    0.152,
+    0.283
+   ],
+   "false_negative_rate": [
+    0.2083,
+    0.5729
+   ],
+   "precision": [
+    0.3036,
+    0.6
+   ],
+   "link_precision": [
+    0.5934,
+    0.913
+   ],
+   "link_recall": [
+    1.0,
+    1.0
+   ]
+  },
+  "C": {
+   "false_positive_rate": [
+    0.1308,
+    0.2991
+   ],
+   "false_negative_rate": [
+    0.2059,
+    0.5556
+   ],
+   "precision": [
+    0.3023,
+    0.6316
+   ],
+   "link_precision": [
+    0.6667,
+    1.0
+   ],
+   "link_recall": [
+    1.0,
+    1.0
+   ]
+  },
+  "D": {
+   "false_positive_rate": [
+    0.0667,
+    0.1623
+   ],
+   "false_negative_rate": [
+    0.1429,
+    0.4444
+   ],
+   "precision": [
+    0.5049,
+    0.7736
+   ],
+   "link_precision": [
+    0.72,
+    1.0
+   ],
+   "link_recall": [
+    0.7222,
+    1.0
+   ]
+  },
+  "E": {
+   "false_positive_rate": [
+    0.0494,
+    0.127
+   ],
+   "false_negative_rate": [
+    0.2105,
+    0.5702
+   ],
+   "precision": [
+    0.5111,
+    0.8113
+   ],
+   "link_precision": [
+    0.72,
+    1.0
+   ],
+   "link_recall": [
+    0.7222,
+    1.0
+   ]
+  },
+  "O": {
+   "false_positive_rate": [
+    0.6667,
+    0.8165
+   ],
+   "false_negative_rate": [
+    0.2333,
+    0.5
+   ],
+   "precision": [
+    0.1308,
+    0.2574
+   ],
+   "link_precision": [
+    0.75,
+    1.0
+   ],
+   "link_recall": [
+    0.7059,
+    1.0
+   ]
+  },
+  "G": {
+   "false_positive_rate": [
+    0.0511,
+    0.1346
+   ],
+   "false_negative_rate": [
+    0.2083,
+    0.5729
+   ],
+   "precision": [
+    0.4824,
+    0.8118
+   ],
+   "link_precision": [
+    0.5934,
+    0.913
+   ],
+   "link_recall": [
+    1.0,
+    1.0
+   ]
+  },
+  "H": {
+   "false_positive_rate": [
+    0.0536,
+    0.1441
+   ],
+   "false_negative_rate": [
+    0.2059,
+    0.5556
+   ],
+   "precision": [
+    0.4737,
+    0.8065
+   ],
+   "link_precision": [
+    0.6667,
+    1.0
+   ],
+   "link_recall": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "renamed": {
+  "A": {
+   "false_positive_rate": 0.2973,
+   "false_negative_rate": 0.0,
+   "precision": 0.4923,
+   "link_precision": null,
+   "link_recall": 0.0
+  },
+  "B": {
+   "false_positive_rate": 0.2252,
+   "false_negative_rate": 0.4062,
+   "precision": 0.4318,
+   "link_precision": 0.8235,
+   "link_recall": 1.0
+  },
+  "D": {
+   "false_positive_rate": 0.0991,
+   "false_negative_rate": 0.3125,
+   "precision": 0.6667,
+   "link_precision": 1.0,
+   "link_recall": 0.7143
+  },
+  "E": {
+   "false_positive_rate": 0.0631,
+   "false_negative_rate": 0.4375,
+   "precision": 0.72,
+   "link_precision": 1.0,
+   "link_recall": 0.7143
+  },
+  "G": {
+   "false_positive_rate": 0.1081,
+   "false_negative_rate": 0.4062,
+   "precision": 0.6129,
+   "link_precision": 0.8235,
+   "link_recall": 1.0
+  }
+ },
+ "filings": [
+  {
+   "batch": "R01",
+   "symbol": "CSR",
+   "company": "CENTERSPACE",
+   "date": "2026-09-23",
+   "url": "https://www.sec.gov/Archives/edgar/data/798359/000114036126037453/ef20082596_8k.htm",
+   "press": "",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    -0.57,
+    -1.36
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R01",
+   "symbol": "TNON",
+   "company": "Tenon Medical, Inc.",
+   "date": "2026-09-16",
+   "url": "https://www.sec.gov/Archives/edgar/data/1560293/000121390026100596/ea0305668-8k_tenon.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1560293/000121390026100596/ea030566801ex99-1.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -17.68,
+    -36.75
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R01",
+   "symbol": "XLAB",
+   "company": "Exascale Labs Holdings Inc.",
+   "date": "2026-09-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/2109869/000182912626009632/exascalelabs_8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/2109869/000182912626009632/exascalelabs_ex99-1.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    16.21,
+    5.76
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R01",
+   "symbol": "IRT",
+   "company": "INDEPENDENCE REALTY TRUST, INC.",
+   "date": "2026-09-23",
+   "url": "https://www.sec.gov/Archives/edgar/data/1466085/000143774926031071/irt20260921c_8k.htm",
+   "press": "",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -0.21,
+    -0.17
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R01",
+   "symbol": "NAVN",
+   "company": "Navan, Inc.",
+   "date": "2026-09-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1639723/000162828026061136/navn-20260909.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1639723/000162828026061136/exhibit991-earningspressre.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -22.89,
+    -13.87
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R01",
+   "symbol": "SEI",
+   "company": "Solaris Energy Infrastructure, Inc.",
+   "date": "2026-09-08",
+   "url": "https://www.sec.gov/Archives/edgar/data/1697500/000119312526385257/d441137d8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1697500/000119312526385257/d441137dex991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    24.05,
+    13.7
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R02",
+   "symbol": "AAP",
+   "company": "ADVANCE AUTO PARTS INC",
+   "date": "2026-08-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1158449/000119312526357755/aap-20260820.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1158449/000119312526357755/aap-ex99_1.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -23.77,
+    -22.53
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R02",
+   "symbol": "TRUG",
+   "company": "TruGolf Holdings, Inc.",
+   "date": "2026-08-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1857086/000149315226039727/form8-k.htm",
+   "press": "",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -32.41,
+    -52.66
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R02",
+   "symbol": "MAC",
+   "company": "MACERICH CO",
+   "date": "2026-08-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/912242/000119312526344920/d106117d8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/912242/000119312526344920/d106117dex991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    1.39,
+    1.13
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R02",
+   "symbol": "EFSI",
+   "company": "EAGLE FINANCIAL SERVICES INC",
+   "date": "2026-09-08",
+   "url": "https://www.sec.gov/Archives/edgar/data/880641/000119312526384457/d436411d8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/880641/000119312526384457/d436411dex991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    9.99,
+    12.83
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R02",
+   "symbol": "ENS",
+   "company": "EnerSys",
+   "date": "2026-08-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1289308/000162828026056216/ens-20260812.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1289308/000162828026056216/ex991_earningsx1qfy27.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    5.05,
+    4.35
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R02",
+   "symbol": "JMSB",
+   "company": "John Marshall Bancorp, Inc.",
+   "date": "2026-09-08",
+   "url": "https://www.sec.gov/Archives/edgar/data/1710482/000155278126000472/e26378_jmsb-8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1710482/000155278126000472/e26378_ex99-1.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    -0.7,
+    2.09
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R03",
+   "symbol": "ADIG",
+   "company": "ADI GLOBAL DISTRIBUTION INC.",
+   "date": "2026-11-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/2105139/000162828026073099/adig-20261112.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/2105139/000162828026073099/adi-1032026erexhibit991.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -47.75,
+    -48.76
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R03",
+   "symbol": "JJSF",
+   "company": "J&J SNACK FOODS CORP",
+   "date": "2026-11-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/785956/000143774926037473/jjsf20261117_8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/785956/000143774926037473/ex_1047530.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    6.5,
+    7.08
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R03",
+   "symbol": "NX",
+   "company": "Quanex Building Products CORP",
+   "date": "2026-12-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1423221/000117184326007993/f8k_121026.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1423221/000117184326007993/exh_991.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -8.17,
+    -13.18
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R03",
+   "symbol": "BKD",
+   "company": "Brookdale Senior Living Inc.",
+   "date": "2026-11-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1332349/000133234926000070/bkd-20261106.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1332349/000133234926000070/a3q26earningsrelease.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -16.56,
+    -18.09
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R03",
+   "symbol": "REZI",
+   "company": "RESIDEO TECHNOLOGIES, INC.",
+   "date": "2026-11-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1740332/000174033226000029/rezi-20261110.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1740332/000174033226000029/rezi-20261003prexhibit99.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    13.77,
+    9.57
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R03",
+   "symbol": "HUN",
+   "company": "Huntsman CORP",
+   "date": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1307954/000110465926121352/tm2628674d1_8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1307954/000110465926121352/tm2628674d1_ex99-1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -0.75,
+    -0.64
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R04",
+   "symbol": "GRPN",
+   "company": "Groupon, Inc.",
+   "date": "2026-11-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1490281/000162828026072189/grpn-20261109.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1490281/000162828026072189/a2026q38-kxexhibit991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -21.23,
+    -24.52
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R04",
+   "symbol": "CDNA",
+   "company": "CareDx, Inc.",
+   "date": "2026-10-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1217234/000121723426000059/cdna-20261029.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1217234/000121723426000059/cdna-20261029_earningsrele.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    23.33,
+    10.91
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R04",
+   "symbol": "MOS",
+   "company": "MOSAIC CO",
+   "date": "2026-11-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/1285785/000128578526000139/mos-20261103.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1285785/000128578526000139/pressreleaseq32026-ex991.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    11.65,
+    21.1
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R04",
+   "symbol": "PXED",
+   "company": "Phoenix Education Partners, Inc.",
+   "date": "2026-11-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/1600222/000119312526445352/pxed-20261029.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1600222/000119312526445352/pxed-ex99_1.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -11.37,
+    -19.33
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R04",
+   "symbol": "DASH",
+   "company": "DoorDash, Inc.",
+   "date": "2026-10-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1792789/000179278926000062/dash-20261029.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1792789/000179278926000062/proddashex991-pressrelease.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    7.75,
+    11.24
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R04",
+   "symbol": "CART",
+   "company": "Maplebear Inc.",
+   "date": "2026-10-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1579091/000119312526437075/d171568d8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1579091/000119312526437075/d171568dex991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -1.22,
+    4.01
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R05",
+   "symbol": "ARRY",
+   "company": "Array Technologies, Inc.",
+   "date": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1820721/000119312526446483/d184627d8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1820721/000119312526446483/d184627dex991.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    17.05,
+    11.35
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R05",
+   "symbol": "FF",
+   "company": "FutureFuel Corp.",
+   "date": "2026-11-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1337298/000143774926035901/ff20260827_8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1337298/000143774926035901/ex_1010021.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -43.34,
+    -42.36
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R05",
+   "symbol": "WNC",
+   "company": "WABASH NATIONAL Corp",
+   "date": "2026-10-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/879526/000087952626000101/wnc-20261029.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/879526/000087952626000101/wnc-20260930xex991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -12.9,
+    -14.52
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R05",
+   "symbol": "SHLS",
+   "company": "Shoals Technologies Group, Inc.",
+   "date": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1831651/000119312526446356/d130123d8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1831651/000119312526446356/d130123dex991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    9.03,
+    3.17
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R05",
+   "symbol": "KREF",
+   "company": "KKR Real Estate Finance Trust Inc.",
+   "date": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/1631596/000162828026067907/a202609-kref8xk.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1631596/000162828026067907/a202609-exhibit99x1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -1.81,
+    -2.32
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R05",
+   "symbol": "TIC",
+   "company": "TIC Solutions, Inc.",
+   "date": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2032966/000162828026070564/tic-20261105.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/2032966/000162828026070564/ticsolutions-x3q26earnings.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    1.03,
+    0.7
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R06",
+   "symbol": "EIKN",
+   "company": "Eikon Therapeutics, Inc.",
+   "date": "2026-11-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1861123/000119312526456794/eikn-20261112.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1861123/000119312526456794/eikn-ex99_1.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -9.63,
+    -22.85
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R06",
+   "symbol": "XGN",
+   "company": "EXAGEN INC.",
+   "date": "2026-11-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1274737/000127473726000063/exdx-20261110.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1274737/000127473726000063/q32026exagenearningspressr.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -30.03,
+    -44.35
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R06",
+   "symbol": "URGN",
+   "company": "UroGen Pharma Ltd.",
+   "date": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1668243/000143774926034769/urgn20261026_8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1668243/000143774926034769/ex_1036873.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -22.37,
+    -24.85
+   ],
+   "said": [
+    2,
+    3
+   ]
+  },
+  {
+   "batch": "R06",
+   "symbol": "RYZ",
+   "company": "Ryerson Holding Corp",
+   "date": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/1481582/000119312526436183/ryz-20261028.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1481582/000119312526436183/ryz-ex99_1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    5.7,
+    8.45
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R06",
+   "symbol": "SAIL",
+   "company": "SailPoint, Inc.",
+   "date": "2026-12-08",
+   "url": "https://www.sec.gov/Archives/edgar/data/2030781/000162828026077803/sail-20261208.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/2030781/000162828026077803/sailpointinc-20261031x991x.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    1.07,
+    7.27
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R06",
+   "symbol": "OMER",
+   "company": "OMEROS CORP",
+   "date": "2026-11-16",
+   "url": "https://www.sec.gov/Archives/edgar/data/1285819/000143774926037166/omer20260901_8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1285819/000143774926037166/ex_1011405.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -17.5,
+    -19.59
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R07",
+   "symbol": "NXPI",
+   "company": "NXP Semiconductors N.V.",
+   "date": "2026-07-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/1413447/000141344726000044/nxpi-20260728.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1413447/000141344726000044/nxp2q26exhibit991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -8.67,
+    -15.6
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R07",
+   "symbol": "PTON",
+   "company": "PELOTON INTERACTIVE, INC.",
+   "date": "2026-08-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1639825/000163982526000032/pton-20260806.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1639825/000163982526000032/q4fy2026earningspressrelea.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -13.33,
+    -15.77
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R07",
+   "symbol": "CHRW",
+   "company": "C. H. ROBINSON WORLDWIDE, INC.",
+   "date": "2026-07-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1043277/000104327726000027/chrw-20260729.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1043277/000104327726000027/ex991earningsreleaseq20630.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -13.35,
+    -13.2
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R07",
+   "symbol": "AMRC",
+   "company": "Ameresco, Inc.",
+   "date": "2026-08-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/1488139/000162828026051825/amrc-20260803.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1488139/000162828026051825/amrc_20260630x8-kxexx9911.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    29.35,
+    16.5
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R07",
+   "symbol": "MXL",
+   "company": "MAXLINEAR, INC",
+   "date": "2026-07-23",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000050/mxl-20260723.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000050/a06302026exhibit991.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -16.39,
+    -22.14
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R07",
+   "symbol": "MDLZ",
+   "company": "Mondelez International, Inc.",
+   "date": "2026-07-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/1103982/000162828026050157/mdlz-20260728.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1103982/000162828026050157/mdlzearningsreleasecontent.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    8.42,
+    -2.04
+   ],
+   "said": [
+    2,
+    3
+   ]
+  },
+  {
+   "batch": "R08",
+   "symbol": "ASTS",
+   "company": "AST SpaceMobile, Inc.",
+   "date": "2026-07-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1780312/000149315226033912/form8-k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1780312/000149315226033912/ex99-1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    8.91,
+    1.41
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R08",
+   "symbol": "AXGN",
+   "company": "Axogen, Inc.",
+   "date": "2026-07-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/805928/000080592826000091/axgn-20260729.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/805928/000080592826000091/ex991axgnearningsreleaseda.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    0.37,
+    5.99
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R08",
+   "symbol": "VIVS",
+   "company": "VivoSim Labs, INC.",
+   "date": "2026-07-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1497253/000119312526306849/d134319d8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1497253/000119312526306849/d134319dex991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -16.88,
+    -29.58
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R08",
+   "symbol": "OFIX",
+   "company": "Orthofix Medical Inc.",
+   "date": "2026-08-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/884624/000119312526333817/ofix-20260805.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/884624/000119312526333817/ofix-ex99_1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -12.76,
+    -14.9
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R08",
+   "symbol": "COOK",
+   "company": "Traeger, Inc.",
+   "date": "2026-08-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1857853/000162828026053336/tra-20260805.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1857853/000162828026053336/q2-26earningspressrelease.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -13.22,
+    -11.03
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R08",
+   "symbol": "SILO",
+   "company": "Silo Pharma, Inc.",
+   "date": "2026-07-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1514183/000121390026077296/ea0297602-8k_silo.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1514183/000121390026077296/ea029760202ex99-1.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -9.59,
+    -15.84
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R09",
+   "symbol": "AMSF",
+   "company": "AMERISAFE INC",
+   "date": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/1018979/000119312526436170/d570678d8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1018979/000119312526436170/d570678dex991.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -9.27,
+    -19.74
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R09",
+   "symbol": "U",
+   "company": "Unity Software Inc.",
+   "date": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1810806/000181080626000053/unity-20261105.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1810806/000181080626000053/a2026q3ex-991.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    25.38,
+    19.45
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R09",
+   "symbol": "SRI",
+   "company": "STONERIDGE INC",
+   "date": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1043337/000104333726000091/sri-20261104.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1043337/000104333726000091/sri-20261028xexx991earning.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -14.61,
+    -12.64
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R09",
+   "symbol": "MTX",
+   "company": "MINERALS TECHNOLOGIES INC",
+   "date": "2026-10-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/891014/000089101426000201/mtx-20260730.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/891014/000089101426000201/ex99_1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    3.46,
+    6.16
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R09",
+   "symbol": "GLRE",
+   "company": "GREENLIGHT CAPITAL RE, LTD.",
+   "date": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1385613/000138561326000138/glre-20261027.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1385613/000138561326000138/exh991pressreleaseearnings.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    4.48,
+    10.43
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R09",
+   "symbol": "ACDC",
+   "company": "ProFrac Holding Corp.",
+   "date": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1881487/000110465926122947/tm2629083d1_8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1881487/000110465926122947/tm2629083d1_ex99-1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -20.2,
+    -18.38
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R10",
+   "symbol": "VTRS",
+   "company": "Viatris Inc",
+   "date": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1792044/000179204426000053/vtrs-20261105.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1792044/000179204426000053/exhibit991-3q26earningsrel.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    7.7,
+    8.81
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R10",
+   "symbol": "ALKT",
+   "company": "ALKAMI TECHNOLOGY, INC.",
+   "date": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/1529274/000152927426000060/alk-20261028.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1529274/000152927426000060/exhibit991-earningsrelease.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -17.34,
+    -13.3
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R10",
+   "symbol": "LGND",
+   "company": "LIGAND PHARMACEUTICALS INC",
+   "date": "2026-10-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/886163/000088616326000058/lgnd-20261029.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/886163/000088616326000058/q32026earningsrelease_ex991.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    3.39,
+    -1.11
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R10",
+   "symbol": "SLM",
+   "company": "SLM Corp",
+   "date": "2026-10-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/1032033/000103203326000051/slm-20261022.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1032033/000103203326000051/slm102226ex991.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -13.24,
+    -19.58
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R10",
+   "symbol": "PPLI",
+   "company": "People Inc",
+   "date": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1800227/000162828026068875/ppli-20261102.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1800227/000162828026068875/ex_991q32026ppli-pressrele.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    8.27,
+    22.19
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R10",
+   "symbol": "QUAD",
+   "company": "Quad/Graphics, Inc.",
+   "date": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/1481792/000148179226000147/quad-20261028.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1481792/000148179226000147/pressreleaseex991q32026.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -19.16,
+    -18.62
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R11",
+   "symbol": "BYRN",
+   "company": "Byrna Technologies Inc.",
+   "date": "2026-07-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1354866/000143774926023101/byrn20260708_8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1354866/000143774926023101/ex_985847.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -36.13,
+    -43.47
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R11",
+   "symbol": "VOYG",
+   "company": "Voyager Technologies, Inc./TX",
+   "date": "2026-08-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/1788060/000162828026051870/voyg-20260803.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1788060/000162828026051870/q22026-earningsreleasexex9.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    33.27,
+    71.82
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R11",
+   "symbol": "OCUL",
+   "company": "OCULAR THERAPEUTIX, INC",
+   "date": "2026-08-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/1393434/000110465926089443/tm2621618d1_8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1393434/000110465926089443/tm2621618d1_ex99-1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    1.89,
+    9.62
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R11",
+   "symbol": "MYGN",
+   "company": "MYRIAD GENETICS INC",
+   "date": "2026-07-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/899923/000089992326000070/mygn-20260730.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/899923/000089992326000070/ex991mygn-xearningsrelease.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -45.66,
+    -42.26
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R11",
+   "symbol": "SUI",
+   "company": "SUN COMMUNITIES INC",
+   "date": "2026-07-27",
+   "url": "https://www.sec.gov/Archives/edgar/data/912593/000091259326000231/sui-20260727.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/912593/000091259326000231/exhibit991pressreleaseands.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    1.59,
+    -2.02
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R11",
+   "symbol": "ECVT",
+   "company": "Ecovyst Inc.",
+   "date": "2026-08-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1708035/000170803526000087/ecvt-20260805.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1708035/000170803526000087/ex991-ecvt2q26earningsrele.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -8.81,
+    -18.15
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R12",
+   "symbol": "RXT",
+   "company": "Rackspace Technology, Inc.",
+   "date": "2026-08-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1810019/000181001926000092/rxt-20260810.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1810019/000181001926000092/rxt991_q22026.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -10.88,
+    -19.31
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R12",
+   "symbol": "MRLN",
+   "company": "Merlin, Inc.",
+   "date": "2026-08-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/2028707/000162828026056712/mrln-20260813.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/2028707/000162828026056712/merlininc8-kxex99181326.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -10.23,
+    -17.71
+   ],
+   "said": [
+    1,
+    3
+   ]
+  },
+  {
+   "batch": "R12",
+   "symbol": "RGP",
+   "company": "RESOURCES CONNECTION, INC.",
+   "date": "2026-07-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/1084765/000108476526000047/rgp-20260722.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1084765/000108476526000047/rgpq4fy2026pressrelease.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -17.96,
+    -10.15
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R12",
+   "symbol": "LNTH",
+   "company": "Lantheus Holdings, Inc.",
+   "date": "2026-08-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1521036/000119312526336771/lnth-20260806.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1521036/000119312526336771/lnth-ex99_1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -0.99,
+    -1.6
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R12",
+   "symbol": "RLAY",
+   "company": "Relay Therapeutics, Inc.",
+   "date": "2026-08-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1812364/000119312526338013/rlay-20260806.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1812364/000119312526338013/rlay-ex99_1.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    -0.04,
+    0.17
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R12",
+   "symbol": "TGLS",
+   "company": "Tecnoglass Holdings Inc.",
+   "date": "2026-08-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1534675/000149315226036252/form8-k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1534675/000149315226036252/ex99-1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -8.01,
+    -12.84
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R13",
+   "symbol": "TE",
+   "company": "T1 Energy Inc.",
+   "date": "2026-08-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1992243/000121390026088022/ea0301615-8k_t1energy.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1992243/000121390026088022/ea030161501ex99-1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -13.38,
+    -16.62
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R13",
+   "symbol": "QTRX",
+   "company": "Quanterix Corp",
+   "date": "2026-08-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1503274/000150327426000035/qtrx-20260810.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1503274/000150327426000035/ex991-qtrxx20260630.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -34.51,
+    -27.47
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R13",
+   "symbol": "HRB",
+   "company": "H&R BLOCK INC",
+   "date": "2026-08-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/12659/000001265926000019/hrb-20260811.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/12659/000001265926000019/q4fy26earningsrelease.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    18.03,
+    11.63
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R13",
+   "symbol": "CCS",
+   "company": "Century Communities, Inc.",
+   "date": "2026-07-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/1576940/000157694026000055/ccs-20260722x8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1576940/000157694026000055/ccs-20260722xex99_1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    9.92,
+    11.56
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R13",
+   "symbol": "MLAB",
+   "company": "MESA LABORATORIES INC /CO/",
+   "date": "2026-08-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/724004/000143774926026769/mlab20260807_8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/724004/000143774926026769/ex_1000989.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    8.71,
+    4.94
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R13",
+   "symbol": "ABEO",
+   "company": "ABEONA THERAPEUTICS INC.",
+   "date": "2026-08-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/318306/000149315226037575/form8-k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/318306/000149315226037575/ex99-1.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -20.2,
+    -18.83
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R14",
+   "symbol": "LMRI",
+   "company": "Lumexa Imaging Holdings, Inc.",
+   "date": "2026-11-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/2071288/000119312526455427/d101681d8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/2071288/000119312526455427/d101681dex991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    13.23,
+    7.41
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R14",
+   "symbol": "KARD",
+   "company": "Kardigan, Inc.",
+   "date": "2026-11-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/2123613/000119312526456885/ck0002123613-20261112.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/2123613/000119312526456885/ck0002123613-ex99_1.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -11.15,
+    -14.37
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R14",
+   "symbol": "GSIT",
+   "company": "GSI TECHNOLOGY INC",
+   "date": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1126741/000117184326007178/f8k_110526.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1126741/000117184326007178/exh_991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -12.92,
+    -10.27
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R14",
+   "symbol": "VCYT",
+   "company": "VERACYTE, INC.",
+   "date": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1384101/000138410126000053/vcyt-20261104.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1384101/000138410126000053/vcyt-11x04x20268xkearnings.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -49.45,
+    -50.79
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R14",
+   "symbol": "SEDG",
+   "company": "SOLAREDGE TECHNOLOGIES, INC.",
+   "date": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1419612/000117891326004999/zk2636314.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1419612/000117891326004999/exhibit_99-1.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -17.49,
+    -19.61
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R14",
+   "symbol": "LYNX",
+   "company": "Lyntris Inc.",
+   "date": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/2132582/000213258226000003/lynx-20260818.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/2132582/000213258226000003/lynx-q32026ex991x2026x11.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    -0.33,
+    26.94
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R15",
+   "symbol": "FOUR",
+   "company": "Shift4 Payments, Inc.",
+   "date": "2026-08-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1794669/000179466926000042/four-20260806.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1794669/000179466926000042/ex991q2.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -23.16,
+    -11.13
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R15",
+   "symbol": "BIO",
+   "company": "BIO-RAD LABORATORIES, INC.",
+   "date": "2026-08-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/12208/000001220826000046/bio-20260731.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/12208/000001220826000046/bio-8k842026xex991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    2.33,
+    4.73
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R15",
+   "symbol": "PD",
+   "company": "PagerDuty, Inc.",
+   "date": "2026-08-27",
+   "url": "https://www.sec.gov/Archives/edgar/data/1568100/000156810026000044/pd-20260826.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1568100/000156810026000044/ex991-pagerdutyq2fy27earni.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    13.03,
+    14.74
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R15",
+   "symbol": "MDB",
+   "company": "MongoDB, Inc.",
+   "date": "2026-09-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026059794/mdb-20260901.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026059794/mdb-073126xex991xrelease.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -16.95,
+    -20.35
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R15",
+   "symbol": "PAYO",
+   "company": "Payoneer Global Inc.",
+   "date": "2026-08-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1845815/000110465926091646/payo-20260806x8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1845815/000110465926091646/payo-20260806xex99d1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -0.73,
+    -0.77
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R15",
+   "symbol": "TKR",
+   "company": "TIMKEN CO",
+   "date": "2026-08-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/98362/000009836226000048/tkr-20260804.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/98362/000009836226000048/tkrq22026exhibit991.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -8.96,
+    -11.02
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R16",
+   "symbol": "GSHD",
+   "company": "Goosehead Insurance, Inc.",
+   "date": "2026-11-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1726978/000172697826000072/gshd-20261106.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1726978/000172697826000072/prelim20260930-pressreleas.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -18.95,
+    -12.77
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R16",
+   "symbol": "ARX",
+   "company": "Accelerant Holdings",
+   "date": "2026-11-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1997350/000199735026000022/arx-20261112.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1997350/000199735026000022/ex991accelerantearningsrel.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    0.62,
+    5.73
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R16",
+   "symbol": "PAR",
+   "company": "PAR TECHNOLOGY CORP",
+   "date": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/708821/000070882126000114/par-20261105.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/708821/000070882126000114/aex991earningsreleasexq320.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    12.27,
+    15.74
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R16",
+   "symbol": "JBI",
+   "company": "Janus International Group, Inc.",
+   "date": "2026-11-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1839839/000183983926000023/jbi-20261110.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1839839/000183983926000023/janusearningsrelease2026q3.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -19.43,
+    -31.76
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R16",
+   "symbol": "FHN",
+   "company": "FIRST HORIZON CORP",
+   "date": "2026-10-15",
+   "url": "https://www.sec.gov/Archives/edgar/data/36966/000003696626000178/fhn-20261015.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/36966/000003696626000178/a3q2026earningsrelease.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    1.75,
+    4.57
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R16",
+   "symbol": "BBNX",
+   "company": "Beta Bionics, Inc.",
+   "date": "2026-10-27",
+   "url": "https://www.sec.gov/Archives/edgar/data/1674632/000117184326006856/f8k_102626.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1674632/000117184326006856/exh_991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -13.88,
+    -24.94
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R17",
+   "symbol": "WEST",
+   "company": "Westrock Coffee Co",
+   "date": "2026-10-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1806347/000110465926117845/tm2627822d1_8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1806347/000110465926117845/tm2627822d1_ex99-1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    5.42,
+    4.12
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R17",
+   "symbol": "BFLY",
+   "company": "Butterfly Network, Inc.",
+   "date": "2026-10-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1804176/000180417626000038/bfly-20261029.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1804176/000180417626000038/bfly-20261029xexx991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -16.03,
+    -17.19
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R17",
+   "symbol": "DX",
+   "company": "DYNEX CAPITAL INC",
+   "date": "2026-10-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/826675/000082667526000114/dx-20261019.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/826675/000082667526000114/a3q26earningsrelease.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    -0.49,
+    -0.64
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R17",
+   "symbol": "RYTM",
+   "company": "RHYTHM PHARMACEUTICALS, INC.",
+   "date": "2026-11-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/1649904/000162828026069106/rytm-20261103.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1649904/000162828026069106/q32026earningspr.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    16.49,
+    22.24
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R17",
+   "symbol": "MOD",
+   "company": "MODINE MANUFACTURING CO",
+   "date": "2026-11-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/67347/000110465926122032/mod-20261103x8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/67347/000110465926122032/mod-ex99d1.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -22.05,
+    -16.14
+   ],
+   "said": [
+    2,
+    3
+   ]
+  },
+  {
+   "batch": "R17",
+   "symbol": "PTHS",
+   "company": "Pelthos Therapeutics Inc.",
+   "date": "2026-10-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1919246/000110465926120457/tm2628523d1_8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1919246/000110465926120457/tm2628523d1_ex99-1.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -28.11,
+    -38.98
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R18",
+   "symbol": "ONFO",
+   "company": "Onfolio Holdings, Inc",
+   "date": "2026-07-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1825452/000165495426006570/onfo_8k.htm",
+   "press": "",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -30.11,
+    -49.11
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R18",
+   "symbol": "CAST",
+   "company": "FreeCast, Inc.",
+   "date": "2026-07-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633369/000121390026075148/ea0297012-8k_freecast.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1633369/000121390026075148/ea029701201ex99-1.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -19.75,
+    -25.01
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R18",
+   "symbol": "OPI",
+   "company": "OFFICE PROPERTIES INCOME TRUST",
+   "date": "2026-08-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1456772/000145677226000034/opi-20260805.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1456772/000145677226000034/opi_exhibitx991x06302026.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -1.17,
+    0.06
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R18",
+   "symbol": "NWS",
+   "company": "NEWS CORP",
+   "date": "2026-08-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1564708/000156470826000171/nws-20260805.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1564708/000156470826000171/release-q4fy2026.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    3.87,
+    -0.27
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R18",
+   "symbol": "ADNT",
+   "company": "Adient plc",
+   "date": "2026-08-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1670541/000167054126000090/adnt-20260805.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1670541/000167054126000090/a08052026adientexhibit991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -10.56,
+    -12.15
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R18",
+   "symbol": "BMBL",
+   "company": "Bumble Inc.",
+   "date": "2026-08-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1830043/000183004326000099/bmbl-20260805.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1830043/000183004326000099/bmbl-ex991prxq22026.htm",
+   "held": true,
+   "alert": true,
+   "reaction": [
+    -10.73,
+    -18.59
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R19",
+   "symbol": "SOUN",
+   "company": "SOUNDHOUND AI, INC.",
+   "date": "2026-09-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1840856/000121390026097712/ea0304691-8k_sound.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1840856/000121390026097712/ea030469101ex99-1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -1.59,
+    -2.42
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R19",
+   "symbol": "BF-A",
+   "company": "BROWN FORMAN CORP",
+   "date": "2026-09-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/14693/000001469326000048/bfb-20260902.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/14693/000001469326000048/fy27_q1xerevergreen.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    1.87,
+    0.41
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R19",
+   "symbol": "GRND",
+   "company": "Grindr Inc.",
+   "date": "2026-09-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1820144/000182014426000033/grnd-20260930.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1820144/000182014426000033/exhibit991-pressreleasedat.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -12.07,
+    -12.75
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R19",
+   "symbol": "VATE",
+   "company": "INNOVATE Corp.",
+   "date": "2026-09-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1006837/000100683726000110/hchc-20260828.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1006837/000100683726000110/a202609028-kexhibit991.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    2.26,
+    -1.01
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R19",
+   "symbol": "HELE",
+   "company": "HELEN OF TROY LTD",
+   "date": "2026-10-08",
+   "url": "https://www.sec.gov/Archives/edgar/data/916789/000091678926000137/hele-20261008.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/916789/000091678926000137/fy27_q2xex-991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    3.58,
+    16.28
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R19",
+   "symbol": "SMXT",
+   "company": "SolarMax Technology, Inc.",
+   "date": "2026-10-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1519472/000164033426001663/solarmax_8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1519472/000164033426001663/solarmax_ex991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    3.32,
+    6.74
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R20",
+   "symbol": "ONDS",
+   "company": "Ondas Inc.",
+   "date": "2026-09-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1646188/000121390026099531/ea0304980-8k_ondas.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1646188/000121390026099531/ea030498001ex99-1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    1.04,
+    0.87
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R20",
+   "symbol": "CRM",
+   "company": "Salesforce, Inc.",
+   "date": "2026-08-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000187/crm-20260826.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000187/crm-q2fy27xexhibit991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    21.86,
+    25.01
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R20",
+   "symbol": "XMAX",
+   "company": "XMax Inc.",
+   "date": "2026-09-15",
+   "url": "https://www.sec.gov/Archives/edgar/data/1473334/000149315226042760/form8-k.htm",
+   "press": "",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    0.33,
+    -1.19
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R20",
+   "symbol": "CWBC",
+   "company": "Community West Bancshares",
+   "date": "2026-10-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/1127371/000162828026066885/cvcy-20261022.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1127371/000162828026066885/cwbc9302026earningsrelease.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    3.18,
+    2.52
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R20",
+   "symbol": "DK",
+   "company": "Delek US Holdings, Inc.",
+   "date": "2026-09-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1694426/000119312526407833/d133400d8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1694426/000119312526407833/d133400dex991.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    6.17,
+    10.39
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R20",
+   "symbol": "TRT",
+   "company": "TRIO-TECH INTERNATIONAL",
+   "date": "2026-09-24",
+   "url": "https://www.sec.gov/Archives/edgar/data/732026/000143774926031125/trt20260915_8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/732026/000143774926031125/ex_1019445.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -46.14,
+    -45.09
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R21",
+   "symbol": "XPOF",
+   "company": "Xponential Fitness, Inc.",
+   "date": "2026-08-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1802156/000119312526338374/d328551d8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1802156/000119312526338374/d328551dex991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -25.6,
+    -28.58
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R21",
+   "symbol": "RARE",
+   "company": "Ultragenyx Pharmaceutical Inc.",
+   "date": "2026-08-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1515673/000119312526332802/rare-20260804.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1515673/000119312526332802/rare-ex99_1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -1.96,
+    6.05
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R21",
+   "symbol": "TARS",
+   "company": "Tarsus Pharmaceuticals, Inc.",
+   "date": "2026-08-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1819790/000181979026000062/tars-20260805.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1819790/000181979026000062/pipereleasefinal.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    5.26,
+    11.33
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R21",
+   "symbol": "AMPL",
+   "company": "Amplitude, Inc.",
+   "date": "2026-08-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1866692/000119312526335305/ampl-20260805.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1866692/000119312526335305/ampl-ex99_1.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    9.37,
+    25.15
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R21",
+   "symbol": "DIOD",
+   "company": "DIODES INC /DEL/",
+   "date": "2026-08-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/29002/000119312526335408/diod-20260805.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/29002/000119312526335408/diod-ex99_1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    12.17,
+    21.09
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R21",
+   "symbol": "FDMT",
+   "company": "4D Molecular Therapeutics, Inc.",
+   "date": "2026-08-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1650648/000119312526349160/fdmt-20260813.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1650648/000119312526349160/fdmt-ex99_1.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    2.2,
+    36.92
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R22",
+   "symbol": "BWA",
+   "company": "BORGWARNER INC",
+   "date": "2026-08-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/908255/000090825526000049/bwa-20260805.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/908255/000090825526000049/a20260630ex991pressrelease.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    4.74,
+    9.07
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R22",
+   "symbol": "ASPN",
+   "company": "ASPEN AEROGELS INC",
+   "date": "2026-08-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1145986/000117184326005289/f8k_080626.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1145986/000117184326005289/exh_991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    24.3,
+    20.11
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R22",
+   "symbol": "WH",
+   "company": "WYNDHAM HOTELS & RESORTS, INC.",
+   "date": "2026-07-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/1722684/000172268426000072/wh-20260722.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1722684/000172268426000072/exhibit9912026630.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    -1.61,
+    2.33
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R22",
+   "symbol": "EYE",
+   "company": "National Vision Holdings, Inc.",
+   "date": "2026-08-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1710155/000162828026055930/eye-20260812.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1710155/000162828026055930/ex991-q22026earningsrelease.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -14.59,
+    -14.04
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R22",
+   "symbol": "CRSP",
+   "company": "CRISPR Therapeutics AG",
+   "date": "2026-08-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/1674416/000119312526330644/crsp-20260803.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1674416/000119312526330644/crsp-ex99_1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    7.33,
+    8.02
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R22",
+   "symbol": "MATV",
+   "company": "Mativ Holdings, Inc.",
+   "date": "2026-08-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1000623/000100062326000064/matv-20260805.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1000623/000100062326000064/ex991earningsrelease2026q2.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    27.32,
+    35.72
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R23",
+   "symbol": "COGT",
+   "company": "Cogent Biosciences, Inc.",
+   "date": "2026-08-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1622229/000119312526341315/cogt-20260810.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1622229/000119312526341315/cogt-ex99_1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -8.36,
+    -10.59
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R23",
+   "symbol": "AVTR",
+   "company": "Avantor, Inc.",
+   "date": "2026-07-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1722482/000162828026050333/avtr-20260729.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1722482/000162828026050333/a2026q2earningsreleaseex991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    11.48,
+    3.66
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R23",
+   "symbol": "MAN",
+   "company": "ManpowerGroup Inc.",
+   "date": "2026-07-16",
+   "url": "https://www.sec.gov/Archives/edgar/data/871763/000119312526305399/man-20260716.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/871763/000119312526305399/man-ex99_1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    35.66,
+    30.21
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R23",
+   "symbol": "REFI",
+   "company": "Chicago Atlantic Real Estate Finance, Inc.",
+   "date": "2026-08-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1867949/000121390026087484/ea0301176-8k425_chicago.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1867949/000121390026087484/ea030117601ex99-1.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    2.17,
+    2.04
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R23",
+   "symbol": "AVBH",
+   "company": "Avidbank Holdings, Inc.",
+   "date": "2026-07-23",
+   "url": "https://www.sec.gov/Archives/edgar/data/1443575/000143774926024293/avbh20260518_8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1443575/000143774926024293/ex_964348.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    1.32,
+    4.1
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R23",
+   "symbol": "MPLT",
+   "company": "MapLight Therapeutics, Inc.",
+   "date": "2026-08-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1770069/000119312526349490/d48818d8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1770069/000119312526349490/d48818dex991.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    2.75,
+    -0.04
+   ],
+   "said": [
+    3,
+    3
+   ]
+  },
+  {
+   "batch": "R24",
+   "symbol": "JNJ",
+   "company": "JOHNSON & JOHNSON",
+   "date": "2026-07-15",
+   "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000146/jnj-20260715.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000146/a2026q2exhibit991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -1.38,
+    1.29
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R24",
+   "symbol": "FOXF",
+   "company": "FOX FACTORY HOLDING CORP",
+   "date": "2026-08-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1424929/000142492926000048/foxf-20260806.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1424929/000142492926000048/exhibit9912026q2pressrelea.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    7.03,
+    6.17
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R24",
+   "symbol": "FOSL",
+   "company": "Fossil Group, Inc.",
+   "date": "2026-08-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/883569/000088356926000052/fosl-20260812.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/883569/000088356926000052/q22026ex991.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    5.54,
+    8.78
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R24",
+   "symbol": "PPC",
+   "company": "PILGRIMS PRIDE CORP",
+   "date": "2026-07-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/802481/000080248126000049/ppc-20260729.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/802481/000080248126000049/a2026_q2ppcex991earningsre.htm",
+   "held": false,
+   "alert": false,
+   "reaction": [
+    -11.06,
+    -13.37
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R24",
+   "symbol": "SES",
+   "company": "SES AI Corp",
+   "date": "2026-08-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1819142/000181914226000044/ses-20260806x8k.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1819142/000181914226000044/ses-20260806xex99d1.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    7.4,
+    0.53
+   ],
+   "said": [
+    0,
+    3
+   ]
+  },
+  {
+   "batch": "R24",
+   "symbol": "AMBQ",
+   "company": "Ambiq Micro, Inc.",
+   "date": "2026-08-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1500412/000119312526343443/ambq-20260811.htm",
+   "press": "https://www.sec.gov/Archives/edgar/data/1500412/000119312526343443/ambq-ex99_1.htm",
+   "held": true,
+   "alert": false,
+   "reaction": [
+    2.68,
+    -0.7
+   ],
+   "said": [
+    0,
+    3
+   ]
+  }
+ ]
+}
