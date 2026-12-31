@@ -26,6 +26,9 @@ const AGENTS: Record<string, AgentMeta> = {
   'anomaly-attribution': { label: '异动归因', fullName: '异动归因分析师', color: '#a3e635' },
   'macro-analyst': { label: '宏观', fullName: '宏观分析师', color: '#38bdf8' },
   'stock-screener': { label: '选股', fullName: '选股筛选员', color: '#f472b6' },
+  'aml-analyst': { label: '交易分析员', fullName: '交易分析员', color: '#60a5fa' },
+  'aml-compliance': { label: '合规官', fullName: '合规官', color: '#fbbf24' },
+  'aml-sceptic': { label: '反方复核员', fullName: '反方复核员', color: '#a3e635' },
   'tiktok-auntie': { label: '涨停大姨（短线情绪）', fullName: '涨停大姨', color: '#f472b6' },
 };
 

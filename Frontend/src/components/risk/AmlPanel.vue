@@ -4,10 +4,12 @@
  * 数据全部来自 /api/v1/aml/* 模拟香港银行交易流水，不含真实客户信息。
  * 官网没有后端：传入 demo 后数据和复核结论都只留在页面里。
  */
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onActivated, onMounted, ref, watch } from 'vue';
 import { API_BASE, apiFetch } from '../../utils/api';
 import { friendlyError, httpError } from '../../utils/errors';
 import { tx } from '../../utils/i18n';
+import { CASE_STATUS, opened, requested, type AmlResult } from '../../utils/risk';
+import AmlOpinions from './AmlOpinions.vue';
 
 type RuleCode = 'structuring' | 'rapid_pass_through' | 'late_night_large';
 type ReviewStatus = 'pending' | 'confirmed_suspicious' | 'escalated' | 'dismissed';
@@ -64,6 +66,9 @@ interface SuspiciousCase {
   is_simulated: boolean;
   review_status: ReviewStatus;
   review_record: ReviewRecord | null;
+  /** 总览里对应的预警和它的会诊结论；官网的演示数据没有 */
+  alert_id?: string;
+  aml_panel?: AmlResult | null;
 }
 
 interface RuleDefinition {
@@ -98,16 +103,7 @@ interface AmlDemoResponse {
 const props = defineProps<{ demo?: { rules: unknown[]; transactions: unknown[]; cases: unknown[] } }>();
 
 function statusLabel(status: ReviewStatus): string {
-  switch (status) {
-    case 'confirmed_suspicious':
-      return tx('已确认可疑');
-    case 'escalated':
-      return tx('已升级合规上报');
-    case 'dismissed':
-      return tx('已标记误报');
-    default:
-      return tx('待人工复核');
-  }
+  return tx(CASE_STATUS[status]!);
 }
 
 const loading = ref(false);
@@ -188,7 +184,12 @@ watch(
   { immediate: true },
 );
 
-watch(activeCase, (item) => syncReviewForm(item), { immediate: true });
+// A reload brings new objects; an unsent note is only dropped when the case or its review changed.
+watch(
+  () => `${activeCase.value?.case_id} ${activeCase.value?.review_record?.reviewed_at}`,
+  () => syncReviewForm(activeCase.value),
+  { immediate: true },
+);
 
 function usd(amount: number): string {
   return `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -281,7 +282,16 @@ async function submitReview(action: ReviewAction) {
   }
 }
 
-onMounted(loadDemo);
+function consult(c: SuspiciousCase) {
+  requested.value = { alert_id: c.alert_id!, aml: true, title: c.title };
+}
+
+let mounted = false;
+onMounted(() => {
+  void loadDemo();
+  mounted = true;
+});
+onActivated(() => mounted && !props.demo && void loadDemo());
 </script>
 
 <template>
@@ -422,6 +432,16 @@ onMounted(loadDemo);
           <ul class="recs">
             <li v-for="rec in activeCase.action_recommendations" :key="rec">{{ rec }}</li>
           </ul>
+        </section>
+
+        <section v-if="activeCase.alert_id" class="sub-sec" data-testid="aml-consult">
+          <h3>{{ tx('会诊意见') }}</h3>
+          <AmlOpinions v-if="activeCase.aml_panel" :result="activeCase.aml_panel" />
+          <p v-else class="mute">{{ tx('还没有会诊。') }}</p>
+          <div class="flex review-actions">
+            <button v-if="activeCase.review_status === 'pending'" type="button" class="btn" @click="consult(activeCase)">{{ activeCase.aml_panel ? tx('重新会诊') : tx('发起会诊') }}</button>
+            <button type="button" class="quiet small" @click="opened = activeCase.alert_id">{{ tx('在风险总览中查看') }}</button>
+          </div>
         </section>
 
         <section class="sub-sec review" data-testid="aml-review-section">

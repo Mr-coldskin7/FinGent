@@ -3,7 +3,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { friendlyError } from '../../utils/errors';
 import { lang, tr, tx } from '../../utils/i18n';
-import { requested } from '../../utils/risk';
+import { opened as openedAlert, requested } from '../../utils/risk';
 import { call } from '../../utils/studio';
 
 type Mode = 'keywords' | 'risk' | 'all';
@@ -147,7 +147,7 @@ const check = (s: Source) => act(s, async () => {
   try {
     const { new_alerts, source } = await call<{ new_alerts: number; source: Source }>(`/rss/sources/${s.id}/check`, 'POST');
     put(source);
-    notice.value = new_alerts ? tx('发现 {0} 条新预警，可在「现场会诊」的预警记录里查看。', new_alerts) : tx('已检查，没有新的命中内容。');
+    notice.value = new_alerts ? tx('发现 {0} 条新预警，可在「风险总览」里查看。', new_alerts) : tx('已检查，没有新的命中内容。');
     if (opened.value === s.id) await loadItems(s.id);
   } catch (e) {
     await load();
@@ -239,6 +239,7 @@ onMounted(load);
               <a v-if="item.url" :href="item.url" target="_blank" rel="noopener noreferrer">{{ item.title }}</a><span v-else>{{ item.title }}</span>
               <p class="small mute">{{ time(item.published_at) }}<template v-if="item.words.length">{{ tx('，命中 {0}', item.words.slice(0, 4).join(tx('、'))) }}</template><template v-if="item.alert_id">{{ tx('，已预警') }}</template></p>
             </div>
+            <button v-if="item.alert_id" type="button" class="quiet small" @click="openedAlert = item.alert_id">{{ tx('查看预警') }}</button>
             <button type="button" class="btn slim" @click="consult(item)">{{ tx('发起会诊') }}</button>
           </div>
         </div>
