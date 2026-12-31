@@ -22,6 +22,7 @@ from sse_starlette import EventSourceResponse, ServerSentEvent
 from Data.accounts import owner
 from Data.positions import positions
 from config import get_settings
+from LLM.run_log import RunLog, wanted
 from LLM.holdings_note import set_note, write_note
 from LLM.workflow import Workflow
 from Risk.aml import AML_ROLES
@@ -297,10 +298,13 @@ async def stream(
     target: Optional[Target] = None,
     materials: Optional[list[Material]] = None,
     rules: Optional[ActiveRules] = None,
+    log: Optional[RunLog] = None,
 ) -> AsyncIterator[dict[str, Any]]:
     queue: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
 
     def on_step(step: dict[str, Any]) -> None:
+        if log:
+            log.add(step)
         if message := live_message(step):
             queue.put_nowait(message)
 
@@ -318,8 +322,13 @@ async def stream(
                 else store_result(result, SentinelStore(owner=user_id))
             )
         except RuntimeError as e:
+            if log:
+                log.finish("error", str(e))
             queue.put_nowait({"type": "error", "error": str(e)})
             return
+        if log:
+            summary = result["risk_alert"].get("title") or ""
+            log.finish("done", summary, alert_id=alert_id)
         queue.put_nowait({"type": "result", "alert_id": alert_id})
 
     async def work() -> None:
@@ -329,12 +338,18 @@ async def stream(
             with listen(on_step):
                 out = await analyze(req, run, on_result)
             for f in out["failed"]:
+                if log:
+                    log.finish("error", f["error"])
                 queue.put_nowait({"type": "error", "error": f["error"]})
         except Exception as e:
             text = f"{type(e).__name__}: {str(e)[:200]}"
+            if log:
+                log.finish("error", text)
             queue.put_nowait({"type": "error", "error": text})
         finally:
             queue.put_nowait(None)
+            if log:
+                await log.keep()
 
     task = asyncio.create_task(work())
     try:
@@ -381,7 +396,7 @@ def build_router(run: Run) -> APIRouter:
 
     @router.post("/stream")
     async def post_stream(req: LiveRequest):
-        user_id = owner()
+        user_id = person = owner()
         target = None
         if req.alert_id:
             target = await asyncio.to_thread(find_target, req.alert_id, user_id)
@@ -413,9 +428,12 @@ def build_router(run: Run) -> APIRouter:
         note = write_note(await positions(user_id)) if user_id else ""
         request = await asyncio.to_thread(req.risk_request, user_id)
 
+        save_run = await asyncio.to_thread(wanted)
+        log = RunLog("risk", event.title, person, save_run)
+
         async def events():
             async for m in stream(
-                request, run, user_id, note, target, materials, rules
+                request, run, user_id, note, target, materials, rules, log
             ):
                 yield {"data": json.dumps(m, ensure_ascii=False, default=str)}
 

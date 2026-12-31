@@ -37,6 +37,10 @@ TOOL_TITLES = {
     "calculate_portfolio_risk_metrics": "计算波动与回撤",
     "calculate_position_size": "测算仓位上限",
     "assess_liquidity_risk": "评估流动性风险",
+    "calculate_correlation_matrix": "计算相关性",
+    "list_stock_universe": "列出候选股票",
+    "screen_stocks": "筛选股票",
+    "fuzzy_search_us_symbols": "查找股票代码",
 }
 
 

@@ -85,6 +85,7 @@ watch(
       <InputArea v-model="text" :loading="!!progress" :placeholder="placeholder" @send="emit('send')" @stop="emit('stop')">
         <WhoMenu v-model:selected="picked" v-model:workflow="workflow" :label="who" :roles="!start" :disabled="!!progress" @edit="emit('edit')" />
       </InputArea>
+      <p v-if="!start" class="small mute note">{{ tx('AI 分析仅供参考，不构成投资建议') }}</p>
       <div v-if="start" class="ideas small">
         <button v-for="q in IDEAS" :key="q" type="button" class="quiet" @click="ask(tx(q))">{{ q.startsWith('你们') ? tx('让他们自己选一只') : tx(q) }}</button>
       </div>
@@ -92,10 +93,12 @@ watch(
     </div>
     </div>
     <TodayBrief v-if="start" @go="emit('go', $event)" />
+    <p v-if="start" class="small mute note">{{ tx('AI 分析仅供参考，不构成投资建议') }}</p>
   </div>
 </template>
 
 <style scoped>
+.note { padding: 8px 0 0; text-align: center; font-size: 12px; }
 .chat { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .chat.start { overflow: auto; }
 /* 整块居中，「今天」紧跟在下面，只占一小条 */

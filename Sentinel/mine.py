@@ -56,6 +56,8 @@ class Preferences(BaseModel):
     risk_skip: list[str] = Field(default_factory=list, max_length=500)
     # Simulated bank cases and sample portfolios, for presentations only.
     demo_data: bool = Field(default_factory=_demo_default)
+    # Keep every step of each question and consultation, see LLM/run_log.py.
+    save_runs: bool = True
 
 
 class MineStore:

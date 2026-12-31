@@ -11,6 +11,7 @@ import { loadMine, mineTab } from './utils/mine';
 import { marketTab, type MarketTab } from './utils/news';
 import { askPush } from './utils/push';
 import { opened, requested } from './utils/risk';
+import { openedRun } from './utils/runs';
 import { workflows } from './utils/studio';
 import { VIEWS, type View } from './utils/views';
 import { toGraph, type Graph } from './utils/workflow';
@@ -21,6 +22,7 @@ import TopBar from './components/TopBar.vue';
 import ChatView from './components/chat/ChatView.vue';
 import MarketPage from './components/market/MarketPage.vue';
 import MinePage from './components/mine/MinePage.vue';
+import RunsPage from './components/runs/RunsPage.vue';
 import RulesPanel from './components/RulesPanel.vue';
 import SettingsPanel from './components/settings/SettingsPanel.vue';
 
@@ -98,6 +100,11 @@ async function send(graph?: Graph) {
   void loadPast();
 }
 const stop = () => abort?.abort();
+/** From the sidebar: back to a running or empty chat, otherwise a new one */
+function startChat() {
+  if (view.value === 'chat' || !loading.value) newChat();
+  go('chat');
+}
 
 function newChat() {
   stop();
@@ -110,8 +117,14 @@ function newChat() {
 
 // ── 历史对话：存在后端数据库里 ──
 const past = ref<Saved[]>([]);
+const pastFailed = ref(false);
 const loadPast = async () => {
-  past.value = await listSaved('chat', userId).catch(() => past.value);
+  try {
+    past.value = await listSaved('chat', userId);
+    pastFailed.value = false;
+  } catch {
+    pastFailed.value = true;
+  }
 };
 onMounted(loadPast);
 onMounted(loadMine);
@@ -169,6 +182,7 @@ function runInStudio(question: string, graph: Graph) {
 
 // Asked for from any page: an alert, a consultation, or connecting a push channel.
 watch([opened, requested], ([o, r]) => { if (o || r) go('risk'); }, { flush: 'sync' });
+watch(openedRun, (id) => { if (id) go('runs'); }, { flush: 'sync' });
 watch(askPush, (on) => { if (on) go('settings'); }, { flush: 'sync' });
 
 const onKey = (e: KeyboardEvent) => {
@@ -180,7 +194,7 @@ onUnmounted(() => removeEventListener('keydown', onKey));
 
 <template>
   <div class="app">
-    <Sidebar :current="view" :open="menu" :chats="past" :chat="view === 'chat' ? threadId : null" :username="user.username" @go="go" @open-chat="openChat" @remove-chat="removeChat" @close="menu = false" />
+    <Sidebar :current="view" :open="menu" :chats="past" :failed="pastFailed" :chat="view === 'chat' ? threadId : null" :username="user.username" @go="go" @new-chat="startChat" @open-chat="openChat" @remove-chat="removeChat" @close="menu = false" />
     <main>
       <TopBar :title="title" :bare="view === 'chat' && !messages.length" @menu="menu = true">
         <button v-if="view === 'chat'" type="button" class="fresh" @click="newChat"><svg class="glyph" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>{{ tx('新对话') }}</button>
@@ -200,6 +214,7 @@ onUnmounted(() => removeEventListener('keydown', onKey));
       </KeepAlive>
       <MinePage v-if="view === 'mine'" @analyze="analyze" @consult="consult" @alert="openAlert" @macro="market('macro')" />
       <MarketPage v-else-if="view === 'market'" @analyze="analyze" @consult="consult" />
+      <RunsPage v-else-if="view === 'runs'" :user-id="userId" @chat="openChat" @alert="openAlert" />
       <EvalPanel v-else-if="view === 'eval'" />
       <RulesPanel v-else-if="view === 'rules'" :user-id="userId" />
       <SettingsPanel v-else-if="view === 'settings'" @studio="go('studio')" />

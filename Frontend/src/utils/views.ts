@@ -4,6 +4,7 @@ export const VIEWS = {
   mine: '我的',
   risk: '风险指挥中心',
   studio: 'Agent 编排',
+  runs: '运行记录',
   backtest: '回测',
   eval: '评测',
   rules: '规则',

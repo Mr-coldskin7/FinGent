@@ -429,4 +429,20 @@ describe('MacroPanel', () => {
     expect(wrapper.get('[data-indicator-id="hk_hibor_3m"]').text()).toContain('月报归档');
     expect(wrapper.get('[data-testid="release-card"]').text()).toContain('公布值 3.73%');
   });
+
+  it('每张指标卡片都能直接收藏，点星标不会切换选中的指标', async () => {
+    const w = mount(MacroPanel, { props: { bare: true } });
+    await flushPromises();
+    const cards = w.findAll('.cell');
+    const chosen = w.get('.indicator-card.active').attributes('data-indicator-id');
+    const last = cards[cards.length - 1]!;
+    expect(cards.every((c) => c.find('.star').exists())).toBe(true);
+    apiFetchMock.mockClear();
+    await last.get('.star').trigger('click');
+    const [url, init] = apiFetchMock.mock.calls[0]!;
+    expect(url).toContain('/mine/stars');
+    expect(JSON.parse(init.body)).toMatchObject({ kind: 'indicator', key: last.get('.indicator-card').attributes('data-indicator-id') });
+    expect(w.get('.indicator-card.active').attributes('data-indicator-id')).toBe(chosen);
+    w.unmount();
+  });
 });

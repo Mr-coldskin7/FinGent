@@ -3,6 +3,7 @@ import ThoughtBox from './dots/ThoughtBox.vue';
 import { tx } from '../utils/i18n';
 import { computed } from 'vue';
 import type { Decision, Message } from '../types/index';
+import { openedRun } from '../utils/runs';
 import { verdictOf, voteLabel } from '../utils/chat';
 import CitationBox from './CitationBox.vue';
 import DecisionCard from './DecisionCard.vue';
@@ -72,6 +73,7 @@ const mood = computed(() => (props.message.failed ? 'sad' : 'idle'));
 
       <TraceList :steps="message.trace ?? []" />
       <ThoughtBox v-if="message.thoughts" :thoughts="message.thoughts" />
+      <button v-if="message.raw?.run_id" type="button" class="quiet small run" @click="openedRun = message.raw!.run_id!">{{ tx('看完整运行过程') }}</button>
       <slot />
     </div>
   </div>
@@ -82,6 +84,7 @@ const mood = computed(() => (props.message.failed ? 'sad' : 'idle'));
 .answer { display: flex; gap: 16px; }
 .body { flex: 1; min-width: 0; padding-top: 10px; overflow-wrap: anywhere; }
 .reason { margin-top: 8px; white-space: pre-wrap; }
+.run { display: block; margin-top: 14px; }
 .options { margin-top: 12px; }
 .size { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin: 20px 0 28px; }
 summary { cursor: pointer; }

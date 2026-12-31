@@ -9,6 +9,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from Data.accounts import owner
 from Data.history import get_history
+from LLM.checkpointer import forget
 
 router = APIRouter(prefix="/api/v1/history", tags=["history"])
 Kind = Literal["chat", "backtest"]
@@ -43,4 +44,9 @@ def delete_record(kind: Kind, record_id: str, user_id: str = ""):
         raise HTTPException(503, UNAVAILABLE) from e
     if not gone:
         raise HTTPException(404, "这条记录不存在，可能已经删除")
+    if kind == "chat":
+        try:
+            forget(record_id)
+        except Exception as e:
+            print(f"⚠️ 对话进度没有删除: {type(e).__name__}: {str(e)[:120]}")
     return {"success": True}

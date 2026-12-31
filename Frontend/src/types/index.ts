@@ -108,6 +108,8 @@ export interface RouteInfo {
 export interface ChatResponse {
   success: boolean;
   thread_id: string;
+  /** The saved run this answer came from */
+  run_id?: string;
   input?: string;
   parse_result?: ParseResult;
   result?: string;

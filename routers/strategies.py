@@ -58,6 +58,15 @@ async def draft_strategy(req: DraftIn):
     }
 
 
+@router.post("/check")
+def check_strategy(spec: RuleSpec):
+    """Rules filled in by hand: checked and put into words. No model, saves nothing."""
+    return {
+        "spec": spec.model_dump(exclude_none=True),
+        "lines": {k: spec.lines(k) for k in ("zh", "en")},
+    }
+
+
 def _save(spec: RuleSpec, strategy_id: Optional[str] = None) -> dict:
     try:
         return {"name": saved_strategies.save(spec, owner(), strategy_id)}

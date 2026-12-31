@@ -326,3 +326,11 @@ def test_draft_endpoint(client, monkeypatch):
     monkeypatch.setattr(api, "make_model", Down)
     r = client().post("/api/v1/strategies/draft", json=body)
     assert r.status_code == 502 and "401 bad key" in r.json()["detail"]
+
+
+def test_rules_filled_in_by_hand_are_checked_without_a_model(client):
+    r = client().post("/api/v1/strategies/check", json=CROSS).json()
+    assert r["spec"]["stop_loss"] == 0.08 and len(r["lines"]["zh"]) == 3
+    bad = {**CROSS, "buy": {"conditions": [cond(("sma", 5), "above", ("rsi", 14))]}}
+    r = client().post("/api/v1/strategies/check", json=bad)
+    assert r.status_code == 422 and "单位不同" in r.text

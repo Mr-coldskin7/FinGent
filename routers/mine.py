@@ -53,6 +53,7 @@ class PreferenceChange(BaseModel):
     home_indicators: list[str] | None = Field(default=None, max_length=12)
     push_news: list[NewsKind] | None = None
     demo_data: bool | None = None
+    save_runs: bool | None = None
 
 
 @router.put("/preferences")

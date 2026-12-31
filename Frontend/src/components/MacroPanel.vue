@@ -437,9 +437,8 @@ const activePoint = computed<ChartPoint | null>(() => {
             <span class="small mute">{{ tx('点击任意指标查看历史走势与组合持仓传导') }}</span>
           </div>
           <div class="indicator-grid">
+            <div v-for="ind in filteredIndicators" :key="ind.id" class="cell">
             <button
-              v-for="ind in filteredIndicators"
-              :key="ind.id"
               type="button"
               class="indicator-card"
               :class="{ active: selectedIndicator?.id === ind.id }"
@@ -476,6 +475,8 @@ const activePoint = computed<ChartPoint | null>(() => {
                 <span class="push">{{ tx('{0} 只关联标的', ind.affected_holdings.length) }}</span>
               </div>
             </button>
+              <StarButton v-if="bare" class="corner" :item="{ kind: 'indicator', key: ind.id, title: ind.name, source: ind.source_name.slice(0, 100), at: ind.as_of ?? '' }" />
+            </div>
           </div>
         </section>
 
@@ -718,7 +719,11 @@ const activePoint = computed<ChartPoint | null>(() => {
   grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
   gap: 12px;
 }
+.cell { position: relative; display: flex; }
+.corner { position: absolute; right: 10px; top: 40px; }
+.cell .card-name { padding-right: 32px; }
 .indicator-card {
+  flex: 1; min-width: 0;
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 14px;

@@ -17,6 +17,7 @@ async function setup(draft: () => Response) {
     sent.push({ url, method, body: init.body ? JSON.parse(String(init.body)) : undefined });
     if (url.endsWith('/backtest-options')) return json({ strategies: list, agents: [], default_agents: [], model: 'm', model_cutoff: null, max_model_calls_limit: 1 });
     if (url.endsWith('/strategies/draft')) return draft();
+    if (url.endsWith('/strategies/check')) return json({ spec: JSON.parse(String(init.body)), lines: LINES });
     if (url.endsWith('/strategies')) { list = [builtIn, saved]; return json({ name: 'own_1' }); }
     if (method === 'DELETE') { list = [builtIn]; return json({ success: true }); }
     return json({ records: [] });
@@ -70,5 +71,25 @@ it('助手反问或出错时，没有规则可保存，输入的内容还在', a
   expect(w.get('dialog [role=alert]').text()).toContain('401');
   expect(w.get<HTMLTextAreaElement>('dialog textarea').element.value).toBe('跌了就卖');
   expect(w.find('[data-test=rules]').exists()).toBe(false);
+  w.unmount();
+});
+
+it('自己设置：不调用模型，百分比换成小数，检查通过才能保存', async () => {
+  const { w, sent } = await setup(() => json({}, 500));
+  await w.get('[data-test=by-hand]').trigger('click');
+  const buy = w.get('[data-test=buy]');
+  await buy.findAll('select')[1]!.setValue('drawdown');
+  await buy.get('input[aria-label=数值]').setValue(12);
+  expect(w.find('.keep').exists()).toBe(false);
+  await new Promise((r) => setTimeout(r, 350));
+  await flushPromises();
+  const body = sent.filter((s) => s.url.endsWith('/strategies/check')).pop()!.body;
+  expect(body.buy.conditions[0]).toEqual({ left: { indicator: 'drawdown', of: 'stock', days: 20 }, op: 'crosses_above', right: 0.12 });
+  expect(sent.some((s) => s.url.endsWith('/draft'))).toBe(false);
+  await w.get('.keep input').setValue('抄底');
+  await w.get('.keep').trigger('submit');
+  await flushPromises();
+  expect(sent.find((s) => s.url.endsWith('/strategies'))!.body).toMatchObject({ name: '抄底', position: 1 });
+  expect(w.get<HTMLSelectElement>('[data-test=strategy]').element.value).toBe('own_1');
   w.unmount();
 });

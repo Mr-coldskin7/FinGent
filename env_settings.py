@@ -106,7 +106,7 @@ FIELDS: tuple[Field, ...] = (
         "storage",
         "select",
         "memory",
-        options=("memory", "redis"),
+        options=("memory", "sqlite", "redis"),
         restart=True,
     ),
     _f("CACHE_DEFAULT_TTL", "storage", "int", 300, low=0, high=86400, restart=True),

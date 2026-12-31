@@ -36,6 +36,7 @@ FinGent 是一个多 Agent 金融分析与风险监察系统。它自动检查�
 | 风险指挥中心 | 在网页上实时查看会诊过程，确认或忽略预警，也可以回放历史事件 |
 | Agent 编排 | 在画布上用连线决定角色的先后顺序，可以新建自己的角色 |
 | 自主选股 | 让 Agent 扫描股票池，提名最感兴趣的一只再会诊（美股、港股） |
+| 运行记录 | 逐步回看每次提问或会诊的过程，可以关闭保存 |
 | 回测 | 代码策略与 Agent 两种模式，拦截未来数据，次日开盘成交 |
 | 财报检索 | 检索 SEC 10-K 原文，结论附证据编号 |
 | 记忆与反馈 | 根据用户反馈和后续行情调整角色权重 |
@@ -95,7 +96,7 @@ npm --prefix Frontend run dev
 | 我的 | 股票、关注的主题和收藏；每只股票单独选择是否让 Agent 知道、是否由风险指挥中心检查 |
 | 风险指挥中心 | 导入表格、订阅或内部系统的消息，发起会诊并处理预警 |
 | Agent 编排 | 设计角色和工作流，也可以把本地的 skill 导入成角色 |
-| 回测 | 运行回测，用自己的话新增回测策略 |
+| 回测 | 运行回测，用自己的话或表单新增策略 |
 | 评测、规则 | 查看可靠性评测，管理反馈产生的规则 |
 
 ### 命令行
@@ -148,7 +149,7 @@ uv run python -m RAG.build_index    # 建立索引
 | `SMTP_USER`、`SMTP_PASSWORD`、`PUSH_EMAIL_TO` | 无 | 邮箱推送：发件邮箱、授权码、收件邮箱 |
 | `FINGENT_RISK_PANEL` | 见示例文件 | 个股会诊的角色名单 |
 | `FINGENT_ENGINE` | `langgraph` | 对话引擎，可选 `agentic` |
-| `FINGENT_CHECKPOINTER` | `memory` | 对话记忆，可选 `redis` |
+| `FINGENT_CHECKPOINTER` | `memory` | 对话进度：`memory` 重启后丢失，`sqlite` 存进本机文件，`redis` 需要另外运行 |
 | `FINGENT_DATABASE_URL` | 本机 SQLite，`memory/history.db` | 对话和回测的历史记录。接 MySQL 先运行 `uv sync --group mysql`，地址写成 `mysql+pymysql://user@host:3306/fingent?charset=utf8mb4`，密码写在用户名后面、用冒号隔开 |
 | `FINGENT_API_TOKEN` | 无 | 访问令牌；不设置时，受保护的接口只允许本机访问 |
 

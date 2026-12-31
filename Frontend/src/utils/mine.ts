@@ -21,6 +21,7 @@ export interface Preferences {
   /** 风险指挥中心不检查的股票 */
   risk_skip: string[];
   demo_data: boolean;
+  save_runs?: boolean;
 }
 
 /** 「我的」当前打开的页签 */

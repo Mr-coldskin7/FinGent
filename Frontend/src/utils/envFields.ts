@@ -72,7 +72,7 @@ export const FIELD_TEXT: Record<string, [string, string?]> = {
   CACHE_DEFAULT_TTL: ['内存缓存时长（秒）'],
   CACHE_REDIS_TTL: ['Redis 缓存时长（秒）'],
   REDIS_URL: ['Redis 地址'],
-  FINGENT_CHECKPOINTER: ['对话进度存在哪里', '选 redis 后，重启后端也能接着聊'],
+  FINGENT_CHECKPOINTER: ['对话进度存在哪里', 'memory 重启后丢失；sqlite 存进本机文件，重启后还在；redis 需要另外运行 Redis'],
   FINGENT_MEMORY_DB: ['记忆数据库'],
   FINGENT_SENTINEL_DB: ['哨兵数据库'],
   FINGENT_AGENTIC_DB: ['agentic 对话数据库', '留空则只存在内存里'],

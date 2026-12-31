@@ -97,7 +97,8 @@ Create an account on first use. Its data stays in the local database.
 | 我的 (Mine) | Your stocks, topics you follow and starred items; choose per stock what the agents may know and what the risk centre checks |
 | 风险指挥中心 (Risk command centre) | Import tables, feeds or messages from internal systems, start a consultation, then handle the alert |
 | Agent 编排 (Agent studio) | Design agents and workflows, or import a local skill as an agent |
-| 回测 (Backtest) | Run backtests, and add your own backtest strategies in plain words |
+| 运行记录 (Runs) | Replay every step of a past question or consultation; saving can be switched off |
+| 回测 (Backtest) | Run backtests, and add your own strategies, in plain words or in a form |
 | 评测, 规则 (Evaluation, Rules) | View reliability reports and manage rules learned from feedback |
 
 ### Command line
@@ -150,7 +151,7 @@ Set these on the Settings page or in `.env`. The page writes to `.env`; keys can
 | `SMTP_USER`, `SMTP_PASSWORD`, `PUSH_EMAIL_TO` | None | Email channel: sender, authorisation code, recipients |
 | `FINGENT_RISK_PANEL` | See the example file | Agents used for single-stock consultations |
 | `FINGENT_ENGINE` | `langgraph` | Chat engine; `agentic` is the alternative |
-| `FINGENT_CHECKPOINTER` | `memory` | Conversation memory; `redis` is the alternative |
+| `FINGENT_CHECKPOINTER` | `memory` | Conversation state: `memory` is lost on restart, `sqlite` is a local file, `redis` needs a server |
 | `FINGENT_DATABASE_URL` | Local SQLite, `memory/history.db` | Where chats and backtests are kept. For MySQL, run `uv sync --group mysql` and use `mysql+pymysql://user@host:3306/fingent?charset=utf8mb4`. A password goes after the user name, separated by a colon |
 | `FINGENT_API_TOKEN` | None | Access token. Without it, protected endpoints accept local requests only |
 
