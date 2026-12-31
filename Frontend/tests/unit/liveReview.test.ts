@@ -32,7 +32,8 @@ it('按同一条链路跑：查证、复核、定级、找联系；付款保留�
   expect(heard[0]!.type).toBe('plan');
   expect(done.matters.every((m) => m.done)).toBe(true);
   expect(done.matters.find((m) => m.kinds.includes('payment'))!.level).toBe('MEDIUM');
-  expect(done.matters.find((m) => m.key === 'SIVB')!.level).toBe('MEDIUM');
+  // Two readers out of three voices say high, and the account is concerned.
+  expect(done.matters.find((m) => m.key === 'SIVB')!.level).toBe('HIGH');
   expect(done.chain!.links).toHaveLength(1);
   expect(done.chain!.summary).not.toContain('A1');
 });
@@ -51,7 +52,8 @@ it('一个角色答错只少一条意见；额度用完就整个停下', async (
 it('没有依据的事实不算，也就没有等级；定级和后端同一套规则', () => {
   expect(readOpinion(team[0]!, say('HIGH', { facts: [{ text: 'x', sources: ['S9'] }] }), ['S1']).level).toBe('');
   expect(grade([opinion('甲', 'HIGH')], [], 'LOW', false)[0]).toBe('MEDIUM');
-  expect(grade([opinion('甲', 'HIGH')], [opinion('乙', 'LOW')], 'LOW', false)).toEqual(['MEDIUM', '甲判高，乙认为证据不足，降为中']);
+  expect(grade([opinion('甲', 'HIGH')], [opinion('乙', 'LOW')], 'LOW', false)).toEqual(['MEDIUM', '甲判高，乙判低，取中间的意见，定为中']);
+  expect(grade([opinion('甲', 'HIGH'), opinion('乙', 'HIGH')], [], 'HIGH', false, true)[0]).toBe('LOW');
   expect(grade([], [], 'HIGH', false)[0]).toBe('HIGH');
   expect(readChain('{"first": "A7"}', []).first).toBe('');
 });

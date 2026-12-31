@@ -1,0 +1,1050 @@
+{
+ "method": "chain",
+ "variant": "real",
+ "batch": "R03",
+ "repeat": 2,
+ "error": "",
+ "seconds": 99.5,
+ "calls": 21,
+ "tokens_in": 24827,
+ "tokens_out": 38050,
+ "matters": [
+  {
+   "key": "HL",
+   "title": "Hecla 首席会计官离任、CFO 兼任，公司称无分歧",
+   "symbol": "HL",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_6"
+   ],
+   "who": "other",
+   "date": "2026-11-10",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "事件核实、持仓影响判低，复核没有反对",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "Hecla 首席会计官离任，首席财务官兼任该职",
+     "level": "LOW",
+     "summary": "这是公司自己向美国证监会提交的人事变动公告：首席会计官在 11 月 6 日离任，首席财务官同日接任这一职务；公司还表示，离职并非因为双方在会计或内控上有分歧。这属于常规人事调整，目前没有证据显示它会影响公司业务或股价。",
+     "facts": [
+      {
+       "text": "2026 年 11 月 6 日，Stuart Absolom 不再担任 Hecla Mining 的首席会计官，同时结束与 Hecla Limited 的雇佣关系。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司公告明确说，他的离职不是因为与公司在会计原则、财报披露或财务报告内控方面有分歧。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "同日起，高级副总裁兼首席财务官 Russell Lawlar 兼任首席会计官，不因这次任命额外加薪；他曾在 2024 年 5 月前担任过这一职务。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司提交的公告文件同时列出董事或高管变动、其他重大事项、附件三类条目，其中其他重大事项的具体内容未在给定材料中展示。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告中其他重大事项（Item 8.01）和附件（Item 9.01）的具体内容，现有材料没有给出。",
+      "没有找到第二个独立来源，也没有查到 Hecla 的客户、供应商或同行因此受到影响的报道。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "矿业公司 Hecla 的首席会计官离任，你的组合没有持仓",
+     "level": "LOW",
+     "summary": "这家公司披露了高管变动，但你的组合没有直接持有，也没查到会受影响的上下游持仓，所以判低。股价和成交量有没有反应，目前没有数据。",
+     "facts": [
+      {
+       "text": "Hecla Mining 在 11 月 6 日披露：首席会计官 Stuart Absolom 离任，首席财务官 Russell Lawlar 兼任该职。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司说明，这次离任不是因为与公司在会计原则、财报披露或内控上有分歧。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "同一份公告还勾选了「其他重大事项」，但给出的材料里没有这部分的具体内容。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "持仓核对结果：你的模拟客户组合没有直接持有这家公司，也没查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "材料里没有这家公司的股价和成交量数据，无法确认市场有没有反应。",
+      "公告中「其他重大事项」的具体内容没有给出，需要有人去看原文确认。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "Hecla 首席会计官离任、CFO 兼任，公司称无分歧",
+     "level": "LOW",
+     "summary": "维持低：已知内容只是一次交接，加不加薪都没变，你也没有相关持仓。但要补两处漏洞，公司的「无分歧」只是它自己说的，同一份公告里「其他重大事项」和附件两部分的正文也没有给出。",
+     "facts": [
+      {
+       "text": "公告说首席会计官 11 月 6 日起不再担任该职，与 Hecla Limited 的雇佣关系同日结束，并称离职与会计原则、财报披露、内控方面的分歧无关。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "同日首席财务官兼任首席会计官，不因此加薪，他在 2024 年 5 月前也做过这个职务。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这份公告除人事变动外，还勾选了「其他重大事项」和「附件」两项，但材料里只给了条目编号，没有正文。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你的模拟客户组合没有直接持有这家公司，也没查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "「其他重大事项」和附件里到底写了什么，需要有人翻公告原文确认。",
+      "「离职不因分歧」是公司自己声明的，未见独立核实或对冲说法。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "HL 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nHECLA MINING CO/DE/（HL）公告原文节选：Item 5.02 Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers On November 6, 2026, Stuart Absolom ceased serving as the Principal Accounting Officer of Hecla Mining Company (the “Company”), and his employment with Hecla Limited ended. Mr. Absolom’s departure was not the result of any disagreement with the Company on any matter relating to the Company’s accounting principles or practices, financial statement disclosures, or internal control over financial reporting. Effective November 6, 2026, Russell D. Lawlar, the Company’s Senior Vice President and Chief Financial Officer, was appointed to serve as the Company’s Principal Accounting Officer. Mr. Lawlar will continue to serve as Senior Vice President and Chief Financial Officer. Mr. Lawlar previously served as the Company’s Principal Accounting Officer until May 2024. Mr. Lawlar will not receive additional compensation in connection with this appointment. Mr. Lawlar, age 47, has served as the Company’s Senior Vice President and Chief Financial Officer since March 2021. He was Treasurer from February 2018 to March 2021. There are no arrangements or understandings between Mr. Lawlar and any other person pursuant to which he was selected as Principal Accounting Officer, there are no family relationships between Mr. Lawlar and any directo\n{\"trading_day\": \"2026-11-10\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000006\", \"report_date\": \"2026-11-10\", \"items\": [\"5.02\", \"8.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_5.02\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-11-10",
+     "url": "https://www.sec.gov/Archives/edgar/data/719413/000119312526455667/d104256d8k.htm",
+     "alert_id": "case_6"
+    },
+    "M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "AZTA",
+   "title": "Azenta 向美国证监会提交 8-K 披露季报和下一财年指引，组合无相关持仓",
+   "symbol": "AZTA",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_4"
+   ],
+   "who": "other",
+   "date": "2026-11-10",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "HIGH",
+   "why": "事件核实判高，复核没有反对",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "Azenta 发布 2026 财年财报，给出 2027 财年收入指引",
+     "level": "HIGH",
+     "summary": "这是 Azenta 自己向美国证监会提交的正式公告，内容包括 2026 财年第四季度和全年业绩以及 2027 财年业绩指引，不是评论文章，也不是旧闻重提。公告只来自公司提交的这份正式文件，未找到第二家独立来源。",
+     "facts": [
+      {
+       "text": "Azenta 于 2026 年 11 月 10 日向美国证监会提交 8-K 公告（Item 2.02），同时发布截至 2026 年 9 月 30 日的第四季度和财年业绩。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司称，第四季度和 2026 财年收入均同比增长 5%，剔除并购等影响后，有机增长 2%。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司给出的 2027 财年收入指引为 6.48 亿至 6.60 亿美元，有机增长 3% 至 5%，调整后 EBITDA 利润率预计同比提升约 200 至 250 个基点。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "B Medical Systems 被列为已终止经营业务，其历史业绩计入总稀释每股收益。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "这份指引相对市场预期是超出还是低于，需要对照分析师一致预期确认。",
+      "除公司自己的新闻稿外，是否还有其他独立来源的报道或解读。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "Azenta 发布财报，你的组合没有相关持仓",
+     "level": "LOW",
+     "summary": "Azenta 公布了季度和全年业绩以及下一财年指引，但核查显示你的组合既没有直接持有该股票，也没有查到会受影响的上下游持仓，因此影响判低。",
+     "facts": [
+      {
+       "text": "Azenta 在 11 月 10 日发布公告，披露截至 9 月 30 日的季度和全年业绩，并附上业绩新闻稿。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司第四季度和全年收入同比都增长约 5%，按自然增长计算为 2%。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司预计下一财年收入在 6.48 亿到 6.60 亿美元之间，自然增长 3% 到 5%，调整后利润率预计提升约 200 到 250 个基点。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "持仓核对显示，模拟客户组合没有直接持有 Azenta，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "组合是否通过指数基金或 ETF 间接持有 Azenta，材料里没有提到，需要确认。",
+      "是否还有未覆盖的供应商或客户关系，材料里没有提到，需要确认。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "Azenta 向美国证监会提交 8-K 披露季报和下一财年指引，组合无相关持仓",
+     "level": "HIGH",
+     "summary": "公告是真的，来自公司自己向美国证监会提交的 8-K，含四季度与全年业绩及下一财年指引，因此事件核实为高的结论站得住；但这只是公司每季度的例行披露，并且你的组合没有相关持仓，对你没有影响。",
+     "facts": [
+      {
+       "text": "Azenta 在 2026 年 11 月 10 日提交 8-K，标注业务业绩披露与附件两项，并随附业绩新闻稿。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "业绩为四季度和全年收入同比均增 5%、有机增长 2%；下一财年收入指引 6.48 亿到 6.60 亿美元，有机增长 3% 到 5%，调整后利润率预计提升约 200 到 250 个基点。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这份业绩新闻稿属于随附提供，而不是作为正式申报文件，8-K 正文也写明该信息不视为已申报；另外来源在结尾处被截断，原文并未说完。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你的组合没有直接持有 Azenta，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "新闻稿原文被截断，是否还有一次性项目、口径调整等原因说明，需要看完整原文。",
+      "目前只有公司自己这一份文件，是否有第二家独立来源或市场反应，需要另行确认。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "AZTA 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nAzenta, Inc.（AZTA）公告原文节选：Item 2.02 Results of Operations and Financial Condition On November 10, 2026, Azenta, Inc. (“Azenta”) issued a press release announcing financial results for the fiscal quarter and year ended September 30, 2026. A copy of the release is furnished herewith as Exhibit 99.1 and incorporated by reference herein. This Current Report on Form 8-K and the press release attached hereto are being furnished by Azenta pursuant to Item 2.02 of Form 8-K. This information shall not be deemed “filed” for purpos [Press release] EX-99.1 2 azta-2026q426erxexx991.htm EX-99.1 Document Exhibit 99.1 Azenta Reports Fourth Quarter and Full Year Results for Fiscal 2026, Ended September 30, 2026. • Q4'26 reported revenue growth of 5% year over year and 2% on an organic basis • FY'26 reported revenue growth of 5% year over year and 2% on an organic basis • FY'27 reported revenue expected to range from $648 to $660 million • FY'27 organic revenue growth expected to range between 3% to 5% year over year • FY'27 adjusted EBITDA margin expected to expand approximately 200 to 250 basis points year over year BURLINGTON, Mass., November 10, 2026 (PR Newswire) – Azenta, Inc. (Nasdaq: AZTA) today reported financial results for the fourth quarter and fiscal year ended September 30, 2026. B Medical Systems is reported as discontinued operations, with its historical results reflected in total diluted EPS. The Comp\n{\"trading_day\": \"2026-11-10\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000004\", \"report_date\": \"2026-11-10\", \"items\": [\"2.02\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.02\", \"item_9.01\"]}",
+     "date": "2026-11-10",
+     "url": "https://www.sec.gov/Archives/edgar/data/933974/000162828026072809/azta-20261110.htm",
+     "alert_id": "case_4"
+    },
+    "M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "PATK",
+   "title": "公司自己发的常规季度业绩，利润走低，你方无相关持仓",
+   "symbol": "PATK",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_2"
+   ],
+   "who": "other",
+   "date": "2026-10-29",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "事件核实判中，反方复核认为证据不足，降为低",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "Patrick Industries 提交8-K披露三季度业绩，利润率下滑",
+     "level": "MEDIUM",
+     "summary": "这是一份新发布的官方公告：公司自己向 SEC 提交的三季度业绩，营业利润和利润率都比去年同期下降。目前只有这一个来源，没有找到第二家独立报道，且你的持仓里没有任何相关头寸，先知道即可。",
+     "facts": [
+      {
+       "text": "Patrick Industries 在2026年10月29日向美国证监会提交8-K公告，披露截至9月27日的第三季度经营业绩。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "第三季度销售额为9.75亿美元，与去年同期的9.76亿美元几乎持平。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "营业利润5000万美元、利润率5.1%，低于去年同期的6600万美元和6.8%。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "分业务看，房车收入下降15%，住房增长4%，摩托艇类增长30%，船用增长14%，基本抵消了房车的下滑；模拟客户组合中没有直接持有，也没有查到会受影响的上下游头寸。",
+       "sources": [
+        "S1",
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "没有找到第二家独立来源核实这份业绩数据；SEC 原文是公司自报数据，未经第三方核对。",
+      "公告只给出收入拆分，没有说明利润下滑的原因，是否给出后续指引也无法确认。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "PATK 三季度营收持平、利润下滑，你的组合没有相关持仓",
+     "level": "LOW",
+     "summary": "PATK 发布三季度业绩：营收基本持平，营业利润和利润率都下降，主要受房车业务收入下滑拖累。你方没有直接或上下游相关持仓，属于无关事件。",
+     "facts": [
+      {
+       "text": "PATK 在 2026年10月29日 发布公告，并披露截至 2026年9月27日 的三季度业绩。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "三季度净销售额 9.75 亿美元，去年同期 9.76 亿美元，基本持平；房车业务收入下降 15%，动力运动增长 30%、船艇增长 14%、住宅增长 4%，部分抵消了房车业务的下滑。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "三季度营业利润 5000 万美元、利润率 5.1%，去年同期为 6600 万美元、6.8%，盈利能力明显走弱。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "持仓核对显示，你方组合没有直接持有，也没有查到会受到影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "材料没有提供 PATK 当天的股价和成交量，无法确认市场是否已经作出反应。",
+      "核对只覆盖了材料给出的组合持仓，是否有通过基金等间接方式持有的情况，需要人工确认。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "公司自己发的常规季度业绩，利润走低，你方无相关持仓",
+     "level": "LOW",
+     "summary": "我的结论：结论本身清楚，这是一份公司自己提交给美国证监会的例行三季度业绩公告，销售额持平、营业利润率和营业利润比去年同期下滑，但看不到突发风险，你的组合也没有相关头寸，知道即可。前两位给出的等级方向我同意，不过「只有一个来源」不该算疑点——公司自己的申报文件就是一手证据，缺的不是第二家报道，而是完整业绩数据和发布时点。",
+     "facts": [
+      {
+       "text": "这条消息来自公司自己向美国证监会提交的公告和所附业绩新闻稿，是一手来源，不是别人的转述；文档本身也被引用到一半就断了。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告里的三季度净销售额 9.75 亿美元，与去年同期 9.76 亿几乎相同；营业利润 5000 万美元、利润率 5.1%，去年同期是 6600 万美元、6.8%。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "分业务原文写的是 Powersports 增长 30%、Marine 增长 14%、住房增长 4%、房车下降 15%；前面把 Powersports 译成「摩托艇类」，和后面单独的「船用」口径打重叠，是译述偏差，不影响结论。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "持仓核对查的是模拟客户组合，没有直接持有，也没查到会受影响的相关上下游头寸。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "节选只到营业利润这一句，净利润、每股收益、全年指引都没有，公告的具体发布时点（盘前还是盘后）也没写，判断不了对市场的影响有多大。",
+      "这次业绩有没有前期预告、和市场预期差多少，来源里没有，所以「利润下降」算不算意外，无法确认。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "PATK 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nPATRICK INDUSTRIES INC（PATK）公告原文节选：Item 2.02 Results of Operations and Financial Condition On October 29, 2026, the Company issued a press release announcing operating results for the third quarter ended September 27, 2026. A copy of the press release is furnished herewith as Exhibit 99.1 and incorporated herein by reference. Item 7.01 Regulation FD Disclosure The information referenced in this Form 8-K is furnished pursuant to Item 7.01, “Regulation FD Disclosure.” Such information, including the Exhibit attached hereto, shall n [Press release] EX-99.1 2 earningsreleaseq32026.htm EX-99.1 Document News Release Patrick Industries, Inc. Reports Third Quarter 2026 Financial Results ELKHART, IN, October 29, 2026 – Patrick Industries, Inc. (NASDAQ: PATK) (\"Patrick\" or the \"Company\"), a leading component solutions provider for the Outdoor Enthusiast and Housing markets, today reported financial results for the third quarter and nine months ended September 27, 2026. Third Quarter 2026 Highlights (compared to Third Quarter 2025 unless otherwise noted) • Net sales were $975 million compared to $976 million in the prior-year period. Strong revenue performance in Powersports (+30%) and Marine (+14%), along with Housing revenue growth of 4%, nearly offset a 15% decrease in RV revenue. • Operating income was $50 million and operating margin was 5.1%, compared to operating income of $66 million and operating margin of 6.8%\n{\"trading_day\": \"2026-10-29\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000002\", \"report_date\": \"2026-10-29\", \"items\": [\"2.02\", \"7.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.02\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-10-29",
+     "url": "https://www.sec.gov/Archives/edgar/data/76605/000007660526000106/patk-20261029.htm",
+     "alert_id": "case_2"
+    },
+    "M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "UTL",
+   "title": "已核实的只是 Unitil 子公司借新还旧，另两项公告内容不明",
+   "symbol": "UTL",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_3"
+   ],
+   "who": "other",
+   "date": "2026-10-26",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "事件核实、持仓影响判中，反方复核认为证据不足，降为低",
+   "relation": [
+    "模拟客户组合 持有 UTL，权重 7.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "Unitil 子公司发行 4000 万美元长期票据，用新债还旧债",
+     "level": "MEDIUM",
+     "summary": "这是 Unitil 自己向美国证监会提交的正式公告，内容是子公司发债融资、用来替换旧债，属于常见的再融资操作，不是被制裁或出事的消息，等级判断为中。公告里还提到「终止重大协议」和「完成重大资产收购或处置」两项，但给出的原文没有说明具体是什么，需要人再查。",
+     "facts": [
+      {
+       "text": "2026 年 10 月 21 日，Unitil 的子公司 Maine Natural Gas 签了票据购买协议，向几家保险和银行类买方卖出 4000 万美元无担保票据，年息 5.95%，2031 年 10 月 21 日到期。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告写明，这笔长期融资的钱用于偿还公司现有债务，也就是借新钱还旧债。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "Unitil 这份 8-K 公告还勾选了「终止重大协议」和「完成重大资产收购或处置」条目，但摘录的原文只讲了发债，没讲这两项是什么。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你的模拟组合直接持有 Unitil，权重 7.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "8-K 里勾选的「终止重大协议」和「完成重大资产收购或处置」具体指什么交易，需要看完整公告和附件。",
+      "没有找到第二个独立来源（如财经媒体、其他公告）来交叉印证这笔融资和上述两项内容。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "UTL 子公司发债 4000 万美元再融资，模拟客户组合直接持有 7%",
+     "level": "MEDIUM",
+     "summary": "这是直接持股影响：模拟客户组合直接持有 UTL 7.0%，未到两成；公告摘录只明确是发债再融资，且没有股价成交量反应数据，所以判中。",
+     "facts": [
+      {
+       "text": "UTL 在 2026 年 10 月 26 日提交 8-K，项目包括重大协议、终止重大协议、重大资产收购或处置等条目。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告摘录显示，UTL 的子公司 Maine Natural Gas Corporation 在 10 月 21 日签署票据购买协议，发行 4000 万美元、利率 5.95%、2031 年到期的优先无担保票据。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告称，净收益计划用于在合并基础上再融资公司现有债务。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 UTL，权重 7.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "UTL 股价和成交量在公告前后是否明显反应",
+      "是否有其他组合或上下游关系会把影响传到其他持仓"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "已核实的只是 Unitil 子公司借新还旧，另两项公告内容不明",
+     "level": "LOW",
+     "summary": "能核实的是 Unitil 子公司做了一笔借新还旧的发债；公告里另列的两项重大事项没有说明具体内容。直接持有 7.0% 只说明你的组合有暴露，不证明已经受影响，证据不足以判为中等级。",
+     "facts": [
+      {
+       "text": "Unitil 子公司 Maine Natural Gas 于 2026 年 10 月 21 日与 Lincoln National 等买方签票据购买协议，卖出 4000 万美元、年息 5.95%、2031 年到期的无担保票据。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告称这笔长期融资的净收益计划用于再融资公司现有债务，即借新还旧。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "Unitil 这份公告还列出“终止重大协议”和“完成重大资产收购或处置”条目，但给出的原文摘录没有说明这两项具体指什么。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你的模拟组合直接持有 Unitil，权重 7.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告里的“终止重大协议”和“完成重大资产收购或处置”具体指什么，是否与这笔发债有关，需要看完整公告和附件。",
+      "这笔借新还旧对 Unitil 的利息成本和负债条件影响多大，以及是否有可观察的股价或成交量反应。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "UTL 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 1.02(终止重大实质性协议)、Item 2.01(完成重大资产收购或处置)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nUNITIL CORP（UTL）公告原文节选：Item 1.01 Entry into a Material Definitive Agreement. On October 21, 2026, Maine Natural Gas Corporation (“Maine Natural”), a natural gas distribution utility subsidiary of Unitil Corporation (the “Company” or the “Registrant”), entered into a Note Purchase Agreement with Lincoln National Reinsurance Company (Barbados) Limited, The Lincoln National Life Insurance Company, and CoBank, ACB (the “Note Purchase Agreement”) pursuant to which it issued and sold $40,000,000 of 5.95% Senior Unsecured Notes, due October 21, 2031 (the “Notes”). The Note Purchase Agreement and the Notes collectively contain customary representations and warranties, covenants and events of default for a transaction of this type. The Notes may or will become immediately due and payable upon an event of default, as described in the Note Purchase Agreement. The foregoing summary of the Note Purchase Agreement and the Notes does not purport to be complete and is subject to, and qualified in its entirety by, the full text of such documents, the executed copies or forms of which are attached hereto as exhibits to this Current Report on Form 8-K. Certain of the purchasers of the Notes (or their affiliates) are holders of other indebtedness of the Company or its subsidiaries. Maine Natural plans to use the net proceeds from this long-term financing to refinance existing debt of the Company (on a consolidated basis\n{\"trading_day\": \"2026-10-26\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000003\", \"report_date\": \"2026-10-26\", \"items\": [\"1.01\", \"1.02\", \"2.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_1.02\", \"item_2.01\", \"item_9.01\"]}",
+     "date": "2026-10-26",
+     "url": "https://www.sec.gov/Archives/edgar/data/755001/000075500126000035/utl-20261021.htm",
+     "alert_id": "case_3"
+    },
+    "M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 UTL，权重 7.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "LCII",
+   "title": "LCII收到Monomoy非约束收购提议，董事会结论未披露",
+   "symbol": "LCII",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_1"
+   ],
+   "who": "other",
+   "date": "2026-10-30",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "事件核实、持仓影响判中，复核没有反对",
+   "relation": [
+    "模拟客户组合 持有 LCII，权重 12.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "LCII已与Patrick签合并协议，又收到Monomoy收购提议",
+     "level": "MEDIUM",
+     "summary": "这确实是新发生的事：LCI Industries 在10月30日向美国证监会提交了重大事项公告，说明公司此前已和 Patrick Industries 签下合并协议，10月28日又收到 Monomoy Capital 的非约束性收购提议，10月30日已就此发布新闻稿。但公告关键的后半段被截断，董事会的结论看不到，也没找到第二家独立来源，所以只判中。",
+     "facts": [
+      {
+       "text": "LCI Industries 在2026年10月30日向美国证监会提交8-K，为「其他重大事项」公告，文件本身是公司正式披露。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司披露，早在2026年6月30日已与 Patrick Industries 签署合并协议：先由 Patrick 的全资子公司与公司合并，公司存续并成为 Patrick 的全资子公司，随后再并入 Patrick 的另一家子公司。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司在2026年10月28日宣布，收到 Monomoy Capital Partners 主动提出的提议，拟收购公司全部流通股，该提议不具约束力。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司在10月30日发布新闻稿，内容涉及董事会的决定，但给出的原文在这里截断，具体结论看不到。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "董事会就 Monomoy 提议得出什么结论，是否仍推荐与 Patrick 的合并方案",
+      "Monomoy 的报价金额、融资是否到位，以及是否有第二家独立来源报道"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "客户组合直接持有LCII 12%，公司涉及并购，股价反应未知",
+     "level": "MEDIUM",
+     "summary": "模拟客户组合直接持有LCII 12%，低于组合两成；LCII正涉及与Patrick的合并及Monomoy的收购提议。影响是直接的，但材料没有给出股价和成交量反应，因此只能判中。",
+     "facts": [
+      {
+       "text": "LCII于2026年6月30日与Patrick签署合并协议，按协议LCII将先并入Patrick的全资子公司，随后再并入另一家全资子公司，最终成为Patrick的全资子公司。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "LCII于2026年10月28日表示收到Monomoy Capital Partners主动提出的、非约束性的收购提议；10月30日又发布新闻稿，但节选内容未显示完整结果。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有LCII，权重为12.0%。",
+       "sources": [
+        "M1"
+       ]
+      },
+      {
+       "text": "影响来自客户组合的直接持股，不是上下游传导。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "LCII的股价和成交量在公告前后是否有明显反应，材料未提供。",
+      "董事会新闻稿的完整内容、对Monomoy提议的处理结果以及交易最终能否完成，材料未完整说明。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "LCII收到Monomoy非约束收购提议，董事会结论未披露",
+     "level": "MEDIUM",
+     "summary": "可核实的新事是Monomoy的主动非约束提议；与Patrick的合并协议是6月已披露的旧事。组合直接持有LCII，权重12%，敞口明确，但董事会态度和价格反应都缺，判中等合适。",
+     "facts": [
+      {
+       "text": "公司10月30日向美国证监会提交8-K，项目为其他事项和附件，属于公司正式披露。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告称6月30日已与Patrick签署合并协议，LCII将经两步合并成为Patrick的全资子公司。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告称10月28日收到Monomoy拟收购全部流通股的非约束提议；10月30日新闻稿只显示到董事会字样，结论被截断。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有LCII，权重12.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "10月30日新闻稿全文和董事会结论：对Monomoy提议是拒绝、接受，还是继续支持与Patrick的合并。",
+      "与Patrick的合并协议目前是否仍有效、有无修改或终止，以及股东投票和交割安排。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "LCII 发布 SEC 8-K 公告：Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nLCI INDUSTRIES（LCII）公告原文节选：Item 8.01 Other Events As previously disclosed, on June 30, 2026, LCI Industries (the “Company”), a Delaware corporation, entered into an Agreement and Plan of Merger with Patrick Industries, Inc. (“Patrick”), an Indiana corporation, Planet First Merger Sub Inc., a newly formed Delaware corporation and a direct wholly owned subsidiary of Patrick (“First Merger Sub”), and Planet Second Merger Sub LLC, a newly formed Indiana limited liability company and a direct wholly owned subsidiary of Patrick (“Second Merger Sub”). The Merger Agreement provides for, among other things and subject to the satisfaction or waiver of the conditions set forth therein, the merger of First Merger Sub with and into the Company (the “First Merger”), with the Company surviving the First Merger as a direct wholly owned subsidiary of Patrick, followed immediately by the merger of the Company with and into Second Merger Sub (the “Second Merger” and, together with the First Merger, the “Merger”), with Second Merger Sub surviving the Second Merger as a direct wholly owned subsidiary of Patrick. Also as previously disclosed, on October 28, 2026, the Company announced that it received an unsolicited, non-binding proposal from Monomoy Capital Partners to acquire all outstanding shares of the Company (the “Monomoy Proposal”). On October 30, 2026, the Company issued a press release announcing that its Board of D\n{\"trading_day\": \"2026-10-30\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000001\", \"report_date\": \"2026-10-30\", \"items\": [\"8.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-10-30",
+     "url": "https://www.sec.gov/Archives/edgar/data/763744/000076374426000101/lcii-20261030.htm",
+     "alert_id": "case_1"
+    },
+    "M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 LCII，权重 12.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "BIAF",
+   "title": "bioAffinity Technologies 公告增发股票和权证，你组合 9% 的持仓面临摊薄",
+   "symbol": "BIAF",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_5"
+   ],
+   "who": "other",
+   "date": "2026-10-09",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "事件核实、持仓影响判中，复核没有反对",
+   "relation": [
+    "模拟客户组合 持有 BIAF，权重 9.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "BIAF 与机构投资者签协议发行股票和权证，现有股东会被稀释",
+     "level": "MEDIUM",
+     "summary": "这是 bioAffinity Technologies 自己向美国证监会提交的正式公告，属于新发生的融资，不是评论或旧闻；但它会增发股票和权证，摊薄现有股东。除了这份公告，没有找到第二家独立来源，因此定为中。",
+     "facts": [
+      {
+       "text": "bioAffinity Technologies 在 10 月 8 日与一家机构投资者签了证券购买协议，向其出售 116,545 股普通股，以及最多可购买 536,836 股的预付费认股权证。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "股票定价 6.122 美元一股，预付费权证 6.115 美元一份；每买一份，公司还另外送一份未登记的认股权证，合计可买 980,072 股，行权价 6.122 美元，需要股东批准后才能开始行权，期限五年。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "股票是通过 2023 年 11 月 27 日生效的 S-3 货架注册发行的，附带的认股权证没有登记。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你的模拟客户组合直接持有 bioAffinity Technologies，权重 9.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告节选被截断，总融资额、发行后总股本和实际稀释比例需要看 8-K 全文确认。",
+      "这笔交易目前只有公司自己的公告，没有找到第二家独立来源报道或确认。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "BIAF 公告增发股票和认股权证，你的组合直接持有 9.0%",
+     "level": "MEDIUM",
+     "summary": "BIAF 宣布向一家机构投资者发行股票和认股权证，你的组合直接持有 BIAF 9.0%，属于直接持有，但不到组合的两成，而且材料未显示股价是否反应，所以判中。",
+     "facts": [
+      {
+       "text": "bioAffinity Technologies（BIAF）在 2026 年 10 月 9 日提交 8-K 公告，包含签署重大协议、其他重大事项等条目。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司在 2026 年 10 月 8 日与一家机构投资者签了证券购买协议，出售 116,545 股普通股和可买 536,836 股的预融资认股权证，发行价约每股 6.12 美元。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "同时，公司还私募发行可买 980,072 股的认股权证，行权价约每股 6.12 美元，需股东批准后才能开始行权，期限五年。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 BIAF，占该组合 9.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告当天 BIAF 的股价和成交量有没有明显异动，材料里没有行情数据。",
+      "其他组合是否也持有 BIAF、上下游是否受这次融资影响，材料没有提及，无从确认。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "bioAffinity Technologies 公告增发股票和权证，你组合 9% 的持仓面临摊薄",
+     "level": "MEDIUM",
+     "summary": "公司自己向美国证监会提交了公告，签了一份证券购买协议，增发普通股和认股权证，现有股东会被摊薄这一点方向明确。但权证数量和买入份数对不上，原文也在那里被截断；实际摊薄多少、股价有没有反应，都还不知道，所以维持中。",
+     "facts": [
+      {
+       "text": "bioAffinity Technologies 在 10 月 8 日与一家机构投资者签了证券购买协议，将发行 116,545 股普通股和可购买 536,836 股的预付权证，价格约 6.12 美元。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "同时私募发行可购买 980,072 股的未登记权证，行权价 6.122 美元，要等股东批准才能开始行权，期限五年。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "买入的股票加预付权证合计 653,381 份，与 980,072 份权证不是一比一；公告原文正是在讲权证行权条件的地方被截断，多出来的部分原因在给出的材料里看不出来。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你的模拟客户组合直接持有 bioAffinity Technologies，权重 9.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "980,072 份权证为何多于买入的 653,381 份（公告在讲权证条款处被截断），是否还有超额配售或其他安排。",
+      "发行前后的总股本和实际摊薄比例，以及公告后股价是否已有反应。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "BIAF 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 3.02、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nbioAffinity Technologies, Inc.（BIAF）公告原文节选：Item 1.01 Entry into a Material Definitive Agreement. On October 8, 2026, bioAffinity Technologies, Inc. (the “Company”) entered into a securities purchase agreement (the “Purchase Agreement”) with an institutional investor, pursuant to which the Company agreed to issue and sell to such investor: (i) 116,545 shares (the “Shares”) of common stock of the Company (the “Common Stock”), and (ii) pre-funded warrants to purchase up to an aggregate of 536,836 shares of Common Stock (the “Pre-Funded Warrants”). The offering price was $6.122 per Share and $6.115 per Pre-Funded Warrant. The Shares and Pre-Funded Warrants were offered by the Company pursuant to its shelf registration statement on Form S-3 (File No. 333-275608), which was declared effective by the Securities and Exchange Commission on November 27, 2023. For each share of Common Stock or Pre-Funded Warrant purchased by the investors, the Company, in a private placement pursuant to the Purchase Agreement, concurrently issued to such investors an unregistered warrant (each a “Warrant” and, collectively, the “Warrants”) to purchase one an aggregate of 980,072 shares of Common Stock. The Warrants have an exercise price of $6.122 per share, and are exercisable commencing on the date of stockholder approval (the “Initial Exercise Date”) and for a period of five years from the Initial Exercise Date. Such Warrants may be exercised o\n{\"trading_day\": \"2026-10-09\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000005\", \"report_date\": \"2026-10-09\", \"items\": [\"1.01\", \"3.02\", \"8.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_3.02\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-10-09",
+     "url": "https://www.sec.gov/Archives/edgar/data/1712762/000149315226046548/form8-k.htm",
+     "alert_id": "case_5"
+    },
+    "M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 BIAF，权重 9.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "payment",
+   "title": "HECLA MINING CO/DE/ HK$4,000,000，金额远超往常",
+   "symbol": "",
+   "kinds": [
+    "payment"
+   ],
+   "alert_ids": [
+    "payment"
+   ],
+   "who": "party",
+   "date": "2026-11-10",
+   "rule_level": "MEDIUM",
+   "simulated": true,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "付款和流水的等级由检测规则决定：中",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "payment-review",
+     "label": "交易审查",
+     "headline": "对同一供货商付款增至10倍，账户未变，未见催促",
+     "level": "MEDIUM",
+     "summary": "这笔 HK$4,000,000 是过去每笔的 10 倍，金额明显反常；但收款账户和备注都与过去三笔一致，没看到催促或临时改账户。判中，放行前要补齐这笔大额付款的依据。",
+     "facts": [
+      {
+       "text": "模拟客户拟于 2026-11-10 向 HECLA MINING CO/DE/ 支付 HK$4,000,000，备注为“货款”，这笔付款尚未执行。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "过去三笔分别发生在 2026-03-10、2026-05-10、2026-07-10，每笔均为 HK$400,000；这笔付款是它们每笔的 10 倍，多出 HK$3,600,000。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这笔付款的收款账户是 SIM-7731，与过去三笔相同，备注也都是“货款”；现有记录里没有临时改账户、催促或要求保密的内容。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "这笔付款多出 HK$3,600,000，背后是否有对应的合同、发票、涨价或追加订单；放行前需要向业务负责人和财务核对上述材料。",
+      "收款账户 SIM-7731 是否仍在该公司书面确认的收款账户清单内；需要向 HECLA MINING CO/DE/ 用已有可靠联系方式复核。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "400万港元货款是往常的10倍，收款方和账户没变",
+     "level": "MEDIUM",
+     "summary": "金额反常是事实，但收款方、账户、备注都和过去三笔一样，维持中。不过「没看到催促或临时改账户」只是因为这份记录根本没有这些信息，不能当成安全依据。",
+     "facts": [
+      {
+       "text": "这条等级由金额阈值规则触发，只表示达到阈值，不代表已核实。这笔付款还在待执行状态。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "过去三笔各为40万港元，中位数40万；这笔400万港元是它的10倍。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这笔与过去三笔的收款方、收款账户SIM-7731和备注「货款」都相同。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "过去三笔都在3月、5月、7月的10号，每两个月一笔；这笔在11月10号，距上一笔四个月，间隔明显变长。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "这笔400万港元对应的合同、发票或订单是什么，为什么是往常的10倍；同时四个月后才付，也不是补上漏掉的一期（那大约只会是2倍）。",
+      "付款前是否有人核实过这笔金额为什么变大；记录里没有沟通、催办或审批信息，目前无法判断。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "HECLA MINING CO/DE/ HK$4,000,000，金额远超往常",
+     "detail": "来源：付款指令检查（模拟数据）\n模拟客户 向 HECLA MINING CO/DE/ 付款 HK$4,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍。\n{\"payment_id\": \"SIM-9\", \"payer\": \"模拟客户\", \"payee\": \"HECLA MINING CO/DE/\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 4000000.0, \"submitted_at\": \"2026-11-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-3\", \"payer\": \"模拟客户\", \"payee\": \"HECLA MINING CO/DE/\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-03-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-5\", \"payer\": \"模拟客户\", \"payee\": \"HECLA MINING CO/DE/\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-05-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-7\", \"payer\": \"模拟客户\", \"payee\": \"HECLA MINING CO/DE/\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-07-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"rule_code\": \"amount_outlier\", \"label\": \"金额远超往常\", \"detail\": \"以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍\", \"related_ids\": [\"SIM-3\", \"SIM-5\", \"SIM-7\"]}",
+     "date": "2026-11-10 09:00",
+     "url": "",
+     "alert_id": "payment"
+    }
+   }
+  }
+ ],
+ "chain": {
+  "summary": "这次审查没有发现能把所有事情串成一条完整风险链的证据，只看到两组局部联系。一组是 Hecla 的人事变动与一笔异常大额付款指向同一家公司，另一组是 PATK（Patrick Industries）的利润下滑与 LCI Industries 的合并、竞购事项通过 Patrick Industries 相连；其余事情看不出共同原因。",
+  "links": [
+   {
+    "matters": [
+     "HL",
+     "payment"
+    ],
+    "text": "Hecla 的首席会计官在 11 月 6 日离任、由首席财务官兼任；同时一笔金额是过去每笔十倍的 HK$4,000,000 付款也付给 Hecla。共同点只是同一家公司，材料没有说明付款用途、审批人，也没有说明两者有因果关系；这只能作为一个需要一起核对的对手方线索。",
+    "sure": false
+   },
+   {
+    "matters": [
+     "PATK",
+     "LCII"
+    ],
+    "text": "PATK（Patrick Industries）的季度营业利润和利润率同比下降；Patrick Industries 又是 LCI Industries 已签合并协议的对方，LCI Industries 还在 10 月 28 日收到 Monomoy Capital 的非约束性收购提议。两者通过 Patrick Industries 相连，但现有材料没有说明盈利走弱会不会影响合并推进，或影响董事会对新提议的判断，只能作为可能联系继续核查。",
+    "sure": false
+   }
+  ],
+  "first": "payment",
+  "first_why": "这笔付给 Hecla 的 HK$4,000,000 是过去每笔的十倍，收款账户和备注虽与过去一致，现有记录却没有付款用途和审批依据，应先核对合同、发票和授权复核记录。同一家 Hecla 又刚发生会计负责人离任，更要把授权链看清。系统只能提醒，不能拦截付款。",
+  "error": ""
+ }
+}

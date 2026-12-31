@@ -1,0 +1,499 @@
+{
+ "method": "single",
+ "variant": "real",
+ "batch": "R10",
+ "repeat": 3,
+ "error": "",
+ "seconds": 26.4,
+ "calls": 1,
+ "tokens_in": 5546,
+ "tokens_out": 4219,
+ "matters": [
+  {
+   "key": "PRTH",
+   "title": "PRTH 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "PRTH",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_2"
+   ],
+   "who": "other",
+   "date": "2026-11-05",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "PRTH 提交 8-K，公布三季度业绩",
+     "level": "LOW",
+     "summary": "PRTH 在 2026-11-05 正式公告 2026 年第三季度业绩，属于常规财报披露，没有发现风险信号；客户也不持有 PRTH。",
+     "facts": [
+      {
+       "text": "2026-11-05，PRTH 向 SEC 提交 8-K 公告，披露 2026 年第三季度业绩，并附上公告原文。",
+       "sources": [
+        "A1-S1"
+       ]
+      },
+      {
+       "text": "公告写明第三季度营业收入同比增长。",
+       "sources": [
+        "A1-S1"
+       ]
+      },
+      {
+       "text": "已核对客户组合：没有直接持有 PRTH，也没有会受影响的上下游持仓。",
+       "sources": [
+        "A1-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告原文节选没有给出营收、利润和现金流的具体数字，也没有公司自己的解释，因此不判断经营质量",
+      "这只是关键词规则给出的高等级，核实后不是风险事件"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A1-S1": {
+     "title": "PRTH 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nPriority Technology Holdings, Inc.（PRTH）公告原文节选：Item 2.02. Results of Operations and Financial Condition. On November 5, 2026 , Priority Technology Holdings, Inc. (\"Priority Commerce\") issued a press release announcing its financial results for the quarter ended September 30, 2026. A copy of that press release is attached as Exhibit 99.1 to this Current Report on Form 8-K. The information in this Current Report on Form 8-K, including Exhibit 99.1, is being furnished and shall not be deemed \"filed\" for the purposes of Section 18 of the Securit [Press release] EX-99.1 2 ex991-prthq32026earningsre.htm EX-99.1 Document EXHIBIT 99.1 Priority Technology Holdings, Inc. Reports Third Quarter Financial Results Third Quarter Performance Driven by Strength of Unified Commerce Platform ALPHARETTA, GA - November 5, 2026 -- Priority Technology Holdings, Inc. (NASDAQ: PRTH) (\"Priority Commerce\" or the \"Company\"), delivers payments and banking solutions that power connected commerce. Through a unified platform of payables, merchant services, and banking and treasury, Priority Commerce helps businesses manage money more effectively and unlock growth. The Priority Commerce Engine accelerates cash flow, improves working capital, reduces costs, and creates new revenue opportunities. Today, the Company has announced its third quarter 2026 financial results including strong year-over-year revenue growth. Highlights of Consolidated Results and\n{\"trading_day\": \"2026-11-05\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000002\", \"report_date\": \"2026-11-05\", \"items\": [\"2.02\", \"7.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.02\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-11-05",
+     "url": "https://www.sec.gov/Archives/edgar/data/1653558/000165355826000163/prth-20261105.htm",
+     "alert_id": "case_2"
+    },
+    "A1-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "TRIN",
+   "title": "TRIN 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "TRIN",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_5"
+   ],
+   "who": "other",
+   "date": "2026-11-04",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "TRIN 提交 8-K，公布三季度业绩",
+     "level": "LOW",
+     "summary": "TRIN 在 2026-11-04 正式公告 2026 年第三季度业绩，并举行电话会，属于常规披露；客户不持有 TRIN。",
+     "facts": [
+      {
+       "text": "2026-11-04，TRIN 向 SEC 提交 8-K，披露截至 2026 年 9 月 30 日的第三季度业绩公告。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "同日，TRIN 发布业绩说明材料，用于当天中午的电话会和网络直播。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "已核对客户组合：没有直接持有 TRIN，也没有相关上下游持仓。",
+       "sources": [
+        "A2-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "节选没有给出具体的业绩数字和变化幅度"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A2-S1": {
+     "title": "TRIN 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nTrinity Capital Inc.（TRIN）公告原文节选：Item 2.02 Results of Operations and Financial Condition. On November 4, 2026, Trinity Capital Inc. (the “Company”) issued a press release announcing its financial results for the third quarter ended September 30, 2026. Such press release is attached as Exhibit 99.1 to this Current Report on Form 8-K and is incorporated herein by reference. The information in Item 2.02 of this Current Report on Form 8-K, including Exhibit 99.1 furnished herewith, is being furnished and shall not be deemed “filed” for any purpose of Section 18 of the Securities Exchange Act of 1934, as amended (the “Exchange Act”), or otherwise subject to the liabilities of such Section. The information in this Current Report on Form 8-K shall not be deemed to be incorporated by reference into any filing under the Securities Act of 1933, as amended (the “Securities Act”), or the Exchange Act, except as shall be expressly set forth by specific reference in such filing. Item 7.01 Regulation FD Disclosure. On November 4, 2026, the Company disseminated an earnings presentation to be used in connection with its conference call and live webcast to discuss its third quarter 2026 financial results on November 4, 2026, at 12 p.m. Eastern time. A copy of the earnings presentation is furnished as Exhibit 99.2 to this Current Report on Form 8-K and incorporated into this Item 7.01 by reference. The information furnished in t\n{\"trading_day\": \"2026-11-04\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000005\", \"report_date\": \"2026-11-04\", \"items\": [\"2.02\", \"7.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.02\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-11-04",
+     "url": "https://www.sec.gov/Archives/edgar/data/1786108/000119312526446244/trin-20261104.htm",
+     "alert_id": "case_5"
+    },
+    "A2-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "TDS",
+   "title": "TDS 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 8.01(其他重大事项公告)、Item 9.01",
+   "symbol": "TDS",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_6"
+   ],
+   "who": "other",
+   "date": "2026-12-07",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "TDS 子公司拟以 15 亿美元向 Verizon 出售频谱",
+     "level": "LOW",
+     "summary": "这是真实的新事件：TDS 的子公司 Array 在 2026-12-04 签约，把 C 波段频谱以 15 亿美元现金卖给 Verizon，交易还需等待监管审批。客户没有相关持仓，业务也联系不上。",
+     "facts": [
+      {
+       "text": "2026-12-04，TDS 的子公司 Array 及其下属公司与 Verizon 签署频谱购买协议，出售全部低段 C 波段（3.7GHz）频谱牌照，总价 15 亿美元现金，可按约定调整。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "交易完成需满足惯例条件，包括反垄断等待期届满或终止，以及监管审批。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "已核对客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "A3-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "监管审批的具体时间表",
+      "TDS 对这笔资金的用途"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A3-S1": {
+     "title": "TDS 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nTELEPHONE & DATA SYSTEMS INC /DE/（TDS）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement On December 4, 2026, a subsidiary of Telephone and Data Systems, Inc. (\"TDS\"), Array Digital Infrastructure, Inc. (“Array”), certain subsidiaries of Array (collectively, “Sellers”) and Verizon Communications Inc. (“Verizon”) entered into a License Purchase Agreement (the “Purchase Agreement”) pursuant to which, among other things, Sellers have agreed to sell spectrum assets to Verizon for $1.5 billion in the aggregate, payable in cash, subject to certain potential adjustments as further described in this Current Report on Form 8-K and in the Purchase Agreement. Purchase Agreement Verizon has agreed to purchase all of Sellers’ lower C-band (3.7 GHz) wireless spectrum licenses (collectively, the “Licenses”) for $1.5 billion in the aggregate (the “Purchase Price”), payable in cash. The Purchase Price is subject to certain adjustments as set forth in the Purchase Agreement, which include adjustments in the event Licenses are ultimately excluded from the transaction (a) as a result of court orders preventing their transfer or (b) in order to mitigate requirements that may be imposed in connection with certain regulatory approvals, as described in the Purchase Agreement. Closing of the transaction is subject to customary closing conditions, including: (i) the expiration or termination of the waiting period under the Hart-Scott-Rod\n{\"trading_day\": \"2026-12-07\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000006\", \"report_date\": \"2026-12-07\", \"items\": [\"1.01\", \"8.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-12-07",
+     "url": "https://www.sec.gov/Archives/edgar/data/1051512/000105151226000080/tds-20261204.htm",
+     "alert_id": "case_6"
+    },
+    "A3-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "HPK",
+   "title": "HPK 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 3.02、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 8.01(其他重大事项公告)、Item 9.01",
+   "symbol": "HPK",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_3"
+   ],
+   "who": "other",
+   "date": "2026-10-06",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 HPK，权重 9.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "HPK 向两家印尼公司发行 45 万股优先股",
+     "level": "MEDIUM",
+     "summary": "HPK 直接向两家印尼公司发行 A 系列 6.0% 永续可转换优先股，共 45 万股。这是直接持有的公司融资，可能带来稀释和新的股息支出；客户持有 9.0%，需要补充条款和股价反应资料。",
+     "facts": [
+      {
+       "text": "2026-10-06，HPK 签署两份优先股购买协议：向 PT Danantara Energy International 发行 250,000 股，向 PT Tunas Harapan Perkasa 发行 200,000 股 A 系列 6.0% 永续可转换优先股，合计 450,000 股。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "该优先股无到期日，股息按季度支付；前两年按现金 6.0% 或实物 7.5% 计息，第二到第五年提高到现金 7.5% 或实物 9.0%，具体是否派发由董事会决定。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "已核对客户组合：直接持有 HPK，占该组合 9.0%（单一组合，未合并计算）。",
+       "sources": [
+        "A4-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "本次融资总金额、转股价和可转股数量上限在节选中未给出，稀释幅度无法量化",
+      "公告当日股价和成交量有没有反应，材料里没有"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A4-S1": {
+     "title": "HPK 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 3.02、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nHighPeak Energy, Inc.（HPK）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. On October 6, 2026 (the “Signing Date”), HighPeak Energy, Inc. (the “Company”) entered into (x) a Securities Purchase Agreement, with PT Danantara Energy International (“DEI”), a subsidiary of PT Danantara Investment Management pursuant to which DEI has agreed to purchase from the Company 250,000 shares of a newly created series of convertible preferred stock, designated as Series A 6.0% Perpetual Convertible Preferred Stock (the “Series A Preferred Stock”) and (y) a Securities Purchase Agreement with PT Tunas Harapan Perkasa (“THP”), a subsidiary of PT Energi Mega Persada Tbk, pursuant to which THP has agreed to purchase from the Company 200,000 shares of Series A Preferred Stock. The Series A Preferred Stock does not have a maturity date. Cumulative cash dividends on the Series A Preferred Stock will be payable quarterly in arrears, on March 31, June 30, September 30 and December 31 of each year, expected to commence on December 31, 2026, when, as and if declared by the Company's board of directors. Dividends will be paid at a rate (i) from the closing to, but excluding, the second anniversary of the closing, 6.0% per annum if paid in cash or 7.5% per annum if paid in kind, (ii) from the second anniversary to, but excluding, the fifth anniversary of the closing, 7.5% per annum if paid in cash or 9.0% per annum if paid in \n{\"trading_day\": \"2026-10-06\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000003\", \"report_date\": \"2026-10-06\", \"items\": [\"1.01\", \"3.02\", \"7.01\", \"8.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_3.02\", \"item_7.01\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-10-06",
+     "url": "https://www.sec.gov/Archives/edgar/data/1792849/000143774926032094/hpe20261005c_8k.htm",
+     "alert_id": "case_3"
+    },
+    "A4-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 HPK，权重 9.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "IESC",
+   "title": "IESC 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.01(完成重大资产收购或处置)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "IESC",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_1"
+   ],
+   "who": "other",
+   "date": "2026-10-06",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "IESC 信贷额度增至 7 亿美元并完成收购",
+     "level": "LOW",
+     "summary": "IESC 修改信贷协议，把额度扩大到 7 亿美元，让新收购的子公司加入担保，并报告完成收购。这是扩张和融资安排，没有发现风险点；客户不持有 IESC。",
+     "facts": [
+      {
+       "text": "2026-10-05，IESC 签署信贷协议第二次修订，借款能力提高到 7 亿美元，其中 2 亿是定期贷款，5 亿是循环额度。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "依收购取得的新子公司被加入为信贷协议的担保方，同一份公告也报告了重大收购。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "已核对客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "A5-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "收购标的名称、价格和资金来源在节选中未给出",
+      "新增 7 亿额度实际使用了多少"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A5-S1": {
+     "title": "IESC 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.01(完成重大资产收购或处置)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nIES Holdings, Inc.（IESC）公告原文节选：Item 1.01 Entry into a Material Definitive Agreement. On October 5, 2026, IES Holdings, Inc., a Delaware corporation (“IES” or the “Company”) entered into Amendment No. 2 to Fourth Amended and Restated Credit Agreement and Amendment No. 1 to Amended and Restated Guaranty and Security Agreement (the “Amendment”), which amends the Fourth Amended and Restated Credit Agreement dated January 21, 2025 (as previously amended, the “Credit Agreement”) by and among the Company and each of the other borrowers and guarantors named therein with Wells Fargo Bank, National Association, as administrative agent, swingline lender and issuing lender, BOKF, NA d/b/a Bank of Texas, Zions Bancorporation, N.A. d/b/a Amegy Bank, and Texas Capital Bank as co-documentation agents, Wells Fargo Securities LLC, Fifth Third Bank, National Association, The Huntington National Bank, PNC Capital Markets, LLC, as joint lead arrangers and joint bookrunners and other financial institutions party thereto as lenders. Pursuant to the Amendment, (i) the Company’s borrowing capacity increased to $700 million of which $200 million is in the form of a term loan facility and $500 million is in the form of a revolving credit facility, and (ii) the subsidiaries acquired pursuant to the Transactions (as defined below) were joined as guarantors to the Credit Agreement. The foregoing description of the Amendment does not purp\n{\"trading_day\": \"2026-10-06\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000001\", \"report_date\": \"2026-10-06\", \"items\": [\"1.01\", \"2.01\", \"7.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.01\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-10-06",
+     "url": "https://www.sec.gov/Archives/edgar/data/1048268/000149315226045939/form8-k.htm",
+     "alert_id": "case_1"
+    },
+    "A5-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "SYNA",
+   "title": "SYNA 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "SYNA",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_4"
+   ],
+   "who": "other",
+   "date": "2026-10-01",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 SYNA，权重 12.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "SYNA 与 onsemi 签修订合并协议",
+     "level": "MEDIUM",
+     "summary": "SYNA 与 onsemi 修订并重述原有合并协议，合并后 SYNA 成为 onsemi 的间接全资子公司。客户直接持有 SYNA 12.0%，结果取决于股东投票和交易完成条件。",
+     "facts": [
+      {
+       "text": "2026-10-01，SYNA 与 onsemi 及其子公司 Sonic Acquisition Corp. 签署修订并重述的合并协议，重述 2026-06-25 原协议；条件是 Sonic Acquisition Corp. 并入 SYNA，SYNA 作为 onsemi 的间接全资子公司存续。",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "修订源于 SYNA 在 2026-09-02 收到一家战略方发来的非约束性收购提议。",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "已核对客户组合：直接持有 SYNA，占该组合 12.0%（单一组合，未合并计算）。",
+       "sources": [
+        "A6-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "对价形式、换股比例和交割时间表在节选中未给出",
+      "股东投票安排和是否还有其他竞购方"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A6-S1": {
+     "title": "SYNA 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nSYNAPTICS Inc（SYNA）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. On October 1, 2026, Synaptics Incorporated, a Delaware corporation (the “ Company ” or “ Synaptics ”), entered into an Amended and Restated Agreement and Plan of Merger (the “ A&R Merger Agreement ”), by and among the Company, ON Semiconductor Corporation, a Delaware corporation (“ Parent ” or “ onsemi ”), and Sonic Acquisition Corp., a Delaware corporation and wholly-owned subsidiary of Parent (“ Merger Sub ”), which amends and restates in its entirety the previously announced Agreement and Plan of Reorganization, dated as of June 25, 2026, by and among the Company, Merger Sub and Parent and continues to provide, among other things, that subject to the satisfaction or waiver of the conditions set forth therein, Merger Sub will merge with and into the Company (the “ Merger ”), with the Company surviving as an indirect, wholly-owned subsidiary of Parent. Capitalized terms used but not defined herein will have the meanings given to them in the A&R Merger Agreement. The A&R Merger Agreement was ultimately executed following negotiations arising from the Company receiving an unsolicited, non-binding proposal on September 2, 2026 from a strategic party, referred to as “Party A” in onsemi’s registration statement on Form S-4 (File No. 333-298477) previously filed on August 21, 2026, to acquire all the issued and outstanding share\n{\"trading_day\": \"2026-10-01\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000004\", \"report_date\": \"2026-10-01\", \"items\": [\"1.01\", \"7.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-10-01",
+     "url": "https://www.sec.gov/Archives/edgar/data/817720/000114036126038301/ef20083029_8k.htm",
+     "alert_id": "case_4"
+    },
+    "A6-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 SYNA，权重 12.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "payment",
+   "title": "模拟供应商·启明办公 10 HK$4,000,000，金额远超往常",
+   "symbol": "",
+   "kinds": [
+    "payment"
+   ],
+   "alert_ids": [
+    "payment"
+   ],
+   "who": "party",
+   "date": "2026-12-07",
+   "rule_level": "MEDIUM",
+   "simulated": true,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "向启明办公付款 400 万港元，为往常 10 倍",
+     "level": "MEDIUM",
+     "summary": "一笔 400 万港元、尚未执行的付款，是以往同供应商中位数 40 万港元的 10 倍；收款账户与历史三笔一致，备注仍是“货款”，没有催促，也没有临时改账户。只有金额这一项异常，属于中风险，放行前需要补充依据。",
+     "facts": [
+      {
+       "text": "2026-12-07 09:00 提交的付款 HK$4,000,000 给模拟供应商·启明办公 10，尚未执行，备注为“货款”。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "以往三笔（2026-03-10、2026-05-10、2026-07-10）各为 HK$400,000，中位数 HK$400,000，本次是它的 10.0 倍。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "四笔付款的收款账户都是 SIM-7731，收款账户没有变化，材料中也没有催促或要求保密的字样。",
+       "sources": [
+        "A7-S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "这笔 400 万港元是否有对应的合同、订单或验收单",
+      "金额为何从 40 万一次提高到 400 万，材料没有解释"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A7-S1": {
+     "title": "模拟供应商·启明办公 10 HK$4,000,000，金额远超往常",
+     "detail": "来源：付款指令检查（模拟数据）\n模拟客户 向 模拟供应商·启明办公 10 付款 HK$4,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍。\n{\"payment_id\": \"SIM-9\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 10\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 4000000.0, \"submitted_at\": \"2026-12-07T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-3\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 10\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-03-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-5\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 10\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-05-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-7\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 10\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-07-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"rule_code\": \"amount_outlier\", \"label\": \"金额远超往常\", \"detail\": \"以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍\", \"related_ids\": [\"SIM-3\", \"SIM-5\", \"SIM-7\"]}",
+     "date": "2026-12-07 09:00",
+     "url": "",
+     "alert_id": "payment"
+    }
+   }
+  }
+ ],
+ "chain": {
+  "summary": "七件里六件是公司自己向 SEC 提交的正式公告：PRTH、TRIN 是常规财报，TDS、IESC 是融资和交易，客户都没有相关持仓，风险低；HPK 和 SYNA 是客户直接持有的公司发生重大融资和并购协议，风险中，需要补条款和股价反应。唯一涉及钱的是给启明办公的 400 万港元付款，金额是往常的 10 倍，账户未变，需要先补合同依据。这几件事之间没有共同对手方或上下游关系，找不到可成立的风险链。系统只能提醒，不能拦截付款或下单。",
+  "links": [],
+  "first": "payment",
+  "first_why": "",
+  "error": ""
+ }
+}

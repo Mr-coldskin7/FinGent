@@ -1826,4 +1826,5 @@ export const EN: Record<string, string> = {
   "链路分析": "Chain analyst",
   "正在想要查什么": "Deciding what to look up",
   "正在写结论": "Writing the conclusion",
+  "你没有持有这家公司，也没有查到往来，只作参考，定为低": "You do not hold this company and no dealings were found, so it is low, for reference only",
 };

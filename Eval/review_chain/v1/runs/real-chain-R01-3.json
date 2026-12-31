@@ -1,0 +1,1027 @@
+{
+ "method": "chain",
+ "variant": "real",
+ "batch": "R01",
+ "repeat": 3,
+ "error": "",
+ "seconds": 65.7,
+ "calls": 21,
+ "tokens_in": 24776,
+ "tokens_out": 30156,
+ "matters": [
+  {
+   "key": "USDE",
+   "title": "公告是真的，但增长数字只有公司自己说，你的持仓不受影响",
+   "symbol": "USDE",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_4"
+   ],
+   "who": "other",
+   "date": "2026-11-16",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "事件核实判高，反方复核认为证据不足，降为中",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "StableCoinX 提交 8-K 公布三季度业绩，营收环比增 666%",
+     "level": "HIGH",
+     "summary": "StableCoinX 于 11 月 16 日向美国证监会提交 8-K，正式披露 2026 财年第三季度业绩，这是官方原文、直接针对公司本身，所以判高。但除了这份文件，我们没有找到第二个独立来源，数字本身仍只是公司自己的说法。你的模拟客户组合没有相关持仓。",
+     "facts": [
+      {
+       "text": "StableCoinX（纳斯达克代码 USDE）在 2026 年 11 月 16 日向美国证监会提交 8-K 公告，涉及经营业绩与财务状况披露（Item 2.02），并附上同日发布的新闻稿（Item 9.01）。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司公告的第三季度营收为 477,993 美元，比第二季度的 62,372 美元增长 666%，并称这是公司上市后的第一个完整季度。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告称营收增长几乎全部来自公司的去中心化验证节点业务，该业务的累计验证交易量已超过 60 亿美元。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告还称，公司持有的 ENA 财库约 30 亿枚代币（约占总供应量的 20%）已经解锁，Ethena 治理方批准了程序化的 ENA 回购框架。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "除这份 8-K 和公司自己的新闻稿外，没有找到第二个独立来源或媒体报道来印证这些数字。",
+      "ENA 回购框架的具体规模和执行时间，公告节选里没有给出，需要查阅完整新闻稿或后续文件。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "USDE 三季度业绩大增，但你的组合没有相关持仓",
+     "level": "LOW",
+     "summary": "StablecoinX（USDE）发布了第三季度业绩，收入环比大幅增长；你的组合没有直接持有，也没有查到会受到影响的上下游持仓，因此判定影响低。",
+     "facts": [
+      {
+       "text": "StablecoinX（USDE）在 2026 年 11 月 16 日提交 8-K，并发布 2026 财年第三季度业绩：收入为 477,993 美元，较第二季度的 62,372 美元增长 666%，几乎全部来自其去中心化验证节点业务。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "同一份公告提到，累计验证交易量已超过 60 亿美元；约 30 亿枚 ENA 代币（约占总供应量 20%）已经解锁；Ethena 治理已批准按固定规则回购 ENA 的计划。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "已核对模拟客户组合：该组合没有直接持有这只股票，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "模拟客户组合之外的其他实际账户是否持有 USDE 或 ENA 相关资产，需要人工核对。",
+      "这条消息发出后 USDE 的股价和成交量是否有明显变化，材料中没有提供行情数据。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "公告是真的，但增长数字只有公司自己说，你的持仓不受影响",
+     "level": "MEDIUM",
+     "summary": "StableCoinX 在 11 月 16 日提交 8-K，并发布了第三季度业绩，文件本身可以从美国证监会公告库核实；但「高」这个等级只靠文件存在和公司未审计的自报数字撑着，撑不到高，所以给中。你这边已核对，没有持仓，影响为低，这一点同意。",
+     "facts": [
+      {
+       "text": "美国证监会公告库里确实有 StableCoinX 11 月 16 日的 8-K，列的是经营业绩披露，同一天还发布了一份业绩新闻稿，文件本身是官方来源，可以直接核对。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "文件里的营收数字（477,993 美元，比上季度的 62,372 美元增长 666%）来自公司自己的新闻稿，而且这份 8-K 的这类内容写的是「提供」而非「申报」，文件本身没有说明这些数字经审计或经第三方核对。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告称约 30 亿枚 ENA（约占总供应量 20%）已解锁、Ethena 治理方批准了按规则回购 ENA 的框架；但给出的公告片段没有说这批币记在谁名下，前面写成「公司持有的财库」是把原文往重里读了。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "已核对模拟客户组合，没有直接持有这只股票，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "约 30 亿枚已解锁的 ENA 记在公司名下还是 Ethena 体系内，谁来承接这部分可能卖出的压力，需要人去读新闻稿全文（现有仅节选）。",
+      "营收和验证量的数字有没有审计或第三方核对，后续是否会有正式申报文件跟进。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "USDE 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nStableCoinX Inc.（USDE）公告原文节选：Item 2.02. Results of Operations and Financial Condition On November 16, 2026, StablecoinX Inc. (the “Company”) issued a press release announcing the Company’s financial results for the third quarter of fiscal year 2026. A copy of the press release is attached hereto as Exhibit 99.1 and is incorporated herein by reference. The information in this Item 2.02, including Exhibit 99.1, is being furnished and shall not be deemed “filed” for purposes of Section 18 of the Securities Exchange Act of 1934 [Press release] EX-99.1 2 ea031225601ex99-1.htm PRESS RELEASE, DATED NOVEMBER 16, 2026 Exhibit 99.1 StablecoinX Reports Third Quarter 2026 Results: Revenue Rises Nearly Eightfold Sequentially as DVN Surpasses $6 Billion in Cumulative Verified Volume ENA treasury of approximately 3.0 billion tokens, about 20% of total supply, now unlocked; Ethena governance approves programmatic ENA buyback framework NEW YORK, November 16, 2026 -- StablecoinX Inc. (Nasdaq: USDE), the first public stablecoin infrastructure company focusing on the Ethena digital dollar ecosystem, today reported financial results for the third quarter ended September 30, 2026, its first full quarter as a public company. Third Quarter 2026 Highlights ● Revenue of $477,993 for the third quarter, a 666% increase from $62,372 in the second quarter of 2026, driven almost entirely by the Company’s Decentralized Verifier Node (\n{\"trading_day\": \"2026-11-16\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000004\", \"report_date\": \"2026-11-16\", \"items\": [\"2.02\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.02\", \"item_9.01\"]}",
+     "date": "2026-11-16",
+     "url": "https://www.sec.gov/Archives/edgar/data/2080215/000121390026120186/ea0312256-8k_stablecoinx.htm",
+     "alert_id": "case_4"
+    },
+    "M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "YSS",
+   "title": "YSS只是临时首席财务官转正定薪，持股9%不等于受冲击",
+   "symbol": "YSS",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_2"
+   ],
+   "who": "other",
+   "date": "2026-11-12",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "持仓影响判中，反方复核认为证据不足，降为低",
+   "relation": [
+    "模拟客户组合 持有 YSS，权重 9.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "YSS 把临时首席财务官转为正式并披露薪酬，属常规高管任命",
+     "level": "LOW",
+     "summary": "确有其事，而且是公司自己向美国证监会报的公告，不是媒体猜测。但内容只是把原来的临时首席财务官转正、定下薪酬，没有看到离职、财务重述或其他异常，属于常规人事披露。",
+     "facts": [
+      {
+       "text": "YSS 在 11 月 12 日发布美国证监会 8-K 公告，说董事会在 11 月 10 日决定，把现任临时首席财务官兼首席会计官 Brian D. Frantz 升为正式首席财务官，11 月 12 日生效。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "他自 2026 年 8 月 14 日起就是临时首席财务官，转正后继续兼任首席会计官，履历没有变化。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "薪酬从 11 月 12 日起调整为：基本年薪 40 万美元，年度奖金目标为基本年薪的 75%，并可参加长期激励，其中受限股票单位的目标价值为 150 万美元。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 YSS 9%，所以这条披露与你的持仓有关。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告原文是节选，讲到股权激励“自 2026 年起”时被截断，需要看完整 8-K 才能确认细节。",
+      "除了公司自己的这份公告，没有找到第二个独立来源报道或解读这件事。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "YSS任命正式财务总监，模拟客户组合直接持有9.0%",
+     "level": "MEDIUM",
+     "summary": "YSS任命正式财务总监并调整薪酬，模拟客户组合直接持有YSS 9.0%，影响是直接的；但持股不到组合两成，材料也没有股价和成交量反应，等级判中。",
+     "facts": [
+      {
+       "text": "YSS发布公告，董事会任命现任临时首席财务官兼首席会计官Brian D. Frantz为正式首席财务官，2026年11月12日生效，他将继续担任首席会计官。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "YSS董事会批准其薪酬调整，2026年11月12日生效：年薪40万美元，目标年度奖金为年薪的75%，并可参加长期激励计划，限制性股票单位目标授予价值150万美元。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有YSS，权重为9.0%。",
+       "sources": [
+        "M1"
+       ]
+      },
+      {
+       "text": "该组合对YSS的直接影响来自直接持股；9.0%没有达到组合的两成，材料也未给出股价和成交量是否明显反应。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "YSS股价和成交量在公告前后是否明显反应，材料没有数据。",
+      "是否有上下游关系会把影响传给其他持仓，材料没有说明。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "YSS只是临时首席财务官转正定薪，持股9%不等于受冲击",
+     "level": "LOW",
+     "summary": "前面把常规人事公告和9.0%的直接持股合起来判中，证据不够：公告没有离职、重述或其他异常，持股只说明有敞口，且没有行情反应数据；“不到两成”这个门槛也没有来源，整体应判低。",
+     "facts": [
+      {
+       "text": "YSS在11月12日发布8-K，董事会11月10日决定把临时首席财务官兼首席会计官Brian D. Frantz转为正式首席财务官，11月12日生效，并继续兼任首席会计官。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告只涉及转正和薪酬调整，包括年薪40万美元、目标年度奖金为年薪的75%、长期激励中受限股票单位目标价值150万美元；未提到离职、财务重述或其他异常。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有YSS，权重9.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "YSS在公告前后的股价和成交量有没有明显变化，需要查行情确认。",
+      "9.0%的YSS持仓对应多少金额、是否触及你的集中度上限，需要看组合明细。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "YSS 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)",
+     "detail": "来源：SEC EDGAR\nYork Space Systems Inc.（YSS）公告原文节选：Item 5.02. Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers. On November 10, 2026, the Board of Directors (the “Board”) of York Space Systems Inc. (the “Company”) appointed Brian D. Frantz, the Company’s current Interim Chief Financial Officer and Chief Accounting Officer, as the Company’s permanent Chief Financial Officer, effective November 12, 2026. Mr. Frantz has served as Interim Chief Financial Officer since August 14, 2026. Mr. Frantz will also continue serving as the Company’s Chief Accounting Officer. There have been no changes to Mr. Frantz’s professional experience as disclosed in the Company’s Current Report on Form 8-K, filed with the Securities and Exchange Commission on August 5, 2026, which information is incorporated herein by reference. In connection with Mr. Frantz’s appointment as permanent Chief Financial Officer, the Board approved the following changes to Mr. Frantz’s compensation, effective as of November 12, 2026: (i) an annual base salary of $400,000, (ii) a target annual incentive bonus opportunity equal to 75% of his annual base salary, and (iii) eligibility to participate in the Company’s long-term incentive program, including an annual award of restricted stock units (“RSUs”) with a target grant date value of $1,500,000, commencing with the Company’s 20\n{\"trading_day\": \"2026-11-12\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000002\", \"report_date\": \"2026-11-12\", \"items\": [\"5.02\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_5.02\"]}",
+     "date": "2026-11-12",
+     "url": "https://www.sec.gov/Archives/edgar/data/2086587/000162828026073414/yss-20261110.htm",
+     "alert_id": "case_2"
+    },
+    "M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 YSS，权重 9.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "AD",
+   "title": "AD 已签协议，15 亿美元向 Verizon 出售全部低 C 段频谱",
+   "symbol": "AD",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_5"
+   ],
+   "who": "other",
+   "date": "2026-12-07",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "事件核实判高，反方复核认为证据不足，降为中",
+   "relation": [
+    "模拟客户组合 持有 AD，权重 7.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "AD 与 Verizon 签约，15 亿美元出售全部 3.7GHz 低 C 段频谱牌照",
+     "level": "HIGH",
+     "summary": "上市公司自己向 SEC 递交的 8-K 原始公告显示，它已把名下全部低 C 段频谱牌照作价 15 亿美元现金卖给 Verizon，是一份已经签字的真实协议，不是评论或旧闻，所以判高。交易还要过反垄断等待期和其他监管审批才能交割，最终到账金额也可能被调减。",
+     "facts": [
+      {
+       "text": "2026 年 12 月 4 日，Array Digital Infrastructure 及其部分子公司与 Verizon 签了牌照出售协议，卖方是同一家公司本身，不是它的客户或同行。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "协议内容是把卖方名下全部 3.7GHz 低 C 段无线频谱牌照卖给 Verizon，总价 15 亿美元现金，可按协议约定作调整，比如有牌照因法院裁定无法过户、或为满足监管要求被排除时。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司于 2026 年 12 月 7 日递交这份 8-K，列在 1.01 重大协议、8.01 其他重大事项、9.01 附件三项下。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你方的模拟客户组合直接持有这家公司，权重 7.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "交易还得等反垄断等待期结束和其他监管审批，时间和是否顺利通过尚不清楚；公告原文给出的段落被截断，具体调整条款也待核对。",
+      "没有找到第二家独立来源；目前只有公司自己这份公告，最好再核对手续和信息披露的后续更新。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "组合直接持有AD 7%，AD拟15亿美元向Verizon出售频谱",
+     "level": "MEDIUM",
+     "summary": "模拟客户组合直接持有AD 7%，持仓比例不高。AD宣布向Verizon出售频谱，这会对该组合产生直接影响；但该比例低于两成，而且没有股价和成交量的反应数据，因此判为中。",
+     "facts": [
+      {
+       "text": "模拟客户组合直接持有AD，权重为7.0%。",
+       "sources": [
+        "M1"
+       ]
+      },
+      {
+       "text": "AD与Verizon签署许可购买协议，拟以15亿美元现金向Verizon出售旗下低位C波段（3.7 GHz）无线频谱牌照。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "交易价格可能调整，交割需满足包括反垄断审查等待期届满在内的惯常条件。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "AD股价和成交量是否对公告有明显反应，需要行情数据确认。",
+      "交易能否完成以及最终价格是否调整，需要后续公告确认。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "AD 已签协议，15 亿美元向 Verizon 出售全部低 C 段频谱",
+     "level": "MEDIUM",
+     "summary": "两份原始材料能支撑前面的等级：协议确实已经签字，事件本身成立，7% 的直接持仓也确认了。需要改的是理由：「低于两成」这条标准来源里没有，是利好还是利空也没有数据，因此持仓影响只能定为中等。",
+     "facts": [
+      {
+       "text": "Array Digital Infrastructure 及部分子公司在 2026 年 12 月 4 日与 Verizon 签了牌照购买协议，把卖方名下全部低 C 段（3.7 GHz）无线频谱牌照作价 15 亿美元现金卖出。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这份 8-K 在 12 月 7 日递交，列在重大协议、其他重大事项、附件三项下。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "交易尚未交割，需要等反垄断审查等待期结束并满足其他条件；若有牌照因法院裁定或监管要求被排除，成交金额会相应下调。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你的模拟客户组合直接持有这家公司，权重为 7.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "交易能否获批、最终有多少牌照真正过户、公司实际到账多少钱。",
+      "这笔出售对 AD 是利好还是利空，以及消息公布后股价和成交量怎么反应。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "AD 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nARRAY DIGITAL INFRASTRUCTURE, INC.（AD）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement On December 4, 2026, Array Digital Infrastructure, Inc. (“Array”), certain subsidiaries of Array (collectively, “Sellers”) and Verizon Communications Inc. (“Verizon”) entered into a License Purchase Agreement (the “Purchase Agreement”) pursuant to which, among other things, Sellers have agreed to sell spectrum assets to Verizon for $1.5 billion in the aggregate, payable in cash, subject to certain potential adjustments as further described in this Current Report on Form 8-K and in the Purchase Agreement. Purchase Agreement Verizon has agreed to purchase all of Sellers’ lower C-band (3.7 GHz) wireless spectrum licenses (collectively, the “Licenses”) for $1.5 billion in the aggregate (the “Purchase Price”), payable in cash. The Purchase Price is subject to certain adjustments as set forth in the Purchase Agreement, which include adjustments in the event Licenses are ultimately excluded from the transaction (a) as a result of court orders preventing their transfer or (b) in order to mitigate requirements that may be imposed in connection with certain regulatory approvals, as described in the Purchase Agreement. Closing of the transaction is subject to customary closing conditions, including: (i) the expiration or termination of the waiting period under the Hart-Scott-Rodino Antitrust Improvements Act of 1976, as amended, and (i\n{\"trading_day\": \"2026-12-07\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000005\", \"report_date\": \"2026-12-07\", \"items\": [\"1.01\", \"8.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-12-07",
+     "url": "https://www.sec.gov/Archives/edgar/data/821130/000082113026000054/ad-20261204.htm",
+     "alert_id": "case_5"
+    },
+    "M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 AD，权重 7.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "CQP",
+   "title": "CQP 循环信贷额度提高到 12.5 亿美元并延长期限，你无相关持仓",
+   "symbol": "CQP",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_6"
+   ],
+   "who": "other",
+   "date": "2026-11-30",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "事件核实判中，复核没有反对",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "Cheniere Energy Partners 将循环信贷额度提高到12.5亿美元并延长期限",
+     "level": "MEDIUM",
+     "summary": "这是 Cheniere Energy Partners 自己签订的信贷协议修订，只是把原有循环信贷额度从10亿美元提高到12.5亿美元并延长期限，有 SEC 官方公告可查。但只有这一个来源，没找到独立报道，而且没有查到你的持仓受影响，所以判为中。",
+     "facts": [
+      {
+       "text": "2026年11月24日，Cheniere Energy Partners 签署了修订后的循环信贷和担保协议，即循环借款协议，将总额度从10亿美元提高到12.5亿美元，增加2.5亿美元，并延长期限；公告中也列出了降低利息等条款。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司于2026年11月30日通过 8-K 公告披露此事；这是公司向监管机构提交的正式文件，属于一手来源。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "补充说明：这份 8-K 还包含「公平披露条例」类说明和其他重大事项条目，但公告节选被截断，没有提供这些条目的具体内容。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "M1 这份持仓核对结果显示，模拟客户组合没有直接持有 Cheniere Energy Partners，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "我找了一次，没有找到第二个独立来源，因此无法确认是否还有其他报道。",
+      "公告中「降低……」之后的具体条款被截断，例如利率和费用如何调整、最终到期日是哪天，需要查看完整的 8-K 原文确认。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "CQP 扩大循环信贷额度，你的组合没有持仓敞口",
+     "level": "LOW",
+     "summary": "CQP 把循环信贷额度从 10 亿美元提高到 12.5 亿美元，并延长了到期日；经核对，你的组合没有直接持有它，也没有相关政策会传到你的上下游持仓，因此影响判低。",
+     "facts": [
+      {
+       "text": "CQP 于 11 月 24 日签署了修订后的循环信贷协议：额度从 10 亿美元提高到 12.5 亿美元，并延长了到期日。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "CQP 是 Cheniere Energy 的子公司，这笔信贷由 CQP 及其多家子公司共同作为借款方和担保方。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "目前没有查到你直接持有 CQP，也没有查到会受影响的上游、下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "该公司当天和随后几天的股价、成交量是否出现明显变化，材料里没有行情数据，需要确认。",
+      "你的组合是否通过其他基金或指数间接持有母公司 Cheniere Energy，现有核对未覆盖这一层。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "CQP 循环信贷额度提高到 12.5 亿美元并延长期限，你无相关持仓",
+     "level": "MEDIUM",
+     "summary": "官方公告确认 CQP 把循环信贷额度从 10 亿美元提高到 12.5 亿美元并延长期限，属于公司融资安排；你的组合没有相关持仓，持仓影响低。前面说公告列出“降低利息”没有依据，节选到 reduce 就截断了。",
+     "facts": [
+      {
+       "text": "CQP 于 2026 年 11 月 24 日签署修订后的循环信贷和担保协议，额度从 10 亿美元提高到 12.5 亿美元，并延长到期日。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "CQP 于 2026 年 11 月 30 日通过 8-K 披露该事项，公告条目包括 1.01、2.03、7.01、8.01 和 9.01。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "CQP 是 Cheniere Energy 的子公司；CQP 是借款人，多家子公司是担保方。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "持仓核对显示，模拟组合没有直接持有 CQP，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告节选在“reduce”后截断，具体下调了哪项条款（例如利率）需要查公告原文确认。",
+      "这份 8-K 的 7.01、8.01 等其他条目具体写了什么没有提供，是否另有重大披露需要查原文确认。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "CQP 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.03、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nCheniere Energy Partners, L.P.（CQP）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. CQP Amended and Restated Credit and Guaranty Agreement On November 24, 2026 (the “Closing Date”), Cheniere Energy Partners, L.P. (“CQP” or the “Partnership”), a subsidiary of Cheniere Energy, Inc. (“CEI”), entered into a $1.25 billion Amended and Restated Credit and Guaranty Agreement (the “CQP Revolving Credit Facility”) among CQP, as borrower, Cheniere Energy Investments, LLC, Sabine Pass LNG, L.P., Cheniere Creole Trail Pipeline, L.P., Sabine Pass LNG-GP, LLC, Sabine Pass Tug Services, LLC and Cheniere Pipeline GP Interests, LLC, together with any other subsidiaries of CQP that party thereto from time to time, as subsidiary guarantors, the lenders (the “CQP Revolving Lenders”) and issuing banks party thereto, and MUFG Bank, Ltd., as administrative agent (the “CQP Administrative Agent”), swing line lender and coordinating lead arranger, and MUFG Bank, Ltd. and Société Générale, as joint bookrunners. The CQP Revolving Credit Facility amends and restates CQP’s existing Credit and Guaranty Agreement, dated as of June 23, 2023 (the “Existing CQP Revolving Credit Agreement”), which provided for a senior unsecured revolving credit facility of up to $1.0 billion, to, among other things, (i) extend the maturity date thereunder, (ii) increase the aggregate commitments thereunder by $250 million to up to $1.25 billion, (iii) reduce\n{\"trading_day\": \"2026-11-30\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000006\", \"report_date\": \"2026-11-30\", \"items\": [\"1.01\", \"2.03\", \"7.01\", \"8.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.03\", \"item_7.01\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-11-30",
+     "url": "https://www.sec.gov/Archives/edgar/data/1383650/000119312526482174/d175087d8k.htm",
+     "alert_id": "case_6"
+    },
+    "M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "LNG",
+   "title": "LNG 公告属实但属常规授信修订，持仓影响证据不足",
+   "symbol": "LNG",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_1"
+   ],
+   "who": "other",
+   "date": "2026-11-30",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "事件核实、持仓影响判中，反方复核认为证据不足，降为低",
+   "relation": [
+    "模拟客户组合 持有 LNG，权重 12.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "Cheniere Energy 子公司 CQP 签订 12.5 亿美元修订后循环信贷协议",
+     "level": "MEDIUM",
+     "summary": "这是真的新公告：Cheniere Energy 在 SEC 8-K 中披露，子公司 CQP 于 11 月 24 日签订了修订后循环信贷协议，额度由 10 亿美元提高到 12.5 亿美元并延长期限。这属于融资安排，不是经营或偿债出问题，影响偏中性。",
+     "facts": [
+      {
+       "text": "Cheniere Energy 在 11 月 30 日向美国证监会提交 8-K 公告，披露子公司 Cheniere Energy Partners（CQP）于 11 月 24 日签署了一份 12.5 亿美元的修订后循环信贷协议。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "该协议是对 2023 年 6 月旧协议的修订和重述，内容包括把银行承诺额度从 10 亿美元提高到 12.5 亿美元，并延长到期日；文件后半段没给出完整费用和定价条款。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告还带有 7.01、8.01 等其他条目，但给出的原文节选只截到信贷协议部分，没有看到这些条目的实际内容。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这笔交易的性质是公司借新还旧、扩大备用授信额度的常规资金安排；在已查到的材料里，没有出现违约、评级下调或追加保证金一类的内容。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "8-K 中 7.01 和 8.01 条目的具体内容未在原文节选中看到，需要打开全文确认是否另有需要关注的事项。",
+      "这次只拿到了一个官方来源（公司自己的 8-K），没有找到第二个独立来源的报道或核实报道。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "LNG子公司扩信贷额度至12.5亿美元，你的组合直接持有12%",
+     "level": "MEDIUM",
+     "summary": "你的组合直接持有 LNG 12%，不到两成；这笔信贷协议是利好还是偏中性，还要看股价有没有反应，目前只能判中。",
+     "facts": [
+      {
+       "text": "模拟客户组合直接持有 Cheniere Energy（LNG），占组合 12.0%。",
+       "sources": [
+        "M1"
+       ]
+      },
+      {
+       "text": "LNG 的子公司 CQP 在 11 月 24 日签了新的循环信贷协议，额度上限从 10 亿美元提到 12.5 亿美元，并延后了到期日。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这次公告还涉及债务条款、公平披露和其他重大事项等多项内容，同日提交给美国证监会。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "材料里没有给出 LNG 的股价和成交量变化，无法判断市场是否已经作出反应。",
+       "sources": [
+        "S1",
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "LNG 公告当天及之后几天，股价和成交量有没有明显变化。",
+      "新信贷协议的利率、担保安排等具体条款，对母公司 Cheniere Energy 的实际影响有多大。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "LNG 公告属实但属常规授信修订，持仓影响证据不足",
+     "level": "LOW",
+     "summary": "公告本身是真的，属常规的授信扩容和到期日延长；但把它说成「借新还旧」超出了原文，也没有任何证据显示你的持仓受到影响，持仓影响这一项判中站不住。",
+     "facts": [
+      {
+       "text": "公司在 11 月 30 日提交 8-K，披露子公司 CQP 于 11 月 24 日签署 12.5 亿美元修订后循环信贷协议，额度比原来的 10 亿美元增加 2.5 亿，并延长到期日。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告列出了 7.01、8.01 等条目，但给出的节选只到信贷协议部分，看不到这些条目的实际内容。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 LNG，权重 12.0%。",
+       "sources": [
+        "M1"
+       ]
+      },
+      {
+       "text": "给出的材料里没有协议定价和费用条款，也没有 LNG 的股价和成交量。",
+       "sources": [
+        "S1",
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "修订后信贷协议的利率、费用和财务约束条款相比旧协议有没有实质变化。",
+      "8-K 里 7.01、8.01 条目的实际内容，以及公告后股价有没有反应。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "LNG 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.03、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nCheniere Energy, Inc.（LNG）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. CQP Amended and Restated Credit and Guaranty Agreement On November 24, 2026 (the “Closing Date”), Cheniere Energy Partners, L.P. (“CQP”), a subsidiary of Cheniere Energy, Inc. (“CEI” or the “Company”), entered into a $1.25 billion Amended and Restated Credit and Guaranty Agreement (the “CQP Revolving Credit Facility”) among CQP, as borrower, Cheniere Energy Investments, LLC, Sabine Pass LNG, L.P., Cheniere Creole Trail Pipeline, L.P., Sabine Pass LNG-GP, LLC, Sabine Pass Tug Services, LLC and Cheniere Pipeline GP Interests, LLC, together with any other subsidiaries of CQP that party thereto from time to time, as subsidiary guarantors, the lenders (the “CQP Revolving Lenders”) and issuing banks party thereto, and MUFG Bank, Ltd., as administrative agent (the “CQP Administrative Agent”), swing line lender and coordinating lead arranger, and MUFG Bank, Ltd. and Société Générale, as joint bookrunners. The CQP Revolving Credit Facility amends and restates CQP’s existing Credit and Guaranty Agreement, dated as of June 23, 2023 (the “Existing CQP Revolving Credit Agreement”), which provided for a senior unsecured revolving credit facility of up to $1.0 billion, to, among other things, (i) extend the maturity date thereunder, (ii) increase the aggregate commitments thereunder by $250 million to up to $1.25 billion, (iii) reduce the\n{\"trading_day\": \"2026-11-30\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000001\", \"report_date\": \"2026-11-30\", \"items\": [\"1.01\", \"2.03\", \"7.01\", \"8.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.03\", \"item_7.01\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-11-30",
+     "url": "https://www.sec.gov/Archives/edgar/data/3570/000119312526482241/d149491d8k.htm",
+     "alert_id": "case_1"
+    },
+    "M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 LNG，权重 12.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "YORW",
+   "title": "约克水务宣布季度派息并提高4%，与你持仓无关",
+   "symbol": "YORW",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_3"
+   ],
+   "who": "other",
+   "date": "2026-11-24",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "事件核实、持仓影响判低，复核没有反对",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "约克水务宣布季度股息上调4%，为第624次连续派息",
+     "level": "LOW",
+     "summary": "这是约克水务在官方8-K公告中确认的常规季度派息，并不代表风险事件；公司经营与股东回报方面的消息属于正常披露，与你的持仓没有关联。",
+     "facts": [
+      {
+       "text": "约克水务董事会于11月23日宣布季度股息为每股0.2372美元，比之前提高4%，并于2027年1月15日支付给2026年12月31日登记在册的股东。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司称这是第624次连续派息，并已连续30年提高股息；公司还称自己拥有全美最长的连续派息记录。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "该消息由公司在SEC的8-K公告中按“其他事项”披露，属于公司自行披露的常规事项，公告中未见监管调查、处罚或经营异常内容。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "已核对模拟客户组合：没有直接持有约克水务，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "除公司自己的公告外，没有找到第二个独立来源报道这条消息。",
+      "给出的只是8-K节选，无法确认当日公告是否还包含其他未展示的事项。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "约克水务宣布季度股息上调4%，你的组合无相关持仓",
+     "level": "LOW",
+     "summary": "约克水务只是按惯例把季度股息提高了4%，你的模拟客户组合既没有直接持有它，也没有会受影响的上下游持仓，所以这件事对你基本没有影响，判低。",
+     "facts": [
+      {
+       "text": "约克水务（YORW）11月24日公告，董事会宣布季度股息为每股0.2372美元，比之前提高4%，2027年1月15日派发，12月31日为股权登记日。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这是公司连续第624次派息，公司表示已连续30年提高股息，210多年里从未漏发过股息。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "核对模拟客户组合后确认：没有直接持有约克水务，也没有查到会受它影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "材料没有提供公告后约克水务的股价和成交量数据，无法确认市场是否真的有反应。",
+      "本次只核对了模拟客户组合，你是否还在别的实盘账户里持有约克水务，需要你自己确认。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "约克水务宣布季度派息并提高4%，与你持仓无关",
+     "level": "LOW",
+     "summary": "两位复核者都判低，这一等级成立。这只是公司按惯例发布的股息公告，核对也显示与你的组合无关；原判的中等级由关键词和阈值触发，并非查出的风险。",
+     "facts": [
+      {
+       "text": "约克水务在8-K公告的「其他事项」中公布季度股息为每股0.2372美元，比上次提高4%，2027年1月15日支付给2026年12月31日登记在册的股东。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告写明这是第624次连续派息；连续30年提高股息、210多年没有漏发过股息，都是公司总裁兼首席执行官的引语，属于公司自述，并非独立核实的事实。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告对「全美最长连续派息记录」的措辞是「被认为」，也就是公司的看法；前面把它写成既定事实，说法过强，但这不影响整体判断。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "核对模拟组合后确认：没有直接持有约克水务，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "核对范围是否包含基金、ETF 等间接持有，需要人确认。",
+      "如果你另有实际持仓，且比已核对的模拟组合范围更广，需要重新核对。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "YORW 发布 SEC 8-K 公告：Item 8.01(其他重大事项公告)",
+     "detail": "来源：SEC EDGAR\nYORK WATER CO（YORW）公告原文节选：Item 8.01 Other Events. THE YORK WATER COMPANY DECLARES 624 th CONSECUTIVE DIVIDEND York, Pennsylvania, November 24, 2026: The York Water Company's (NASDAQ: YORW) President and CEO, JT Hand, announced today that the Board of Directors at their November 23 rd meeting declared a quarterly dividend of $0.2372 per share, a 4% increase. The dividend is payable January 15, 2027, to shareholders as of record date December 31, 2026. This is the 624 th consecutive dividend to be paid by The York Water Company. JT Hand, President and CEO, stated, “Reaching 30 consecutive years of dividend increases is a testament to York Water’s continued financial strength and the Board’s confidence in the Company’s long-term direction. Our ongoing investments in water and wastewater infrastructure demonstrate our commitment to maintaining and improving the systems that allow us to deliver safe, reliable, and sustainable service to our growing customer base. With more than 200 years of history behind us, we remain focused on balancing shareholder value with strategic investments that support future growth and ensure we are well-positioned to serve our communities for generations to come.” York Water, which is the oldest publicly traded company in the nation, has never missed a dividend in over 210 years. This is believed to be the longest record of consecutive dividends in America. THE YORK WATER COMPAN\n{\"trading_day\": \"2026-11-24\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000003\", \"report_date\": \"2026-11-24\", \"items\": [\"8.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_8.01\"]}",
+     "date": "2026-11-24",
+     "url": "https://www.sec.gov/Archives/edgar/data/108985/000114036126045468/ef20086497_8k.htm",
+     "alert_id": "case_3"
+    },
+    "M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "payment",
+   "title": "StableCoinX Inc. HK$4,000,000，金额远超往常",
+   "symbol": "",
+   "kinds": [
+    "payment"
+   ],
+   "alert_ids": [
+    "payment"
+   ],
+   "who": "party",
+   "date": "2026-12-07",
+   "rule_level": "MEDIUM",
+   "simulated": true,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "付款和流水的等级由检测规则决定：中",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "payment-review",
+     "label": "交易审查",
+     "headline": "向StableCoinX付400万港元，是往常的10倍",
+     "level": "MEDIUM",
+     "summary": "只有金额一项明显反常，收款账户与历史一致，备注也没有催促或改账户。建议先补齐合同、发票等依据并核实后再放行；系统只能提醒，不能拦截付款。",
+     "facts": [
+      {
+       "text": "2026-12-07 09:00，模拟客户拟向 StableCoinX Inc. 支付 HK$4,000,000，备注为“货款”，尚未执行。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "本次收款账户为 SIM-7731，与 2026-03-10、2026-05-10、2026-07-10 三笔历史付款的账户一致，没有发现临时改账户。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "历史三笔各为 HK$400,000，本次是它们中位数的 10 倍，金额明显偏离往常。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "备注只有“货款”，没有看到催促、要求保密或临时改账户的内容。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "向模拟客户的业务负责人核实：这笔 HK$4,000,000 是否有合同、订单或发票支持，为何比往常高 10 倍。",
+      "向财务负责人核实：这笔款是否已有分期或分笔安排，是否需要补充审批。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "一笔金额是往常十倍的付款待核实，其余看不出异常",
+     "level": "MEDIUM",
+     "summary": "模拟客户要给 StableCoinX Inc. 付 HK$4,000,000，是过去三笔同类付款的十倍，这是目前唯一的异常点；付款尚未执行。维持中，付款前由人确认金额依据和收款方身份即可。",
+     "facts": [
+      {
+       "text": "2026-12-07 09:00，模拟客户拟向 StableCoinX Inc. 付 HK$4,000,000，备注为“货款”，尚未执行。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "过去三笔同类付款均为 HK$400,000，本次是它们中位数的 10 倍。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "过去三笔付款都发生在 2026 年 3 月到 7 月，金额完全一样，样本只有三笔，因此“往常”这个基线比较薄弱。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "本次收款账户与过去三笔相同，未见临时更换账户。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "收款账户是否确实属于 StableCoinX Inc. 名下：历史一致只说明没有换过账户，数据里没有对户名的核实记录。",
+      "这笔十倍金额是否有对应的大额合同、发票或订单，为什么前十个月都是每笔 HK$400,000。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "StableCoinX Inc. HK$4,000,000，金额远超往常",
+     "detail": "来源：付款指令检查（模拟数据）\n模拟客户 向 StableCoinX Inc. 付款 HK$4,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍。\n{\"payment_id\": \"SIM-9\", \"payer\": \"模拟客户\", \"payee\": \"StableCoinX Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 4000000.0, \"submitted_at\": \"2026-12-07T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-3\", \"payer\": \"模拟客户\", \"payee\": \"StableCoinX Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-03-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-5\", \"payer\": \"模拟客户\", \"payee\": \"StableCoinX Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-05-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-7\", \"payer\": \"模拟客户\", \"payee\": \"StableCoinX Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-07-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"rule_code\": \"amount_outlier\", \"label\": \"金额远超往常\", \"detail\": \"以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍\", \"related_ids\": [\"SIM-3\", \"SIM-5\", \"SIM-7\"]}",
+     "date": "2026-12-07 09:00",
+     "url": "",
+     "alert_id": "payment"
+    }
+   }
+  }
+ ],
+ "chain": {
+  "summary": "这次审查里只有两处能连起来，其余几件彼此没有关系，合在一起也不会变成更大的风险；前面定下的等级不变。",
+  "links": [
+   {
+    "matters": [
+     "CQP",
+     "LNG"
+    ],
+    "text": "这两条说的是同一件事：Cheniere Energy 在公告里写明，子公司 CQP 把循环信贷额度从 10 亿美元提高到 12.5 亿美元并延长期限，CQP 自己这一侧的记录也是同一笔修订。传导顺序是子公司 CQP 签下扩容的授信协议，再传到母公司 Cheniere Energy，也就是你直接持有 12% 的那只。两边都判为低或中，都只当常规融资安排看，没有看到借新还旧或偿债出问题的证据，所以连起来也不升级。",
+    "sure": true
+   },
+   {
+    "matters": [
+     "USDE",
+     "payment"
+    ],
+    "text": "两件事的名字都是 StableCoinX：一边是它自己报的第三季度收入大增，但只有公司自己说，没有第二个来源；另一边是你要付给它四百万港币，是过去同类付款的十倍。合起来的意思是，付款金额突然放大，而收款方拿出的增长说法又只有自己一面之词。不过材料只能对上名字，不能确认是同一家法律主体，也看不出这笔付款和那份业绩公告本身有往来关系，所以这层联系只是提示，算不上已证实的链条。",
+    "sure": false
+   }
+  ],
+  "first": "payment",
+  "first_why": "这是唯一还会继续往下走的事：钱还没付出去，金额却是过去同类付款的十倍，而收款方的增长说法又只有它自己讲。先由人补齐合同、发票，核实收款方身份和金额依据，再决定是否放行。系统只能提醒，不能拦截付款。",
+  "error": ""
+ }
+}

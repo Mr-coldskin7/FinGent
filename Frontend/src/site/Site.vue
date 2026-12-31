@@ -8,6 +8,7 @@ import { theme } from '../utils/theme';
 import LiveDemo from './LiveDemo.vue';
 import MonitorPage from './MonitorPage.vue';
 import EvalPage from './EvalPage.vue';
+import ReviewEval from './ReviewEval.vue';
 import RiskPage from './RiskPage.vue';
 import WordMark from './WordMark.vue';
 import { COMMANDS, DOCS, FEATURES, FILM, NAV, PAGES, PITCH, REPO, SKILL_SAMPLE, STEPS, TAGLINE, TEAM, TRAITS, doc, type Text } from './content';
@@ -76,7 +77,7 @@ async function copy() {
     <h1>{{ t(page.name) }}</h1>
     <p class="lead mute">{{ t(page.lead) }}</p>
     <RiskPage v-if="page.id === 'risk'" />
-    <EvalPage v-else-if="page.id === 'eval'" />
+    <template v-else-if="page.id === 'eval'"><ReviewEval /><EvalPage /></template>
     <MonitorPage v-else-if="page.id === 'monitor'" />
     <article v-else-if="article" class="text" v-html="article" />
     <p v-else class="unwritten">{{ t(['这一页还在写。', 'This page is still being written.']) }}</p>

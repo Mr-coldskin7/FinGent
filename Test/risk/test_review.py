@@ -140,8 +140,8 @@ def test_alerts_of_one_company_are_reviewed_together_and_linked():
     }
     model = Model(
         news=say("HIGH"),
-        impact=say("HIGH"),
-        sceptic=say("MEDIUM"),
+        impact=say("MEDIUM"),
+        sceptic=say("LOW"),
         chain=json.dumps(chain, ensure_ascii=False),
     )
     said = run(model, ids)
@@ -149,9 +149,9 @@ def test_alerts_of_one_company_are_reviewed_together_and_linked():
     assert said[0]["matters"][0]["alert_ids"] == ids[:2]
     done = said[-1]["review"]
     nvda = done["matters"][0]
-    # Two said high, the sceptic objected: one step down, and the reason says so.
+    # Three different opinions: the middle one counts, and the reason says so.
     assert (nvda["level"], nvda["title"]) == ("MEDIUM", "一件事")
-    assert "证据不足" in nvda["why"]
+    assert "取中间的意见" in nvda["why"]
     assert nvda["open"] == ids[:2] and nvda["decided"] is None
     assert done["chain"]["first"] == "NVDA"
     assert done["chain"]["summary"] == "NVDA 和 TSM 有联系"
@@ -186,7 +186,10 @@ def opinion(level: str, name: str = "甲") -> review.Opinion:
         (["HIGH", "HIGH"], [], False, "HIGH"),
         (["HIGH"], ["HIGH"], False, "HIGH"),
         (["HIGH"], ["LOW"], False, "MEDIUM"),
-        (["LOW"], ["HIGH"], False, "LOW"),
+        (["LOW"], ["HIGH"], False, "MEDIUM"),
+        (["HIGH", "LOW"], ["LOW"], False, "LOW"),
+        (["MEDIUM", "MEDIUM"], ["LOW"], False, "MEDIUM"),
+        (["MEDIUM"], ["LOW"], False, "LOW"),
         ([""], [""], False, "HIGH"),
         (["LOW"], ["LOW"], True, "HIGH"),
     ],
@@ -196,6 +199,27 @@ def test_no_role_sets_the_level_alone(first, checks, bank, level):
         [opinion(x) for x in first], [opinion(x) for x in checks], "HIGH", bank
     )
     assert found == level and why
+
+
+def test_a_company_without_a_holding_is_never_an_alarm():
+    loud = [opinion("HIGH"), opinion("HIGH")]
+    assert review.grade(loud, [], "HIGH", False, apart=True)[0] == "LOW"
+    assert review.grade(loud, [], "HIGH", True, apart=True)[0] == "HIGH"
+    m = review.Matter(
+        key="a",
+        title="",
+        symbol="AAA",
+        kinds=["news"],
+        alert_ids=[],
+        who="other",
+        date="",
+        rule_level="HIGH",
+    )
+    assert review.apart(m, True)
+    # Not known, held through a supplier, watched as a partner, or no company at all.
+    assert not review.apart(m, False)
+    for change in ({"relation": ["x"]}, {"who": "watched"}, {"symbol": ""}):
+        assert not review.apart(m.model_copy(update=change), True)
 
 
 def test_a_decided_alert_is_not_reviewed_again():
