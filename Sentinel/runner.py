@@ -56,6 +56,8 @@ from Sentinel.intelligence import (
     enrich_existing,
     screen_event,
 )
+from Sentinel.financials import SOURCE_ID as FINANCIALS_SOURCE
+from Sentinel.financials import fetch_financial_events, load_credit_watch
 from Sentinel.markets import (
     SPOT,
     MarketFetcher,
@@ -304,6 +306,18 @@ async def default_rule_analyzer(
             )
         )
 
+    # A financial statement brings its own checklist and advice.
+    own_actions: list[str] = []
+    if event.raw_data.get("source_id") == FINANCIALS_SOURCE:
+        own_actions = list(event.raw_data.get("action_recommendations", []))
+        confirm_items = [
+            *(
+                HumanConfirmItem.model_validate(i)
+                for i in event.raw_data.get("human_confirm_items", [])
+            ),
+            *(i for i in confirm_items if i.id != "hc_1"),
+        ]
+
     source_type_map = {
         "price_volume_anomaly": "market_data",
         "macro_event": "macro_official",
@@ -383,7 +397,7 @@ async def default_rule_analyzer(
         created_at=event.detected_at,
         affected_holdings=affected,
         impact_analysis=f"{event.summary}\n{reason}" if reason else event.summary,
-        action_recommendations=actions,
+        action_recommendations=own_actions or actions,
         human_confirm_items=confirm_items,
         evidence=evidence,
         agent_votes=[
@@ -442,6 +456,7 @@ async def run_sentinel_cycle(
     enable_crypto: bool = False,
     enable_intraday: bool = False,
     enable_aml_demo: bool = False,
+    enable_financials: bool = False,
     judge_fn: Judge | None = None,
     regulatory_fetcher: RegulatoryFetcher | None = None,
     cn_fetcher: Callable[[str], Awaitable[str]] | None = None,
@@ -597,6 +612,16 @@ async def run_sentinel_cycle(
                         failed_sources=failed_sources,
                         fetcher=cn_fetcher,
                         include_hk=not enable_regulatory,
+                    )
+                )
+            if enable_financials:
+                watch = [c["symbol"] for c in load_credit_watch()["companies"]]
+                jobs.append(
+                    fetch_financial_events(
+                        symbols=[*symbols, *watch],
+                        target_day=day,
+                        detected_at=observed,
+                        failed_sources=failed_sources,
                     )
                 )
             for results in await asyncio.gather(*jobs):
@@ -1071,6 +1096,7 @@ async def _run_cli_cycle(
         enable_intraday=args.enable_all or args.enable_intraday,
         enable_aml_demo=args.enable_aml_demo,
         enable_cn=args.enable_all or args.enable_cn,
+        enable_financials=args.enable_all or args.enable_financials,
         judge_fn=judge_fn,
         filings_8k_file=args.filings_8k_file,
         macro_calendar_path=args.macro_calendar,
@@ -1171,6 +1197,11 @@ def main(argv: list[str] | None = None) -> None:
         "--enable-regulatory",
         action="store_true",
         help="披露易、金管局、证监会、SEC 新闻稿",
+    )
+    parser.add_argument(
+        "--enable-financials",
+        action="store_true",
+        help="SEC 财报经营异常：持仓、供应商和贷后观察名单",
     )
     parser.add_argument(
         "--enable-cn", action="store_true", help="东财快讯与 A/H 股公告"

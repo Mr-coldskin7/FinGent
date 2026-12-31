@@ -149,11 +149,11 @@ async def test_every_source_has_a_category_and_the_urgent_come_first():
 
     c = client()
     body = c.get("/api/v1/alerts", params={"sort": "urgent"}).json()
-    order = [a["category"] for a in body["alerts"]]
+    order = [a["category"] for a in body["alerts"] if a["category"] != "payment"]
     # Real before simulated at one level; handled alerts last whatever their level.
     assert order == ["rss", *["aml"] * 3, "news", "filing", "market", "macro", "crypto"]
     assert {x["id"]: x["count"] for x in body["categories"]}["aml"] == 3
-    assert body["counts"]["HIGH"] == 2 and body["counts"]["simulated"] == 3
+    assert body["counts"]["HIGH"] == 2 and body["counts"]["simulated"] == 6
     assert [a["is_simulated"] for a in rows(c, category="aml")] == [True] * 3
     assert [a["category"] for a in rows(c, category="crypto", status="ignored")] == [
         "crypto"
@@ -320,7 +320,8 @@ async def test_payment_instructions_need_no_account_or_rule_fields():
     )
     model = Model(*[say("建议上报", tx="SIM-PAY-2001")] * 3)
     c = client(model)
-    assert [a["category"] for a in rows(c, category="payment")] == ["payment"]
+    listed = {a["alert_id"] for a in rows(c, category="payment")}
+    assert alert.alert_id in listed and len(listed) == 4  # with the 3 built-in ones
     assert flow(c, alert.alert_id)["关联对象"] == ("done", "2 笔交易")
     assert consult(c, alert.alert_id)[-1]["type"] == "result"
     assert "勿致电" in model.prompts[0][1]

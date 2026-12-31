@@ -20,7 +20,7 @@ it('可疑交易是风险指挥中心的标签，不再是单独的页面', asyn
   expect(Object.values(VIEWS)).not.toContain('可疑交易');
   const w = mount(RiskCenter);
   const tab = (name: string) => w.findAll('[role="tab"]').find((b) => b.text() === name)!;
-  expect(w.findAll('[role="tab"]').map((b) => b.text())).toEqual(['风险总览', '现场会诊', '可疑交易', '信息源', '历史回放']);
+  expect(w.findAll('[role="tab"]').map((b) => b.text())).toEqual(['风险总览', '现场会诊', '可疑交易', '付款指令', '经营监测', '信息源', '历史回放']);
   expect(w.find('[data-overview]').exists()).toBe(true);
   expect(w.find('[data-note]').exists()).toBe(false);
 
