@@ -17,6 +17,7 @@ from pydantic import AwareDatetime, BaseModel, Field
 
 HK = ZoneInfo("Asia/Hong_Kong")
 SOURCE_NAME = "付款指令检查（模拟数据）"
+IMPORT_SOURCE = "付款指令检查（导入的数据）"
 DISCLAIMER = "以下付款指令、公司和账号全部为模拟数据，不涉及真实客户或真实付款。"
 
 NEW_PAYEE_AMOUNT = 500_000.0  # HKD
@@ -170,12 +171,19 @@ def check_payment(payment: Payment, others: list[Payment]) -> PaymentCheck:
 
 
 def to_event(
-    check: PaymentCheck, detected_at: datetime | None = None
+    check: PaymentCheck,
+    detected_at: datetime | None = None,
+    *,
+    imported: bool = False,
 ) -> dict[str, Any]:
     """The team's Event contract; shares the simulated-transaction type with the AML cases."""
     p = check.payment
     submitted = p.submitted_at.astimezone(HK)
-    digest = hashlib.sha256(p.payment_id.encode()).hexdigest()[:12]
+    seed = p.payment_id
+    if imported:  # a changed row is a new instruction
+        ids = "|".join(i for f in check.findings for i in f.related_ids)
+        seed = f"import|{p.model_dump_json()}|{ids}"
+    digest = hashlib.sha256(seed.encode()).hexdigest()[:12]
     labels = "、".join(f.label for f in check.findings)
     details = "；".join(f"{f.label}：{f.detail}" for f in check.findings)
     pressure = (
@@ -195,10 +203,11 @@ def to_event(
         "title": f"付款指令待核实：{p.payee} {_money(p.amount_hkd)}，{labels}",
         "summary": f"{p.payer} 向 {p.payee} 付款 {_money(p.amount_hkd)}，尚未执行。"
         f"{details}。{pressure}",
-        "source_name": SOURCE_NAME,
+        "source_name": IMPORT_SOURCE if imported else SOURCE_NAME,
         "source_url": "",
         "raw_data": {
-            "is_simulated": True,
+            "is_simulated": not imported,
+            "imported": imported,
             "kind": "payment_instruction",
             "source_id": "payment_check",
             "region": "HK",
@@ -273,7 +282,7 @@ def simulated_payments() -> tuple[list[Payment], list[Payment]]:
         ),
         _p(
             2002,
-            "模拟咨询公司·云帆顾问",
+            "模拟离岸贸易商丙",
             "SIM-388-60660021",
             880_000,
             "2026-12-30T15:20",

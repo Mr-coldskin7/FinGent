@@ -26,6 +26,7 @@ dependencies = [
     "yfinance==0.2.66",                    # 美股
     "pandas==2.3.3",
     "numpy==2.2.6",
+    "openpyxl>=3.1",                       # 导入本地 Excel 表格
     "httpx==0.28.1",                       # web_search / Tiingo
     "requests==2.32.5",
     # ── 存储 / 记忆 ──────────────────────────────────────────────────

@@ -16,14 +16,14 @@ import shutil
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from LLM import registry
 from LLM.skill_files import SOURCE, clean_path, load_files
-from LLM.workflow import Workflow
+from LLM.workflow import SOURCE_PREFIX, Workflow
 
 STUDIO_DIR = Path(__file__).resolve().parent.parent / "memory" / "studio"
 MAX_AVATAR_BYTES = 300_000
@@ -152,15 +152,16 @@ class WorkflowSpec(BaseModel):
     name: str = Field(min_length=1, max_length=30)
     nodes: list[Node]
     edges: list[tuple[str, str]] = Field(default_factory=list)
+    # "risk": made for the risk centre, which uses it for its consultations
+    mode: Literal["chat", "risk"] = "chat"
 
     @model_validator(mode="after")
     def _check(self) -> WorkflowSpec:
         self.name = self.name.strip()
         if not self.name:
             raise ValueError("请填写工作流名称")
-        self.edges = Workflow(
-            nodes=[n.agent for n in self.nodes], edges=self.edges
-        ).edges
+        self.edges = list(dict.fromkeys(self.edges))
+        Workflow.from_canvas([n.agent for n in self.nodes], self.edges)
         return self
 
 
@@ -327,7 +328,11 @@ def list_workflows() -> list[dict[str, Any]]:
 
 def save_workflow(spec: WorkflowSpec, workflow_id: str | None = None) -> dict[str, Any]:
     known = registry.all_agents()
-    if unknown := [n.agent for n in spec.nodes if n.agent not in known]:
+    if unknown := [
+        n.agent
+        for n in spec.nodes
+        if n.agent not in known and not n.agent.startswith(SOURCE_PREFIX)
+    ]:
         raise StudioError(f"角色不存在：{'、'.join(unknown)}")
     with _lock:
         data = _read("workflows.json")

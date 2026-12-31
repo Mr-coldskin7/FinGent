@@ -153,7 +153,7 @@ def _save_case_review(
 
 @router.get("/payments")
 def list_payment_checks() -> dict[str, Any]:
-    """待执行付款指令的检查结果（模拟数据）；被暂缓的可以在风险总览里会诊和处理。"""
+    """待执行付款指令的检查结果（模拟数据）；被暂缓的可以在风险指挥中心里会诊和处理。"""
     alerts = sync_aml_alerts(owner())
     rows = []
     for check in check_waiting(*simulated_payments()):

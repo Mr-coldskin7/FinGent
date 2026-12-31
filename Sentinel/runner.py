@@ -89,6 +89,7 @@ from Sentinel.portfolios import (
 )
 from Sentinel.recovery import AnalyzerFn, RecoveryReport, recover_interrupted_runs
 from Sentinel.rss_watch import check_all as check_rss_sources
+from Sentinel.watch_companies import check_all as check_imported_companies
 from Sentinel.schemas import (
     AgentVoteItem,
     ConsultationStep,
@@ -133,6 +134,8 @@ class SentinelCycleReport:
     resumed_events: int = 0
     rss_alerts: int = 0
     failed_rss: list[str] = field(default_factory=list)
+    imported_alerts: int = 0
+    failed_imported: list[str] = field(default_factory=list)
     failed_symbols: list[str] = field(default_factory=list)
     failed_sources: list[dict] = field(default_factory=list)
     market_quotes: list[dict] = field(default_factory=list)
@@ -205,12 +208,14 @@ def deterministic_alert_id(event: Event) -> str:
 
 
 def aml_rule_alert(event: Event) -> RiskAlert:
-    """The alert of a simulated bank case: level, checklist and advice of its own rule."""
+    """The alert of a bank case: level, checklist and advice of its own rule."""
     level = event.raw_data.get("risk_level")
     return RiskAlert(
         alert_id=deterministic_alert_id(event),
         event_id=event.event_id,
-        title=f"【模拟数据】{event.title}",
+        title=event.title
+        if event.raw_data.get("imported")
+        else f"【模拟数据】{event.title}",
         created_at=event.detected_at,
         risk_level=level if level in ("HIGH", "MEDIUM", "LOW") else "MEDIUM",
         impact_analysis=event.summary,
@@ -223,7 +228,9 @@ def aml_rule_alert(event: Event) -> RiskAlert:
             EvidenceItem(
                 id="E01",
                 title=event.source_name or "模拟交易",
-                source_type="simulated_transaction",
+                source_type="imported_record"
+                if event.raw_data.get("imported")
+                else "simulated_transaction",
                 published_at=event.occurred_at,
                 excerpt=event.summary,
             )
@@ -1118,6 +1125,11 @@ async def _patrol(
             analyzer=brain_fn or default_rule_analyzer,
             dry_run_push=args.dry_run_push,
         )
+    if args.data_dir is None and args.enable_all:
+        (
+            report.imported_alerts,
+            report.failed_imported,
+        ) = await check_imported_companies(brain_fn or default_rule_analyzer)
     return report
 
 

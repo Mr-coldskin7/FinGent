@@ -344,6 +344,13 @@ def build_replay_bundle(
     )
 
 
+def _without_materials(alert: RiskAlert) -> RiskAlert:
+    """What a consultation was given may quote tables that a person imported."""
+    if "materials" in (alert.model_extra or {}):
+        return alert.model_copy(update={"materials": []})
+    return alert
+
+
 def export_replay_file(
     output_path: Path,
     *,
@@ -361,16 +368,16 @@ def export_replay_file(
             raise ValueError("必须提供 store 或 bundle 之一")
         # The replay is labelled as a record of real events, so simulated cases stay out.
         rows = [
-            r["alert"]
+            _without_materials(r["alert"])
             for r in store.list_alert_rows(limit=500)
-            if not r["is_simulated"]
+            if not r["is_simulated"] and r["category"] not in ("aml", "payment")
         ]
         shown = {a.alert_id for a in rows}
         bundle = build_replay_bundle(
             events=[
                 e
                 for e in store.list_events()
-                if e.raw_data.get("is_simulated") is not True
+                if e.event_type != "suspicious_transaction"
             ],
             alerts=rows,
             push_logs=[p for p in store.list_push_logs() if p.alert_id in shown],

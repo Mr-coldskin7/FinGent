@@ -306,3 +306,17 @@ def test_file_names_that_clash_are_refused(client):
     for files in ({"a.md": "1", "A.md": "2"}, {"a.md": "1", "a.md/b.md": "2"}):
         r = client.post("/api/v1/studio/agents", json={**SPEC, "files": files})
         assert r.status_code == 422, files
+
+
+def test_a_risk_workflow_keeps_its_sources_and_its_mode(client):
+    nodes = [{"agent": a, "x": 0, "y": 0} for a in ("source:payment", "morefit")]
+    spec = {"name": "风控", "nodes": nodes, "edges": [["source:payment", "morefit"]]}
+    saved = client.post("/api/v1/studio/workflows", json={**spec, "mode": "risk"})
+    assert saved.status_code == 200, saved.text
+    plain = client.post("/api/v1/studio/workflows", json={**spec, "name": "问答"})
+    assert plain.status_code == 200, plain.text
+    listed = client.get("/api/v1/studio/workflows").json()["workflows"]
+    assert sorted(w["mode"] for w in listed) == ["chat", "risk"]
+    assert all(w["edges"] == [["source:payment", "morefit"]] for w in listed)
+    bad = client.post("/api/v1/studio/workflows", json={**spec, "mode": "other"})
+    assert bad.status_code == 422

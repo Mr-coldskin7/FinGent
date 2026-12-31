@@ -7,24 +7,60 @@ back in step. That also covers a crash between the two databases.
 
 from __future__ import annotations
 
-from Sentinel.payments import simulated_events
+from Sentinel.imports import ImportStore
+from Sentinel.payments import Payment, check_waiting, simulated_events, to_event
 from Sentinel.runner import aml_rule_alert
 from Sentinel.schemas import Event, ResolutionRecord, RiskAlert
 from Sentinel.store import SentinelStore, owner_suffix
 from Sentinel.suspicious_tx import (
     AmlReviewAction,
     AmlReviewStore,
+    BankTransaction,
     case_to_event_dict,
     detect_suspicious_cases,
     get_simulated_transactions,
 )
 
 
-def simulated_cases(owner: str) -> dict[str, Event]:
-    """Case id -> event of this account. Every simulated source joins the common list here."""
+def _imported_rows(owner: str) -> list[dict]:
+    """The same rules over the records this account imported."""
+    store = ImportStore(owner)
+    transactions = [
+        BankTransaction.model_validate(r) for r in store.rows("transactions")
+    ]
+    cases = detect_suspicious_cases(transactions)
+    executed, waiting = split_payments(store.rows("payments"))
+    return [
+        *(
+            case_to_event_dict(c.model_copy(update={"is_simulated": False}))
+            for c in cases
+        ),
+        *(
+            to_event(c, imported=True)
+            for c in check_waiting(executed, waiting)
+            if c.held
+        ),
+    ]
+
+
+def split_payments(rows: list[dict]) -> tuple[list[Payment], list[Payment]]:
+    """(executed, waiting)"""
+    executed: list[Payment] = []
+    waiting: list[Payment] = []
+    for r in rows:
+        (executed if r["executed"] else waiting).append(Payment.model_validate(r))
+    return executed, waiting
+
+
+def bank_cases(owner: str) -> dict[str, Event]:
+    """Case id -> event of this account. Every bank record joins the common list here."""
     found = detect_suspicious_cases(get_simulated_transactions())
     out: dict[str, Event] = {}
-    for row in [*map(case_to_event_dict, found), *simulated_events()]:
+    for row in [
+        *map(case_to_event_dict, found),
+        *simulated_events(),
+        *_imported_rows(owner),
+    ]:
         event = Event.model_validate(row)
         case_id = str(event.raw_data.get("case_id") or event.event_id)
         event.event_id += owner_suffix(owner)
@@ -45,17 +81,35 @@ def _resolution(review: dict) -> ResolutionRecord:
     )
 
 
+def _refresh(store: SentinelStore, event: Event, alert: RiskAlert) -> RiskAlert:
+    """Bring a case stored by an older version up to date, e.g. with its transactions."""
+    old = store.get_event(event.event_id)
+    if old is None or old == event:
+        return alert
+    store.update_event(event)
+    if alert.status == "pending" and (old.title, old.summary) != (
+        event.title,
+        event.summary,
+    ):  # other facts: an earlier consultation no longer applies
+        return store.replace_pending_alert(aml_rule_alert(event))
+    return alert
+
+
 def sync_aml_alerts(owner: str) -> dict[str, RiskAlert]:
     """Case id -> alert of this account, created on first sight and in step with its review."""
     store, reviews = SentinelStore(owner=owner), AmlReviewStore(owner=owner)
     decided = reviews.list_reviews()
     out: dict[str, RiskAlert] = {}
-    for case_id, event in simulated_cases(owner).items():
+    cases = bank_cases(owner)
+    store.forget_imported({e.event_id for e in cases.values()})
+    for case_id, event in cases.items():
         alert = store.alert_for_event(event.event_id)
         if alert is None:
             store.save_event(event)
             alert = aml_rule_alert(event)
             store.save_alert(alert)
+        else:
+            alert = _refresh(store, event, alert)
         review = decided.get(case_id)
         if review is None and alert.resolution is not None:
             # Handled before the two were connected: carry the decision over once.

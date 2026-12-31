@@ -21,10 +21,13 @@ from sse_starlette import EventSourceResponse, ServerSentEvent
 
 from Data.accounts import owner
 from Data.positions import positions
+from config import get_settings
 from LLM.holdings_note import set_note, write_note
 from LLM.workflow import Workflow
+from Risk.aml import AML_ROLES
 from Risk.consult import RiskRequest, analyze
 from Risk.labels import TOOL_TITLES
+from Risk.materials import Material, gather, prompt_blocks
 from Risk.schemas import BEIJING, MarketEvent, iso
 from Risk.transcript import _INTERNAL_TOOLS, _clean, consultation_steps, listen, redact
 from Sentinel.detector import (
@@ -182,6 +185,36 @@ class Target:
     event: Event
 
 
+def default_team(event: MarketEvent) -> tuple[list[str], list[tuple[str, str]]]:
+    """Who works on this event when no workflow is chosen, and who reads whom."""
+    if event.event_type == "suspicious_transaction":
+        first = [r for r in AML_ROLES if r != "aml-sceptic"]
+        return list(AML_ROLES), [(r, "aml-sceptic") for r in first]
+    s = get_settings()
+    names = s.risk_panel if event.symbol else s.macro_panel
+    return [n.strip() for n in names.split(",") if n.strip()], []
+
+
+async def materials_of(alert_id: str, user_id: str) -> dict[str, Any]:
+    """What a consultation about this alert would be given, before it is started."""
+    detail = await asyncio.to_thread(
+        SentinelStore(owner=user_id).get_alert_detail, alert_id
+    )
+    if detail is None:
+        raise HTTPException(404, f"预警不存在: {alert_id}")
+    if detail["event"] is None:
+        return {"success": True, "materials": [], "roles": [], "edges": []}
+    event = MarketEvent.model_validate(detail["event"].model_dump(mode="json"))
+    found = await gather(event, user_id, alert_id)
+    roles, edges = default_team(event)
+    return {
+        "success": True,
+        "roles": roles,
+        "edges": edges,
+        "materials": [m.model_dump(mode="json") for m in found],
+    }
+
+
 def find_target(alert_id: str, user_id: str) -> Target:
     store = SentinelStore(owner=user_id)
     detail = store.get_alert_detail(alert_id)
@@ -211,8 +244,18 @@ def update_target(result: dict[str, Any], target: Target) -> str:
         if before.status != "pending":
             raise RuntimeError("会诊期间已有人工结论，会诊意见没有写入")
         # Title, level, checklist and advice belong to the rule that raised the case.
-        kept = ("aml_panel", "consultation_steps", "rule_version", "consulted_at")
-        new = {**before.model_dump(mode="json"), **{k: new[k] for k in kept}}
+        kept = (
+            "aml_panel",
+            "consultation_steps",
+            "rule_version",
+            "consulted_at",
+            "materials",
+            "workflow",
+        )
+        new = {
+            **before.model_dump(mode="json"),
+            **{k: new[k] for k in kept if k in new},
+        }
     alert = RiskAlert.model_validate(
         {
             **new,
@@ -228,6 +271,7 @@ def store_result(result: dict[str, Any], store: SentinelStore) -> str:
     """Keep the event and its alert in the sentinel database; returns the alert id."""
     now = iso(datetime.now(timezone.utc))
     raw = dict(result["event"])
+    raw.pop("background", None)  # what others recorded is no part of the event
     raw["detected_at"] = raw.get("detected_at") or now
     raw["occurred_at"] = raw.get("occurred_at") or raw["detected_at"]
     event = Event.model_validate(raw)
@@ -249,6 +293,7 @@ async def stream(
     user_id: str = "",
     note: str = "",
     target: Optional[Target] = None,
+    materials: Optional[list[Material]] = None,
 ) -> AsyncIterator[dict[str, Any]]:
     queue: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
 
@@ -257,6 +302,12 @@ async def stream(
             queue.put_nowait(message)
 
     def on_result(result: dict[str, Any]) -> None:
+        result["risk_alert"]["materials"] = [
+            m.model_dump(mode="json") for m in materials or []
+        ]
+        result["risk_alert"]["workflow"] = (
+            req.workflow.model_dump(mode="json") if req.workflow else None
+        )
         try:
             alert_id = (
                 update_target(result, target)
@@ -316,6 +367,10 @@ def build_router(run: Run) -> APIRouter:
                 latest[key] = (now, found)
             return {"success": True, **latest[key][1]}
 
+    @router.get("/materials")
+    async def get_materials(alert_id: str):
+        return await materials_of(alert_id, owner())
+
     @router.post("/stream")
     async def post_stream(req: LiveRequest):
         user_id = owner()
@@ -324,14 +379,32 @@ def build_router(run: Run) -> APIRouter:
             target = await asyncio.to_thread(find_target, req.alert_id, user_id)
             event = target.event.model_dump(mode="json")
             req = req.model_copy(update={"event": MarketEvent.model_validate(event)})
-            # Everybody reads a shared alert, so no personal holdings may go into it.
-            user_id = target.owner
+        event = (
+            MarketEvent.from_text(req.event, datetime.now(timezone.utc))
+            if isinstance(req.event, str)
+            else req.event
+        )
+        assert event is not None  # the request has an event or an alert
+        materials = await gather(event, user_id, req.alert_id or "")
+        if target:
+            if not target.owner and user_id and any(m.private for m in materials):
+                # Everybody reads a shared alert. With private material the consultation
+                # goes into this account's own copy instead.
+                copy = await asyncio.to_thread(
+                    SentinelStore(owner=user_id).own_copy, target.alert_id
+                )
+                if copy is not None:
+                    target = Target(copy.alert_id, user_id, target.event)
+            if not target.owner:
+                user_id = ""  # no personal holdings either
+        event = event.model_copy(update={"background": prompt_blocks(materials)})
+        req = req.model_copy(update={"event": event})
         # Today's prices first: the weights in the request follow from them.
         note = write_note(await positions(user_id)) if user_id else ""
         request = await asyncio.to_thread(req.risk_request, user_id)
 
         async def events():
-            async for m in stream(request, run, user_id, note, target):
+            async for m in stream(request, run, user_id, note, target, materials):
                 yield {"data": json.dumps(m, ensure_ascii=False, default=str)}
 
         return EventSourceResponse(

@@ -123,6 +123,10 @@ class MarketEvent(BaseModel):
     source_url: str = ""
     raw_data: RawData = Field(default_factory=RawData)
     text: str = Field(default="", description="extension：公告 / 外部案例原文")
+    background: dict[str, str] = Field(
+        default_factory=dict,
+        description="extension：系统里与此事相关的其他记录，按数据源分组，见 Risk/materials.py",
+    )
 
     @field_validator("symbol")
     @classmethod

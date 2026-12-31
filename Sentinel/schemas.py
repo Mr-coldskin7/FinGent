@@ -120,9 +120,9 @@ class Event(BaseModel):
 
     @model_validator(mode="after")
     def _simulation_badge(self) -> "Event":
-        # Transaction monitoring currently receives synthetic cases only.
+        # Synthetic unless the record comes from a file that a person imported.
         if self.event_type == "suspicious_transaction":
-            self.raw_data["is_simulated"] = True
+            self.raw_data["is_simulated"] = self.raw_data.get("imported") is not True
         return self
 
     @field_validator("related_symbols")
