@@ -15,6 +15,7 @@ const KINDS: [string, string][] = [['grading', '分级规则'], ['transaction', 
 const page = ref<Page>('desk');
 const kind = ref('grading');
 const importing = ref(false);
+const desk = ref<InstanceType<typeof Workspace>>();
 watch([requested, opened], ([r, o]) => { if (!r && !o) return; page.value = 'desk'; importing.value = false; });
 const visible = ref(true);
 onActivated(() => (visible.value = true));
@@ -25,9 +26,10 @@ onDeactivated(() => (visible.value = false));
   <div class="center">
     <nav class="flex" :aria-label="tx('风险指挥中心')">
       <button v-for="[id, name] in PAGES" :key="id" type="button" class="page" :aria-current="page === id ? 'page' : undefined" @click="page = id">{{ tx(name) }}</button>
-      <button type="button" class="btn slim main push" @click="importing = true">{{ tx('导入') }}</button>
+      <button type="button" class="btn slim push" @click="(page = 'desk'), desk?.home()">{{ tx('新会诊') }}</button>
+      <button type="button" class="btn slim main" @click="importing = true">{{ tx('导入') }}</button>
     </nav>
-    <Workspace v-show="page === 'desk'" @rules="(page = 'rules'), (kind = 'grading')" :shown="page === 'desk' && visible && !importing" @studio="emit('studio')" />
+    <Workspace ref="desk" v-show="page === 'desk'" @rules="(page = 'rules'), (kind = 'grading')" :shown="page === 'desk' && visible && !importing" @studio="emit('studio')" />
     <div v-if="page === 'rules'" class="sources">
       <aside role="tablist" :aria-label="tx('规则与数据')">
         <button v-for="[id, name] in KINDS" :key="id" type="button" role="tab" :aria-selected="kind === id" @click="kind = id">{{ tx(name) }}</button>

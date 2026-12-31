@@ -6,7 +6,7 @@ import { prefer, prefs } from '../../utils/mine';
 import { holdingsVersion } from '../../utils/holdings';
 import { tr, tx } from '../../utils/i18n';
 import {
-  LEVELS, STAGE_ORDER, STATUS, TRIGGERS, applyMessage, clock, isCase, liveAlerts, opened, plainTitle, requested, statusText, streamConsultation,
+  LEVELS, STAGE_ORDER, TRIGGERS, applyMessage, clock, isCase, liveAlerts, opened, plainTitle, requested, statusText, streamConsultation,
   type Alert, type AlertDetail, type AlertList, type AlertSource, type Decision, type FlowStep, type Holding, type LiveRun, type Subject, type Team,
 } from '../../utils/risk';
 import { call, loadWorkflows, riskFlow, wanted, workflows } from '../../utils/studio';
@@ -24,7 +24,11 @@ interface Scan { scanned_at: string; portfolios: string[]; own?: boolean; holdin
 const props = withDefaults(defineProps<{ source?: AlertSource; shown?: boolean }>(), { source: () => liveAlerts, shown: true });
 const emit = defineEmits<{ studio: []; rules: [] }>();
 
-const filter = reactive({ category: '', risk_level: '', status: '' });
+const filter = reactive({ category: '', risk_level: '', status: 'pending' });
+const HANDLED: [string, string][] = [['pending', '待处理'], ['handled', '已处理']];
+const filtering = ref(false);
+/** The conclusion comes first; how it was reached is the second tab */
+const tab = ref<'result' | 'process'>('result');
 const found = ref<AlertList | null>(null);
 const loading = ref(false);
 const listError = ref('');
@@ -56,7 +60,10 @@ async function open(id: string) {
   try {
     const body = await props.source.detail(id);
     if (mine !== openTurn) return;
-    if (detail.value?.alert.alert_id !== id) kind.value = '';
+    if (detail.value?.alert.alert_id !== id) {
+      kind.value = '';
+      tab.value = run.value?.alertId === id && running.value ? 'process' : 'result';
+    }
     detail.value = body;
     idle.value = false;
     team.value = null;
@@ -122,6 +129,7 @@ async function start(subject: Subject, title: string) {
     team.value = null;
   }
   idle.value = false;
+  tab.value = 'process';
   error.value = '';
   const live: LiveRun & { alertId: string } = reactive({ alertId, title, aml, startedAt: Date.now(), stage: STAGE_ORDER[0]!, seats: [], log: [], thoughts: {} });
   run.value = live;
@@ -153,7 +161,10 @@ async function start(subject: Subject, title: string) {
   for (const s of live.seats) if (s.status === 'running') s.status = 'error';
   const watching = here.value === live;
   if (result) {
-    if (watching) await open(result);
+    if (watching) {
+      await open(result);
+      tab.value = 'result';
+    }
     live.alertId = result;
   }
   if (watching) error.value = problem ? tr(problem) : error.value;
@@ -174,6 +185,10 @@ const decide = computed(() => {
     await Promise.all([open(id), load()]);
   };
 });
+
+/** After a decision: the most urgent one still open */
+const next = computed(() => (filter.status === 'pending' ? found.value?.alerts.find((a) => a.status === 'pending' && a.alert_id !== detail.value?.alert.alert_id) : undefined));
+defineExpose({ home });
 
 // ── 新会诊：持仓或一段消息 ──
 const text = ref('');
@@ -251,9 +266,14 @@ onUnmounted(() => {
 <template>
   <div class="work" :class="{ picked: !idle }">
     <aside>
-      <button v-if="source.live" type="button" class="btn new" @click="home">{{ tx('新会诊') }}</button>
       <button v-if="running && !here" type="button" class="item" @click="run!.alertId ? open(run!.alertId) : ((detail = null), (idle = false))"><i class="dot run" /><span class="grow"><b>{{ run!.title }}</b><span class="small mute">{{ tx('会诊进行中') }}</span></span></button>
-      <div class="filters">
+      <div class="flex heads">
+        <div class="tabs" role="tablist" :aria-label="tx('状态')">
+          <button v-for="[id, name] in HANDLED" :key="id" type="button" role="tab" :aria-selected="filter.status === id" @click="filter.status = id"><i class="dot" />{{ tx(name) }}<span v-if="id === 'pending' && found" class="small mute">{{ found.counts.pending }}</span></button>
+        </div>
+        <button type="button" class="quiet small push" :aria-expanded="filtering" data-test="filter" @click="filtering = !filtering">{{ filter.category || filter.risk_level ? tx('筛选中') : tx('筛选') }}</button>
+      </div>
+      <div v-if="filtering" class="filters">
         <select v-model="filter.category" class="field" :aria-label="tx('来源')">
           <option value="">{{ tx('全部来源') }}</option>
           <option v-for="c in found?.categories ?? []" :key="c.id" :value="c.id">{{ tx(c.label) }} {{ c.count }}</option>
@@ -262,16 +282,11 @@ onUnmounted(() => {
           <option value="">{{ tx('全部等级') }}</option>
           <option v-for="(name, id) in LEVELS" :key="id" :value="id">{{ tx(name) }}</option>
         </select>
-        <select v-model="filter.status" class="field" :aria-label="tx('状态')">
-          <option value="">{{ tx('全部状态') }}</option>
-          <option v-for="(name, id) in STATUS" :key="id" :value="id">{{ tx(name) }}</option>
-        </select>
+        <label v-if="source.live && prefs" class="tick small"><input type="checkbox" :checked="prefs.demo_data" @change="showDemo($event.target as HTMLInputElement)" />{{ tx('显示演示用的模拟数据') }}</label>
       </div>
-      <p v-if="found" class="small mute hint" role="status">{{ source.live && !prefs?.demo_data ? tx('待确认 {0} 条', found.counts.pending) : tx('待确认 {0} 条，另有模拟案例 {1} 条', found.counts.pending, found.counts.simulated) }}</p>
-      <label v-if="source.live && prefs" class="tick small hint"><input type="checkbox" :checked="prefs.demo_data" @change="showDemo($event.target as HTMLInputElement)" />{{ tx('显示演示用的模拟数据') }}</label>
       <p v-if="listError" class="fault small hint" role="alert">{{ listError }}</p>
       <p v-if="loading && !found" class="small mute hint" role="status"><i class="dot run" /> {{ tx('加载中') }}</p>
-      <p v-else-if="found && !found.alerts.length" class="small mute hint">{{ tx('没有符合条件的预警。') }}</p>
+      <p v-else-if="found && !found.alerts.length" class="small mute hint">{{ filter.category || filter.risk_level ? tx('没有符合条件的预警。') : filter.status === 'pending' ? tx('都处理完了。') : tx('还没有处理过的预警。') }}</p>
       <button
         v-for="a in found?.alerts ?? []" :key="a.alert_id" type="button" class="item" data-testid="alert-row"
         :class="{ sel: detail?.alert.alert_id === a.alert_id, done: a.status !== 'pending' }" @click="open(a.alert_id)"
@@ -322,25 +337,19 @@ onUnmounted(() => {
           <span v-if="here" class="mute" role="status">{{ tx('{0}，用时 {1}', running ? tx(here.stage) : error ? tx('没有完成') : tx('会诊完成'), clock(seconds * 1000)) }}</span>
           <span v-if="source.live" class="flex push">
             <StarButton v-if="detail" :item="{ kind: 'alert', key: detail.alert.alert_id, title: plainTitle(detail.alert).slice(0, 400), source: (detail.alert.category_label ?? '').slice(0, 100), at: detail.alert.created_at }" />
-            <template v-if="!bank">
-              <select v-model="flowId" class="field flow" :aria-label="tx('会诊工作流')" :disabled="running">
-                <option value="">{{ tx('默认链路') }}</option>
-                <option v-for="w in riskFlows" :key="w.id" :value="w.id">{{ w.name }}</option>
-              </select>
-              <button type="button" class="quiet small" :disabled="running || (!team && !flow)" @click="edit">{{ tx('编辑流程') }}</button>
-            </template>
             <button v-if="running && here" type="button" class="btn slim" @click="abort?.abort()">{{ tx('停止') }}</button>
-            <button v-else-if="canConsult" type="button" class="btn slim main" :disabled="running" @click="consult(detail!.alert)">{{ detail!.alert.consulted ? tx('重新会诊') : tx('发起会诊') }}</button>
           </span>
         </div>
         <p v-if="error" class="fault" role="alert">{{ error }}</p>
+        <div class="tabs views" role="tablist" :aria-label="tx('这条预警')">
+          <button type="button" role="tab" :aria-selected="tab === 'result'" :disabled="!detail" @click="tab = 'result'"><i class="dot" />{{ tx('结论') }}</button>
+          <button type="button" role="tab" :aria-selected="tab === 'process'" data-test="process" @click="tab = 'process'"><i class="dot" :class="{ run: running && here }" />{{ detail && !past && !here ? tx('会诊流程和材料') : tx('会诊过程') }}</button>
+        </div>
+        <template v-if="tab === 'process'">
         <ChainView
           :steps="detail?.flow ?? NEW_STEPS" :graph="graph" :materials="materials" :runs="runs" :running="running && !!here"
           :kind="kind" @pick="kind = $event" @rules="source.live && emit('rules')"
         />
-        <p v-if="source.live && bank" class="small mute">{{ tx('可疑交易和付款指令固定由这三个角色会诊，不使用自己编排的工作流。') }}</p>
-        <p v-else-if="canConsult && !detail!.alert.private" class="small mute">{{ tx('这条预警所有账号共用。用到你的私有数据时，结论只写进你自己的副本。') }}</p>
-
         <section v-if="detail" class="materials">
           <div class="flex"><h3>{{ past ? tx('会诊用到的材料') : tx('会诊会用到的材料') }}</h3><button v-if="kind" type="button" class="quiet small push" @click="kind = ''">{{ tx('显示全部') }}</button></div>
           <p v-if="!materials && !error" class="mute" role="status"><i class="dot run" /> {{ tx('正在汇总各个数据源') }}</p>
@@ -357,7 +366,32 @@ onUnmounted(() => {
           <details class="fold" :open="running"><summary>{{ tx('会诊过程，{0} 步', here.log.length) }}</summary><ProcessLog :log="here.log" :running="running" /></details>
           <ThoughtBox :thoughts="here.thoughts" :running="running" />
         </section>
-        <AlertReport v-if="detail && !(running && here)" :key="detail.alert.alert_id + detail.alert.status + detail.alert.consulted" :alert="detail.alert" bare :with-steps="!here" :decide="decide" />
+        </template>
+        <p v-else-if="running && here" class="mute" role="status"><i class="dot run" /> {{ tx('正在会诊，完成后这里会更新') }}</p>
+        <AlertReport v-if="detail && tab === 'result'" :key="detail.alert.alert_id + detail.alert.status + detail.alert.consulted" :alert="detail.alert" bare :with-steps="!here" :decide="running && here ? undefined : decide">
+          <template #consult>
+            <div v-if="canConsult && !(running && here)" class="consult">
+              <div>
+                <p>{{ detail.alert.consulted ? tx('Agent 已经会诊过，可以换个流程再来一次。') : tx('拿不准？先让 Agent 会诊，通常 2 到 4 分钟。') }}</p>
+                <p v-if="bank" class="small mute">{{ tx('可疑交易和付款指令固定由这三个角色会诊，不使用自己编排的工作流。') }}</p>
+                <p v-else-if="!detail.alert.private" class="small mute">{{ tx('这条预警所有账号共用。用到你的私有数据时，结论只写进你自己的副本。') }}</p>
+              </div>
+              <div class="flex">
+                <button type="button" class="btn slim" :disabled="running" @click="consult(detail.alert)">{{ detail.alert.consulted ? tx('重新会诊') : tx('发起会诊') }}</button>
+                <template v-if="!bank">
+                  <select v-model="flowId" class="field flow" :aria-label="tx('会诊工作流')" :disabled="running">
+                    <option value="">{{ tx('默认链路') }}</option>
+                    <option v-for="w in riskFlows" :key="w.id" :value="w.id">{{ w.name }}</option>
+                  </select>
+                  <button type="button" class="quiet small" :disabled="running || (!team && !flow)" @click="edit">{{ tx('编辑流程') }}</button>
+                </template>
+              </div>
+            </div>
+          </template>
+          <template #next>
+            <button v-if="detail.alert.status !== 'pending' && next" type="button" class="btn slim next" @click="open(next.alert_id)">{{ tx('下一条待处理') }}</button>
+          </template>
+        </AlertReport>
       </div>
     </div>
   </div>
@@ -367,10 +401,14 @@ onUnmounted(() => {
 .sim { margin-left: 8px; }
 .work { flex: 1; min-height: 0; display: flex; }
 aside { width: 310px; flex: none; border-right: 1px solid var(--line); overflow: auto; padding: 16px 12px; }
-.new { width: 100%; margin-bottom: 14px; }
+.heads { padding: 0 10px 8px; flex-wrap: nowrap; }
+.heads .tabs { gap: 16px; }
+.views { border-bottom: 1px solid var(--line); }
+.consult { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.next { margin-top: 14px; }
 .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .filters select { height: 36px; font-size: 13px; padding-left: 14px; }
-.filters select:first-child { grid-column: 1 / -1; }
+.filters .tick { grid-column: 1 / -1; padding-left: 10px; }
 .hint { padding: 4px 10px; }
 .item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border-radius: 10px; }
 .item:hover, .item.sel { background: var(--soft); }

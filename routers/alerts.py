@@ -59,7 +59,7 @@ def _public(row: dict[str, Any]) -> dict[str, Any]:
 @router.get("/alerts")
 def list_alerts(
     risk_level: Annotated[Optional[RiskLevel], Query()] = None,
-    status: Annotated[Optional[AlertStatus], Query()] = None,
+    status: Annotated[Optional[AlertStatus | Literal["handled"]], Query()] = None,
     category: Annotated[Optional[str], Query()] = None,
     symbol: Annotated[Optional[str], Query()] = None,
     portfolio_id: Annotated[Optional[str], Query()] = None,

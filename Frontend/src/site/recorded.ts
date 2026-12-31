@@ -14,7 +14,7 @@ export const recorded: AlertSource = {
   async list({ category, risk_level, status }) {
     const all = recording.order.map((id) => details[id]!.alert);
     const alerts = all
-      .filter((a) => (!category || a.category === category) && (!risk_level || a.risk_level === risk_level) && (!status || a.status === status))
+      .filter((a) => (!category || a.category === category) && (!risk_level || a.risk_level === risk_level) && (!status || (status === 'handled' ? a.status !== 'pending' : a.status === status)))
       .sort((a, b) => Number(a.status !== 'pending') - Number(b.status !== 'pending'));
     const pending = all.filter((a) => !a.is_simulated && a.status === 'pending').length;
     return { alerts, categories: recording.categories, counts: { pending, simulated: recording.counts.simulated } };

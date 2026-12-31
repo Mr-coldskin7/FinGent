@@ -66,16 +66,24 @@ it('所有来源在同一个列表，模拟数据有标记，筛选交给后端'
   expect(rows.map((r) => r.text().includes('模拟数据'))).toEqual([true, false]);
   // The most urgent one is already open.
   expect(s.detail).toHaveBeenCalledWith('b1');
+  await w.get('[data-test=filter]').trigger('click');
   await w.get('select[aria-label="来源"]').setValue('aml');
   await w.get('select[aria-label="等级"]').setValue('HIGH');
   await flushPromises();
-  expect(s.list).toHaveBeenLastCalledWith({ category: 'aml', risk_level: 'HIGH', status: '' });
+  expect(s.list).toHaveBeenLastCalledWith({ category: 'aml', risk_level: 'HIGH', status: 'pending' });
+  await button(w, '已处理')!.trigger('click');
+  await flushPromises();
+  expect(s.list).toHaveBeenLastCalledWith({ category: 'aml', risk_level: 'HIGH', status: 'handled' });
 });
 
 it('链路显示数据源、角色和各环节的实际状态，点数据源只看它的材料', async () => {
   opened.value = 'n1';
   const w = mount(Workspace, { props: { source: source() } });
   await flushPromises();
+  // What happened and the decision come first, the chain is the second tab.
+  expect(w.find('.review').exists()).toBe(true);
+  expect(w.find('[data-node]').exists()).toBe(false);
+  await w.get('[data-test=process]').trigger('click');
   const step = (name: string) => w.get(`[data-node="${name}"] [data-state]`).attributes('data-state');
   expect(['预警', '分级', '人工确认', '推送'].map(step)).toEqual(['done', 'done', 'waiting', 'dry_run']);
   expect(w.text()).not.toContain('规则基线');
@@ -174,8 +182,13 @@ it('点持仓发起会诊，节点跟着真实进度变，结论出来后能人�
   push({ type: 'result', alert_id: 'a' });
   close();
   await flushPromises();
+  // The conclusion opens by itself; the way there stays one click away.
+  const confirmShown = button(w, '确认预警');
+  expect(confirmShown).toBeDefined();
+  await w.get('[data-test=process]').trigger('click');
   expect(w.get('.log').text()).toContain('收盘 141');
   expect(node()).toContain('减仓');
+  await button(w, '结论')!.trigger('click');
 
   const confirm = button(w, '确认预警')!;
   expect(confirm.attributes('disabled')).toBeDefined();

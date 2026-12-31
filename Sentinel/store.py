@@ -376,7 +376,7 @@ class SentinelStore:
         self,
         *,
         risk_level: RiskLevel | None = None,
-        status: AlertStatus | None = None,
+        status: AlertStatus | Literal["handled"] | None = None,
         category: str | None = None,
         symbol: str | None = None,
         portfolio_id: str | None = None,
@@ -393,7 +393,7 @@ class SentinelStore:
         args: list[Any] = [*self._visible_args]
         for column, value in (
             ("a.risk_level", risk_level),
-            ("a.status", status),
+            ("a.status", status if status != "handled" else None),
             (_CATEGORY, category),
             ("a.symbol", symbol.strip().upper() if symbol else None),
             ("a.alert_id", alert_id),
@@ -401,6 +401,8 @@ class SentinelStore:
             if value:
                 sql += f" AND {column} = ?"
                 args.append(value)
+        if status == "handled":
+            sql += " AND a.status != 'pending'"
         if not simulated:
             sql += f" AND NOT {_SIMULATED}"
         sql += f" ORDER BY {_URGENT if urgent_first else 'a.created_at DESC, a.alert_id DESC'}"

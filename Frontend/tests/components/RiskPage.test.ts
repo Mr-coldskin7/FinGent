@@ -62,6 +62,7 @@ it('风险指挥中心在浏览器里筛选和下结论，会诊没有做过就�
   const w = mount(RiskPage);
   await flushPromises();
   const all = w.findAll('[data-testid=alert-row]').length;
+  await w.get('[data-test=filter]').trigger('click');
   await w.get('select[aria-label="来源"]').setValue('payment');
   await flushPromises();
   const rows = w.findAll('[data-testid=alert-row]');
@@ -74,6 +75,7 @@ it('风险指挥中心在浏览器里筛选和下结论，会诊没有做过就�
   expect(w.findAll('button').some((b) => b.text().includes('发起会诊'))).toBe(false);
   await w.findAll('button').find((b) => b.text() === '核实无误，放行')!.trigger('click');
   await flushPromises();
-  expect(w.get('[data-node="人工确认"]').text()).toContain('你在这个页面做了结论');
   expect(w.text()).toContain('核实无误，已放行');
+  await w.get('[data-test=process]').trigger('click');
+  expect(w.get('[data-node="人工确认"]').text()).toContain('你在这个页面做了结论');
 });
