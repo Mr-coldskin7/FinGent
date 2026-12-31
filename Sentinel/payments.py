@@ -78,6 +78,8 @@ class PaymentCheck(BaseModel):
     findings: list[Finding] = Field(default_factory=list)
     pressure_words: list[str] = Field(default_factory=list)
     risk_level: Literal["HIGH", "MEDIUM", "LOW"] = "LOW"
+    # The earlier payments that the findings refer to
+    related: list[Payment] = Field(default_factory=list)
 
     @property
     def held(self) -> bool:
@@ -157,8 +159,13 @@ def check_payment(payment: Payment, others: list[Payment]) -> PaymentCheck:
     level = "LOW"
     if found:
         level = "HIGH" if changed or len(found) > 1 or words else "MEDIUM"
+    cited = {i for f in found for i in f.related_ids}
     return PaymentCheck(
-        payment=payment, findings=found, pressure_words=words, risk_level=level
+        payment=payment,
+        findings=found,
+        pressure_words=words,
+        risk_level=level,
+        related=[p for p in earlier if p.payment_id in cited],
     )
 
 
@@ -198,6 +205,7 @@ def to_event(
             "risk_level": check.risk_level,
             "payment": p.model_dump(mode="json"),
             "findings": [f.model_dump() for f in check.findings],
+            "matched_transactions": [r.model_dump(mode="json") for r in check.related],
             "pressure_words": check.pressure_words,
             "matched_tx_ids": list(
                 dict.fromkeys(

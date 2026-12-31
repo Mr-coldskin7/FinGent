@@ -75,6 +75,7 @@ def _case(event: MarketEvent) -> tuple[list[str], str]:
     ]
     # A payment instruction carries its own details instead of a ledger account.
     rows += [raw["payment"]] if raw.get("payment") else []
+    rows += raw.get("matched_transactions") or []
     rows += raw.get("findings") or []
     found = {r.get("tx_id") or r.get("payment_id") for r in rows}
     lost = sorted(set(ids) - found)

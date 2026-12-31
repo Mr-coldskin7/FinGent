@@ -446,3 +446,38 @@ async def test_a_consultation_where_everyone_failed_changes_nothing():
     assert got[-1]["error"] == "所有角色都没有完成，原预警没有改动"
     kept = SentinelStore().get_alert(alert.alert_id)
     assert kept and kept.title == alert.title
+
+
+def test_a_held_payment_goes_through_the_same_flow(tmp_path, monkeypatch):
+    monkeypatch.setenv("FINGENT_SENTINEL_DB", str(tmp_path / "s.db"))
+    monkeypatch.setenv("FINGENT_AML_DB", str(tmp_path / "a.db"))
+    app = FastAPI()
+    app.include_router(alerts_router)
+    app.include_router(aml_router)
+    client = TestClient(app)
+    rows = client.get("/api/v1/aml/payments").json()["payments"]
+    assert [r["held"] for r in rows] == [True, True, True, False]
+    assert rows[3]["alert_id"] is None
+
+    listed = client.get("/api/v1/alerts?category=payment").json()["alerts"]
+    assert {a["alert_id"] for a in listed} == {r["alert_id"] for r in rows[:3]}
+    assert all(a["is_simulated"] for a in listed)
+
+    url = f"/api/v1/alerts/{rows[0]['alert_id']}"
+    assert (
+        client.post(f"{url}/ignore", json={"reason": "已电话核实"}).status_code == 200
+    )
+    steps = {s["step"]: s["text"] for s in client.get(url).json()["flow"]}
+    assert steps["人工确认"] == "核实无误，已放行"
+    assert steps["推送"] == "模拟数据，不推送"
+    again = client.get("/api/v1/aml/payments").json()["payments"]
+    assert [r["decision"] for r in again] == ["dismissed", None, None, None]
+
+
+def test_payment_prompt_holds_the_earlier_payments():
+    from Sentinel.payments import simulated_events
+
+    event = MarketEvent.model_validate(simulated_events()[0])
+    ids, text = aml._case(event)
+    assert ids[0] == "SIM-PAY-2001" and "SIM-012-88810001" in text
+    assert "没有明细" not in text

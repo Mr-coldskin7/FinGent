@@ -102,4 +102,9 @@ export const PATTERNS: [RegExp, string][] = [
   [/^(.+) 没有正文$/, '$1 has no text'],
   [/^(.+) 不是 UTF-8 文本$/, '$1 is not UTF-8 text'],
   [/^一次最多读取 (\d+) 个 skill，请选小一点的文件夹$/, 'At most $1 skills at once. Choose a smaller folder.'],
+  // 付款指令检查
+  [/^以前付到尾号 (\S+)，这次是尾号 (\S+)$/, 'Earlier payments went to the account ending $1; this one ends $2'],
+  [/^以前没有向该收款方付过款，本次 (\S+)$/, 'Never paid before; this payment is $1'],
+  [/^以往 (\d+) 笔的中位数是 (\S+)，本次是它的 (\S+) 倍$/, 'The median of $1 earlier payments is $2; this one is $3 times that'],
+  [/^24 小时内已向同一账户提交过 (\S+)$/, '$1 was already submitted to the same account within 24 hours'],
 ];

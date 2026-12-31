@@ -16,6 +16,9 @@ from pydantic import BaseModel, Field
 
 from Data.accounts import owner
 from Sentinel.aml_alerts import decide_case, sync_aml_alerts
+from Sentinel.payments import DISCLAIMER as PAYMENT_DISCLAIMER
+from Sentinel.payments import RULES as PAYMENT_RULES
+from Sentinel.payments import check_waiting, simulated_payments, to_event
 from Sentinel.schemas import RiskAlert
 from Sentinel.suspicious_tx import (
     AML_DISCLAIMER,
@@ -146,6 +149,35 @@ def _save_case_review(
         req.note,
     )
     return get_aml_review_store(current_owner).apply_reviews([target])[0], alert
+
+
+@router.get("/payments")
+def list_payment_checks() -> dict[str, Any]:
+    """待执行付款指令的检查结果（模拟数据）；被暂缓的可以在风险总览里会诊和处理。"""
+    alerts = sync_aml_alerts(owner())
+    rows = []
+    for check in check_waiting(*simulated_payments()):
+        alert = alerts[to_event(check)["event_id"]] if check.held else None
+        rows.append(
+            {
+                **check.model_dump(mode="json"),
+                "held": check.held,
+                "alert_id": alert.alert_id if alert else None,
+                "decision": alert.resolution.decision
+                if alert and alert.resolution
+                else None,
+            }
+        )
+    return {
+        "success": True,
+        "is_simulated": True,
+        "disclaimer": PAYMENT_DISCLAIMER,
+        "rules": [
+            {"rule_code": code, "label": label, "description": text}
+            for code, (label, text) in PAYMENT_RULES.items()
+        ],
+        "payments": rows,
+    }
 
 
 @router.get("/demo")

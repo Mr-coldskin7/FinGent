@@ -18,6 +18,7 @@ const note = ref('');
 const busy = ref(false);
 const error = ref('');
 const bankCase = computed(() => isCase(props.alert));
+const payment = computed(() => props.alert.category === 'payment');
 const ready = computed(() => props.alert.human_confirm_items.every((i) => checked.value.includes(i.id)));
 /** 规则基线不是会诊角色，不能当成一票显示 */
 const votes = computed(() => props.alert.agent_votes.filter((v) => v.agent !== 'sentinel-rule'));
@@ -112,9 +113,9 @@ async function submit(action: Decision['action'], decision?: Decision['decision'
         <input v-model="note" class="field note" maxlength="500" :placeholder="tx('备注（可选）')" :aria-label="tx('备注')" />
         <p v-if="error" class="fault" role="alert">{{ error }}</p>
         <div v-if="bankCase" class="flex">
-          <button type="button" class="btn main" :disabled="busy" @click="submit('confirm', 'confirmed_suspicious')">{{ tx('确认可疑') }}</button>
-          <button type="button" class="btn" :disabled="busy" @click="submit('confirm', 'escalated')">{{ tx('升级合规上报') }}</button>
-          <button type="button" class="btn" :disabled="busy" @click="submit('ignore')">{{ tx('标记误报') }}</button>
+          <button type="button" class="btn main" :disabled="busy" @click="submit('confirm', 'confirmed_suspicious')">{{ tx(payment ? '拒绝付款' : '确认可疑') }}</button>
+          <button type="button" class="btn" :disabled="busy" @click="submit('confirm', 'escalated')">{{ tx(payment ? '升级处理' : '升级合规上报') }}</button>
+          <button type="button" class="btn" :disabled="busy" @click="submit('ignore')">{{ tx(payment ? '核实无误，放行' : '标记误报') }}</button>
         </div>
         <div v-else class="flex">
           <button type="button" class="btn main" :disabled="busy || !ready" @click="submit('confirm')">{{ tx('确认预警') }}</button>

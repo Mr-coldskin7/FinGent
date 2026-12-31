@@ -7,6 +7,7 @@ back in step. That also covers a crash between the two databases.
 
 from __future__ import annotations
 
+from Sentinel.payments import simulated_events
 from Sentinel.runner import aml_rule_alert
 from Sentinel.schemas import Event, ResolutionRecord, RiskAlert
 from Sentinel.store import SentinelStore, owner_suffix
@@ -23,7 +24,7 @@ def simulated_cases(owner: str) -> dict[str, Event]:
     """Case id -> event of this account. Every simulated source joins the common list here."""
     found = detect_suspicious_cases(get_simulated_transactions())
     out: dict[str, Event] = {}
-    for row in map(case_to_event_dict, found):
+    for row in [*map(case_to_event_dict, found), *simulated_events()]:
         event = Event.model_validate(row)
         case_id = str(event.raw_data.get("case_id") or event.event_id)
         event.event_id += owner_suffix(owner)

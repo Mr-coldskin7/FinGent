@@ -140,7 +140,11 @@ export const CASE_STATUS: Record<string, string> = {
   pending: '待人工复核', confirmed_suspicious: '已确认可疑', escalated: '已升级合规上报', dismissed: '已标记误报',
 };
 /** 可疑交易有三种结论，不能只显示已确认或已忽略 */
-export const statusText = (a: Alert): string => CASE_STATUS[a.resolution?.decision ?? ''] ?? STATUS[a.status];
+export const PAYMENT_STATUS: Record<string, string> = {
+  confirmed_suspicious: '已拒绝付款', escalated: '已升级处理', dismissed: '核实无误，已放行',
+};
+export const statusText = (a: Alert): string =>
+  (a.category === 'payment' ? PAYMENT_STATUS : CASE_STATUS)[a.resolution?.decision ?? ''] ?? STATUS[a.status];
 export const LEVELS: Record<Level, string> = { HIGH: '高风险', MEDIUM: '中风险', LOW: '低风险' };
 export const VOTES: Record<string, string> = {
   STRONG_BUY: '强烈买入', BUY: '买入', HOLD: '观望', REDUCE: '减仓', SELL: '卖出', STRONG_SELL: '强烈卖出',

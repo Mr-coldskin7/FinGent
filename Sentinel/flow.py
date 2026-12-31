@@ -15,6 +15,11 @@ DECISIONS = {
     "escalated": "已升级合规上报",
     "dismissed": "已标记误报",
 }
+PAYMENT_DECISIONS = {
+    "confirmed_suspicious": "已拒绝付款",
+    "escalated": "已升级处理",
+    "dismissed": "核实无误，已放行",
+}
 
 
 def consulted_roles(alert: RiskAlert) -> tuple[int, int]:
@@ -63,13 +68,16 @@ def _consulted(alert: RiskAlert) -> tuple[StepState, str]:
     return "done", text + (f"，{asked - done} 个未完成" if done < asked else "")
 
 
-def _reviewed(alert: RiskAlert) -> tuple[StepState, str, str | None]:
+def _reviewed(
+    alert: RiskAlert, event: Event | None
+) -> tuple[StepState, str, str | None]:
     r = alert.resolution
     if alert.status == "pending":
         return "waiting", f"待确认，{len(alert.human_confirm_items)} 项要核对", None
-    text = DECISIONS.get((r and r.decision) or "") or (
-        "已确认" if alert.status == "confirmed" else "已忽略"
-    )
+    payment = event and event.raw_data.get("kind") == "payment_instruction"
+    text = (PAYMENT_DECISIONS if payment else DECISIONS).get(
+        (r and r.decision) or ""
+    ) or ("已确认" if alert.status == "confirmed" else "已忽略")
     return "done", text, r.resolved_at if r else None
 
 
@@ -107,7 +115,7 @@ def flow_steps(
             "会诊",
             (*_consulted(alert), (alert.model_extra or {}).get("consulted_at")),
         ),
-        ("人工确认", _reviewed(alert)),
+        ("人工确认", _reviewed(alert, event)),
         ("推送", _pushed(alert, logs, simulated=simulated, private=private)),
     ]
     return [
