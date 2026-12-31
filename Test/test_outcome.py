@@ -172,6 +172,11 @@ def test_verify_pending_writes_outcomes_and_marks_primary(tmp_path):
     }
     assert rows["A"]["correct"] == 1  # BUY 在强势股上判对
     assert rows["B"]["correct"] == 0  # SELL 在强势股上判错
+    # The two roles share the same final decision, but each sees its own vote.
+    a = asyncio.run(mm.build_memory_context("u", "NVDA", "A"))
+    b = asyncio.run(mm.build_memory_context("u", "NVDA", "B"))
+    assert "投票 BUY" in a and "该票命中" in a and "投票 SELL" not in a
+    assert "投票 SELL" in b and "该票未命中" in b and "投票 BUY" not in b
     with sqlite3.connect(db) as c:
         assert (
             c.execute(
@@ -284,3 +289,53 @@ def test_parse_history_includes_high_low_volume():
     bars = parse_history(payload)
     assert bars[0]["high"] == 2.0 and bars[0]["low"] == 0.5 and bars[0]["volume"] == 100
     assert bars[2]["volume"] is None
+
+
+async def test_verified_recall_is_scoped_and_survives_recent_pending_runs(
+    memory_manager,
+):
+    from RAG.point_in_time import bind_as_of, reset_as_of
+
+    mm = memory_manager
+
+    async def seed(
+        day,
+        excess,
+        *,
+        user="u",
+        stock="NVDA",
+        horizon=20,
+        correct: int | None = 0,
+        end="2020-04-01",
+    ):
+        rid = await mm.record_analysis(
+            "s", stock, "q", {"morefit": "BUY"}, "HOLD", user_id=user
+        )
+        with sqlite3.connect(mm.db_path) as db:
+            db.execute(
+                "UPDATE analysis_history SET created_at=? WHERE id=?",
+                (f"2020-01-{day:02d} 12:00:00", rid),
+            )
+        row = ("morefit", "BUY", "2020-02-03", end, 100, 95, excess, 0, excess, correct)
+        await mm.save_outcome_rows(rid, horizon, [row], mark_verified=horizon == 20)
+
+    await seed(1, -0.04)
+    await seed(2, -0.05)
+    await seed(3, -0.06, user="other")
+    await seed(4, -0.07, stock="AMD")
+    await seed(5, -0.08, horizon=5)
+    await seed(6, -0.09, correct=None)
+    await seed(7, -0.10, end="2999-01-01")
+    for i in range(3):
+        await mm.record_analysis(str(i), "NVDA", "q", {}, "HOLD", user_id="u")
+
+    ctx = await mm.build_memory_context("u", "nvda", "Morefit")
+    assert ctx.count("超额收益") == 1 and "-5.00%" in ctx
+    assert ctx.count("综合决策") == 3 and "2020-01-02" in ctx
+    for role in (None, "risk-manager"):
+        assert "超额收益" not in await mm.build_memory_context("u", "NVDA", role)
+    token = bind_as_of("2020-01-10")
+    try:
+        assert "超额收益" not in await mm.build_memory_context("u", "NVDA", "morefit")
+    finally:
+        reset_as_of(token)
