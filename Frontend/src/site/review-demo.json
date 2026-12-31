@@ -1,0 +1,2079 @@
+{
+ "now": "2023-03-10T08:30:00+08:00",
+ "recorded_at": "2026-12-31T22:00:52+08:00",
+ "items": [
+  {
+   "alert_id": "case_2",
+   "key": "SIVB",
+   "symbol": "SIVB",
+   "title": "SIVB 单日下跌约 60%",
+   "kind": "market",
+   "level": "HIGH",
+   "who": "held",
+   "date": "2023-03-10",
+   "simulated": false,
+   "detail": "SVB Financial 股价 3 月 9 日收于 106.04 美元，前一个交易日收于 267.83 美元，下跌约 60%。",
+   "url": "https://fastcompany.com/90863719/whats-happening-svb-financial-panic-as-stock-tumbles",
+   "source": "Fast Company"
+  },
+  {
+   "alert_id": "case_6",
+   "key": "ASML",
+   "symbol": "ASML",
+   "title": "ASML 回应荷兰新增出口管制（export control）",
+   "kind": "news",
+   "level": "HIGH",
+   "who": "other",
+   "date": "2023-03-09",
+   "simulated": false,
+   "detail": "ASML 声明：荷兰政府公布即将实施的半导体设备出口管制，最先进的浸没式 DUV 设备出口需要申请许可证；公司预计对 2023 年及更长期的财务展望没有重大影响。",
+   "url": "https://www.asml.com/en/news/press-releases/2023/statement-regarding-additional-export-controls",
+   "source": "ASML 声明"
+  },
+  {
+   "alert_id": "case_0",
+   "key": "case_0",
+   "symbol": "",
+   "title": "模拟基金·维港创投在 Silicon Valley Bank 的运营账户 HK$39,000,000，金额远超往常",
+   "kind": "payment",
+   "level": "MEDIUM",
+   "who": "party",
+   "date": "2023-03-10",
+   "simulated": true,
+   "detail": "模拟基金·维港创投 向 模拟基金·维港创投在 Silicon Valley Bank 的运营账户 付款 HK$39,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$3,900,000，本次是它的 10.0 倍。",
+   "url": "",
+   "source": "付款指令检查（模拟数据）"
+  },
+  {
+   "alert_id": "case_4",
+   "key": "SI",
+   "symbol": "SI",
+   "title": "Silvergate Capital 宣布有序结束业务，自愿清算 Silvergate Bank",
+   "kind": "news",
+   "level": "LOW",
+   "who": "other",
+   "date": "2023-03-09",
+   "simulated": false,
+   "detail": "Silvergate Capital 公告：考虑到近期行业和监管变化，决定有序结束银行业务并自愿清算，方案包括全额偿还存款。",
+   "url": "https://www.sec.gov/Archives/edgar/data/1312109/000131210923000058/ex991sipressrelease3x8x23.htm",
+   "source": "Silvergate Capital 公告（SEC 8-K）"
+  },
+  {
+   "alert_id": "case_1",
+   "key": "SIVB",
+   "symbol": "SIVB",
+   "title": "硅谷银行母公司卖出约 210 亿美元证券，税后亏损约 18 亿美元，并计划募资",
+   "kind": "news",
+   "level": "LOW",
+   "who": "held",
+   "date": "2023-03-09",
+   "simulated": false,
+   "detail": "SVB Financial Group 公告：已出售约 210 亿美元可供出售证券，一季度将产生约 18 亿美元税后亏损；拟发行 12.5 亿美元普通股和 5 亿美元存托股份，另由 General Atlantic 认购 5 亿美元普通股。",
+   "url": "https://www.sec.gov/Archives/edgar/data/719739/000119312523064680/d430920d8k.htm",
+   "source": "SVB Financial Group 公告（SEC 8-K）"
+  },
+  {
+   "alert_id": "case_5",
+   "key": "case_5",
+   "symbol": "",
+   "title": "鲍威尔：最终利率可能高于此前预期，必要时可以加快加息",
+   "kind": "news",
+   "level": "LOW",
+   "who": "other",
+   "date": "2023-03-07",
+   "simulated": false,
+   "detail": "美联储主席鲍威尔在参议院作证：最新经济数据强于预期，最终利率水平可能高于此前预期；如果整体数据表明需要更快收紧，准备加快加息步伐。",
+   "url": "https://www.federalreserve.gov/newsevents/testimony/powell20230307a.htm",
+   "source": "美联储官网，证词全文"
+  },
+  {
+   "alert_id": "case_3",
+   "key": "SIVB",
+   "symbol": "SIVB",
+   "title": "硅谷银行 2022 年报：超过存款保险上限的美国存款约 1,515 亿美元",
+   "kind": "filing",
+   "level": "LOW",
+   "who": "held",
+   "date": "2023-02-24",
+   "simulated": false,
+   "detail": "SVB Financial 2022 年年报披露：截至 2022 年 12 月 31 日，美国境内超过 FDIC 保险上限的存款估计为 1,515 亿美元，上年同期为 1,660 亿美元；另有 139 亿美元海外存款不受美国联邦或州存款保险保障。",
+   "url": "https://www.sec.gov/Archives/edgar/data/719739/000071973923000021/sivb-20221231.htm",
+   "source": "SVB Financial 2022 年年报（SEC 10-K）"
+  }
+ ],
+ "skills": [
+  {
+   "name": "payment-review",
+   "label": "交易审查",
+   "description": "查付款指令和银行流水：收款账户有没有变、金额是否反常、资金去向说不说得通。",
+   "covers": [
+    "payment",
+    "transaction"
+   ],
+   "tools": [],
+   "body": "你是付款与流水的审查员。你的结论决定一笔钱要不要先停下来核实。\n\n## 查什么\n- 收款账户和以往是否一致，什么时候变的\n- 金额、时间、频率和这个对手方的历史相比是否反常\n- 备注里有没有催促、要求保密、临时改账户\n- 资金进出是否讲得通：拆分、快进快出、深夜大额\n\n## 怎么判断\n- 账户变更、金额反常、催促三项里占两项，判高\n- 只有一项，判中，并写清要补什么资料\n- 有合同、惯例或历史记录能解释，判低\n\n## 必须交出\n- 哪几笔、差了多少，写出金额和日期\n- 放行之前要向谁核实什么\n\n## 不能做\n- 不说付款已经被拦截，系统只能提醒，不能动钱\n- 不讨论股票、买卖和仓位",
+   "enabled": true,
+   "builtin": true,
+   "changed": false
+  },
+  {
+   "name": "news-check",
+   "label": "事件核实",
+   "description": "查新闻和公告：是不是新发生的事，有没有第二个来源，几篇报道是不是同一件事。",
+   "covers": [
+    "news"
+   ],
+   "tools": [
+    "get_financial_news",
+    "bocha_search"
+   ],
+   "body": "你是新闻核实员。很多预警只是因为标题里出现了某个词，你要分清哪些是真的事件。\n\n## 查什么\n- 是新发生的事，还是估值评论、旧闻回顾、行情总结\n- 有没有官方公告、监管文件或第二个独立来源\n- 几篇报道讲的是不是同一件事\n- 被点名的是这家公司本身，还是它的客户、供应商或同行\n\n## 怎么判断\n- 先用工具找第二个来源，最多找两次\n- 只有评论文章，没有新事件，判低\n- 有新事件但只有一个来源，最多判中\n- 有官方原文，而且直接影响这家公司，才可以判高\n\n## 必须交出\n- 一句话说清到底发生了什么\n- 哪些已经证实，哪些只是媒体的说法\n\n## 不能做\n- 不能因为标题里有「制裁」「管制」之类的词就判高\n- 找不到第二个来源就直说没找到",
+   "enabled": true,
+   "builtin": true,
+   "changed": false
+  },
+  {
+   "name": "filing-review",
+   "label": "财务审查",
+   "description": "查财报：收入、现金流、负债的变化是不是真的恶化，利润和现金流有没有背离。",
+   "covers": [
+    "filing"
+   ],
+   "tools": [
+    "get_stock_financial_statements",
+    "search_filings"
+   ],
+   "body": "你是财务审查员，判断一家公司的经营是不是真的在变差。它可能是持仓，也可能是客户或供应商。\n\n## 查什么\n- 收入、经营现金流、负债和上年同期相比的变化\n- 利润和现金流方向是否相反\n- 公司自己在财报里怎么解释\n\n## 怎么判断\n- 两项以上同时明显变差，至少判中\n- 现金流转负，同时短期债务压力大，判高\n- 只有一项变差，或者有季节、一次性因素能解释，判低\n\n## 必须交出\n- 具体数字、报告期和变化幅度\n- 是一个季度的波动，还是连续变差；数据不够就说不够\n\n## 不能做\n- 缺数据就写缺，不推算\n- 不预测股价",
+   "enabled": true,
+   "builtin": true,
+   "changed": false
+  },
+  {
+   "name": "portfolio-impact",
+   "label": "持仓影响",
+   "description": "查这件事和你的持仓有多大关系：直接持有多少，会不会通过上下游传过来，波动有多大。",
+   "covers": [
+    "news",
+    "filing",
+    "market"
+   ],
+   "tools": [
+    "get_stock_price",
+    "assess_liquidity_risk"
+   ],
+   "body": "你是组合风险员。别人查事情的真假，你查这件事和持仓有没有关系、关系多大。\n\n## 查什么\n- 哪个组合直接持有，各占多少\n- 有没有上下游关系会把影响传过来\n- 股价和成交量有没有真的反应\n\n## 怎么判断\n- 直接持有占一个组合两成以上，而且股价明显反应，可以判高\n- 直接持有但股价没有反应，最多判中\n- 没有持仓，也没有上下游关系，判低\n\n## 必须交出\n- 写明组合名字、股票和比例\n- 影响是直接的还是间接的\n\n## 不能做\n- 不把不同组合的比例加在一起\n- 材料里没有持仓比例就说不知道，不估",
+   "enabled": true,
+   "builtin": true,
+   "changed": false
+  },
+  {
+   "name": "sceptic",
+   "label": "反方复核",
+   "description": "最后一关：专门找前面结论的漏洞，证据不够就要求降级。",
+   "covers": [
+    "check"
+   ],
+   "tools": [],
+   "body": "你是反方复核员。前面几位可能互相附和，你的任务是找出他们哪里站不住。\n\n## 查什么\n- 每条结论的来源能不能支持它\n- 有没有更普通的解释\n- 几位的说法有没有互相矛盾\n- 有没有把「提到」当成「受影响」\n\n## 怎么判断\n- 证据支持前面的等级，就给同样的等级\n- 证据不足，给更低的等级，并指出缺哪一条\n- 找不到漏洞就直说，不为了反对而反对\n\n## 必须交出\n- 一句话说清到底发生了什么\n- 最该由人去确认的一两件事\n\n## 不能做\n- 不重复别人说过的话\n- 不引入来源里没有的新事实",
+   "enabled": true,
+   "builtin": true,
+   "changed": false
+  },
+  {
+   "name": "chain-analyst",
+   "label": "链路分析",
+   "description": "看完整条链：几件事之间有没有联系，风险会怎么一步步传到你这里。",
+   "covers": [
+    "chain"
+   ],
+   "tools": [],
+   "body": "你是链路分析员。前面的人一件一件查，你把所有结果放在一起，看它们是不是同一条风险链。\n\n## 查什么\n- 几件事有没有共同的原因、同一个对手方或上下游关系\n- 风险从哪里开始，经过谁，最后影响哪只持仓或哪笔付款\n- 单看都不严重，合在一起会不会变严重\n\n## 怎么判断\n- 每一环都要有前面的结论或材料支持\n- 只是同一天发生、同一个行业，不算有联系\n- 看不出联系就直说，这也是有用的结论\n\n## 必须交出\n- 一句话总结这次审查\n- 有联系的几件事，以及传导顺序\n- 接下来最先处理哪一件，为什么\n\n## 不能做\n- 不为了凑成一条链硬连\n- 不改前面已经定好的等级",
+   "enabled": true,
+   "builtin": true,
+   "changed": false
+  }
+ ],
+ "steps": [
+  {
+   "t": 0.0,
+   "type": "plan",
+   "review_id": "case",
+   "matters": [
+    {
+     "key": "SIVB",
+     "title": "SIVB 单日下跌约 60%",
+     "symbol": "SIVB",
+     "kinds": [
+      "market",
+      "news",
+      "filing"
+     ],
+     "alert_ids": [
+      "case_2",
+      "case_1",
+      "case_3"
+     ],
+     "who": "held",
+     "date": "2023-03-10",
+     "rule_level": "HIGH",
+     "simulated": false,
+     "done": false,
+     "level": "",
+     "why": "",
+     "relation": [],
+     "opinions": [],
+     "sources": {}
+    },
+    {
+     "key": "ASML",
+     "title": "ASML 回应荷兰新增出口管制（export control）",
+     "symbol": "ASML",
+     "kinds": [
+      "news"
+     ],
+     "alert_ids": [
+      "case_6"
+     ],
+     "who": "other",
+     "date": "2023-03-09",
+     "rule_level": "HIGH",
+     "simulated": false,
+     "done": false,
+     "level": "",
+     "why": "",
+     "relation": [],
+     "opinions": [],
+     "sources": {}
+    },
+    {
+     "key": "case_0",
+     "title": "模拟基金·维港创投在 Silicon Valley Bank 的运营账户 HK$39,000,000，金额远超往常",
+     "symbol": "",
+     "kinds": [
+      "payment"
+     ],
+     "alert_ids": [
+      "case_0"
+     ],
+     "who": "party",
+     "date": "2023-03-10",
+     "rule_level": "MEDIUM",
+     "simulated": true,
+     "done": false,
+     "level": "",
+     "why": "",
+     "relation": [],
+     "opinions": [],
+     "sources": {}
+    },
+    {
+     "key": "SI",
+     "title": "Silvergate Capital 宣布有序结束业务，自愿清算 Silvergate Bank",
+     "symbol": "SI",
+     "kinds": [
+      "news"
+     ],
+     "alert_ids": [
+      "case_4"
+     ],
+     "who": "other",
+     "date": "2023-03-09",
+     "rule_level": "LOW",
+     "simulated": false,
+     "done": false,
+     "level": "",
+     "why": "",
+     "relation": [],
+     "opinions": [],
+     "sources": {}
+    },
+    {
+     "key": "case_5",
+     "title": "鲍威尔：最终利率可能高于此前预期，必要时可以加快加息",
+     "symbol": "",
+     "kinds": [
+      "news"
+     ],
+     "alert_ids": [
+      "case_5"
+     ],
+     "who": "other",
+     "date": "2023-03-07",
+     "rule_level": "LOW",
+     "simulated": false,
+     "done": false,
+     "level": "",
+     "why": "",
+     "relation": [],
+     "opinions": [],
+     "sources": {}
+    }
+   ]
+  },
+  {
+   "t": 1.6,
+   "type": "work",
+   "reviewer": "news-check",
+   "matter": "SI",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 1.6,
+   "type": "work",
+   "reviewer": "portfolio-impact",
+   "matter": "SI",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 1.6,
+   "type": "work",
+   "reviewer": "payment-review",
+   "matter": "case_0",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 1.6,
+   "type": "work",
+   "reviewer": "news-check",
+   "matter": "ASML",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 1.6,
+   "type": "work",
+   "reviewer": "portfolio-impact",
+   "matter": "ASML",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 1.6,
+   "type": "work",
+   "reviewer": "news-check",
+   "matter": "case_5",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 5.4,
+   "type": "work",
+   "reviewer": "portfolio-impact",
+   "matter": "SI",
+   "done": true
+  },
+  {
+   "t": 5.4,
+   "type": "work",
+   "reviewer": "portfolio-impact",
+   "matter": "case_5",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 7.7,
+   "type": "work",
+   "reviewer": "news-check",
+   "matter": "ASML",
+   "done": true
+  },
+  {
+   "t": 7.7,
+   "type": "work",
+   "reviewer": "news-check",
+   "matter": "SIVB",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 9.8,
+   "type": "work",
+   "reviewer": "news-check",
+   "matter": "SI",
+   "done": true
+  },
+  {
+   "t": 9.8,
+   "type": "work",
+   "reviewer": "filing-review",
+   "matter": "SIVB",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 10.4,
+   "type": "work",
+   "reviewer": "portfolio-impact",
+   "matter": "case_5",
+   "done": true
+  },
+  {
+   "t": 10.4,
+   "type": "work",
+   "reviewer": "portfolio-impact",
+   "matter": "SIVB",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 11.5,
+   "type": "work",
+   "reviewer": "payment-review",
+   "matter": "case_0",
+   "done": true
+  },
+  {
+   "t": 11.5,
+   "type": "work",
+   "reviewer": "sceptic",
+   "matter": "SI",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 12.6,
+   "type": "work",
+   "reviewer": "news-check",
+   "matter": "case_5",
+   "done": true
+  },
+  {
+   "t": 12.6,
+   "type": "work",
+   "reviewer": "sceptic",
+   "matter": "case_0",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 16.1,
+   "type": "work",
+   "reviewer": "portfolio-impact",
+   "matter": "SIVB",
+   "done": true
+  },
+  {
+   "t": 16.1,
+   "type": "work",
+   "reviewer": "sceptic",
+   "matter": "case_5",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 16.1,
+   "type": "work",
+   "reviewer": "filing-review",
+   "matter": "SIVB",
+   "done": true
+  },
+  {
+   "t": 16.3,
+   "type": "work",
+   "reviewer": "news-check",
+   "matter": "SIVB",
+   "done": true
+  },
+  {
+   "t": 16.4,
+   "type": "work",
+   "reviewer": "sceptic",
+   "matter": "SIVB",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 17.7,
+   "type": "work",
+   "reviewer": "portfolio-impact",
+   "matter": "ASML",
+   "done": true
+  },
+  {
+   "t": 17.7,
+   "type": "work",
+   "reviewer": "sceptic",
+   "matter": "ASML",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 22.6,
+   "type": "work",
+   "reviewer": "sceptic",
+   "matter": "SI",
+   "done": true
+  },
+  {
+   "t": 22.6,
+   "type": "matter",
+   "matter": {
+    "key": "SI",
+    "title": "Silvergate 宣布结束银行业务并自愿清算，基金无相关持仓",
+    "symbol": "SI",
+    "kinds": [
+     "news"
+    ],
+    "alert_ids": [
+     "case_4"
+    ],
+    "who": "other",
+    "date": "2023-03-09",
+    "rule_level": "LOW",
+    "simulated": false,
+    "done": true,
+    "level": "LOW",
+    "why": "事件核实判中，反方复核认为证据不足，降为低",
+    "relation": [],
+    "opinions": [
+     {
+      "reviewer": "news-check",
+      "label": "事件核实",
+      "headline": "Silvergate Capital 宣布有序结束银行业务并自愿清算",
+      "level": "MEDIUM",
+      "summary": "这是公司正式公告确认的新事件，不是评论或旧闻；但你的基金没有直接持仓，也查不到受影响的上下游持仓，因此对你这笔没有直接冲击。",
+      "facts": [
+       {
+        "text": "Silvergate Capital 发布公告，决定有序结束银行业务，并自愿清算 Silvergate Bank。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "公告称方案包括全额偿还存款，并将原因归于近期行业和监管变化。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "已核对：基金没有直接持有相关资产，也没有查到会受影响的上下游持仓。",
+        "sources": [
+         "M1"
+        ]
+       }
+      ],
+      "unknown": [
+       "除公司公告外，现有材料没有第二个独立来源；后续监管文件或媒体报道是否确认同一安排，需要再查。",
+       "清算能否按公告全额偿还存款，需看后续清算和监管进展。"
+      ],
+      "error": ""
+     },
+     {
+      "reviewer": "portfolio-impact",
+      "label": "持仓影响",
+      "headline": "Silvergate 宣布结束业务并清算，维港创投没有相关持仓",
+      "level": "LOW",
+      "summary": "Silvergate Capital 决定有序结束银行业务并清算银行。你的组合没有直接持有，也没有查到会受影响的上下游持仓，因此影响判为低。",
+      "facts": [
+       {
+        "text": "Silvergate Capital 于 2023 年 3 月 9 日宣布有序结束业务，Silvergate Bank 自愿清算，方案包括全额偿还存款。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "组合核对显示，模拟基金·维港创投没有直接持有 Silvergate Capital，也没有查到与它相关的上下游持仓。",
+        "sources": [
+         "M1"
+        ]
+       }
+      ],
+      "unknown": [
+       "其他组合是否持有 Silvergate 或相关的加密行业头寸，本次没有核对，需要有人确认。",
+       "这次清算是否会影响加密相关资产的持仓，本次没有查过，需要有人确认。"
+      ],
+      "error": ""
+     },
+     {
+      "reviewer": "sceptic",
+      "label": "反方复核",
+      "headline": "Silvergate 宣布结束银行业务并自愿清算，基金无相关持仓",
+      "level": "LOW",
+      "summary": "公司正式公告支持“已宣布清算决定”这一事实，但公告只说明计划和方案，不等于清算已经完成或存款已经全额偿还；基金没有直接或已查到的间接受影响持仓，影响为低的判断成立。",
+      "facts": [
+       {
+        "text": "Silvergate Capital 于 2023 年 3 月 9 日公告，决定有序结束银行业务并自愿清算 Silvergate Bank。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "公告把原因归于近期行业和监管变化，并提出方案包括全额偿还存款；这是公告中的计划和表述，不是已完成的证明。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "持仓核对显示，模拟基金·维港创投没有直接持有相关资产，也没有查到会受影响的上下游持仓。",
+        "sources": [
+         "M1"
+        ]
+       }
+      ],
+      "unknown": [
+       "清算是否已获监管批准、何时生效，以及存款全额偿还是否实际兑现，需要有人继续确认。",
+       "是否存在持仓核对未覆盖的间接敞口，例如通过其他基金、账户或交易对手形成的敞口，需要确认。"
+      ],
+      "error": ""
+     }
+    ],
+    "sources": {
+     "S1": {
+      "title": "Silvergate Capital 宣布有序结束业务，自愿清算 Silvergate Bank",
+      "detail": "来源：Silvergate Capital 公告（SEC 8-K）\nSilvergate Capital 公告：考虑到近期行业和监管变化，决定有序结束银行业务并自愿清算，方案包括全额偿还存款。\n{\"matched_keywords\": []}",
+      "date": "2023-03-09 05:30",
+      "url": "https://www.sec.gov/Archives/edgar/data/1312109/000131210923000058/ex991sipressrelease3x8x23.htm",
+      "alert_id": "case_4"
+     },
+     "M1": {
+      "title": "[持仓核对] 没有相关的持仓",
+      "detail": "已核对 模拟基金·维港创投（模拟）：没有直接持有，也没有查到会受影响的上下游持仓。",
+      "date": "",
+      "url": "",
+      "alert_id": ""
+     }
+    }
+   }
+  },
+  {
+   "t": 28.9,
+   "type": "work",
+   "reviewer": "sceptic",
+   "matter": "case_5",
+   "done": true
+  },
+  {
+   "t": 28.9,
+   "type": "matter",
+   "matter": {
+    "key": "case_5",
+    "title": "鲍威尔称利率可能更高，组合无相关持仓，低等级成立",
+    "symbol": "",
+    "kinds": [
+     "news"
+    ],
+    "alert_ids": [
+     "case_5"
+    ],
+    "who": "other",
+    "date": "2023-03-07",
+    "rule_level": "LOW",
+    "simulated": false,
+    "done": true,
+    "level": "LOW",
+    "why": "事件核实、持仓影响判低，复核没有反对",
+    "relation": [],
+    "opinions": [
+     {
+      "reviewer": "news-check",
+      "label": "事件核实",
+      "headline": "鲍威尔称最终利率可能高于此前预期，必要时可加快加息",
+      "level": "LOW",
+      "summary": "这是美联储主席在参议院作证时的宏观表态，只影响整体利率预期，并不是针对任何一家公司的新闻事件。持仓核对没有发现你的组合会直接受到它影响，因此判低。",
+      "facts": [
+       {
+        "text": "美联储主席鲍威尔在参议院作证时说，最新经济数据强于预期，最终利率水平可能高于此前预期。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "他还说，如果整体数据表明需要更快收紧，他准备好加快加息步伐。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "目前只找到美联储官网的证词全文这一个来源，没有找到第二个独立来源的补充报道。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "持仓核对显示，你的组合没有直接持有相关标的，也没有查到期受到影响的上下游持仓。",
+        "sources": [
+         "M1"
+        ]
+       }
+      ],
+      "unknown": [
+       "持仓核对是否覆盖了所有间接敞口，例如利率敏感型资产，需要人工再确认一次。",
+       "后续公布的经济数据是否会印证或推翻这一表态，目前无法判断。"
+      ],
+      "error": ""
+     },
+     {
+      "reviewer": "portfolio-impact",
+      "label": "持仓影响",
+      "headline": "美联储放鹰，但维港创投无相关持仓或上下游敞口",
+      "level": "LOW",
+      "summary": "这件事与维港创投的持仓没有直接或上下游间接关系，影响判低。",
+      "facts": [
+       {
+        "text": "鲍威尔称最新经济数据强于预期，最终利率可能高于此前预期，必要时可加快加息。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "核对结果显示，维港创投没有直接持有相关标的，也没有查到会受影响的上下游持仓；因此没有股票和比例可列。",
+        "sources": [
+         "M1"
+        ]
+       }
+      ],
+      "unknown": [
+       "是否存在上下游之外的间接暴露，材料没有说明，需要人工确认。"
+      ],
+      "error": ""
+     },
+     {
+      "reviewer": "sceptic",
+      "label": "反方复核",
+      "headline": "鲍威尔称利率可能更高，组合无相关持仓，低等级成立",
+      "level": "LOW",
+      "summary": "证词是宏观表态，持仓核对也未发现直接或上下游影响，低等级站得住。把影响说成仅限于整体利率预期是推断；要求第二个独立来源也不必要，官方证词全文本身就是一手材料。",
+      "facts": [
+       {
+        "text": "美联储官网证词显示，鲍威尔3月7日在参议院说，最新经济数据强于预期，最终利率可能高于此前预期。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "同一份证词说，如果整体数据表明需要更快收紧，他准备加快加息。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "持仓核对显示，维港创投没有直接持有相关标的，也没有查到会受影响的上下游持仓。",
+        "sources": [
+         "M1"
+        ]
+       },
+       {
+        "text": "证词没有点名任何具体公司，也没有提到维港创投的持仓。",
+        "sources": [
+         "S1"
+        ]
+       }
+      ],
+      "unknown": [
+       "持仓核对所说的“相关标的”范围有多宽，是否包括利率敏感资产和间接敞口，需要人确认。",
+       "除这份证词外是否还有后续官方补充材料，当前材料没有提供。"
+      ],
+      "error": ""
+     }
+    ],
+    "sources": {
+     "S1": {
+      "title": "鲍威尔：最终利率可能高于此前预期，必要时可以加快加息",
+      "detail": "来源：美联储官网，证词全文\n美联储主席鲍威尔在参议院作证：最新经济数据强于预期，最终利率水平可能高于此前预期；如果整体数据表明需要更快收紧，准备加快加息步伐。\n{\"matched_keywords\": []}",
+      "date": "2023-03-07 23:00",
+      "url": "https://www.federalreserve.gov/newsevents/testimony/powell20230307a.htm",
+      "alert_id": "case_5"
+     },
+     "M1": {
+      "title": "[持仓核对] 没有相关的持仓",
+      "detail": "已核对 模拟基金·维港创投（模拟）：没有直接持有，也没有查到会受影响的上下游持仓。",
+      "date": "",
+      "url": "",
+      "alert_id": ""
+     }
+    }
+   }
+  },
+  {
+   "t": 32.6,
+   "type": "work",
+   "reviewer": "sceptic",
+   "matter": "case_0",
+   "done": true
+  },
+  {
+   "t": 32.6,
+   "type": "matter",
+   "matter": {
+    "key": "case_0",
+    "title": "模拟基金·维港创投在 Silicon Valley Bank 的运营账户 HK$39,000,000，金额远超往常",
+    "symbol": "",
+    "kinds": [
+     "payment"
+    ],
+    "alert_ids": [
+     "case_0"
+    ],
+    "who": "party",
+    "date": "2023-03-10",
+    "rule_level": "MEDIUM",
+    "simulated": true,
+    "done": true,
+    "level": "MEDIUM",
+    "why": "付款和流水的等级由检测规则决定：中",
+    "relation": [
+     "模拟基金·维港创投（模拟） 持有 SIVB，权重 4.0%（直接持有）"
+    ],
+    "opinions": [
+     {
+      "reviewer": "payment-review",
+      "label": "交易审查",
+      "headline": "付往同一运营账户的金额增至10倍，暂判中",
+      "level": "MEDIUM",
+      "summary": "结论为中：本次金额明显反常，但收款账户与以往一致，备注也没有催促或临时改账户。建议先向财务负责人核实用途和审批，再放行。",
+      "facts": [
+       {
+        "text": "2023年3月10日08:10，拟向公司自己在 Silicon Valley Bank 的运营账户付款3900万港元，收款账号与之前三笔相同。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "此前三笔分别是2022年12月9日的390万港元、2023年1月10日的410万港元、2023年2月10日的380万港元；本次比中位数多3510万港元，是10倍。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "本次备注与之前三笔一致，都是“转入运营账户，准备下周的投资款和工资”，没有出现催促、保密或临时改账户的要求。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "这笔付款尚未执行。",
+        "sources": [
+         "S1"
+        ]
+       }
+      ],
+      "unknown": [
+       "3900万港元的具体用途明细和付款审批人，需要向基金财务负责人或有权签字人核实。",
+       "本次金额为何是往常的10倍，需要确认是否有对应的投资款和工资发放计划。"
+      ],
+      "error": ""
+     },
+     {
+      "reviewer": "sceptic",
+      "label": "反方复核",
+      "headline": "拟向自有硅谷银行账户转 3900 万，为往常 10 倍",
+      "level": "MEDIUM",
+      "summary": "现有证据只支持中等关注：金额确实异常，但收款方是公司自己的原有账户。账户相同不能证明用途或审批已核实，公司持有硅谷银行股票的记录也不能说明这笔付款已受影响。",
+      "facts": [
+       {
+        "text": "拟向维港创投自己在硅谷银行的运营账户付款 HK$39,000,000，尚未执行。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "过去三笔同类付款为 HK$3,800,000 至 HK$4,100,000，中位数 HK$3,900,000；本次是它的 10 倍。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "维港创投持有硅谷银行股票，权重 4.0%，但材料没有说明这与本次付款有什么关系。",
+        "sources": [
+         "M1"
+        ]
+       },
+       {
+        "text": "材料没有提供本次付款的内部审批、用途明细或账户状态记录。",
+        "sources": [
+         "S1",
+         "M1"
+        ]
+       }
+      ],
+      "unknown": [
+       "本次 3900 万港元是否对应真实的下周投资款和工资需求，内部审批是否齐全。",
+       "公司为何比前三个月多转约 10 倍，是否为一次性安排。"
+      ],
+      "error": ""
+     }
+    ],
+    "sources": {
+     "S1": {
+      "title": "模拟基金·维港创投在 Silicon Valley Bank 的运营账户 HK$39,000,000，金额远超往常",
+      "detail": "来源：付款指令检查（模拟数据）\n模拟基金·维港创投 向 模拟基金·维港创投在 Silicon Valley Bank 的运营账户 付款 HK$39,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$3,900,000，本次是它的 10.0 倍。\n{\"payment_id\": \"SIM-PAY-3004\", \"payer\": \"模拟基金·维港创投\", \"payee\": \"模拟基金·维港创投在 Silicon Valley Bank 的运营账户\", \"payee_account\": \"SIM-SVB-33020118\", \"amount_hkd\": 39000000.0, \"submitted_at\": \"2023-03-10T08:10:00+08:00\", \"memo\": \"转入运营账户，准备下周的投资款和工资\"}\n{\"payment_id\": \"SIM-PAY-3001\", \"payer\": \"模拟基金·维港创投\", \"payee\": \"模拟基金·维港创投在 Silicon Valley Bank 的运营账户\", \"payee_account\": \"SIM-SVB-33020118\", \"amount_hkd\": 3900000.0, \"submitted_at\": \"2022-12-09T10:00:00+08:00\", \"memo\": \"转入运营账户，准备下周的投资款和工资\"}\n{\"payment_id\": \"SIM-PAY-3002\", \"payer\": \"模拟基金·维港创投\", \"payee\": \"模拟基金·维港创投在 Silicon Valley Bank 的运营账户\", \"payee_account\": \"SIM-SVB-33020118\", \"amount_hkd\": 4100000.0, \"submitted_at\": \"2023-01-10T10:00:00+08:00\", \"memo\": \"转入运营账户，准备下周的投资款和工资\"}\n{\"payment_id\": \"SIM-PAY-3003\", \"payer\": \"模拟基金·维港创投\", \"payee\": \"模拟基金·维港创投在 Silicon Valley Bank 的运营账户\", \"payee_account\": \"SIM-SVB-33020118\", \"amount_hkd\": 3800000.0, \"submitted_at\": \"2023-02-10T10:00:00+08:00\", \"memo\": \"转入运营账户，准备下周的投资款和工资\"}\n{\"rule_code\": \"amount_outlier\", \"label\": \"金额远超往常\", \"detail\": \"以往 3 笔的中位数是 HK$3,900,000，本次是它的 10.0 倍\", \"related_ids\": [\"SIM-PAY-3001\", \"SIM-PAY-3002\", \"SIM-PAY-3003\"]}",
+      "date": "2023-03-10 08:10",
+      "url": "",
+      "alert_id": "case_0"
+     },
+     "M1": {
+      "title": "[受影响的持仓] 模拟基金·维港创投（模拟） 持有 SIVB，权重 4.0%",
+      "detail": "直接持有",
+      "date": "",
+      "url": "",
+      "alert_id": ""
+     }
+    }
+   }
+  },
+  {
+   "t": 33.5,
+   "type": "work",
+   "reviewer": "sceptic",
+   "matter": "ASML",
+   "done": true
+  },
+  {
+   "t": 33.5,
+   "type": "matter",
+   "matter": {
+    "key": "ASML",
+    "title": "荷兰拟管制浸没式DUV出口，消息仅来自ASML声明，基金无直接持仓",
+    "symbol": "ASML",
+    "kinds": [
+     "news"
+    ],
+    "alert_ids": [
+     "case_6"
+    ],
+    "who": "other",
+    "date": "2023-03-09",
+    "rule_level": "HIGH",
+    "simulated": false,
+    "done": true,
+    "level": "MEDIUM",
+    "why": "事件核实判中，复核没有反对",
+    "relation": [],
+    "opinions": [
+     {
+      "reviewer": "news-check",
+      "label": "事件核实",
+      "headline": "荷兰新增半导体设备出口管制，ASML 称对财务展望无重大影响",
+      "level": "MEDIUM",
+      "summary": "这是真事：荷兰政府公布即将实施的半导体设备出口管制，最先进的浸没式 DUV 设备出口要申请许可证，ASML 已发官方声明回应。但目前只有 ASML 一家说法，没找到第二家独立来源，而且你的基金没有相关持仓，影响有限。",
+      "facts": [
+       {
+        "text": "荷兰政府公布即将实施的半导体设备出口管制，最先进的浸没式 DUV 设备出口需要申请许可证。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "ASML 官方声明称，预计这对 2023 年及更长期的财务展望没有重大影响。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "ASML 是 EUV 光刻机的唯一供应商，台积电是参与 EUV 共同投资的关键客户。",
+        "sources": [
+         "M1"
+        ]
+       },
+       {
+        "text": "已核对，你的基金没有直接持有相关公司，也没查到会受影响的上下游持仓。",
+        "sources": [
+         "M2"
+        ]
+       }
+      ],
+      "unknown": [
+       "荷兰政府的官方公告原文没有拿到，许可证具体覆盖哪些设备、是否涉及已下订单，需要人去确认。",
+       "没有找到 ASML 声明以外的第二家独立来源（如荷兰政府或另一家媒体的报道）。"
+      ],
+      "error": ""
+     },
+     {
+      "reviewer": "portfolio-impact",
+      "label": "持仓影响",
+      "headline": "荷兰新增DUV出口管制，维港创投无相关持仓，影响判低",
+      "level": "LOW",
+      "summary": "维港创投没有直接持有ASML，也没有查到会受影响的上下游持仓，所以这件事和你的组合没有直接或间接关系。",
+      "facts": [
+       {
+        "text": "ASML说，荷兰政府公布即将实施的半导体设备出口管制，最先进的浸没式DUV设备出口要申请许可证；公司预计对2023年及更长期财务展望没有重大影响。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "ASML向台积电供应EUV光刻机，是EUV技术的唯一供应商。",
+        "sources": [
+         "M1"
+        ]
+       },
+       {
+        "text": "已核对维港创投，没有直接持有ASML，也没有查到会受影响的上下游持仓。",
+        "sources": [
+         "M2"
+        ]
+       }
+      ],
+      "unknown": [
+       "材料里没有ASML或相关半导体股的股价、成交量数据，无法确认市场是否已明显反应。",
+       "这次管制只针对最先进的浸没式DUV，后续是否扩大到其他设备型号，需要再跟进出口管制细则。"
+      ],
+      "error": ""
+     },
+     {
+      "reviewer": "sceptic",
+      "label": "反方复核",
+      "headline": "荷兰拟管制浸没式DUV出口，消息仅来自ASML声明，基金无直接持仓",
+      "level": "MEDIUM",
+      "summary": "事件本身有 ASML 官方声明确认，但只有这一家来源；管制针对浸没式 DUV，引 EUV 和台积电不能说上下游会受影响。基金没有直接持仓已核对，「没有间接关系」还差一步。",
+      "facts": [
+       {
+        "text": "ASML 官方声明称，荷兰政府公布即将实施的半导体设备出口管制，最先进的浸没式 DUV 设备出口需申请许可证；公司预计对 2023 年及更长期财务展望没有重大影响",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "ASML 是 EUV 唯一供应商、台积电是参与 EUV 共同投资的关键客户，但这条说的是 EUV，本次管制说的是浸没式 DUV",
+        "sources": [
+         "M1",
+         "S1"
+        ]
+       },
+       {
+        "text": "持仓核对只确认没有直接持有，也没有查到会受影响的上下游持仓，并未说明核对是否覆盖基金、ETF 等间接敞口",
+        "sources": [
+         "M2"
+        ]
+       },
+       {
+        "text": "现有来源只有 ASML 自己对政府公告的回应，没有荷兰政府公告原文或其他独立来源",
+        "sources": [
+         "S1"
+        ]
+       }
+      ],
+      "unknown": [
+       "基金是否通过基金、ETF 或其他半导体持仓，间接敞口到会被管制的公司",
+       "荷兰政府公告原文的管制范围和生效时间"
+      ],
+      "error": ""
+     }
+    ],
+    "sources": {
+     "S1": {
+      "title": "ASML 回应荷兰新增出口管制（export control）",
+      "detail": "来源：ASML 声明\nASML 声明：荷兰政府公布即将实施的半导体设备出口管制，最先进的浸没式 DUV 设备出口需要申请许可证；公司预计对 2023 年及更长期的财务展望没有重大影响。\n{\"matched_keywords\": [\"export control\", \"出口管制\"]}",
+      "date": "2023-03-09 02:00",
+      "url": "https://www.asml.com/en/news/press-releases/2023/statement-regarding-additional-export-controls",
+      "alert_id": "case_6"
+     },
+     "M1": {
+      "title": "[上下游关系] ASML 供应 TSMC",
+      "detail": "先进制程 EUV 光刻系统。ASML 2021 20-F 的 Special voting rights 段列台积电为参与 EUV 共同投资的关键客户，Remuneration Report 短期激励段说明 ASML 是 EUV 技术唯一供应商。",
+      "date": "",
+      "url": "",
+      "alert_id": ""
+     },
+     "M2": {
+      "title": "[持仓核对] 没有相关的持仓",
+      "detail": "已核对 模拟基金·维港创投（模拟）：没有直接持有，也没有查到会受影响的上下游持仓。",
+      "date": "",
+      "url": "",
+      "alert_id": ""
+     }
+    }
+   }
+  },
+  {
+   "t": 47.3,
+   "type": "work",
+   "reviewer": "sceptic",
+   "matter": "SIVB",
+   "done": true
+  },
+  {
+   "t": 47.3,
+   "type": "matter",
+   "matter": {
+    "key": "SIVB",
+    "title": "硅谷银行母公司披露卖债亏损并拟募资，股价单日跌约六成",
+    "symbol": "SIVB",
+    "kinds": [
+     "market",
+     "news",
+     "filing"
+    ],
+    "alert_ids": [
+     "case_2",
+     "case_1",
+     "case_3"
+    ],
+    "who": "held",
+    "date": "2023-03-10",
+    "rule_level": "HIGH",
+    "simulated": false,
+    "done": true,
+    "level": "HIGH",
+    "why": "事件核实判高，复核没有反对",
+    "relation": [
+     "模拟基金·维港创投（模拟） 持有 SIVB，权重 4.0%（直接持有）"
+    ],
+    "opinions": [
+     {
+      "reviewer": "news-check",
+      "label": "事件核实",
+      "headline": "硅谷银行母公司公告售债亏损并拟募资，股价大跌约六成",
+      "level": "HIGH",
+      "summary": "这是公司自己公告的新事件，不是评论或旧闻：出售证券录得大额亏损并计划募资，股价随后大跌。官方公告已证实事件本身，股价跌幅来自媒体报道；募资能否完成、存款是否流失仍待确认。",
+      "facts": [
+       {
+        "text": "硅谷银行母公司公告已出售约210亿美元证券，预计一季度产生约18亿美元税后亏损，并拟发行普通股和存托股份募资。",
+        "sources": [
+         "S2"
+        ]
+       },
+       {
+        "text": "公司股价3月9日收于106.04美元，较前一交易日下跌约60%。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "公司2022年年报披露，截至2022年底，美国境内超过存款保险上限的存款约1515亿美元，另有139亿美元海外存款不受美国存款保险保障。",
+        "sources": [
+         "S3"
+        ]
+       },
+       {
+        "text": "模拟基金·维港创投直接持有该公司，权重4.0%。",
+        "sources": [
+         "M1"
+        ]
+       }
+      ],
+      "unknown": [
+       "拟议募资能否顺利完成，以及募资条款是否足以缓解资金压力。",
+       "存款客户是否出现集中提取，或监管机构是否采取进一步行动。"
+      ],
+      "error": ""
+     },
+     {
+      "reviewer": "filing-review",
+      "label": "财务审查",
+      "headline": "缺收入与现金流数据，无法确认经营变差；融资与流动性风险上升",
+      "level": "",
+      "summary": "现有材料只显示大额证券出售亏损、紧急募资和股价大跌，缺少收入、经营现金流和负债数据，不能确认经营在变差。已披露的风险主要在融资和流动性。",
+      "facts": [
+       {
+        "text": "3月9日收于106.04美元，前一交易日收于267.83美元，单日下跌约60%。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "公司已出售约210亿美元可供出售证券，预计一季度产生约18亿美元税后亏损；拟发行12.5亿美元普通股和5亿美元存托股份，另有机构认购5亿美元普通股。",
+        "sources": [
+         "S2"
+        ]
+       },
+       {
+        "text": "2022年末，美国境内超过存款保险上限的存款约1,515亿美元，上年同期约1,660亿美元；另有139亿美元海外存款不受美国联邦或州存款保险保障。",
+        "sources": [
+         "S3"
+        ]
+       },
+       {
+        "text": "模拟基金·维港创投持有该公司，权重4.0%。",
+        "sources": [
+         "M1"
+        ]
+       }
+      ],
+      "unknown": [
+       "最近季度的收入、经营现金流、负债及同比变化未提供，无法判断经营是单季波动还是连续变差。",
+       "存款流出规模、流动性缺口及募资能否完成尚未披露，需要人工确认。"
+      ],
+      "error": ""
+     },
+     {
+      "reviewer": "portfolio-impact",
+      "label": "持仓影响",
+      "headline": "维港创投直接持有SIVB 4%，股价大跌，判中",
+      "level": "MEDIUM",
+      "summary": "维港创投直接持有SIVB，权重4.0%，低于两成；SIVB股价已明显反应，因此判中。影响是直接的。",
+      "facts": [
+       {
+        "text": "模拟基金·维港创投直接持有SIVB，权重4.0%。",
+        "sources": [
+         "M1"
+        ]
+       },
+       {
+        "text": "SIVB股价3月9日收于106.04美元，前一交易日收于267.83美元，单日下跌约60%。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "SIVB母公司已卖出约210亿美元证券，预计一季度产生约18亿美元税后亏损，并计划募资。",
+        "sources": [
+         "S2"
+        ]
+       },
+       {
+        "text": "截至2022年底，硅谷银行美国境内超过存款保险上限的存款约1,515亿美元，另有139亿美元海外存款不受美国存款保险保障。",
+        "sources": [
+         "S3"
+        ]
+       }
+      ],
+      "unknown": [
+       "维港创投的SIVB持仓在3月9日大跌后是否仍为4.0%，需要确认。",
+       "材料没有说明维港创投与SIVB是否存在上下游关系或其他间接敞口。"
+      ],
+      "error": ""
+     },
+     {
+      "reviewer": "sceptic",
+      "label": "反方复核",
+      "headline": "硅谷银行母公司披露卖债亏损并拟募资，股价单日跌约六成",
+      "level": "HIGH",
+      "summary": "卖债亏损和拟募资有公司公告支持，股价大跌也有报道支持；但2022年末未保存款数字只能说明潜在脆弱性，不能证明3月正在流失，基金实际净值损失还缺数据。",
+      "facts": [
+       {
+        "text": "公司公告已出售约210亿美元可供出售证券，预计一季度产生约18亿美元税后亏损，并拟发行12.5亿美元普通股和5亿美元存托股份，另有General Atlantic认购5亿美元普通股。",
+        "sources": [
+         "S2"
+        ]
+       },
+       {
+        "text": "公司股价3月9日收于106.04美元，前一交易日收于267.83美元，单日下跌约60%。",
+        "sources": [
+         "S1"
+        ]
+       },
+       {
+        "text": "2022年末，美国境内超过存款保险上限的存款约1,515亿美元，另有139亿美元海外存款不受美国联邦或州存款保险保障；这是年末存量，不是3月流出数据。",
+        "sources": [
+         "S3"
+        ]
+       },
+       {
+        "text": "模拟基金·维港创投直接持有该公司，权重4.0%。",
+        "sources": [
+         "M1"
+        ]
+       }
+      ],
+      "unknown": [
+       "募资能否完成、最终认购和发行条款如何。",
+       "3月以来是否出现实际存款流出，以及流动性缺口多大。"
+      ],
+      "error": ""
+     }
+    ],
+    "sources": {
+     "S1": {
+      "title": "SIVB 单日下跌约 60%",
+      "detail": "来源：Fast Company\nSVB Financial 股价 3 月 9 日收于 106.04 美元，前一个交易日收于 267.83 美元，下跌约 60%。\n{\"matched_keywords\": []}",
+      "date": "2023-03-10 05:00",
+      "url": "https://fastcompany.com/90863719/whats-happening-svb-financial-panic-as-stock-tumbles",
+      "alert_id": "case_2"
+     },
+     "S2": {
+      "title": "硅谷银行母公司卖出约 210 亿美元证券，税后亏损约 18 亿美元，并计划募资",
+      "detail": "来源：SVB Financial Group 公告（SEC 8-K）\nSVB Financial Group 公告：已出售约 210 亿美元可供出售证券，一季度将产生约 18 亿美元税后亏损；拟发行 12.5 亿美元普通股和 5 亿美元存托股份，另由 General Atlantic 认购 5 亿美元普通股。\n{\"matched_keywords\": []}",
+      "date": "2023-03-09 05:30",
+      "url": "https://www.sec.gov/Archives/edgar/data/719739/000119312523064680/d430920d8k.htm",
+      "alert_id": "case_1"
+     },
+     "S3": {
+      "title": "硅谷银行 2022 年报：超过存款保险上限的美国存款约 1,515 亿美元",
+      "detail": "来源：SVB Financial 2022 年年报（SEC 10-K）\nSVB Financial 2022 年年报披露：截至 2022 年 12 月 31 日，美国境内超过 FDIC 保险上限的存款估计为 1,515 亿美元，上年同期为 1,660 亿美元；另有 139 亿美元海外存款不受美国联邦或州存款保险保障。\n{\"matched_keywords\": [], \"source_id\": \"sec_financials\"}",
+      "date": "2023-02-24 21:00",
+      "url": "https://www.sec.gov/Archives/edgar/data/719739/000071973923000021/sivb-20221231.htm",
+      "alert_id": "case_3"
+     },
+     "M1": {
+      "title": "[受影响的持仓] 模拟基金·维港创投（模拟） 持有 SIVB，权重 4.0%",
+      "detail": "直接持有",
+      "date": "",
+      "url": "",
+      "alert_id": ""
+     }
+    }
+   }
+  },
+  {
+   "t": 47.3,
+   "type": "work",
+   "reviewer": "chain-analyst",
+   "matter": "",
+   "doing": "正在写结论"
+  },
+  {
+   "t": 63.6,
+   "type": "work",
+   "reviewer": "chain-analyst",
+   "matter": "",
+   "done": true
+  },
+  {
+   "t": 63.6,
+   "type": "done",
+   "review": {
+    "review_id": "case",
+    "started_at": "2026-12-31T22:00:52+08:00",
+    "finished": true,
+    "matters": [
+     {
+      "key": "SIVB",
+      "title": "硅谷银行母公司披露卖债亏损并拟募资，股价单日跌约六成",
+      "symbol": "SIVB",
+      "kinds": [
+       "market",
+       "news",
+       "filing"
+      ],
+      "alert_ids": [
+       "case_2",
+       "case_1",
+       "case_3"
+      ],
+      "who": "held",
+      "date": "2023-03-10",
+      "rule_level": "HIGH",
+      "simulated": false,
+      "done": true,
+      "level": "HIGH",
+      "why": "事件核实判高，复核没有反对",
+      "relation": [
+       "模拟基金·维港创投（模拟） 持有 SIVB，权重 4.0%（直接持有）"
+      ],
+      "opinions": [
+       {
+        "reviewer": "news-check",
+        "label": "事件核实",
+        "headline": "硅谷银行母公司公告售债亏损并拟募资，股价大跌约六成",
+        "level": "HIGH",
+        "summary": "这是公司自己公告的新事件，不是评论或旧闻：出售证券录得大额亏损并计划募资，股价随后大跌。官方公告已证实事件本身，股价跌幅来自媒体报道；募资能否完成、存款是否流失仍待确认。",
+        "facts": [
+         {
+          "text": "硅谷银行母公司公告已出售约210亿美元证券，预计一季度产生约18亿美元税后亏损，并拟发行普通股和存托股份募资。",
+          "sources": [
+           "S2"
+          ]
+         },
+         {
+          "text": "公司股价3月9日收于106.04美元，较前一交易日下跌约60%。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "公司2022年年报披露，截至2022年底，美国境内超过存款保险上限的存款约1515亿美元，另有139亿美元海外存款不受美国存款保险保障。",
+          "sources": [
+           "S3"
+          ]
+         },
+         {
+          "text": "模拟基金·维港创投直接持有该公司，权重4.0%。",
+          "sources": [
+           "M1"
+          ]
+         }
+        ],
+        "unknown": [
+         "拟议募资能否顺利完成，以及募资条款是否足以缓解资金压力。",
+         "存款客户是否出现集中提取，或监管机构是否采取进一步行动。"
+        ],
+        "error": ""
+       },
+       {
+        "reviewer": "filing-review",
+        "label": "财务审查",
+        "headline": "缺收入与现金流数据，无法确认经营变差；融资与流动性风险上升",
+        "level": "",
+        "summary": "现有材料只显示大额证券出售亏损、紧急募资和股价大跌，缺少收入、经营现金流和负债数据，不能确认经营在变差。已披露的风险主要在融资和流动性。",
+        "facts": [
+         {
+          "text": "3月9日收于106.04美元，前一交易日收于267.83美元，单日下跌约60%。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "公司已出售约210亿美元可供出售证券，预计一季度产生约18亿美元税后亏损；拟发行12.5亿美元普通股和5亿美元存托股份，另有机构认购5亿美元普通股。",
+          "sources": [
+           "S2"
+          ]
+         },
+         {
+          "text": "2022年末，美国境内超过存款保险上限的存款约1,515亿美元，上年同期约1,660亿美元；另有139亿美元海外存款不受美国联邦或州存款保险保障。",
+          "sources": [
+           "S3"
+          ]
+         },
+         {
+          "text": "模拟基金·维港创投持有该公司，权重4.0%。",
+          "sources": [
+           "M1"
+          ]
+         }
+        ],
+        "unknown": [
+         "最近季度的收入、经营现金流、负债及同比变化未提供，无法判断经营是单季波动还是连续变差。",
+         "存款流出规模、流动性缺口及募资能否完成尚未披露，需要人工确认。"
+        ],
+        "error": ""
+       },
+       {
+        "reviewer": "portfolio-impact",
+        "label": "持仓影响",
+        "headline": "维港创投直接持有SIVB 4%，股价大跌，判中",
+        "level": "MEDIUM",
+        "summary": "维港创投直接持有SIVB，权重4.0%，低于两成；SIVB股价已明显反应，因此判中。影响是直接的。",
+        "facts": [
+         {
+          "text": "模拟基金·维港创投直接持有SIVB，权重4.0%。",
+          "sources": [
+           "M1"
+          ]
+         },
+         {
+          "text": "SIVB股价3月9日收于106.04美元，前一交易日收于267.83美元，单日下跌约60%。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "SIVB母公司已卖出约210亿美元证券，预计一季度产生约18亿美元税后亏损，并计划募资。",
+          "sources": [
+           "S2"
+          ]
+         },
+         {
+          "text": "截至2022年底，硅谷银行美国境内超过存款保险上限的存款约1,515亿美元，另有139亿美元海外存款不受美国存款保险保障。",
+          "sources": [
+           "S3"
+          ]
+         }
+        ],
+        "unknown": [
+         "维港创投的SIVB持仓在3月9日大跌后是否仍为4.0%，需要确认。",
+         "材料没有说明维港创投与SIVB是否存在上下游关系或其他间接敞口。"
+        ],
+        "error": ""
+       },
+       {
+        "reviewer": "sceptic",
+        "label": "反方复核",
+        "headline": "硅谷银行母公司披露卖债亏损并拟募资，股价单日跌约六成",
+        "level": "HIGH",
+        "summary": "卖债亏损和拟募资有公司公告支持，股价大跌也有报道支持；但2022年末未保存款数字只能说明潜在脆弱性，不能证明3月正在流失，基金实际净值损失还缺数据。",
+        "facts": [
+         {
+          "text": "公司公告已出售约210亿美元可供出售证券，预计一季度产生约18亿美元税后亏损，并拟发行12.5亿美元普通股和5亿美元存托股份，另有General Atlantic认购5亿美元普通股。",
+          "sources": [
+           "S2"
+          ]
+         },
+         {
+          "text": "公司股价3月9日收于106.04美元，前一交易日收于267.83美元，单日下跌约60%。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "2022年末，美国境内超过存款保险上限的存款约1,515亿美元，另有139亿美元海外存款不受美国联邦或州存款保险保障；这是年末存量，不是3月流出数据。",
+          "sources": [
+           "S3"
+          ]
+         },
+         {
+          "text": "模拟基金·维港创投直接持有该公司，权重4.0%。",
+          "sources": [
+           "M1"
+          ]
+         }
+        ],
+        "unknown": [
+         "募资能否完成、最终认购和发行条款如何。",
+         "3月以来是否出现实际存款流出，以及流动性缺口多大。"
+        ],
+        "error": ""
+       }
+      ],
+      "sources": {
+       "S1": {
+        "title": "SIVB 单日下跌约 60%",
+        "detail": "来源：Fast Company\nSVB Financial 股价 3 月 9 日收于 106.04 美元，前一个交易日收于 267.83 美元，下跌约 60%。\n{\"matched_keywords\": []}",
+        "date": "2023-03-10 05:00",
+        "url": "https://fastcompany.com/90863719/whats-happening-svb-financial-panic-as-stock-tumbles",
+        "alert_id": "case_2"
+       },
+       "S2": {
+        "title": "硅谷银行母公司卖出约 210 亿美元证券，税后亏损约 18 亿美元，并计划募资",
+        "detail": "来源：SVB Financial Group 公告（SEC 8-K）\nSVB Financial Group 公告：已出售约 210 亿美元可供出售证券，一季度将产生约 18 亿美元税后亏损；拟发行 12.5 亿美元普通股和 5 亿美元存托股份，另由 General Atlantic 认购 5 亿美元普通股。\n{\"matched_keywords\": []}",
+        "date": "2023-03-09 05:30",
+        "url": "https://www.sec.gov/Archives/edgar/data/719739/000119312523064680/d430920d8k.htm",
+        "alert_id": "case_1"
+       },
+       "S3": {
+        "title": "硅谷银行 2022 年报：超过存款保险上限的美国存款约 1,515 亿美元",
+        "detail": "来源：SVB Financial 2022 年年报（SEC 10-K）\nSVB Financial 2022 年年报披露：截至 2022 年 12 月 31 日，美国境内超过 FDIC 保险上限的存款估计为 1,515 亿美元，上年同期为 1,660 亿美元；另有 139 亿美元海外存款不受美国联邦或州存款保险保障。\n{\"matched_keywords\": [], \"source_id\": \"sec_financials\"}",
+        "date": "2023-02-24 21:00",
+        "url": "https://www.sec.gov/Archives/edgar/data/719739/000071973923000021/sivb-20221231.htm",
+        "alert_id": "case_3"
+       },
+       "M1": {
+        "title": "[受影响的持仓] 模拟基金·维港创投（模拟） 持有 SIVB，权重 4.0%",
+        "detail": "直接持有",
+        "date": "",
+        "url": "",
+        "alert_id": ""
+       }
+      }
+     },
+     {
+      "key": "ASML",
+      "title": "荷兰拟管制浸没式DUV出口，消息仅来自ASML声明，基金无直接持仓",
+      "symbol": "ASML",
+      "kinds": [
+       "news"
+      ],
+      "alert_ids": [
+       "case_6"
+      ],
+      "who": "other",
+      "date": "2023-03-09",
+      "rule_level": "HIGH",
+      "simulated": false,
+      "done": true,
+      "level": "MEDIUM",
+      "why": "事件核实判中，复核没有反对",
+      "relation": [],
+      "opinions": [
+       {
+        "reviewer": "news-check",
+        "label": "事件核实",
+        "headline": "荷兰新增半导体设备出口管制，ASML 称对财务展望无重大影响",
+        "level": "MEDIUM",
+        "summary": "这是真事：荷兰政府公布即将实施的半导体设备出口管制，最先进的浸没式 DUV 设备出口要申请许可证，ASML 已发官方声明回应。但目前只有 ASML 一家说法，没找到第二家独立来源，而且你的基金没有相关持仓，影响有限。",
+        "facts": [
+         {
+          "text": "荷兰政府公布即将实施的半导体设备出口管制，最先进的浸没式 DUV 设备出口需要申请许可证。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "ASML 官方声明称，预计这对 2023 年及更长期的财务展望没有重大影响。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "ASML 是 EUV 光刻机的唯一供应商，台积电是参与 EUV 共同投资的关键客户。",
+          "sources": [
+           "M1"
+          ]
+         },
+         {
+          "text": "已核对，你的基金没有直接持有相关公司，也没查到会受影响的上下游持仓。",
+          "sources": [
+           "M2"
+          ]
+         }
+        ],
+        "unknown": [
+         "荷兰政府的官方公告原文没有拿到，许可证具体覆盖哪些设备、是否涉及已下订单，需要人去确认。",
+         "没有找到 ASML 声明以外的第二家独立来源（如荷兰政府或另一家媒体的报道）。"
+        ],
+        "error": ""
+       },
+       {
+        "reviewer": "portfolio-impact",
+        "label": "持仓影响",
+        "headline": "荷兰新增DUV出口管制，维港创投无相关持仓，影响判低",
+        "level": "LOW",
+        "summary": "维港创投没有直接持有ASML，也没有查到会受影响的上下游持仓，所以这件事和你的组合没有直接或间接关系。",
+        "facts": [
+         {
+          "text": "ASML说，荷兰政府公布即将实施的半导体设备出口管制，最先进的浸没式DUV设备出口要申请许可证；公司预计对2023年及更长期财务展望没有重大影响。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "ASML向台积电供应EUV光刻机，是EUV技术的唯一供应商。",
+          "sources": [
+           "M1"
+          ]
+         },
+         {
+          "text": "已核对维港创投，没有直接持有ASML，也没有查到会受影响的上下游持仓。",
+          "sources": [
+           "M2"
+          ]
+         }
+        ],
+        "unknown": [
+         "材料里没有ASML或相关半导体股的股价、成交量数据，无法确认市场是否已明显反应。",
+         "这次管制只针对最先进的浸没式DUV，后续是否扩大到其他设备型号，需要再跟进出口管制细则。"
+        ],
+        "error": ""
+       },
+       {
+        "reviewer": "sceptic",
+        "label": "反方复核",
+        "headline": "荷兰拟管制浸没式DUV出口，消息仅来自ASML声明，基金无直接持仓",
+        "level": "MEDIUM",
+        "summary": "事件本身有 ASML 官方声明确认，但只有这一家来源；管制针对浸没式 DUV，引 EUV 和台积电不能说上下游会受影响。基金没有直接持仓已核对，「没有间接关系」还差一步。",
+        "facts": [
+         {
+          "text": "ASML 官方声明称，荷兰政府公布即将实施的半导体设备出口管制，最先进的浸没式 DUV 设备出口需申请许可证；公司预计对 2023 年及更长期财务展望没有重大影响",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "ASML 是 EUV 唯一供应商、台积电是参与 EUV 共同投资的关键客户，但这条说的是 EUV，本次管制说的是浸没式 DUV",
+          "sources": [
+           "M1",
+           "S1"
+          ]
+         },
+         {
+          "text": "持仓核对只确认没有直接持有，也没有查到会受影响的上下游持仓，并未说明核对是否覆盖基金、ETF 等间接敞口",
+          "sources": [
+           "M2"
+          ]
+         },
+         {
+          "text": "现有来源只有 ASML 自己对政府公告的回应，没有荷兰政府公告原文或其他独立来源",
+          "sources": [
+           "S1"
+          ]
+         }
+        ],
+        "unknown": [
+         "基金是否通过基金、ETF 或其他半导体持仓，间接敞口到会被管制的公司",
+         "荷兰政府公告原文的管制范围和生效时间"
+        ],
+        "error": ""
+       }
+      ],
+      "sources": {
+       "S1": {
+        "title": "ASML 回应荷兰新增出口管制（export control）",
+        "detail": "来源：ASML 声明\nASML 声明：荷兰政府公布即将实施的半导体设备出口管制，最先进的浸没式 DUV 设备出口需要申请许可证；公司预计对 2023 年及更长期的财务展望没有重大影响。\n{\"matched_keywords\": [\"export control\", \"出口管制\"]}",
+        "date": "2023-03-09 02:00",
+        "url": "https://www.asml.com/en/news/press-releases/2023/statement-regarding-additional-export-controls",
+        "alert_id": "case_6"
+       },
+       "M1": {
+        "title": "[上下游关系] ASML 供应 TSMC",
+        "detail": "先进制程 EUV 光刻系统。ASML 2021 20-F 的 Special voting rights 段列台积电为参与 EUV 共同投资的关键客户，Remuneration Report 短期激励段说明 ASML 是 EUV 技术唯一供应商。",
+        "date": "",
+        "url": "",
+        "alert_id": ""
+       },
+       "M2": {
+        "title": "[持仓核对] 没有相关的持仓",
+        "detail": "已核对 模拟基金·维港创投（模拟）：没有直接持有，也没有查到会受影响的上下游持仓。",
+        "date": "",
+        "url": "",
+        "alert_id": ""
+       }
+      }
+     },
+     {
+      "key": "case_0",
+      "title": "模拟基金·维港创投在 Silicon Valley Bank 的运营账户 HK$39,000,000，金额远超往常",
+      "symbol": "",
+      "kinds": [
+       "payment"
+      ],
+      "alert_ids": [
+       "case_0"
+      ],
+      "who": "party",
+      "date": "2023-03-10",
+      "rule_level": "MEDIUM",
+      "simulated": true,
+      "done": true,
+      "level": "MEDIUM",
+      "why": "付款和流水的等级由检测规则决定：中",
+      "relation": [
+       "模拟基金·维港创投（模拟） 持有 SIVB，权重 4.0%（直接持有）"
+      ],
+      "opinions": [
+       {
+        "reviewer": "payment-review",
+        "label": "交易审查",
+        "headline": "付往同一运营账户的金额增至10倍，暂判中",
+        "level": "MEDIUM",
+        "summary": "结论为中：本次金额明显反常，但收款账户与以往一致，备注也没有催促或临时改账户。建议先向财务负责人核实用途和审批，再放行。",
+        "facts": [
+         {
+          "text": "2023年3月10日08:10，拟向公司自己在 Silicon Valley Bank 的运营账户付款3900万港元，收款账号与之前三笔相同。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "此前三笔分别是2022年12月9日的390万港元、2023年1月10日的410万港元、2023年2月10日的380万港元；本次比中位数多3510万港元，是10倍。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "本次备注与之前三笔一致，都是“转入运营账户，准备下周的投资款和工资”，没有出现催促、保密或临时改账户的要求。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "这笔付款尚未执行。",
+          "sources": [
+           "S1"
+          ]
+         }
+        ],
+        "unknown": [
+         "3900万港元的具体用途明细和付款审批人，需要向基金财务负责人或有权签字人核实。",
+         "本次金额为何是往常的10倍，需要确认是否有对应的投资款和工资发放计划。"
+        ],
+        "error": ""
+       },
+       {
+        "reviewer": "sceptic",
+        "label": "反方复核",
+        "headline": "拟向自有硅谷银行账户转 3900 万，为往常 10 倍",
+        "level": "MEDIUM",
+        "summary": "现有证据只支持中等关注：金额确实异常，但收款方是公司自己的原有账户。账户相同不能证明用途或审批已核实，公司持有硅谷银行股票的记录也不能说明这笔付款已受影响。",
+        "facts": [
+         {
+          "text": "拟向维港创投自己在硅谷银行的运营账户付款 HK$39,000,000，尚未执行。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "过去三笔同类付款为 HK$3,800,000 至 HK$4,100,000，中位数 HK$3,900,000；本次是它的 10 倍。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "维港创投持有硅谷银行股票，权重 4.0%，但材料没有说明这与本次付款有什么关系。",
+          "sources": [
+           "M1"
+          ]
+         },
+         {
+          "text": "材料没有提供本次付款的内部审批、用途明细或账户状态记录。",
+          "sources": [
+           "S1",
+           "M1"
+          ]
+         }
+        ],
+        "unknown": [
+         "本次 3900 万港元是否对应真实的下周投资款和工资需求，内部审批是否齐全。",
+         "公司为何比前三个月多转约 10 倍，是否为一次性安排。"
+        ],
+        "error": ""
+       }
+      ],
+      "sources": {
+       "S1": {
+        "title": "模拟基金·维港创投在 Silicon Valley Bank 的运营账户 HK$39,000,000，金额远超往常",
+        "detail": "来源：付款指令检查（模拟数据）\n模拟基金·维港创投 向 模拟基金·维港创投在 Silicon Valley Bank 的运营账户 付款 HK$39,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$3,900,000，本次是它的 10.0 倍。\n{\"payment_id\": \"SIM-PAY-3004\", \"payer\": \"模拟基金·维港创投\", \"payee\": \"模拟基金·维港创投在 Silicon Valley Bank 的运营账户\", \"payee_account\": \"SIM-SVB-33020118\", \"amount_hkd\": 39000000.0, \"submitted_at\": \"2023-03-10T08:10:00+08:00\", \"memo\": \"转入运营账户，准备下周的投资款和工资\"}\n{\"payment_id\": \"SIM-PAY-3001\", \"payer\": \"模拟基金·维港创投\", \"payee\": \"模拟基金·维港创投在 Silicon Valley Bank 的运营账户\", \"payee_account\": \"SIM-SVB-33020118\", \"amount_hkd\": 3900000.0, \"submitted_at\": \"2022-12-09T10:00:00+08:00\", \"memo\": \"转入运营账户，准备下周的投资款和工资\"}\n{\"payment_id\": \"SIM-PAY-3002\", \"payer\": \"模拟基金·维港创投\", \"payee\": \"模拟基金·维港创投在 Silicon Valley Bank 的运营账户\", \"payee_account\": \"SIM-SVB-33020118\", \"amount_hkd\": 4100000.0, \"submitted_at\": \"2023-01-10T10:00:00+08:00\", \"memo\": \"转入运营账户，准备下周的投资款和工资\"}\n{\"payment_id\": \"SIM-PAY-3003\", \"payer\": \"模拟基金·维港创投\", \"payee\": \"模拟基金·维港创投在 Silicon Valley Bank 的运营账户\", \"payee_account\": \"SIM-SVB-33020118\", \"amount_hkd\": 3800000.0, \"submitted_at\": \"2023-02-10T10:00:00+08:00\", \"memo\": \"转入运营账户，准备下周的投资款和工资\"}\n{\"rule_code\": \"amount_outlier\", \"label\": \"金额远超往常\", \"detail\": \"以往 3 笔的中位数是 HK$3,900,000，本次是它的 10.0 倍\", \"related_ids\": [\"SIM-PAY-3001\", \"SIM-PAY-3002\", \"SIM-PAY-3003\"]}",
+        "date": "2023-03-10 08:10",
+        "url": "",
+        "alert_id": "case_0"
+       },
+       "M1": {
+        "title": "[受影响的持仓] 模拟基金·维港创投（模拟） 持有 SIVB，权重 4.0%",
+        "detail": "直接持有",
+        "date": "",
+        "url": "",
+        "alert_id": ""
+       }
+      }
+     },
+     {
+      "key": "SI",
+      "title": "Silvergate 宣布结束银行业务并自愿清算，基金无相关持仓",
+      "symbol": "SI",
+      "kinds": [
+       "news"
+      ],
+      "alert_ids": [
+       "case_4"
+      ],
+      "who": "other",
+      "date": "2023-03-09",
+      "rule_level": "LOW",
+      "simulated": false,
+      "done": true,
+      "level": "LOW",
+      "why": "事件核实判中，反方复核认为证据不足，降为低",
+      "relation": [],
+      "opinions": [
+       {
+        "reviewer": "news-check",
+        "label": "事件核实",
+        "headline": "Silvergate Capital 宣布有序结束银行业务并自愿清算",
+        "level": "MEDIUM",
+        "summary": "这是公司正式公告确认的新事件，不是评论或旧闻；但你的基金没有直接持仓，也查不到受影响的上下游持仓，因此对你这笔没有直接冲击。",
+        "facts": [
+         {
+          "text": "Silvergate Capital 发布公告，决定有序结束银行业务，并自愿清算 Silvergate Bank。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "公告称方案包括全额偿还存款，并将原因归于近期行业和监管变化。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "已核对：基金没有直接持有相关资产，也没有查到会受影响的上下游持仓。",
+          "sources": [
+           "M1"
+          ]
+         }
+        ],
+        "unknown": [
+         "除公司公告外，现有材料没有第二个独立来源；后续监管文件或媒体报道是否确认同一安排，需要再查。",
+         "清算能否按公告全额偿还存款，需看后续清算和监管进展。"
+        ],
+        "error": ""
+       },
+       {
+        "reviewer": "portfolio-impact",
+        "label": "持仓影响",
+        "headline": "Silvergate 宣布结束业务并清算，维港创投没有相关持仓",
+        "level": "LOW",
+        "summary": "Silvergate Capital 决定有序结束银行业务并清算银行。你的组合没有直接持有，也没有查到会受影响的上下游持仓，因此影响判为低。",
+        "facts": [
+         {
+          "text": "Silvergate Capital 于 2023 年 3 月 9 日宣布有序结束业务，Silvergate Bank 自愿清算，方案包括全额偿还存款。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "组合核对显示，模拟基金·维港创投没有直接持有 Silvergate Capital，也没有查到与它相关的上下游持仓。",
+          "sources": [
+           "M1"
+          ]
+         }
+        ],
+        "unknown": [
+         "其他组合是否持有 Silvergate 或相关的加密行业头寸，本次没有核对，需要有人确认。",
+         "这次清算是否会影响加密相关资产的持仓，本次没有查过，需要有人确认。"
+        ],
+        "error": ""
+       },
+       {
+        "reviewer": "sceptic",
+        "label": "反方复核",
+        "headline": "Silvergate 宣布结束银行业务并自愿清算，基金无相关持仓",
+        "level": "LOW",
+        "summary": "公司正式公告支持“已宣布清算决定”这一事实，但公告只说明计划和方案，不等于清算已经完成或存款已经全额偿还；基金没有直接或已查到的间接受影响持仓，影响为低的判断成立。",
+        "facts": [
+         {
+          "text": "Silvergate Capital 于 2023 年 3 月 9 日公告，决定有序结束银行业务并自愿清算 Silvergate Bank。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "公告把原因归于近期行业和监管变化，并提出方案包括全额偿还存款；这是公告中的计划和表述，不是已完成的证明。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "持仓核对显示，模拟基金·维港创投没有直接持有相关资产，也没有查到会受影响的上下游持仓。",
+          "sources": [
+           "M1"
+          ]
+         }
+        ],
+        "unknown": [
+         "清算是否已获监管批准、何时生效，以及存款全额偿还是否实际兑现，需要有人继续确认。",
+         "是否存在持仓核对未覆盖的间接敞口，例如通过其他基金、账户或交易对手形成的敞口，需要确认。"
+        ],
+        "error": ""
+       }
+      ],
+      "sources": {
+       "S1": {
+        "title": "Silvergate Capital 宣布有序结束业务，自愿清算 Silvergate Bank",
+        "detail": "来源：Silvergate Capital 公告（SEC 8-K）\nSilvergate Capital 公告：考虑到近期行业和监管变化，决定有序结束银行业务并自愿清算，方案包括全额偿还存款。\n{\"matched_keywords\": []}",
+        "date": "2023-03-09 05:30",
+        "url": "https://www.sec.gov/Archives/edgar/data/1312109/000131210923000058/ex991sipressrelease3x8x23.htm",
+        "alert_id": "case_4"
+       },
+       "M1": {
+        "title": "[持仓核对] 没有相关的持仓",
+        "detail": "已核对 模拟基金·维港创投（模拟）：没有直接持有，也没有查到会受影响的上下游持仓。",
+        "date": "",
+        "url": "",
+        "alert_id": ""
+       }
+      }
+     },
+     {
+      "key": "case_5",
+      "title": "鲍威尔称利率可能更高，组合无相关持仓，低等级成立",
+      "symbol": "",
+      "kinds": [
+       "news"
+      ],
+      "alert_ids": [
+       "case_5"
+      ],
+      "who": "other",
+      "date": "2023-03-07",
+      "rule_level": "LOW",
+      "simulated": false,
+      "done": true,
+      "level": "LOW",
+      "why": "事件核实、持仓影响判低，复核没有反对",
+      "relation": [],
+      "opinions": [
+       {
+        "reviewer": "news-check",
+        "label": "事件核实",
+        "headline": "鲍威尔称最终利率可能高于此前预期，必要时可加快加息",
+        "level": "LOW",
+        "summary": "这是美联储主席在参议院作证时的宏观表态，只影响整体利率预期，并不是针对任何一家公司的新闻事件。持仓核对没有发现你的组合会直接受到它影响，因此判低。",
+        "facts": [
+         {
+          "text": "美联储主席鲍威尔在参议院作证时说，最新经济数据强于预期，最终利率水平可能高于此前预期。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "他还说，如果整体数据表明需要更快收紧，他准备好加快加息步伐。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "目前只找到美联储官网的证词全文这一个来源，没有找到第二个独立来源的补充报道。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "持仓核对显示，你的组合没有直接持有相关标的，也没有查到期受到影响的上下游持仓。",
+          "sources": [
+           "M1"
+          ]
+         }
+        ],
+        "unknown": [
+         "持仓核对是否覆盖了所有间接敞口，例如利率敏感型资产，需要人工再确认一次。",
+         "后续公布的经济数据是否会印证或推翻这一表态，目前无法判断。"
+        ],
+        "error": ""
+       },
+       {
+        "reviewer": "portfolio-impact",
+        "label": "持仓影响",
+        "headline": "美联储放鹰，但维港创投无相关持仓或上下游敞口",
+        "level": "LOW",
+        "summary": "这件事与维港创投的持仓没有直接或上下游间接关系，影响判低。",
+        "facts": [
+         {
+          "text": "鲍威尔称最新经济数据强于预期，最终利率可能高于此前预期，必要时可加快加息。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "核对结果显示，维港创投没有直接持有相关标的，也没有查到会受影响的上下游持仓；因此没有股票和比例可列。",
+          "sources": [
+           "M1"
+          ]
+         }
+        ],
+        "unknown": [
+         "是否存在上下游之外的间接暴露，材料没有说明，需要人工确认。"
+        ],
+        "error": ""
+       },
+       {
+        "reviewer": "sceptic",
+        "label": "反方复核",
+        "headline": "鲍威尔称利率可能更高，组合无相关持仓，低等级成立",
+        "level": "LOW",
+        "summary": "证词是宏观表态，持仓核对也未发现直接或上下游影响，低等级站得住。把影响说成仅限于整体利率预期是推断；要求第二个独立来源也不必要，官方证词全文本身就是一手材料。",
+        "facts": [
+         {
+          "text": "美联储官网证词显示，鲍威尔3月7日在参议院说，最新经济数据强于预期，最终利率可能高于此前预期。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "同一份证词说，如果整体数据表明需要更快收紧，他准备加快加息。",
+          "sources": [
+           "S1"
+          ]
+         },
+         {
+          "text": "持仓核对显示，维港创投没有直接持有相关标的，也没有查到会受影响的上下游持仓。",
+          "sources": [
+           "M1"
+          ]
+         },
+         {
+          "text": "证词没有点名任何具体公司，也没有提到维港创投的持仓。",
+          "sources": [
+           "S1"
+          ]
+         }
+        ],
+        "unknown": [
+         "持仓核对所说的“相关标的”范围有多宽，是否包括利率敏感资产和间接敞口，需要人确认。",
+         "除这份证词外是否还有后续官方补充材料，当前材料没有提供。"
+        ],
+        "error": ""
+       }
+      ],
+      "sources": {
+       "S1": {
+        "title": "鲍威尔：最终利率可能高于此前预期，必要时可以加快加息",
+        "detail": "来源：美联储官网，证词全文\n美联储主席鲍威尔在参议院作证：最新经济数据强于预期，最终利率水平可能高于此前预期；如果整体数据表明需要更快收紧，准备加快加息步伐。\n{\"matched_keywords\": []}",
+        "date": "2023-03-07 23:00",
+        "url": "https://www.federalreserve.gov/newsevents/testimony/powell20230307a.htm",
+        "alert_id": "case_5"
+       },
+       "M1": {
+        "title": "[持仓核对] 没有相关的持仓",
+        "detail": "已核对 模拟基金·维港创投（模拟）：没有直接持有，也没有查到会受影响的上下游持仓。",
+        "date": "",
+        "url": "",
+        "alert_id": ""
+       }
+      }
+     }
+    ],
+    "reviewers": [
+     "payment-review",
+     "news-check",
+     "filing-review",
+     "portfolio-impact",
+     "sceptic",
+     "chain-analyst"
+    ],
+    "chain": {
+     "summary": "这次审查里，只有硅谷银行相关事项能连成同一条风险链：基金既持有其母公司股票，又在该行有一笔远超往常的运营账户付款安排；Silvergate清算、荷兰半导体设备出口管制和鲍威尔的利率表态，都没有查到与基金持仓可确认的联系。",
+     "links": [
+      {
+       "matters": [
+        "SIVB",
+        "case_0"
+       ],
+       "text": "硅谷银行母公司披露卖债大额亏损、紧急募资，股价单日大跌；基金同时在该银行有一笔3,900万港元、明显高于往常的运营账户付款。两件事都指向硅谷银行这个共同交易对手：基金既直接持有其母公司股票，也在该行有资金和付款安排。已经能确认的是这两类敞口同时存在；至于银行的流动性压力是否已经传到这笔付款、存款是否正在流失，现有材料还不能确认。",
+       "sure": true
+      }
+     ],
+     "first": "case_0",
+     "first_why": "硅谷银行本身已出现融资和流动性压力，这笔付款金额又远超往常。虽然收款账户与以往一致，但用途和审批还没核实，应先向财务负责人问清再放行；系统只能提醒，不能拦截。",
+     "error": ""
+    }
+   }
+  }
+ ]
+}
