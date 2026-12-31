@@ -54,8 +54,8 @@ const groups = computed(() => [
       <button v-for="id in g.views" :key="id" type="button" class="row" :aria-current="current === id ? 'page' : undefined" :title="tx(VIEWS[id])" @click="emit('go', id)">
         <svg class="glyph" viewBox="0 0 24 24"><path :d="ICONS[id]" /></svg><span>{{ tx(VIEWS[id]) }}</span>
       </button>
-      <button v-if="g.title && !more" type="button" class="row" :title="tx('更多')" data-test="more" @click="more = true">
-        <svg class="glyph" viewBox="0 0 24 24"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="2.6" /></svg><span>{{ tx('更多') }}</span>
+      <button v-if="g.title" type="button" class="row" :title="more ? tx('收起') : tx('更多')" :aria-expanded="more" data-test="more" @click="more = !more">
+        <svg class="glyph" viewBox="0 0 24 24"><path v-if="more" d="M6 14.5l6-6 6 6" /><path v-else d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="2.6" /></svg><span>{{ more ? tx('收起') : tx('更多') }}</span>
       </button>
     </nav>
     <section class="past">
