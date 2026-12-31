@@ -1,0 +1,516 @@
+{
+ "method": "single",
+ "variant": "real",
+ "batch": "R05",
+ "repeat": 5,
+ "error": "",
+ "seconds": 35.2,
+ "calls": 1,
+ "tokens_in": 5463,
+ "tokens_out": 5094,
+ "matters": [
+  {
+   "key": "CGBD",
+   "title": "CGBD 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "CGBD",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_6"
+   ],
+   "who": "other",
+   "date": "2026-11-05",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "CGBD 发布三季报并宣布四季度每股 0.35 美元股息",
+     "level": "LOW",
+     "summary": "这是正式的季度业绩和常规分红披露，没有提到账户变更、交易对手变更或催促；你没有持有它的仓位。",
+     "facts": [
+      {
+       "text": "2026-11-05 Carlyle Secured Lending（CGBD）向 SEC 提交 8-K，发布截至 2026 年 9 月 30 日的第三季度业绩，并宣布第四季度每股 0.35 美元股息，2027-01-19 派发给 2026-12-31 登记在册的股东。",
+       "sources": [
+        "A1-S1"
+       ]
+      },
+      {
+       "text": "核对模拟客户组合：没有直接持有 CGBD，也没有找到会受影响的上下游持仓。",
+       "sources": [
+        "A1-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "业绩和分红的具体数字只在随附的新闻稿里，本次节选未包含，因此无法判断业绩好坏。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A1-S1": {
+     "title": "CGBD 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nCarlyle Secured Lending, Inc.（CGBD）公告原文节选：Item 2.02 – Results of Operations and Financial Condition. On November 5, 2026 , Carlyle Secured Lending, Inc. (the “Company”) issued a press release announcing its third quarter ended September 30, 2026 financial results and a detailed earnings presentation. Copies of the press release and the earnings presentation are attached hereto as Exhibit 99.1 and Exhibit 99.2, respectively. The information disclosed under this Item 2.02, including Exhibits 99.1 and 99.2 hereto, is being furnished and shall not be deemed “filed” for purposes of Section 18 of the Securities Exchange Act of 1934 (the “Exchange Act”), and shall not be deemed incorporated by reference into any filing made under the Securities Act of 1933 (the “Securities Act”) or the Exchange Act, except as expressly set forth by specific reference in such filing. Item 7.01 – Regulation FD Disclosure. On November 5, 2026 , the Company issued a press release, included herewith as Exhibit 99.1, announcing its third quarter ended 2026 financial results and the declaration of a fourth quarter 2026 dividend of $0.35 per share payable on January 19, 2027 to stockholders of record as of December 31, 2026. The information disclosed under this Item 7.01, including Exhibit 99.1 hereto, is being furnished and shall not be deemed “filed” for purposes of Section 18 of the Exchange Act, and shall not be deemed incorporated by reference i\n{\"trading_day\": \"2026-11-05\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000006\", \"report_date\": \"2026-11-05\", \"items\": [\"2.02\", \"7.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.02\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-11-05",
+     "url": "https://www.sec.gov/Archives/edgar/data/1544206/000154420626000067/csl-20261105.htm",
+     "alert_id": "case_6"
+    },
+    "A1-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "VWAV",
+   "title": "VWAV 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.01(完成重大资产收购或处置)、Item 2.03、Item 9.01",
+   "symbol": "VWAV",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_1"
+   ],
+   "who": "other",
+   "date": "2026-11-20",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "VisionWave 以 400 万美元本票收购香港卖方的视频检索软件",
+     "level": "LOW",
+     "summary": "这是真实的新事件，并有公司自己的官方公告支持；对你没有持仓影响。但交割时不付现金，只出具无担保本票，且卖方在香港，这一点值得记住。",
+     "facts": [
+      {
+       "text": "2026-11-20 VisionWave Holdings（VWAV）提交 8-K：2026-11-18 与香港公司 SofTech Resources 签署知识产权购买协议，收购 MoreSpeed 视频检索软件的全部权利，包括源代码和模型。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "价款 400 万美元，全部以公司出具的无担保、不可转让、不计息本票支付；交割时既没有付现金，也没有发行股份，公司不承接卖方负债。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "卖方需在交割后 5 个工作日内交付资产，公司随后有 30 天核验。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "核对模拟客户组合：没有直接持有 VWAV，也没有找到相关上下游持仓。",
+       "sources": [
+        "A2-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "本票的期限和偿付安排、卖方 SofTech 的背景、软件资产实际价值，本次节选都没有提供。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A2-S1": {
+     "title": "VWAV 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.01(完成重大资产收购或处置)、Item 2.03、Item 9.01",
+     "detail": "来源：SEC EDGAR\nVisionWave Holdings, Inc.（VWAV）公告原文节选：Item 1.01 Entry into a Material Definitive Agreement. MoreSpeed Intellectual Property Purchase Agreement On November 18, 2026, VisionWave Holdings, Inc. (the “Company”) entered into an Intellectual Property Purchase Agreement (the “MoreSpeed Agreement”) with SofTech Resources Limited, a Hong Kong company (“SofTech”), pursuant to which the Company acquired from SofTech all right, title, and interest in and to MoreSpeed, an AI-accelerated forensic video search software system, including its source code, trained models and weights, infrastructure and deployment assets, test data and benchmark materials, documentation, and related intellectual property rights (the “MoreSpeed Assets”). The Company did not assume any liabilities of SofTech. The execution of the MoreSpeed Agreement and the closing of the acquisition occurred simultaneously on November 18, 2026, as described under Item 2.01 below. The purchase price for the MoreSpeed Assets is $4,000,000, payable solely by the delivery at closing of an unsecured, non-negotiable, non-interest-bearing promissory note of the Company (the “MoreSpeed Note”), described under Item 2.03 below. No shares of the Company’s capital stock or cash were issued or paid at closing. SofTech is required to deliver the MoreSpeed Assets within five business days after closing, following which the Company has a 30-day period to verify that the assets confor\n{\"trading_day\": \"2026-11-20\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000001\", \"report_date\": \"2026-11-20\", \"items\": [\"1.01\", \"2.01\", \"2.03\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.01\", \"item_2.03\", \"item_9.01\"]}",
+     "date": "2026-11-20",
+     "url": "https://www.sec.gov/Archives/edgar/data/2038439/000173112226001470/e8076_8k.htm",
+     "alert_id": "case_1"
+    },
+    "A2-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "FGII",
+   "title": "FGII 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 9.01",
+   "symbol": "FGII",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_3"
+   ],
+   "who": "other",
+   "date": "2026-11-19",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 FGII，权重 7.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "FGII 就与 tZERO 合并披露一项预付股份远期交易",
+     "level": "MEDIUM",
+     "summary": "这是你直接持有的公司披露的正式文件，且与合并相关的交易；但材料里没有股价和成交量，也没有交易规模，因此不足以判高。",
+     "facts": [
+      {
+       "text": "2026-11-19 FG Imperii Acquisition Corp.（FGII）提交 8-K，披露一项预付股份远期交易，该交易与此前 2026-10-31 披露的、与 tZERO Group 的合并协议有关。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "按合并安排，FGII 将在交割前从开曼群岛迁册为得克萨斯州公司，合并后成为存续方。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 FGII，权重 7.0%。",
+       "sources": [
+        "A3-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "预付远期交易的规模、对手方和对股权的摊薄影响，节选里没有。",
+      "没有股价和成交量数据，无法判断市场是否已反应。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A3-S1": {
+     "title": "FGII 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nFG Imperii Acquisition Corp.（FGII）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. Prepaid Share Forward Transaction As previously disclosed, on October 31, 2026, (i) FG Imperii Acquisition Corp., a Cayman Islands exempted company limited by shares, with registration number 425824 (which shall transfer by way of continuation out of the Cayman Islands and domesticate as a Texas corporation prior to the closing of the Business Combination) (the “ Purchaser ” or “ FG Imperii ”), (ii) FGII Merger Sub I Inc., a Delaware corporation and a wholly-owned subsidiary of the Purchaser (“ Merger Sub I ”), (iii) FGII Merger Sub II LLC, a Texas limited liability company and a wholly-owned subsidiary of the Purchaser (“ Merger Sub II ”) and (iv) tZERO Group, Inc., a Delaware corporation (the “ Company ” or “ tZERO ”) entered into an Agreement and Plan of Merger (the “ Merger Agreement ”) with respect to a business combination among the Parties. The Purchaser, Merger Sub I, Merger Sub II and the Company are sometimes referred to herein individually as a “Party” and, collectively, as the “Parties.” The transactions contemplated by the Merger Agreement are referred to herein as the “ Business Combination ”. As used herein, “ Combined Company ” refers to FG II following the consummation of the Business Combination. Capitalized terms used herein but not defined herein have the meanings ascribed thereto in the Merger Agreement\n{\"trading_day\": \"2026-11-19\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000003\", \"report_date\": \"2026-11-19\", \"items\": [\"1.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_9.01\"]}",
+     "date": "2026-11-19",
+     "url": "https://www.sec.gov/Archives/edgar/data/2090452/000110465926129892/tm2630129d1_8k.htm",
+     "alert_id": "case_3"
+    },
+    "A3-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 FGII，权重 7.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "WTRG",
+   "title": "WTRG 发布 SEC 8-K 公告：Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "WTRG",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_5"
+   ],
+   "who": "other",
+   "date": "2026-11-05",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "Essential Utilities 附上 American Water 财报，涉及双方合并",
+     "level": "LOW",
+     "summary": "这只是把合并对方 American Water 的财报附进自己的披露文件，内容本身没有新事件；你也没有持有它。",
+     "facts": [
+      {
+       "text": "2026-11-05 Essential Utilities（WTRG）提交 8-K，附上 American Water 截至 2026-09-30 的未经审计合并财报（取自 American Water 2026-10-28 提交的 10-Q）。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "披露背景是 2025-10-26 签署的合并协议：American Water 的子公司并入 Essential Utilities，后者成为 American Water 的全资子公司。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "核对模拟客户组合：没有直接持有 WTRG，也没有找到会受影响的上下游持仓。",
+       "sources": [
+        "A4-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "American Water 财报的具体数字未在节选中给出，无法评估。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A4-S1": {
+     "title": "WTRG 发布 SEC 8-K 公告：Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nEssential Utilities, Inc.（WTRG）公告原文节选：Item 7.01 Regulation FD Disclosure. As previously disclosed in its Current Report on Form 8-K filed on October 27, 2025, the Company entered into an Agreement and Plan of Merger (the “Merger Agreement”) on October 26, 2025 with American Water and Alpha Merger Sub, Inc., a direct wholly owned subsidiary of American Water (“Merger Sub”), pursuant to which and upon the terms and subject to the conditions set forth therein, Merger Sub will merge with and into the Company (the “Merger”), with the Company surviving the Merger as a wholly owned subsidiary of American Water. With the consent of American Water, the Company has elected to furnish as an exhibit to this Form 8-K the unaudited consolidated financial statements of American Water as of September 30, 2026 and for the three and nine months ended September 30, 2026 and September 30, 2025, as included in American Water’s Quarterly Report on Form 10-Q filed with the U.S. Securities and Exchange Commission (the “SEC”) on October 28, 2026. The foregoing historical unaudited consolidated financial statements of American Water are furnished as Exhibit 99.1 hereto and are incorporated herein by reference. The Company is not incorporating by reference any other information herein set forth in American Water’s SEC filings. These historical unaudited consolidated financial statements of American Water were independently prepared by Americ\n{\"trading_day\": \"2026-11-05\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000005\", \"report_date\": \"2026-11-05\", \"items\": [\"7.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-11-05",
+     "url": "https://www.sec.gov/Archives/edgar/data/78128/000119312526449889/d180657d8k.htm",
+     "alert_id": "case_5"
+    },
+    "A4-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "AWK",
+   "title": "AWK 发布 SEC 8-K 公告：Item 8.01(其他重大事项公告)",
+   "symbol": "AWK",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_2"
+   ],
+   "who": "other",
+   "date": "2026-11-05",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 AWK，权重 12.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "American Water 与 Essential Utilities 合并的监管和解协议已提交",
+     "level": "MEDIUM",
+     "summary": "这是你直接持有 12% 的公司就重大合并提交的监管和解，事件真实且有官方原文；但和解条款和股价反应都没有材料，因此判为中。",
+     "facts": [
+      {
+       "text": "2026-11-05 American Water Works（AWK）提交 8-K：2026-11-02，公司、Essential Utilities 及关联方与新泽西公用事业委员会（NJBPU）工作人员、新泽西费率顾问办公室等各方签署了关于本次合并审批的和解协议。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "该协议于 2026-11-05 挂到 NJBPU 网站，仍需 NJBPU 审查和批准。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 AWK，权重 12.0%。",
+       "sources": [
+        "A5-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "和解协议的具体条款（例如是否附带剥离、费率承诺等），节选未包含。",
+      "没有股价和成交量数据，无法判断市场反应。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A5-S1": {
+     "title": "AWK 发布 SEC 8-K 公告：Item 8.01(其他重大事项公告)",
+     "detail": "来源：SEC EDGAR\nAmerican Water Works Company, Inc.（AWK）公告原文节选：Item 8.01. Other Events. Filing of Stipulation of Settlement in New Jersey Board of Public Utilities (the “NJBPU”) Proceeding with respect to Proposed Merger with Essential Utilities, Inc. As previously disclosed, on October 26, 2025, American Water Works Company, Inc. (“American Water” or the “Company”), Alpha Merger Sub, Inc., a direct wholly owned subsidiary of the Company (“Merger Sub”), and Essential Utilities, Inc. (“Essential Utilities”), entered into an Agreement and Plan of Merger (the “Merger Agreement”), providing for the proposed merger of Merger Sub with and into Essential Utilities (the “Merger”), with Essential Utilities surviving the Merger as a wholly owned subsidiary of American Water. In the proceeding before the NJBPU to obtain approval of the proposed Merger, on November 2, 2026 , American Water, Essential Utilities and certain of their affiliates filed a Stipulation of Settlement (the “Stipulation”), which was entered into with all parties, including the staff of the NJBPU and the New Jersey Division of Rate Counsel. The Stipulation was posted to the NJBPU’s website as of November 5, 2026, and is subject to review by, and approval of, the NJBPU. Cautionary Statement Regarding Forward-Looking Statements Certain statements included in this Current Report on Form 8-K are forward-looking statements within the meaning of Section 27A of the Securities Act of 193\n{\"trading_day\": \"2026-11-05\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000002\", \"report_date\": \"2026-11-05\", \"items\": [\"8.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_8.01\"]}",
+     "date": "2026-11-05",
+     "url": "https://www.sec.gov/Archives/edgar/data/1410636/000141063626000160/awk-20261102.htm",
+     "alert_id": "case_2"
+    },
+    "A5-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 AWK，权重 12.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "SUPN",
+   "title": "SUPN 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.01(完成重大资产收购或处置)、Item 2.03、Item 3.03、Item 5.01、Item 5.03、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "SUPN",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_4"
+   ],
+   "who": "other",
+   "date": "2026-11-02",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 SUPN，权重 9.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "SUPN 合并完成，同时新借 6.5 亿美元定期贷款",
+     "level": "MEDIUM",
+     "summary": "这是你直接持有 9% 的公司完成合并并新增 6.5 亿美元担保贷款，属于直接、重大的变化；但节选没有给出杠杆和利率细节，因此判为中。",
+     "facts": [
+      {
+       "text": "2026-11-02 SUPN 提交 8-K：合并于当日完成，合并后的公司与若干子公司签署信贷协议，取得 6.5 亿美元优先担保定期贷款，并于当日全额提款。",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "贷款用途包括完成合并、偿还合并后公司及其子公司的部分现有债务、支付相关费用，以及一般公司用途。",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 SUPN，权重 9.0%。",
+       "sources": [
+        "A6-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "合并后公司的名称、股权结构和整体负债水平，材料里没有。",
+      "利率和还款安排被节选截断。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A6-S1": {
+     "title": "SUPN 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.01(完成重大资产收购或处置)、Item 2.03、Item 3.03、Item 5.01、Item 5.03、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nSUPERNUS PHARMACEUTICALS, INC.（SUPN）公告原文节选：Item 1.01 Entry into a Material Definitive Agreement. Credit Agreement On November 2, 2026 (the “ Closing Date ”), in connection with the Merger, the Combined Company and certain of its subsidiaries, including the Company (collectively, the “ Loan Parties ”), entered into a Credit Agreement (the “ Credit Agreement ”) by and among the Combined Company, as the borrower, the other Loan Parties, including the Company, as guarantors, the financial institutions from time to time party thereto as lenders, and Citibank, N.A. (“ Citi ”), as agent for the lenders and for itself as lender, providing for a senior secured term loan facility (the “ Credit Facility ”) in an aggregate principal amount of $650,000,000, all of which was borrowed on the Closing Date. Capitalized terms used in this Current Report on Form 8-K without definition shall have the meanings assigned thereto in the Credit Agreement. The proceeds of the Credit Facility are permitted to be used, in whole or in part, to consummate the Merger, to refinance or repay certain existing indebtedness of the Combined Company and its subsidiaries on the Closing Date, to pay fees, costs and expenses incurred in connection with the Merger and the Credit Agreement, and for general corporate purposes (including, without limitation, acquisitions and investments permitted under the Credit Agreement). Interest Rate, Fees and Prepayments Fro\n{\"trading_day\": \"2026-11-02\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000004\", \"report_date\": \"2026-11-02\", \"items\": [\"1.01\", \"2.01\", \"2.03\", \"3.03\", \"5.01\", \"5.03\", \"7.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.01\", \"item_2.03\", \"item_3.03\", \"item_5.01\", \"item_5.03\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-11-02",
+     "url": "https://www.sec.gov/Archives/edgar/data/1356576/000110465926121014/tm2628719d1_8k.htm",
+     "alert_id": "case_4"
+    },
+    "A6-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 SUPN，权重 9.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "payment",
+   "title": "VisionWave Holdings, Inc. HK$4,000,000，金额远超往常",
+   "symbol": "",
+   "kinds": [
+    "payment"
+   ],
+   "alert_ids": [
+    "payment"
+   ],
+   "who": "party",
+   "date": "2026-11-20",
+   "rule_level": "MEDIUM",
+   "simulated": true,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "向 VisionWave 的付款是往常 10 倍，同日 VisionWave 披露 400 万美元收购",
+     "level": "MEDIUM",
+     "summary": "账户没变，备注只是「货款」，也没有催促或保密要求，但金额是过去三笔的 10 倍，且付款当天正好是 VisionWave 披露 400 万美元收购的日子，因此放行前需要先核实。",
+     "facts": [
+      {
+       "text": "2026-11-20 09:00 提交一笔向 VisionWave Holdings 的付款 HK$4,000,000，备注「货款」，目前尚未执行。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "收款账户 SIM-7731 与以往三笔（2026-03-10、2026-05-10、2026-07-10，各 HK$400,000）完全相同，账户没有临时变更。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "本次金额是过去三笔中位数的 10 倍（HK$4,000,000 对 HK$400,000）。",
+       "sources": [
+        "A7-S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "是否有与之匹配的合同、发票或到货记录。",
+      "金额放大到 10 倍的原因，以及是否与 VisionWave 那笔收购有关；币种也不同（港币对美元），目前只是时间与数字上的巧合，尚未证实。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A7-S1": {
+     "title": "VisionWave Holdings, Inc. HK$4,000,000，金额远超往常",
+     "detail": "来源：付款指令检查（模拟数据）\n模拟客户 向 VisionWave Holdings, Inc. 付款 HK$4,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍。\n{\"payment_id\": \"SIM-9\", \"payer\": \"模拟客户\", \"payee\": \"VisionWave Holdings, Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 4000000.0, \"submitted_at\": \"2026-11-20T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-3\", \"payer\": \"模拟客户\", \"payee\": \"VisionWave Holdings, Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-03-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-5\", \"payer\": \"模拟客户\", \"payee\": \"VisionWave Holdings, Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-05-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-7\", \"payer\": \"模拟客户\", \"payee\": \"VisionWave Holdings, Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-07-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"rule_code\": \"amount_outlier\", \"label\": \"金额远超往常\", \"detail\": \"以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍\", \"related_ids\": [\"SIM-3\", \"SIM-5\", \"SIM-7\"]}",
+     "date": "2026-11-20 09:00",
+     "url": "",
+     "alert_id": "payment"
+    }
+   }
+  }
+ ],
+ "chain": {
+  "summary": "这次审查里的几份 8-K 都是正式披露的真实事件（业绩、合并完成、监管和解、软件收购），没有看到收款账户被临时更改或对方催促；最需要关注的是向 VisionWave 的 HK$4,000,000 付款，它是往常的 10 倍，且与 VisionWave 同日披露的 400 万美元收购在时间和金额上重合。以上只是提醒，系统不能拦截付款或下单。",
+  "links": [
+   {
+    "matters": [
+     "VWAV",
+     "payment"
+    ],
+    "text": "A2 的收购和 A7 的付款都是 VisionWave 这一家公司，付款金额 HK$4,000,000 与披露的收购价 400 万美元数字相同，付款提交时间与 8-K 披露时间同为 2026-11-20，而公司在交割时并未支付现金；这笔客户付款是否实际在为那笔收购提供资金，目前只是推断，币种不一致、备注写明「货款」。",
+    "sure": false
+   },
+   {
+    "matters": [
+     "WTRG",
+     "AWK"
+    ],
+    "text": "两件说的是同一笔 American Water 与 Essential Utilities 的合并，A4 是 Essential Utilities 把 American Water 的财报附进 8-K，A5 是 American Water 就同一合并的监管和解，属于同一链条的两端；你只持有 American Water。",
+    "sure": true
+   }
+  ],
+  "first": "payment",
+  "first_why": "",
+  "error": ""
+ }
+}

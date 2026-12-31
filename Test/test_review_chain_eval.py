@@ -15,7 +15,13 @@ def run(levels: dict[str, str], links: list[list[str]], error: str = "") -> dict
     return {
         "error": error,
         "matters": [
-            {"symbol": s, "level": v, "rule_level": "HIGH", "opinions": []}
+            {
+                "symbol": s,
+                "level": v,
+                "rule_level": "HIGH",
+                "opinions": [],
+                "relation": ["持有"],
+            }
             for s, v in levels.items()
         ],
         "chain": {"links": [{"matters": x} for x in links]},

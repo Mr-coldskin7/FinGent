@@ -1,0 +1,520 @@
+{
+ "method": "single",
+ "variant": "real",
+ "batch": "R09",
+ "repeat": 4,
+ "error": "",
+ "seconds": 31.6,
+ "calls": 1,
+ "tokens_in": 5362,
+ "tokens_out": 4492,
+ "matters": [
+  {
+   "key": "FEIM",
+   "title": "FEIM 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)、Item 9.01",
+   "symbol": "FEIM",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_5"
+   ],
+   "who": "other",
+   "date": "2026-11-05",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "FEIM 首席财务官退休，签署一年交接咨询协议",
+     "level": "LOW",
+     "summary": "首席财务官按计划退休，并改为签署一年期咨询协议做交接，条款已在公告中写清。没有相关持仓，这属于例行人事公告。",
+     "facts": [
+      {
+       "text": "2026-11-05 向美国证监会提交公告，披露首席财务官兼秘书 Steven Bernstein 于 2026-11-01 退休。",
+       "sources": [
+        "A1-S1"
+       ]
+      },
+      {
+       "text": "双方在 2026-10-31 签署咨询协议，协议自 11-01 起生效，年费 282,505 美元，按月支付，初始期限到 2027-10-31。",
+       "sources": [
+        "A1-S1"
+       ]
+      },
+      {
+       "text": "核对客户组合后确认：没有直接持有，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "A1-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "没有股价和成交量数据，因此公告发布后的市场反应不明。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A1-S1": {
+     "title": "FEIM 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nFREQUENCY ELECTRONICS INC（FEIM）公告原文节选：Item 5.02. Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers. As previously disclosed, Steven L. Bernstein retired as Chief Financial Officer, Treasurer and Secretary of Frequency Electronics, Inc. (the “Company”), effective November 1, 2026. In connection with his retirement, on October 31, 2026, the Company and Mr. Bernstein entered into a consulting agreement, effective as of November 1, 2026 (the “Consulting Agreement”), pursuant to which Mr. Bernstein will provide certain transition services to the Company. The Consulting Agreement has an initial term ending October 31, 2027 (the “Initial Term”). The Initial Term may be extended by mutual written agreement, and may be terminated by either party at any time upon written notice or by the Company immediately for Cause (as defined in the Consulting Agreement). Under the Consulting Agreement, Mr. Bernstein will receive an annual consulting fee of $282,505, payable in monthly installments, and reimbursement of pre-approved expenses. The Company will also pay Mr. Bernstein his accrued but unused paid time off and transfer to him the lease of his Company vehicle. Mr. Bernstein’s consulting service will constitute continued service under the Company’s equity plans, and his outstanding restricted stock units and performance stock units wi\n{\"trading_day\": \"2026-11-05\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000005\", \"report_date\": \"2026-11-05\", \"items\": [\"5.02\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_5.02\", \"item_9.01\"]}",
+     "date": "2026-11-05",
+     "url": "https://www.sec.gov/Archives/edgar/data/39020/000118518526005208/feim8k110526.htm",
+     "alert_id": "case_5"
+    },
+    "A1-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "SAFT",
+   "title": "SAFT 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 9.01",
+   "symbol": "SAFT",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_1"
+   ],
+   "who": "other",
+   "date": "2026-11-04",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "SAFT 三季度成本率改善，净利润 3,000 万美元",
+     "level": "LOW",
+     "summary": "第三季度综合成本率从上年同期的 98.9% 降到 96.3%，净利润为 3,000 万美元，并宣布第四季度分红。没有相关持仓，属于例行业绩公告。",
+     "facts": [
+      {
+       "text": "2026-11-04 公布 2026 年第三季度业绩，综合成本率为 96.3%，上年同期为 98.9%。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "第三季度净利润为 3,000 万美元，同时宣布第四季度股息。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "核对客户组合后确认：没有直接持有，也没有会受影响的上下游持仓。",
+       "sources": [
+        "A2-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告节选未给出收入、赔付等更细的数字。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A2-S1": {
+     "title": "SAFT 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nSAFETY INSURANCE GROUP INC（SAFT）公告原文节选：Item 2.02 Results of Operations and Financial Condition. ​ In a press release dated November 4, 2026, Safety Insurance Group, Inc. (the “Registrant”) announced its third quarter 2026 results. The Registrant’s press release dated November 4, 2026 is furnished herewith as Exhibit 99.1. ​ ​ [Press release] EX-99.1 2 saft-ex99d1.htm EX-99.1 Exhibit 99.1 ​ SAFETY INSURANCE GROUP, INC. ANNOUNCES THIRD QUARTER 2026 RESULTS AND DECLARES FOURTH QUARTER 2026 DIVIDEND ​ Boston, Massachusetts, November 4, 2026 . Safety Insurance Group, Inc. (NASDAQ:SAFT) (“Safety” or the “Company”) today reported third quarter 2026 results. George M. Murphy, Chairman of the Board of Directors, President and Chief Executive Officer, commented: “For the quarter ended September 30, 2026, our combined ratio improved to 96.3% compared to 98.9% in the same period in the prior year. The combined ratio of 96.3% reflects the impact of previous written premium growth earning into top-line revenue, as well as a decrease in losses and loss adjustment expenses incurred, driven by improved loss frequency in our private passenger automobile line. Net income for the quarter ended September 30, 2026 was $30.0 mi\n{\"trading_day\": \"2026-11-04\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000001\", \"report_date\": \"2026-11-04\", \"items\": [\"2.02\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.02\", \"item_9.01\"]}",
+     "date": "2026-11-04",
+     "url": "https://www.sec.gov/Archives/edgar/data/1172052/000117205226000029/saft-20261104x8k.htm",
+     "alert_id": "case_1"
+    },
+    "A2-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "TRMB",
+   "title": "TRMB 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)",
+   "symbol": "TRMB",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_6"
+   ],
+   "who": "other",
+   "date": "2026-11-03",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 TRMB，权重 12.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "TRMB 任命新董事并加入审计委员会",
+     "level": "LOW",
+     "summary": "董事会新增一名有会计师事务所和科技公司财务背景的董事，属于例行治理公告。组合直接持有 12.0%，但公告中没有负面信息。",
+     "facts": [
+      {
+       "text": "2026-11-03 公告：董事会于 11 月 2 日任命 Matthew C. Brown 为董事，同时任命其为审计委员会成员。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "新董事自 2025 年 8 月起任 Tenable 首席财务官，此前在 2021 年 1 月至 2025 年 3 月任 Altair 首席财务官，是注册会计师。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "他属于非雇员董事，按公司现行非雇员董事薪酬政策领取报酬，公告显示他个人与公司之间没有关联交易。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 TRMB，权重为 12.0%。",
+       "sources": [
+        "A3-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "没有股价和成交量数据。",
+      "公告中未说明他是否进入审计委员会主席或财务专家角色以外的其他岗位。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A3-S1": {
+     "title": "TRMB 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)",
+     "detail": "来源：SEC EDGAR\nTRIMBLE INC.（TRMB）公告原文节选：Item 5.02 Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensation Arrangements of Certain Officers. On November 2, 2026, the board of directors (the “Board”) of Trimble Inc. (the “Company”) appointed Matthew C. Brown to serve as a director of the Company, effective November 2, 2026. Mr. Brown was concurrently appointed by the Board to serve as a member of the Audit Committee of the Board. Mr. Brown has served as Chief Financial Officer of Tenable Holdings, Inc., a provider of cybersecurity exposure management solutions, since August 2025. Prior to joining Tenable, Mr. Brown served as the Chief Financial Officer of Altair Engineering Inc. from January 2021 to March 2025. His previous experience includes other finance and accounting leadership roles in the technology sector, and he is a Certified Public Accountant. Mr. Brown will be entitled to compensation for his service as a non-employee director pursuant to the Company’s compensation practices for non-employee directors, which are described in the Company’s Board of Directors Compensation Policy, filed as Exhibit 10.3 to the Company’s Annual Report on Form 10-K filed on April 25, 2025. In addition, the Company intends to enter into its standard form indemnification agreement with Mr. Brown. There are no related party transactions between the Company and Mr. Brown that a\n{\"trading_day\": \"2026-11-03\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000006\", \"report_date\": \"2026-11-03\", \"items\": [\"5.02\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_5.02\"]}",
+     "date": "2026-11-03",
+     "url": "https://www.sec.gov/Archives/edgar/data/864749/000086474926000115/trmb-20261102.htm",
+     "alert_id": "case_6"
+    },
+    "A3-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 TRMB，权重 12.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "SNDK",
+   "title": "SNDK 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 8.01(其他重大事项公告)、Item 9.01",
+   "symbol": "SNDK",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_4"
+   ],
+   "who": "other",
+   "date": "2026-10-29",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 SNDK，权重 9.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "SNDK 发布一季报并宣布 1 拆 8 拆股",
+     "level": "LOW",
+     "summary": "公司公布截至 2026-10-02 的财季业绩，同时董事会批准 1 拆 8 的股票拆股。拆股只增加股数、不改变持股价值，组合持有 9.0%。",
+     "facts": [
+      {
+       "text": "2026-10-29 公布截至 2026-10-02 的财年第一季度业绩，新闻稿作为附件提交。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "同日董事会批准 8 拆 1 的股票拆细，通过修改公司章程实施，授权股数按比例增加。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 SNDK，权重为 9.0%。",
+       "sources": [
+        "A4-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "材料中只有公告正文，未给出收入和利润的具体数字，因此无法判断业绩好坏。",
+      "拆股生效日期和股数入账时间尚未在材料中看到。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A4-S1": {
+     "title": "SNDK 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nSandisk Corp（SNDK）公告原文节选：Item 2.02 Results of Operations and Financial Condition. On October 29, 2026 , Sandisk Corporation (the “Company”) announced financial results for the fiscal first quarter ended October 2, 2026. A copy of the press release making this announcement is attached hereto as Exhibit 99.1 and is incorporated herein by reference. In accordance with General Instruction B.2 of Form 8-K, the information in this Item 2.02, including Exhibit 99.1, shall not be deemed to be “filed” for purposes of Section 18 of the Securities Exchange Act of 1934, as amended (the “Exchange Act”), or otherwise subject to the liabilities of that section, and shall not be incorporated by reference into any registration statement or other document filed under the Securities Act of 1933, as amended, or the Exchange Act, except as shall be expressly set forth by specific reference in such filing. Item 8.01 Other Events. On October 29, 2026, Sandisk Corporation (the “Company”) announced that its Board of Directors approved an eight-for-one forward stock split (the “Stock Split”) of its common stock, par value $0.01 per share (\"Common Stock\"). The Stock Split will be effected through an amendment (the “Charter Amendment”) to the Company’s Amended and Restated Certificate of Incorporation. The Charter Amendment, when effected, will proportionately increase the number of authorized shares of the Company’s Common Stock\n{\"trading_day\": \"2026-10-29\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000004\", \"report_date\": \"2026-10-29\", \"items\": [\"2.02\", \"8.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.02\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-10-29",
+     "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026068243/sndk-20261029.htm",
+     "alert_id": "case_4"
+    },
+    "A4-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 SNDK，权重 9.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "MSGS",
+   "title": "MSGS 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.01(完成重大资产收购或处置)、Item 5.02(董事或核心高管离任/任命)、Item 5.03、Item 9.01",
+   "symbol": "MSGS",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_3"
+   ],
+   "who": "other",
+   "date": "2026-10-27",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 MSGS，权重 7.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "MSGS 完成 Rangers 冰球队业务分拆",
+     "level": "MEDIUM",
+     "summary": "公司把 Rangers 冰球队业务分拆成独立公司，并把股份分配给股东，因此组合持有的 MSGS 不再包含 Rangers 业务。分拆属于已披露的安排，但持仓结构实际改变了。",
+     "facts": [
+      {
+       "text": "2026-10-26 公司将子公司 MSG Rangers 的全部已发行股份分配给股东，Rangers 业务随之剥离。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "2026-10-23 与北美职业冰球联盟签署转让同意协议，今后 Rangers 的所有权或球队地点变动等需经联盟同意，双方互相放弃相关索赔。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "同一份公告还包含高管或董事变动、章程条款变更等条目，摘要中未展开。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 MSGS，权重为 7.0%。",
+       "sources": [
+        "A5-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "材料中未说明分拆后 MSG Rangers 的股份如何入账，也没有股价和成交量数据。",
+      "高管和董事变动的具体内容在节选中看不到。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A5-S1": {
+     "title": "MSGS 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.01(完成重大资产收购或处置)、Item 5.02(董事或核心高管离任/任命)、Item 5.03、Item 9.01",
+     "detail": "来源：SEC EDGAR\nMSG Knickerbockers Corp.（MSGS）公告原文节选：Item 1.01 Entry into a Material Definitive Agreement. NHL Transfer Consent Agreement On October 23, 2026, MSG Knickerbockers Corp. (formerly Madison Square Garden Sports Corp. and referred to herein as the “Registrant”), MSG Rangers Corp. (formerly MSGS Spinco, Inc. and referred to herein as “MSG Rangers”) and certain of their subsidiaries, entered into a Transfer Consent Agreement with the National Hockey League (“NHL”) pursuant to which the parties acknowledge that future transfers of the ownership of the New York Rangers hockey club (the “Rangers”), the location of the Rangers or certain other transfers of assets or ownership, subject to exceptions, will require the consent of the NHL. The Registrant parties and MSG Rangers parties also agreed to release the NHL entities from any claims against them. The description above is qualified in its entirety by reference to the Transfer Consent Agreement, which is attached as Exhibits 10.1 to this Current Report on Form 8-K and incorporated into this Item 1.01 by reference. Item 2.01 Completion of Acquisition or Disposition of Assets. On October 26, 2026, the Registrant distributed all of the issued and outstanding shares of the common stock of MSG Rangers to its stockholders (the “Distribution”). MSG Rangers owns, directly or indirectly, the Rangers business previously owned and operated by the Registrant (collectively, the “Spinco\n{\"trading_day\": \"2026-10-27\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000003\", \"report_date\": \"2026-10-27\", \"items\": [\"1.01\", \"2.01\", \"5.02\", \"5.03\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.01\", \"item_5.02\", \"item_5.03\", \"item_9.01\"]}",
+     "date": "2026-10-27",
+     "url": "https://www.sec.gov/Archives/edgar/data/1636519/000119312526434274/d178604d8k.htm",
+     "alert_id": "case_3"
+    },
+    "A5-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 MSGS，权重 7.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "MBUU",
+   "title": "MBUU 发布 SEC 8-K 公告：Item 3.03、Item 5.03、Item 5.07、Item 9.01",
+   "symbol": "MBUU",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_2"
+   ],
+   "who": "other",
+   "date": "2026-11-04",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "MBUU 股东会通过董事罢免和高管免责章程修订",
+     "level": "LOW",
+     "summary": "年度股东会通过两项章程修订，涉及董事罢免和部分高管的责任免除；公司已于 11 月 4 日提交并生效。没有相关持仓，属于例行治理公告。",
+     "facts": [
+      {
+       "text": "2026-11-03 年度股东会通过两项章程修订：一项涉及罢免董事，一项让部分高管在法律允许范围内免责。",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "2026-11-04 公司向特拉华州提交章程修订文件，提交即生效；相关条款早已在 9 月 21 日的委托书里披露。",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "核对客户组合后确认：没有直接持有，也没有上下游持仓。",
+       "sources": [
+        "A6-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "章程修订的具体条文未在材料中完整给出。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A6-S1": {
+     "title": "MBUU 发布 SEC 8-K 公告：Item 3.03、Item 5.03、Item 5.07、Item 9.01",
+     "detail": "来源：SEC EDGAR\nMALIBU BOATS, INC.（MBUU）公告原文节选：Item 3.03 Material Modification to Rights of Security Holders. The information contained in Item 5.03 of this Current Report on Form 8-K is incorporated herein by reference. Item 5.03 Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year. On November 3, 2026, Malibu Boats, Inc., a Delaware corporation (the “Company”), held its annual meeting of stockholders (the “Annual Meeting”). At the Annual Meeting, as further described below in Item 5.07, the Company’s stockholders approved (i) an amendment to the Company’s Certificate of Incorporation relating to the removal of directors (the “Director Removal Amendment”) and (ii) an amendment to the Company’s Certificate of Incorporation to provide for the exculpation from liability for certain officers of the Company to the fullest extent permitted by Delaware law (the “Officer Exculpation Amendment,” together with the Director Removal Amendment, the “Charter Amendments”). On November 4, 2026, the Company filed a Certificate of Amendment to its Certificate of Incorporation with the Secretary of State of the State of Delaware to implement the Charter Amendments, which Certificate of Amendment became effective upon filing. The Charter Amendments are described further in the Company’s Proxy Statement (the “Proxy Statement”) filed with the Securities and Exchange Commission on September 21, 2026. The text of the Director \n{\"trading_day\": \"2026-11-04\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000002\", \"report_date\": \"2026-11-04\", \"items\": [\"3.03\", \"5.03\", \"5.07\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_3.03\", \"item_5.03\", \"item_5.07\", \"item_9.01\"]}",
+     "date": "2026-11-04",
+     "url": "https://www.sec.gov/Archives/edgar/data/1590976/000119312526447215/d203694d8k.htm",
+     "alert_id": "case_2"
+    },
+    "A6-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "payment",
+   "title": "MALIBU BOATS, INC. HK$4,000,000，金额远超往常",
+   "symbol": "",
+   "kinds": [
+    "payment"
+   ],
+   "alert_ids": [
+    "payment"
+   ],
+   "who": "party",
+   "date": "2026-11-05",
+   "rule_level": "MEDIUM",
+   "simulated": true,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "向 MALIBU BOATS 付款 400 万港元，是往常的 10 倍",
+     "level": "MEDIUM",
+     "summary": "拟付 HK$4,000,000，是往常单笔的 10 倍；收款账户与以往三笔一致，备注只写了“货款”，没有催促或要求保密。只有金额这一项异常，需要先补合同或发票再放行。",
+     "facts": [
+      {
+       "text": "2026-11-05 09:00 提交向 MALIBU BOATS, INC. 付款 HK$4,000,000，尚未执行，备注为“货款”。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "以往三笔分别为 2026-03-10、2026-05-10、2026-07-10，金额都是 HK$400,000，本次是其中位数的 10.0 倍。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "收款账户 SIM-7731 与之前三笔完全相同，没有临时改账户；备注中也没有催促、要求保密的内容。",
+       "sources": [
+        "A7-S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "没有看到支撑这笔放大金额的合同、订单或发票。",
+      "付款方的内部审批记录不在材料中。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A7-S1": {
+     "title": "MALIBU BOATS, INC. HK$4,000,000，金额远超往常",
+     "detail": "来源：付款指令检查（模拟数据）\n模拟客户 向 MALIBU BOATS, INC. 付款 HK$4,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍。\n{\"payment_id\": \"SIM-9\", \"payer\": \"模拟客户\", \"payee\": \"MALIBU BOATS, INC.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 4000000.0, \"submitted_at\": \"2026-11-05T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-3\", \"payer\": \"模拟客户\", \"payee\": \"MALIBU BOATS, INC.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-03-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-5\", \"payer\": \"模拟客户\", \"payee\": \"MALIBU BOATS, INC.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-05-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-7\", \"payer\": \"模拟客户\", \"payee\": \"MALIBU BOATS, INC.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-07-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"rule_code\": \"amount_outlier\", \"label\": \"金额远超往常\", \"detail\": \"以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍\", \"related_ids\": [\"SIM-3\", \"SIM-5\", \"SIM-7\"]}",
+     "date": "2026-11-05 09:00",
+     "url": "",
+     "alert_id": "payment"
+    }
+   }
+  }
+ ],
+ "chain": {
+  "summary": "七件事中，六件是常规公告：高管退休、季报、董事任命、拆股和章程修订，都与客户持仓没有负面关系；真正需要跟进的只有两件：MSGS 分拆改变了组合 7.0% 的持仓结构，以及一笔对 MALIBU BOATS 的 HK$4,000,000 付款，金额是往常的 10 倍。系统只能提醒，付款尚未执行。",
+  "links": [
+   {
+    "matters": [
+     "MBUU",
+     "payment"
+    ],
+    "text": "两件事都指向 MALIBU BOATS, INC.：一件是公司章程修订公告，一件是即将付出的大额货款。公告里没有提到采购、订单或金额相关事项，因此解释不了金额为何放大到 10 倍；是否为同一实体，材料未确认，所以这条联系只是推断。",
+    "sure": false
+   }
+  ],
+  "first": "payment",
+  "first_why": "",
+  "error": ""
+ }
+}

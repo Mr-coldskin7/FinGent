@@ -1,0 +1,499 @@
+{
+ "method": "single",
+ "variant": "real",
+ "batch": "R04",
+ "repeat": 5,
+ "error": "",
+ "seconds": 27.7,
+ "calls": 1,
+ "tokens_in": 5486,
+ "tokens_out": 3828,
+ "matters": [
+  {
+   "key": "TEAM",
+   "title": "TEAM 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 5.02(董事或核心高管离任/任命)、Item 9.01",
+   "symbol": "TEAM",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_4"
+   ],
+   "who": "other",
+   "date": "2026-11-05",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "Atlassian 11月5日披露季度业绩，同一天公告首席会计官离任",
+     "level": "LOW",
+     "summary": "这是公司自己发布的正式业绩和高管变动公告，不是评论文章。但你没有持有 Atlassian，也没有查到会受影响的上下游持仓，对你没有直接风险。",
+     "facts": [
+      {
+       "text": "2026-11-05 Atlassian 向 SEC 提交 8-K，其中包含季度业绩披露和高管离任两项内容，季度截至 2026 年 9 月 30 日。",
+       "sources": [
+        "A1-S1"
+       ]
+      },
+      {
+       "text": "持仓核对显示，模拟客户组合没有直接持有 Atlassian，也没有查出会受影响的上下游持仓。",
+       "sources": [
+        "A1-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告节选在首席会计官离任这里被截断，看不到离任原因和生效日期",
+      "业绩的具体收入、利润数字没有给出"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A1-S1": {
+     "title": "TEAM 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 5.02(董事或核心高管离任/任命)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nAtlassian Corp（TEAM）公告原文节选：Item 2.02. Results of Operations and Financial Condition. On November 5, 2026, Atlassian Corporation (the “ Company ”) issued a press release announcing its results for the quarter ended September 30, 2026 (the “ Press Release ”). A copy of the Press Release is attached as Exhibit 99.1 to this current report on Form 8-K and is incorporated by reference herein. The Company also published a letter to its shareholders announcing its financial results for the quarter ended September 30, 2026 (the “ Shareholder Letter ”). The full text of the Shareholder Letter is attached as Exhibit 99.2 to this current report on Form 8-K and is incorporated by reference herein. The information in this Item 2.02, including Exhibit 99.1 and Exhibit 99.2, is being furnished and shall not be deemed “filed” for the purposes of Section 18 of the Securities Exchange Act of 1934, as amended (the “ Exchange Act ”), or otherwise subject to the liabilities of that section, nor shall it be deemed incorporated by reference into any filing made by the Company under the Securities Act of 1933, as amended, or the Exchange Act, except as shall be expressly set forth by specific reference in such a filing. Item 5.02. Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers. (b) Departure of Chief Accounting Officer On November \n{\"trading_day\": \"2026-11-05\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000004\", \"report_date\": \"2026-11-05\", \"items\": [\"2.02\", \"5.02\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.02\", \"item_5.02\", \"item_9.01\"]}",
+     "date": "2026-11-05",
+     "url": "https://www.sec.gov/Archives/edgar/data/1650372/000165037226000049/team-20261105.htm",
+     "alert_id": "case_4"
+    },
+    "A1-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "ADAM",
+   "title": "ADAM 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "ADAM",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_2"
+   ],
+   "who": "other",
+   "date": "2026-10-28",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 ADAM，权重 9.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "ADAM 10月28日披露三季报，组合直接持有 9.0%",
+     "level": "MEDIUM",
+     "summary": "ADAM 发布了截至 9 月 30 日的季度和九个月业绩，属于正式披露。你直接持有它 9.0%，但材料里没有业绩好坏的数据，也没看到股价反应，所以暂定中，需要看数字再决定。",
+     "facts": [
+      {
+       "text": "2026-10-28 ADAM 提交 8-K，公告截至 2026 年 9 月 30 日的三个月和九个月业绩，并在公司网站挂出补充资料。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 ADAM，权重 9.0%，占单个组合不到两成。",
+       "sources": [
+        "A2-M1"
+       ]
+      },
+      {
+       "text": "材料只有公告的引言部分，没有给出收入、利润或现金流的任何数字。",
+       "sources": [
+        "A2-S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "三季报的收入、利润、现金流及与去年同期相比的变化",
+      "披露后 ADAM 的股价和成交量有没有反应"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A2-S1": {
+     "title": "ADAM 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nADAMAS TRUST, INC.（ADAM）公告原文节选：Item 2.02. Results of Operations and Financial Condition. On October 28, 2026, Adamas Trust, Inc. (the “Company”) issued a press release announcing its financial results for the three and nine months ended September 30, 2026. A copy of the press release is furnished herewith as Exhibit 99.1 to this Current Report on Form 8-K and is incorporated herein by reference. In addition, in conjunction with the press release announcing its financial results, the Company posted supplemental financial information on the “Events & Presentations” section of its website (www.AdamasREIT.com). Such supplemental financial information is furnished herewith as Exhibit 99.2 to this Current Report on Form 8-K and is incorporated herein by reference. The information included in this Current Report on Form 8-K (including Exhibit 99.1 and Exhibit 99.2 attached hereto), shall not be deemed “filed” for the purposes of Section 18 of the Securities Exchange Act of 1934, as amended (the “Exchange Act”), or otherwise subject to the liabilities of that section, nor shall it be deemed incorporated by reference into any filing made by the Company under the Exchange Act or Securities Act of 1933, as amended, except as shall be expressly set forth by specific reference in such a filing. Item 7.01. Regulation FD Disclosure. The disclosure contained in Item 2.02 is incorporated herein by reference.\n{\"trading_day\": \"2026-10-28\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000002\", \"report_date\": \"2026-10-28\", \"items\": [\"2.02\", \"7.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.02\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-10-28",
+     "url": "https://www.sec.gov/Archives/edgar/data/1273685/000127368526000075/nymt-20261028.htm",
+     "alert_id": "case_2"
+    },
+    "A2-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 ADAM，权重 9.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "MFIC",
+   "title": "MFIC 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.02(经营业绩与财务状况披露)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "MFIC",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_6"
+   ],
+   "who": "other",
+   "date": "2026-10-27",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "MFIC 10月26日签合并协议，将并入 ARCC 成为全资子公司",
+     "level": "LOW",
+     "summary": "这是合并协议正式签署，属于真实的新事件。但你没有持有 MFIC，也没有查到受影响的上下游持仓；同一笔交易对你真正相关的一面在 ARCC 那一件里。",
+     "facts": [
+      {
+       "text": "2026-10-26 MFIC 与 ARCC 及其两家全资子公司签署合并协议，MFIC 先并入一家，随后再并入另一家，最终成为 ARCC 的全资子公司。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "持仓核对显示，模拟客户组合没有持有 MFIC，也没有查出会受影响的上下游持仓。",
+       "sources": [
+        "A3-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "换股比例、对价和交易完成条件，节选中被截断",
+      "合并还需要股东和监管批准，时间表没有看到"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A3-S1": {
+     "title": "MFIC 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.02(经营业绩与财务状况披露)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nMidCap Financial Investment Corp（MFIC）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. Agreement and Plan of Merger On October 26, 2026, MidCap Financial Investment Corporation, a Maryland corporation (“ MFIC ”), entered into an Agreement and Plan of Merger (the “ Merger Agreement ”) with Ares Capital Corporation, a Maryland corporation (“ ARCC ”); Union Acquisition Sub Inc., a Maryland corporation and a direct wholly-owned subsidiary of ARCC (“ Acquisition Sub 1 ”); Union Acquisition Sub LLC, a Delaware limited liability company and a direct wholly-owned subsidiary of ARCC (“ Acquisition Sub 2 ”); and, solely for the limited purposes set forth therein, Ares Capital Management LLC, a Delaware limited liability company and the external investment adviser to ARCC (“ ACM ”). The Merger Agreement provides that, subject to the conditions set forth in the Merger Agreement, at the effective time of the First Merger (the “ Effective Time ”), Acquisition Sub 1 will be merged with and into MFIC (the “ First Merger ”), with MFIC continuing as the surviving company and as a wholly-owned subsidiary of ARCC. Immediately after the Effective Time, MFIC will merge with and into Acquisition Sub 2 (the “ Second Merger ” and, together with the First Merger, the “ Mergers ”), with Acquisition Sub 2 continuing as the surviving company and as a wholly-owned subsidiary of ARCC. The board of directors of MFIC (the “ MFIC Board ”), on\n{\"trading_day\": \"2026-10-27\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000006\", \"report_date\": \"2026-10-27\", \"items\": [\"1.01\", \"2.02\", \"7.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.02\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-10-27",
+     "url": "https://www.sec.gov/Archives/edgar/data/1278752/000119312526432622/d115048d8k.htm",
+     "alert_id": "case_6"
+    },
+    "A3-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "AMTB",
+   "title": "AMTB 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 8.01(其他重大事项公告)、Item 9.01",
+   "symbol": "AMTB",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_3"
+   ],
+   "who": "other",
+   "date": "2026-10-22",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 AMTB，权重 7.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "AMTB 10月22日披露三季报，组合直接持有 7.0%",
+     "level": "MEDIUM",
+     "summary": "一家银行发布了季度业绩，并公告了另一项其他重大事项。你直接持有它 7.0%，但业绩数字和其他事项的内容在材料里都没有，先定中。",
+     "facts": [
+      {
+       "text": "2026-10-22 Amerant Bancorp 提交 8-K，披露截至 2026 年 9 月 30 日的季度业绩，并安排在 23 日举行网络直播说明会。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "这份公告还包含一项其他重大事项，但节选在内容出现之前就被截断。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 AMTB，权重 7.0%。",
+       "sources": [
+        "A4-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "三季报的收入、利润、资产质量和与去年同期相比的变化",
+      "其他重大事项的具体内容是什么"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A4-S1": {
+     "title": "AMTB 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nAmerant Bancorp Inc.（AMTB）公告原文节选：Item 2.02 Results of Operations and Financial Condition On October 22, 2026, Amerant Bancorp Inc. (the \"Company\") issued a press release to report the Company’s financial results for the fiscal quarter ended September 30, 2026. The press release is attached as Exhibit 99.1 to this Current Report on Form 8-K and incorporated by reference to this Item 2.02. In accordance with General Instruction B.2. of Form 8-K, the information in this Item 2.02 of this Current Report on Form 8-K, including Exhibit 99.1 attached hereto, is being “furnished” and shall not be deemed “filed” for the purposes of Section 18 of the Securities Exchange Act of 1934, as amended (the \"Exchange Act\", or otherwise subject to the liabilities of that section, nor shall it be deemed incorporated by reference in any filing under the Securities Act of 1933, as amended (the \"Securities Act\"), or the Exchange Act , except as shall be expressly set forth by specific reference in such filing. Item 7.01 Regulation FD Disclosure On October 23, 2026, the Company will hold a live audio webcast to discuss its financial results for the fiscal quarter ended September 30, 2026. In connection with the webcast, the Company is furnishing to the U.S. Securities and Exchange Commission the earnings slide presentation attached as Exhibit 99.2 to this Current Report on Form 8-K and incorporated by reference to this Item 7.01. In a\n{\"trading_day\": \"2026-10-22\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000003\", \"report_date\": \"2026-10-22\", \"items\": [\"2.02\", \"7.01\", \"8.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.02\", \"item_7.01\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-10-22",
+     "url": "https://www.sec.gov/Archives/edgar/data/1734342/000173434226000084/amtb-20261021.htm",
+     "alert_id": "case_3"
+    },
+    "A4-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 AMTB，权重 7.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "TRMK",
+   "title": "TRMK 发布 SEC 8-K 公告：Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "TRMK",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_5"
+   ],
+   "who": "other",
+   "date": "2026-11-12",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "Trustmark 与 Hancock Whitney 11月11日签合并协议，预计 2027 年一季度末完成",
+     "level": "LOW",
+     "summary": "两家银行正式签署合并协议，有成文公告，是真实事件。你没有相关持仓，对组合没有直接影响。",
+     "facts": [
+      {
+       "text": "2026-11-11 Trustmark 与 Hancock Whitney 签署合并协议，Trustmark 将并入 Hancock Whitney，后者存续；预计 2027 年第一季度末完成，还需监管和股东批准。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "持仓核对显示，模拟客户组合没有持有 Trustmark，也没有查出会受影响的上下游持仓。",
+       "sources": [
+        "A5-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "换股比例和交易对价",
+      "监管审批的具体进度"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A5-S1": {
+     "title": "TRMK 发布 SEC 8-K 公告：Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nTRUSTMARK CORP（TRMK）公告原文节选：Item 7.01. Regulation FD Disclosure. On November 12, 2026, Trustmark Corporation (“Trustmark”), parent company of Trustmark Bank, and Hancock Whitney Corporation (“Hancock Whitney”), parent company of Hancock Whitney Bank, issued a joint press release announcing the execution of the Agreement and Plan of Merger, dated as of November 11, 2026, by and between Hancock Whitney and Trustmark pursuant to which, upon the terms and subject to the conditions set forth therein, Trustmark will merge with and into Hancock Whitney, with Hancock Whitney continuing as the surviving corporation. The acquisition is expected to close late in the first quarter of 2027, subject to the receipt of regulatory approvals, shareholder approvals and the satisfaction of other customary closing conditions. A copy of the press release is furnished with this Current Report on Form 8-K as Exhibit 99.1. In addition, Hancock Whitney and Trustmark provided supplemental information regarding the proposed transaction in connection with presentations to analysts and investors. A copy of the investor presentation is furnished with this Current Report on Form 8-K as Exhibit 99.2. In accordance with the General Instruction B.2 of Form 8-K, the information presented herein pursuant to Item 7.01, “Regulation FD,” shall not be deemed “filed” for purposes of Section 18 of the Securities Exchange Act of 1934, as amended (t\n{\"trading_day\": \"2026-11-12\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000005\", \"report_date\": \"2026-11-12\", \"items\": [\"7.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-11-12",
+     "url": "https://www.sec.gov/Archives/edgar/data/36146/000119312526457072/d152581d8k.htm",
+     "alert_id": "case_5"
+    },
+    "A5-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "ARCC",
+   "title": "ARCC 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "ARCC",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_1"
+   ],
+   "who": "other",
+   "date": "2026-10-27",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 ARCC，权重 12.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "ARCC 10月26日签下收购 MFIC 的合并协议，组合直接持有 12.0%",
+     "level": "MEDIUM",
+     "summary": "你直接持有 ARCC 12.0%，它是这笔合并的收购方，交易尚未完成。持仓不到单个组合两成，材料里也没有股价反应，所以定中。",
+     "facts": [
+      {
+       "text": "2026-10-26 ARCC 与 MFIC 签署合并协议，通过两家全资子公司分两步把 MFIC 并入，MFIC 最终成为 ARCC 的全资子公司。",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 ARCC，权重 12.0%。",
+       "sources": [
+        "A6-M1"
+       ]
+      },
+      {
+       "text": "协议全文和换股比例在节选中被截断，交易仍需满足各项条件才能完成。",
+       "sources": [
+        "A6-S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "本次合并要发行多少 ARCC 股份、换股比例是多少",
+      "合并后对 ARCC 的净资产和每股收益的影响"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A6-S1": {
+     "title": "ARCC 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nARES CAPITAL CORP（ARCC）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. Merger Agreement On October 26, 2026, Ares Capital Corporation, a Maryland corporation (“ARCC”), entered into an Agreement and Plan of Merger (the “Merger Agreement”) with MidCap Financial Investment Corporation, a Maryland corporation (“MFIC”), Union Acquisition Sub Inc., a Maryland corporation and a wholly-owned subsidiary of ARCC (“Acquisition Sub 1”), Union Acquisition Sub LLC, a Delaware limited liability company and a wholly-owned subsidiary of ARCC (“Acquisition Sub 2”), and, solely for the limited purposes set forth therein, Ares Capital Management LLC, a Delaware limited liability company and ARCC’s investment adviser (“ARCC Adviser”). The Merger Agreement provides that, subject to the terms and conditions set forth therein, (i) Acquisition Sub 1 will merge with and into MFIC (the “First Merger”), with MFIC continuing as the surviving corporation and as a wholly-owned subsidiary of ARCC (the “Surviving Corporation”), and (ii) after the First Merger, the Surviving Corporation will merge with and into Acquisition Sub 2 (the “Second Merger” and, together with the First Merger, the “Mergers”), with Acquisition Sub 2 continuing as the surviving company and as a wholly-owned subsidiary of ARCC (the “Surviving Company”). The board of directors of MFIC (the “MFIC Board”), at the recommendation of the special committee of M\n{\"trading_day\": \"2026-10-27\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000001\", \"report_date\": \"2026-10-27\", \"items\": [\"1.01\", \"7.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-10-27",
+     "url": "https://www.sec.gov/Archives/edgar/data/1287750/000110465926118958/tm2628314d1_8k.htm",
+     "alert_id": "case_1"
+    },
+    "A6-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 ARCC，权重 12.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "payment",
+   "title": "模拟供应商·启明办公 4 HK$4,000,000，金额远超往常",
+   "symbol": "",
+   "kinds": [
+    "payment"
+   ],
+   "alert_ids": [
+    "payment"
+   ],
+   "who": "party",
+   "date": "2026-11-12",
+   "rule_level": "MEDIUM",
+   "simulated": true,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "向启明办公 4 付款 HK$400 万，是往常金额的 10 倍",
+     "level": "MEDIUM",
+     "summary": "收款账户和以前完全一致，备注只有货款，没有催促或保密。唯一反常的是金额，先补合同和发票再说。",
+     "facts": [
+      {
+       "text": "2026-11-12 09:00 提交一笔向启明办公 4 的付款 HK$4,000,000，用途写「货款」，目前尚未执行。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "收款账户 SIM-7731 与 2026 年 3 月 10 日、5 月 10 日、7 月 10 日三笔完全相同，账户没有变过。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "以往三笔各为 HK$400,000，本次是它们的 10 倍；间隔仍约两个月一次。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "备注里没有催促、要求保密或临时改账户的字样。",
+       "sources": [
+        "A7-S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "这次金额变大有没有对应的采购合同、订单或发票",
+      "是合并了几期货款、还是单价或采购量变了"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A7-S1": {
+     "title": "模拟供应商·启明办公 4 HK$4,000,000，金额远超往常",
+     "detail": "来源：付款指令检查（模拟数据）\n模拟客户 向 模拟供应商·启明办公 4 付款 HK$4,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍。\n{\"payment_id\": \"SIM-9\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 4\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 4000000.0, \"submitted_at\": \"2026-11-12T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-3\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 4\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-03-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-5\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 4\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-05-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-7\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 4\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-07-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"rule_code\": \"amount_outlier\", \"label\": \"金额远超往常\", \"detail\": \"以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍\", \"related_ids\": [\"SIM-3\", \"SIM-5\", \"SIM-7\"]}",
+     "date": "2026-11-12 09:00",
+     "url": "",
+     "alert_id": "payment"
+    }
+   }
+  }
+ ],
+ "chain": {
+  "summary": "七件里有六件是公司自己发布的 SEC 正式公告，其中四件涉及你持有的公司，材料里只有公告开头、看不到具体财务数字，所以按持仓比例和是否已披露事件定级；真正需要你马上动手的只有一笔尚未执行、金额是往常 10 倍的付款。",
+  "links": [
+   {
+    "matters": [
+     "MFIC",
+     "ARCC"
+    ],
+    "text": "这两条是同一笔交易：MFIC 并入 ARCC 的合并协议，两家在同一天（2026-10-26）分别公告。对你有直接影响的是 ARCC 这一边，因为组合直接持有 ARCC 12.0%，MFIC 没有持仓。",
+    "sure": true
+   }
+  ],
+  "first": "payment",
+  "first_why": "",
+  "error": ""
+ }
+}

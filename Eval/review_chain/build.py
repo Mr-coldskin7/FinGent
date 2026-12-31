@@ -1,6 +1,6 @@
 """Draw the batches from collected filings and derive every answer from facts. No model is used.
 
-uv run python -m Eval.review_chain.build <folder with filings.json and texts.json>
+uv run python -m Eval.review_chain.build <folder with filings.json and texts.json> v2
 """
 
 from __future__ import annotations
@@ -15,9 +15,11 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).parent
-SEED = 20261231
+# Seed; batches with a link, of one industry only, quiet; most days between two filings.
+SETS = {"v1": (20261231, 5, 4, 3, 21), "v2": (20270101, 2, 6, 4, 45)}
 SIZE = 6  # filings in a batch
-EXCERPT = 1400
+EXCERPT = 1400  # of the first set, which turned out to hide what matters
+LONG = (2500, 4000)  # of the report and of its press release, since the second set
 SHIFT = timedelta(days=-1127)  # dates of the renamed version
 FORMAL = {"1.03", "2.04", "4.02"}
 SUFFIX = re.compile(
@@ -64,6 +66,22 @@ def excerpt(main: str, exhibit: str) -> str:
     if exhibit and len(said) < 900 or "Exhibit 99" in said and len(said) < 1100:
         return f"{said[:500]} [Press release] {exhibit[: EXCERPT - 520]}".strip()
     return said[:EXCERPT]
+
+
+def long_excerpt(main: str, exhibit: str) -> str:
+    starts = [m.start() for m in re.finditer(r"\bItem\s*\d\.\d\d", main, re.I)]
+    body = re.split(r"\bSIGNATURES?\b", main[starts[0] :] if starts else main)[0]
+    said = re.sub(r"(?is)\bItem\s*9\.01.*$", "", body).strip()[: LONG[0]]
+    return f"{said} [Press release] {exhibit[: LONG[1]]}" if exhibit else said
+
+
+def only_cause(f: dict[str, Any], others: dict[str, Any]) -> bool:
+    """No other 8-K of the company from four days before to a week after."""
+    day = date.fromisoformat(f["date"])
+    return f["cik"] in others and not any(
+        number != f["adsh"] and -4 <= (date.fromisoformat(d) - day).days <= 7
+        for number, d, _ in others[f["cik"]]
+    )
 
 
 def full(f: dict[str, Any], texts: dict[str, Any]) -> str:
@@ -152,16 +170,25 @@ def disguise(batch: dict[str, Any], start: int) -> dict[str, Any]:
     return {"id": batch["id"], "kind": batch["kind"], **out}
 
 
-def build(folder: Path) -> dict[str, Any]:
+def build(folder: Path, version: str, seen: set[str]) -> dict[str, Any]:
+    """`seen`: companies of earlier sets, which are not asked about again."""
+    seed, linked, decoy, quiet, apart = SETS[version]
     texts = json.loads((folder / "texts.json").read_text())
     pool = [
         f
         for f in json.loads((folder / "filings.json").read_text())
-        if len(excerpt(texts[f["adsh"]]["main"], texts[f["adsh"]]["ex"])) > 250
+        if f["name"] not in seen
+        and len(excerpt(texts[f["adsh"]]["main"], texts[f["adsh"]]["ex"])) > 250
     ]
-    rng = random.Random(SEED)
+    rng = random.Random(seed)
     pool.sort(key=lambda f: f["adsh"])
     rng.shuffle(pool)
+    pairs = linked_pairs(pool, texts)
+    cut = excerpt
+    if version != "v1":
+        cut = long_excerpt
+        others = json.loads((folder / "others.json").read_text())
+        pool = [f for f in pool if only_cause(f, others)]
     used: set[str] = set()
 
     def take(n: int, test: Any) -> list[dict[str, Any]]:
@@ -178,22 +205,21 @@ def build(folder: Path) -> dict[str, Any]:
 
     severe = [f for f in pool if f["cls"] == "severe"]
     batches: list[tuple[str, list[dict[str, Any]], list[dict[str, Any]]]] = []
-    pairs = linked_pairs(pool, texts)
     rng.shuffle(pairs)
     for a, b in pairs:
-        if len(batches) == 5:
+        if len(batches) == linked:
             break
         if {a["cik"], b["cik"]} & used:
             continue
         used |= {a["cik"], b["cik"]}
         batches.append(("linked", [a, b], [a]))
-    if len(batches) < 5:
+    if len(batches) < linked:
         raise SystemExit(f"有联系的公司不够：{len(batches)} 对")
     # Same industry, same days, neither names the other.
     decoys: list[tuple[dict[str, Any], dict[str, Any]]] = []
     for a in severe:
         for b in pool:
-            if len(decoys) == 4 or a["cik"] in used:
+            if len(decoys) == decoy or a["cik"] in used:
                 break
             if (
                 b["cik"] not in used | {a["cik"]}
@@ -204,16 +230,16 @@ def build(folder: Path) -> dict[str, Any]:
             ):
                 used |= {a["cik"], b["cik"]}
                 decoys.append((a, b))
-    if len(decoys) < 4:
+    if len(decoys) < decoy:
         raise SystemExit(f"同行业的对照不够：{len(decoys)} 对")
     batches += [("decoy", [a, b], [a]) for a, b in decoys]
-    batches += [("quiet", [], []) for _ in range(3)]
+    batches += [("quiet", [], []) for _ in range(quiet)]
 
     out = []
     for number, (kind, chosen, held) in enumerate(batches, 1):
 
         def close(f: dict[str, Any], seeds: list[dict[str, Any]] = chosen) -> bool:
-            return all(near(f, s, 21) for s in seeds)
+            return all(near(f, s, apart) for s in seeds)
 
         chosen, held = list(chosen), list(held)
         if kind != "quiet":
@@ -224,7 +250,9 @@ def build(folder: Path) -> dict[str, Any]:
             held += [*own, *calm]
         else:
             other = take(1, lambda f: f["cls"] == "severe")
-            calm = take(2, lambda f, o=other: f["cls"] == "calm" and near(f, o[0], 21))
+            calm = take(
+                2, lambda f, o=other: f["cls"] == "calm" and near(f, o[0], apart)
+            )
             chosen += [*other, *calm]
             held += calm
         chosen += take(SIZE - len(chosen), lambda f: f["cls"] == "calm" and close(f))
@@ -239,7 +267,11 @@ def build(folder: Path) -> dict[str, Any]:
                 "date": f["date"],
                 "codes": f["items"],
                 "url": texts[f["adsh"]]["url"],
-                "text": excerpt(texts[f["adsh"]]["main"], texts[f["adsh"]]["ex"]),
+                # Where the second part of the text comes from; the first set had no such field.
+                **(
+                    {"press_url": texts[f["adsh"]]["ex_url"]} if version != "v1" else {}
+                ),
+                "text": cut(texts[f["adsh"]]["main"], texts[f["adsh"]]["ex"]),
             }
             for f in chosen
         ]
@@ -273,14 +305,23 @@ def build(folder: Path) -> dict[str, Any]:
             }
         )
     renamed = [disguise(b, n * SIZE) for n, b in enumerate(out)]
-    body = {"seed": SEED, "real": out, "renamed": renamed}
+    body = {"seed": seed, "real": out, "renamed": renamed}
     text = json.dumps(body, ensure_ascii=False, sort_keys=True)
     return {"sha256": hashlib.sha256(text.encode()).hexdigest(), **body}
 
 
 if __name__ == "__main__":
-    cases = build(Path(sys.argv[1]))
-    target = HERE / "cases.json"
+    version = sys.argv[2]
+    seen = {
+        item["company"]
+        for v in SETS
+        if v < version
+        for b in json.loads((HERE / v / "cases.json").read_text("utf-8"))["real"]
+        for item in b["items"]
+    }
+    cases = build(Path(sys.argv[1]), version, seen)
+    target = HERE / version / "cases.json"
+    target.parent.mkdir(exist_ok=True)
     target.write_text(json.dumps(cases, ensure_ascii=False, indent=1) + "\n", "utf-8")
     for b in cases["real"]:
         t = b["truth"]

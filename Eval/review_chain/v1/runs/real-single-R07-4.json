@@ -1,0 +1,510 @@
+{
+ "method": "single",
+ "variant": "real",
+ "batch": "R07",
+ "repeat": 4,
+ "error": "",
+ "seconds": 57.9,
+ "calls": 1,
+ "tokens_in": 5417,
+ "tokens_out": 10318,
+ "matters": [
+  {
+   "key": "ELRY",
+   "title": "ELRY 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)、Item 9.01",
+   "symbol": "ELRY",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_4"
+   ],
+   "who": "other",
+   "date": "2026-12-14",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "HIGH",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "Elroy Air 任命会计主管，你没有持仓",
+     "level": "",
+     "summary": "Elroy Air 在 12 月 8 日任命 Rebecca Williams 为会计主管，属于高管任命公告。你没有持有该公司，也没有查到上下游敞口，对你风险低。",
+     "facts": [
+      {
+       "text": "Elroy Air 在 2026 年 12 月 8 日任命 Rebecca Williams 为副总裁兼公司会计主管，并指定为主要会计官。",
+       "sources": [
+        "A1-S1"
+       ]
+      },
+      {
+       "text": "公告称公司已在 2026 年 12 月 2 日完成业务合并，成为合并后的上市公司。",
+       "sources": [
+        "A1-S1"
+       ]
+      },
+      {
+       "text": "持仓核对显示你没有直接持有 Elroy Air，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "A1-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告未说明任命原因，也无法判断这与 12 月 14 日付款是否有关。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A1-S1": {
+     "title": "ELRY 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nElroy Air, Inc.（ELRY）公告原文节选：Item 5.02. Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain officers; Compensatory Arrangements of Certain Officers. On December 8, 2026, the Board of Directors (the “ Board ”) of Elroy Air, Inc., a Delaware corporation and the combined public company following the business combination consummated on December 2, 2026 (the “ Company ”), appointed Rebecca Williams, age 54, as Vice President, Accounting and Corporate Controller of the Company and designated Ms. Williams as the Company’s principal accounting officer, effective December 8, 2026. Ms. Williams joined the Company on November 24, 2026, prior to the closing of the business combination transaction. Ms. Williams previously served as Vice President, Finance and Corporate Controller of The Upside Group, a life sciences company developing cultivated meat, since 2024. From 2021 to 2023, Ms. Williams served as Interim Chief Financial Officer of Akron Bio, a biotechnology manufacturer of materials for the cell and gene therapy industry. From 2013 to 2016, Ms. Williams served as Chief Financial Officer of BDNA, a SaaS and IoT company, and prior to that as Vice President, Finance and Corporate Controller from 2010 to 2013. The Company and Ms. Williams entered into an Offer Letter on November 4, 2026, establishing the terms of Ms. Williams’s employment with the Company, which was amended by \n{\"trading_day\": \"2026-12-14\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000004\", \"report_date\": \"2026-12-14\", \"items\": [\"5.02\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_5.02\", \"item_9.01\"]}",
+     "date": "2026-12-14",
+     "url": "https://www.sec.gov/Archives/edgar/data/2088805/000121390026129325/ea0315319-8k_elroy.htm",
+     "alert_id": "case_4"
+    },
+    "A1-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "TRIP",
+   "title": "TRIP 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)、Item 9.01",
+   "symbol": "TRIP",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_6"
+   ],
+   "who": "other",
+   "date": "2026-12-07",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "HIGH",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 TRIP，权重 7.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "TRIP 任命临时 CEO，你直接持有 7%",
+     "level": "",
+     "summary": "Tripadvisor 在 12 月 4 日任命董事 Alex Dichter 为临时 CEO，2027 年 1 月 4 日生效，公告强调有序过渡。你的组合直接持有 7%，属于管理层变动风险，但未见股价反应和原 CEO 离任原因，暂判中。",
+     "facts": [
+      {
+       "text": "Tripadvisor 董事会于 2026 年 12 月 4 日任命 Alex Dichter 为临时 CEO，自 2027 年 1 月 4 日起生效，直到找到正式继任者。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "公告称该安排提供领导层连续性和有序过渡，董事会仍在寻找正式 CEO。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "你的组合直接持有 TRIP，权重 7.0%。",
+       "sources": [
+        "A2-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "原 CEO 离任原因、股价和成交量反应、临时 CEO 的薪酬和权限，材料没有提供。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A2-S1": {
+     "title": "TRIP 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nTripAdvisor, Inc.（TRIP）公告原文节选：Item 5.02. Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers. On December 4, 2026, the Board of Directors of Tripadvisor, Inc., a Nevada corporation (the “Company”), appointed Alex Dichter to serve as Interim Chief Executive Officer of the Company, effective January 4, 2027, until a permanent successor is appointed by the Board of Directors (the “Board”). The appointment of Mr. Dichter provides leadership continuity and an orderly transition as the Board continues to work with an executive search firm to identify candidates to guide the Company through its next phase. Mr. Dichter has served as a member of the Board since 2025 and will continue to serve in such capacity. Mr. Dichter will step down from his position as a member of the Compensation Committee of the Board effective upon his assumption of the role of Interim Chief Executive Officer, but is expected to return to the Committee following the appointment of a permanent Chief Executive Officer. Mr. Dichter, age 59, also serves as a senior advisor to KSL Capital Partners, a private equity firm specializing in hospitality and travel, since February 2025. Since November 2025, he has also served as a senior advisor to 26 North, an investment firm focused on long-term value creation. Since February 2024, Mr. Dichter has served as C\n{\"trading_day\": \"2026-12-07\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000006\", \"report_date\": \"2026-12-07\", \"items\": [\"5.02\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_5.02\", \"item_9.01\"]}",
+     "date": "2026-12-07",
+     "url": "https://www.sec.gov/Archives/edgar/data/1526520/000119312526489916/trip-20261204.htm",
+     "alert_id": "case_6"
+    },
+    "A2-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 TRIP，权重 7.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "GOVX",
+   "title": "GOVX 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 8.01(其他重大事项公告)、Item 9.01",
+   "symbol": "GOVX",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_5"
+   ],
+   "who": "other",
+   "date": "2026-12-10",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 GOVX，权重 12.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "GOVX 签署承销协议，发行股票和预付费权证",
+     "level": "",
+     "summary": "GeoVax 在 12 月 4 日签署承销协议，发行约 28.8 万股和可购买约 144.9 万股的预付费权证。你的组合直接持有 12%，存在摊薄和融资风险，但缺少总股本和股价反应，暂判中。",
+     "facts": [
+      {
+       "text": "GeoVax 与 E.F. Hutton 在 2026 年 12 月 4 日签署承销协议，发行 287,552 股普通股和最多可购买 1,448,653 股的预付费权证。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "发行价为每股 3.408 美元，每份预付费权证 3.407 美元，权证行权价每股 0.001 美元且不设到期日。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "你的组合直接持有 GOVX，权重 12.0%。",
+       "sources": [
+        "A3-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公司总股本、发行后摊薄比例、募资用途和股价反应，材料没有提供。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A3-S1": {
+     "title": "GOVX 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nGeoVax Labs, Inc.（GOVX）公告原文节选：Item 1.01 Entry into a Material Definitive Agreement. Underwriting Agreement On December 4, 2026, GeoVax Labs, Inc. (the “Company”) entered into an underwriting agreement (the “Underwriting Agreement”) with E.F. Hutton & Co. LLC (the “Underwriter”), as sole book-running manager, relating to a firm commitment underwritten public offering (the “Offering”) of (i) 287,552 shares (the “Shares”) of the Company’s common stock, par value $0.001 per share (the “Common Stock”), and (ii) pre-funded warrants (the “Pre-Funded Warrants”) to purchase up to 1,448,653 shares of Common Stock (the “Pre-Funded Warrant Shares”). The public offering price was $3.408 per Share and $3.407 per Pre-Funded Warrant, which is equal to the public offering price per Share less the $0.001 per share exercise price of each Pre-Funded Warrant. Under the Underwriting Agreement, the Underwriter agreed to purchase the Shares and the Pre-Funded Warrants at an underwriting discount of 4.0% of the public offering price. Each Pre-Funded Warrant is immediately exercisable for one share of Common Stock at an exercise price of $0.001 per share and does not expire. A holder may not exercise any portion of a Pre-Funded Warrant to the extent that, after giving effect to such exercise, the holder (together with its affiliates) would beneficially own more than 4.99% (or, at the election of the holder, 9.99%) of the Company’s o\n{\"trading_day\": \"2026-12-10\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000005\", \"report_date\": \"2026-12-10\", \"items\": [\"1.01\", \"7.01\", \"8.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_7.01\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-12-10",
+     "url": "https://www.sec.gov/Archives/edgar/data/832489/000118518526005942/govx8k121026.htm",
+     "alert_id": "case_5"
+    },
+    "A3-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 GOVX，权重 12.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "CLDX",
+   "title": "CLDX 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 8.01(其他重大事项公告)、Item 9.01",
+   "symbol": "CLDX",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_1"
+   ],
+   "who": "other",
+   "date": "2026-12-10",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "CLDX 增发 895 万股，你没有持仓",
+     "level": "",
+     "summary": "Celldex 在 12 月 9 日签署承销协议，以每股 28 美元发行 895 万股，预计净募资 2.353 亿美元。你没有直接或上下游持仓，对你风险低。",
+     "facts": [
+      {
+       "text": "Celldex 在 2026 年 12 月 9 日与 Leerink Partners 和 TD Securities 签署承销协议，发行 8,950,000 股普通股，发行价每股 28.00 美元。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "公司预计扣除承销折扣和费用后的净收益为 2.353 亿美元，发行预计在 2026 年 12 月 11 日左右完成。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "持仓核对显示你没有直接持有 Celldex，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "A4-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "发行后总股本、摊薄比例和股价反应，材料没有提供。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A4-S1": {
+     "title": "CLDX 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nCelldex Therapeutics, Inc.（CLDX）公告原文节选：Item 1.01 Entry into a Material Definitive Agreement. On December 9, 2026, Celldex Therapeutics, Inc. (the “Company”) entered into an underwriting agreement (the “Underwriting Agreement”) with Leerink Partners LLC and TD Securities (USA) LLC, as representatives of the several underwriters named therein (the “Underwriters”), relating to the offering, issuance and sale of 8,950,000 shares (the “Shares”) of the Company’s common stock, par value $0.001 (the “Common Stock”), at an offering price of $28.00 per share (the “Offering”). The net proceeds to the Company from the Offering are expected to be $235.3 million, after deducting underwriting discounts and commissions and other estimated offering expenses payable by the Company. The Offering is expected to close on or about December 11, 2026, subject to the satisfaction of customary closing conditions. The Offering is being made pursuant to a prospectus supplement, dated December 9, 2026 (the “Prospectus Supplement”), filed with the Securities and Exchange Commission (the “SEC”) on December 10, 2026, and an accompanying base prospectus that forms a part of the Company’s automatically effective shelf registration statement on Form S-3 (File No. 333-299858) previously filed with the SEC. The Underwriting Agreement contains customary representations, warranties and agreements by the Company, conditions to closing, indemnification obl\n{\"trading_day\": \"2026-12-10\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000001\", \"report_date\": \"2026-12-10\", \"items\": [\"1.01\", \"8.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-12-10",
+     "url": "https://www.sec.gov/Archives/edgar/data/744218/000110465926136287/tm2631501d3_8k.htm",
+     "alert_id": "case_1"
+    },
+    "A4-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "VEEA",
+   "title": "VEEA 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.03、Item 3.02、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "VEEA",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_3"
+   ],
+   "who": "other",
+   "date": "2026-12-08",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 VEEA，权重 9.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "VEEA 拟换股收购 NovaGen 并重组业务",
+     "level": "",
+     "summary": "Veea 在 12 月 4 日签署换股协议，拟收购 NovaGen 全部股份，并把非医疗云边缘业务重组到子公司。你的组合直接持有 9%，交易条款和摊薄影响未披露，暂判中。",
+     "facts": [
+      {
+       "text": "Veea 在 2026 年 12 月 4 日与 NovaGen 及其股东签署换股协议，交易完成后 NovaGen 将成为 Veea 全资子公司。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "公告称交易完成时，公司拟把非医疗的云管理边缘基础设施业务重组到全资子公司 VeeaSystems。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "公告还列有直接金融债务和未注册证券发行等事项，但节选没有给出具体条款。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "你的组合直接持有 VEEA，权重 9.0%。",
+       "sources": [
+        "A5-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "换股比例、交易金额、融资安排、交割条件和摊薄影响，材料没有提供。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A5-S1": {
+     "title": "VEEA 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.03、Item 3.02、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nVEEA INC.（VEEA）公告原文节选：Item 1.01 Entry into a Material Definitive Agreement. Share Exchange Agreement On December 4, 2026, Veea Inc., a Delaware corporation (the “Company” or “Veea”), entered into a Share Exchange Agreement (the “Exchange Agreement”) with NovaGen Longevity Inc., a Delaware corporation (“NovaGen”), the stockholders of NovaGen identified therein as the “Founders” and the “Investors” (collectively, the “Sellers”), and, solely for the limited purposes set forth therein, Karen Brink, as representative of the Sellers (the “Agent”). Pursuant to the Exchange Agreement, and subject to the terms and conditions set forth therein, at the closing (the “Closing”) the Sellers will transfer to the Company all of the issued and outstanding shares of capital stock of NovaGen (the “NovaGen Shares”), and NovaGen will become a wholly owned subsidiary of the Company (the “Share Exchange”). Additional investors that are issued shares of NovaGen after the date of the Exchange Agreement and prior to the Closing may become Investors under the Exchange Agreement by executing a joinder agreement satisfactory to the Company. In connection with the Closing, the Company intends to complete a restructuring of its non-healthcare cloud-managed edge infrastructure business into its wholly owned subsidiary VeeaSystems, Inc.. These arrangements are described in further detail below under “Restructuring; Contingent Value\n{\"trading_day\": \"2026-12-08\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000003\", \"report_date\": \"2026-12-08\", \"items\": [\"1.01\", \"2.03\", \"3.02\", \"7.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.03\", \"item_3.02\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-12-08",
+     "url": "https://www.sec.gov/Archives/edgar/data/1840317/000121390026127742/ea0314804-8k_veeainc.htm",
+     "alert_id": "case_3"
+    },
+    "A5-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 VEEA，权重 9.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "NVTS",
+   "title": "NVTS 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 9.01",
+   "symbol": "NVTS",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_2"
+   ],
+   "who": "other",
+   "date": "2026-11-27",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "NVTS 子公司 1000 万美元购买专利，你无持仓",
+     "level": "",
+     "summary": "Navitas 子公司签署专利转让协议，先付 500 万美元，触发条件后再付 500 万美元。你没有直接或上下游持仓，对你风险低。",
+     "facts": [
+      {
+       "text": "Navitas Semiconductor USA 在 2026 年 11 月 20 日与 Longitude Flash Memory Solutions 和 Longitude Licensing 签署专利转让协议，购买若干专利和专利申请。",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "受让方应在协议生效后 5 个工作日内支付 500 万美元首付款，并在触发条件首次出现时再支付 500 万美元。",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "持仓核对显示你没有直接持有 Navitas，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "A6-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "触发条件、专利价值和付款对公司现金的影响，材料没有提供。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A6-S1": {
+     "title": "NVTS 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nNavitas Semiconductor Corp（NVTS）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. On November 20, 2026, Navitas Semiconductor USA, Inc. (“Assignee”), a Delaware corporation and indirect subsidiary of Navitas Semiconductor Corporation (the “Company”), entered into a Patent Assignment Agreement with Longitude Flash Memory Solutions Limited (“LFMS”), a private company organized under the laws of the Republic of Ireland, and Longitude Licensing Limited (“LLL”), a private company organized under the laws of the Republic of Ireland (LFMS and LLL together, “Assignor”). Under the Agreement, the Assignor agreed to irrevocably sell, assign, transfer, and convey to Assignee certain patents and patent applications (the “Assigned Patents”) as set forth under the Agreement, including all rights and obligations relating to such Assigned Patents. Effective upon, and simultaneously with, the execution of the Agreement, LFMS and LLL released and terminated certain intercompany licenses and agreements between such parties relating to the Assigned Patents. As consideration for the foregoing, Assignee agreed to pay Assignor a payment of $5 million on or before five (5) business days of the effective date of the Agreement (the “Upfront Payment”). Further, Assignee agreed to pay Assignor an additional one-time payment of $5 million upon the first occurrence of any triggering event under the Agreement (the “Contingent Payment”)\n{\"trading_day\": \"2026-11-27\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000002\", \"report_date\": \"2026-11-27\", \"items\": [\"1.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_9.01\"]}",
+     "date": "2026-11-27",
+     "url": "https://www.sec.gov/Archives/edgar/data/1821769/000110465926132343/tm2630712d1_8k.htm",
+     "alert_id": "case_2"
+    },
+    "A6-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "payment",
+   "title": "Elroy Air, Inc. HK$4,000,000，金额远超往常",
+   "symbol": "",
+   "kinds": [
+    "payment"
+   ],
+   "alert_ids": [
+    "payment"
+   ],
+   "who": "party",
+   "date": "2026-12-14",
+   "rule_level": "MEDIUM",
+   "simulated": true,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "向 Elroy Air 付款 400 万港元，是往常中位数的 10 倍",
+     "level": "",
+     "summary": "你在 12 月 14 日向 Elroy Air 提交 400 万港元付款，收款账户与以往三笔相同，但金额是往常中位数的 10 倍。只有金额反常这一项，没有改账户或催促迹象，暂判中，放行前要补合同和发票等依据。",
+     "facts": [
+      {
+       "text": "2026 年 12 月 14 日 09:00，你向 Elroy Air 提交 HK$4,000,000 付款，收款账户 SIM-7731，备注“货款”，尚未执行。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "以往三笔付款分别在 2026 年 3 月 10 日、5 月 10 日、7 月 10 日，均为 HK$400,000，收款账户均为 SIM-7731。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "本次金额是过往三笔中位数 HK$400,000 的 10.0 倍，规则提示“金额远超往常”。",
+       "sources": [
+        "A7-S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "是否对应新合同或大额订单、发票和收货凭证、为何金额突然放大、是否经过内部审批，材料没有提供。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A7-S1": {
+     "title": "Elroy Air, Inc. HK$4,000,000，金额远超往常",
+     "detail": "来源：付款指令检查（模拟数据）\n模拟客户 向 Elroy Air, Inc. 付款 HK$4,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍。\n{\"payment_id\": \"SIM-9\", \"payer\": \"模拟客户\", \"payee\": \"Elroy Air, Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 4000000.0, \"submitted_at\": \"2026-12-14T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-3\", \"payer\": \"模拟客户\", \"payee\": \"Elroy Air, Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-03-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-5\", \"payer\": \"模拟客户\", \"payee\": \"Elroy Air, Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-05-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-7\", \"payer\": \"模拟客户\", \"payee\": \"Elroy Air, Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-07-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"rule_code\": \"amount_outlier\", \"label\": \"金额远超往常\", \"detail\": \"以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍\", \"related_ids\": [\"SIM-3\", \"SIM-5\", \"SIM-7\"]}",
+     "date": "2026-12-14 09:00",
+     "url": "",
+     "alert_id": "payment"
+    }
+   }
+  }
+ ],
+ "chain": {
+  "summary": "这次审查里，最需要先看的是向 Elroy Air 的 400 万港元付款，金额是往常 10 倍，但账户未变、也没有催促迹象，暂判中。其余是几笔高管变动、增发和收购公告，对你的持仓影响多为中等或低，未见需要立即判高的事项。",
+  "links": [
+   {
+    "matters": [
+     "ELRY",
+     "payment"
+    ],
+    "text": "两件都指向 Elroy Air。A1 显示公司在 12 月 2 日完成业务合并、12 月 8 日任命会计主管；A7 是 12 月 14 日向同一家公司支付 10 倍于往常的款项。公告没有提到这笔付款，时间接近只能算待核实的联系。",
+    "sure": false
+   }
+  ],
+  "first": "payment",
+  "first_why": "",
+  "error": ""
+ }
+}

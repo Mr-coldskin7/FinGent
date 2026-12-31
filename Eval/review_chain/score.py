@@ -6,6 +6,7 @@ uv run python -m Eval.review_chain.score            # writes report.json and REP
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
 from collections import Counter, defaultdict
@@ -13,13 +14,14 @@ from itertools import combinations
 from pathlib import Path
 from typing import Any
 
-HERE = Path(__file__).parent
+HERE = Path(os.environ.get("REVIEW_EVAL_DIR") or Path(__file__).parent / "v2")
 METHODS = {
     "A": "关键词和事项规则",
     "B": "单个大模型",
     "C": "单个大模型，5 次投票",
     "D": "完整审查链路",
     "E": "审查链路，去掉反方复核",
+    "O": "改进前的审查链路",
 }
 RESAMPLES = 2000
 ALARM = {"MEDIUM", "HIGH"}
@@ -54,7 +56,7 @@ def levels(run: dict[str, Any], sceptic: bool = True) -> dict[str, str]:
                 for o in m["opinions"]
                 if o["reviewer"] != "sceptic"
             ]
-            level = grade(first, [], m["rule_level"], False)[0]
+            level = grade(first, [], m["rule_level"], False, apart=not m["relation"])[0]
         out[m["symbol"]] = level
     return out
 
@@ -214,6 +216,10 @@ def report() -> dict[str, Any]:
             scores["E"][b["id"]] = add(
                 [count(t, levels(r, sceptic=False), _links(r)) for r in chain]
             )
+            if old := runs[variant, "chain_old", b["id"]]:
+                scores["O"][b["id"]] = add(
+                    [count(t, levels(r), _links(r)) for r in old]
+                )
         order = [m for m in METHODS if m in scores]
         scores = {m: scores[m] for m in order}
         totals = {m: add(list(by.values())) for m, by in scores.items()}

@@ -17,9 +17,10 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-HERE = Path(__file__).parent
+# Which question set: a folder with cases.json; the answers go to its runs/.
+HERE = Path(os.environ.get("REVIEW_EVAL_DIR") or Path(__file__).parent / "v2")
 RUNS = HERE / "runs"
-PARALLEL = 4
+PARALLEL = 6
 PLAN = [
     *(("single", "real", n) for n in range(1, 6)),  # 1-3 are method B, 1-5 vote for C
     *(("chain", "real", n) for n in range(1, 4)),

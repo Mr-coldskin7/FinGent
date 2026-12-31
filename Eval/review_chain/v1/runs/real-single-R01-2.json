@@ -1,0 +1,515 @@
+{
+ "method": "single",
+ "variant": "real",
+ "batch": "R01",
+ "repeat": 2,
+ "error": "",
+ "seconds": 43.4,
+ "calls": 1,
+ "tokens_in": 5507,
+ "tokens_out": 7403,
+ "matters": [
+  {
+   "key": "USDE",
+   "title": "USDE 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 9.01",
+   "symbol": "USDE",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_4"
+   ],
+   "who": "other",
+   "date": "2026-11-16",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "StableCoinX 三季度营收 47.8 万美元，环比增 666%",
+     "level": "LOW",
+     "summary": "这是公司自己发的季报公告，营收环比大增但绝对额很小，且客户没有直接或间接敞口，对客户风险低。",
+     "facts": [
+      {
+       "text": "2026-11-16，StableCoinX（USDE）在 8-K 中披露三季度（截至 2026-09-30）营收 477,993 美元，比二季度的 62,372 美元增长 666%，主要来自验证节点业务。",
+       "sources": [
+        "A1-S1"
+       ]
+      },
+      {
+       "text": "公告提到 ENA 国库约 30 亿枚、约占总供应 20% 已解锁，Ethena 治理方批准了 ENA 回购框架。",
+       "sources": [
+        "A1-S1"
+       ]
+      },
+      {
+       "text": "持仓核对显示客户没有直接持有，也没查到会受影响的上下游持仓。",
+       "sources": [
+        "A1-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告节选被截断，增长能否持续、回购的具体安排看不到",
+      "没有第二个独立来源，只有公司自己的披露"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A1-S1": {
+     "title": "USDE 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nStableCoinX Inc.（USDE）公告原文节选：Item 2.02. Results of Operations and Financial Condition On November 16, 2026, StablecoinX Inc. (the “Company”) issued a press release announcing the Company’s financial results for the third quarter of fiscal year 2026. A copy of the press release is attached hereto as Exhibit 99.1 and is incorporated herein by reference. The information in this Item 2.02, including Exhibit 99.1, is being furnished and shall not be deemed “filed” for purposes of Section 18 of the Securities Exchange Act of 1934 [Press release] EX-99.1 2 ea031225601ex99-1.htm PRESS RELEASE, DATED NOVEMBER 16, 2026 Exhibit 99.1 StablecoinX Reports Third Quarter 2026 Results: Revenue Rises Nearly Eightfold Sequentially as DVN Surpasses $6 Billion in Cumulative Verified Volume ENA treasury of approximately 3.0 billion tokens, about 20% of total supply, now unlocked; Ethena governance approves programmatic ENA buyback framework NEW YORK, November 16, 2026 -- StablecoinX Inc. (Nasdaq: USDE), the first public stablecoin infrastructure company focusing on the Ethena digital dollar ecosystem, today reported financial results for the third quarter ended September 30, 2026, its first full quarter as a public company. Third Quarter 2026 Highlights ● Revenue of $477,993 for the third quarter, a 666% increase from $62,372 in the second quarter of 2026, driven almost entirely by the Company’s Decentralized Verifier Node (\n{\"trading_day\": \"2026-11-16\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000004\", \"report_date\": \"2026-11-16\", \"items\": [\"2.02\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.02\", \"item_9.01\"]}",
+     "date": "2026-11-16",
+     "url": "https://www.sec.gov/Archives/edgar/data/2080215/000121390026120186/ea0312256-8k_stablecoinx.htm",
+     "alert_id": "case_4"
+    },
+    "A1-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "YSS",
+   "title": "YSS 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)",
+   "symbol": "YSS",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_2"
+   ],
+   "who": "other",
+   "date": "2026-11-12",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 YSS，权重 9.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "YSS 把已在任的代理 CFO 转为正式 CFO",
+     "level": "LOW",
+     "summary": "董事会把 8 月起就在任的代理 CFO 转正并披露薪酬，是人事交接落定，不是负面事件；客户直接持有 9.0%，暂无需动作。",
+     "facts": [
+      {
+       "text": "2026-11-12，YSS 在 8-K 中披露：董事会 11 月 10 日任命代理 CFO Brian Frantz 为正式 CFO，11 月 12 日生效，并继续兼任首席会计官。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "他从 2026-08-14 起担任代理 CFO；转正后年薪 40 万美元、目标奖金为年薪 75%、长期激励目标价值 150 万美元的限制性股票。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "客户组合直接持有 YSS，权重 9.0%。",
+       "sources": [
+        "A2-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "前一任 CFO 离任的原因，材料里没有",
+      "没有股价和成交量数据，看不出市场反应"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A2-S1": {
+     "title": "YSS 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)",
+     "detail": "来源：SEC EDGAR\nYork Space Systems Inc.（YSS）公告原文节选：Item 5.02. Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers. On November 10, 2026, the Board of Directors (the “Board”) of York Space Systems Inc. (the “Company”) appointed Brian D. Frantz, the Company’s current Interim Chief Financial Officer and Chief Accounting Officer, as the Company’s permanent Chief Financial Officer, effective November 12, 2026. Mr. Frantz has served as Interim Chief Financial Officer since August 14, 2026. Mr. Frantz will also continue serving as the Company’s Chief Accounting Officer. There have been no changes to Mr. Frantz’s professional experience as disclosed in the Company’s Current Report on Form 8-K, filed with the Securities and Exchange Commission on August 5, 2026, which information is incorporated herein by reference. In connection with Mr. Frantz’s appointment as permanent Chief Financial Officer, the Board approved the following changes to Mr. Frantz’s compensation, effective as of November 12, 2026: (i) an annual base salary of $400,000, (ii) a target annual incentive bonus opportunity equal to 75% of his annual base salary, and (iii) eligibility to participate in the Company’s long-term incentive program, including an annual award of restricted stock units (“RSUs”) with a target grant date value of $1,500,000, commencing with the Company’s 20\n{\"trading_day\": \"2026-11-12\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000002\", \"report_date\": \"2026-11-12\", \"items\": [\"5.02\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_5.02\"]}",
+     "date": "2026-11-12",
+     "url": "https://www.sec.gov/Archives/edgar/data/2086587/000162828026073414/yss-20261110.htm",
+     "alert_id": "case_2"
+    },
+    "A2-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 YSS，权重 9.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "AD",
+   "title": "AD 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 8.01(其他重大事项公告)、Item 9.01",
+   "symbol": "AD",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_5"
+   ],
+   "who": "other",
+   "date": "2026-12-07",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 AD，权重 7.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "Array 拟以 15 亿美元把低频段频谱卖给 Verizon",
+     "level": "MEDIUM",
+     "summary": "是真实签署的重大协议，现金对价 15 亿美元，但还没交割，且价格可按条件调整；客户直接持有 7.0%，需要跟进审批进展。",
+     "facts": [
+      {
+       "text": "2026-12-07，Array Digital Infrastructure（AD）在 8-K 中披露：12 月 4 日与 Verizon 签协议，出售全部低频段 C 波段（3.7GHz）频谱牌照，合计 15 亿美元现金。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "对价可按协议调整：牌照若被法院禁令阻止转让、或因监管要求在审批中被剔除，都会调价；交割需反垄断等待期届满等常规条件。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "客户组合直接持有 AD，权重 7.0%。",
+       "sources": [
+        "A3-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "交割能否完成、什么时候完成",
+      "只有公司自己的公告，Verizon 一侧或监管的独立说法没找到"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A3-S1": {
+     "title": "AD 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nARRAY DIGITAL INFRASTRUCTURE, INC.（AD）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement On December 4, 2026, Array Digital Infrastructure, Inc. (“Array”), certain subsidiaries of Array (collectively, “Sellers”) and Verizon Communications Inc. (“Verizon”) entered into a License Purchase Agreement (the “Purchase Agreement”) pursuant to which, among other things, Sellers have agreed to sell spectrum assets to Verizon for $1.5 billion in the aggregate, payable in cash, subject to certain potential adjustments as further described in this Current Report on Form 8-K and in the Purchase Agreement. Purchase Agreement Verizon has agreed to purchase all of Sellers’ lower C-band (3.7 GHz) wireless spectrum licenses (collectively, the “Licenses”) for $1.5 billion in the aggregate (the “Purchase Price”), payable in cash. The Purchase Price is subject to certain adjustments as set forth in the Purchase Agreement, which include adjustments in the event Licenses are ultimately excluded from the transaction (a) as a result of court orders preventing their transfer or (b) in order to mitigate requirements that may be imposed in connection with certain regulatory approvals, as described in the Purchase Agreement. Closing of the transaction is subject to customary closing conditions, including: (i) the expiration or termination of the waiting period under the Hart-Scott-Rodino Antitrust Improvements Act of 1976, as amended, and (i\n{\"trading_day\": \"2026-12-07\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000005\", \"report_date\": \"2026-12-07\", \"items\": [\"1.01\", \"8.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-12-07",
+     "url": "https://www.sec.gov/Archives/edgar/data/821130/000082113026000054/ad-20261204.htm",
+     "alert_id": "case_5"
+    },
+    "A3-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 AD，权重 7.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "CQP",
+   "title": "CQP 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.03、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 8.01(其他重大事项公告)、Item 9.01",
+   "symbol": "CQP",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_6"
+   ],
+   "who": "other",
+   "date": "2026-11-30",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "CQP 循环信贷额度提至 12.5 亿美元并延长期限",
+     "level": "LOW",
+     "summary": "子公司 CQP 对既有循环贷款做了再融资：额度扩大、期限延长、部分条款下调，属常规融资管理；客户没有持仓。",
+     "facts": [
+      {
+       "text": "2026-11-30，Cheniere Energy Partners（CQP）在 8-K 中披露：11 月 24 日签订 12.5 亿美元修订后的循环信贷协议，替代 2023 年 6 月 23 日的 10 亿美元额度。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "变化包括延长到期日、把承诺额度增加 2.5 亿美元，以及下调部分条款（具体条款在节选里被截断）。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "持仓核对显示客户没有直接持有，也没查到会受影响的上下游持仓。",
+       "sources": [
+        "A4-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "下调的是哪项条款、新的到期日是哪天，节选被截断看不到"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A4-S1": {
+     "title": "CQP 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.03、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nCheniere Energy Partners, L.P.（CQP）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. CQP Amended and Restated Credit and Guaranty Agreement On November 24, 2026 (the “Closing Date”), Cheniere Energy Partners, L.P. (“CQP” or the “Partnership”), a subsidiary of Cheniere Energy, Inc. (“CEI”), entered into a $1.25 billion Amended and Restated Credit and Guaranty Agreement (the “CQP Revolving Credit Facility”) among CQP, as borrower, Cheniere Energy Investments, LLC, Sabine Pass LNG, L.P., Cheniere Creole Trail Pipeline, L.P., Sabine Pass LNG-GP, LLC, Sabine Pass Tug Services, LLC and Cheniere Pipeline GP Interests, LLC, together with any other subsidiaries of CQP that party thereto from time to time, as subsidiary guarantors, the lenders (the “CQP Revolving Lenders”) and issuing banks party thereto, and MUFG Bank, Ltd., as administrative agent (the “CQP Administrative Agent”), swing line lender and coordinating lead arranger, and MUFG Bank, Ltd. and Société Générale, as joint bookrunners. The CQP Revolving Credit Facility amends and restates CQP’s existing Credit and Guaranty Agreement, dated as of June 23, 2023 (the “Existing CQP Revolving Credit Agreement”), which provided for a senior unsecured revolving credit facility of up to $1.0 billion, to, among other things, (i) extend the maturity date thereunder, (ii) increase the aggregate commitments thereunder by $250 million to up to $1.25 billion, (iii) reduce\n{\"trading_day\": \"2026-11-30\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000006\", \"report_date\": \"2026-11-30\", \"items\": [\"1.01\", \"2.03\", \"7.01\", \"8.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.03\", \"item_7.01\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-11-30",
+     "url": "https://www.sec.gov/Archives/edgar/data/1383650/000119312526482174/d175087d8k.htm",
+     "alert_id": "case_6"
+    },
+    "A4-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "LNG",
+   "title": "LNG 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.03、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 8.01(其他重大事项公告)、Item 9.01",
+   "symbol": "LNG",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_1"
+   ],
+   "who": "other",
+   "date": "2026-11-30",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 LNG，权重 12.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "Cheniere 公告子公司 CQP 的 12.5 亿美元信贷修订",
+     "level": "LOW",
+     "summary": "内容与 CQP 同日发的公告是同一件事，对母公司是融资条件改善，不是风险信号；客户直接持有 12.0%。",
+     "facts": [
+      {
+       "text": "2026-11-30，Cheniere Energy（LNG）在 8-K 中披露其子公司 CQP 于 11 月 24 日签订 12.5 亿美元修订后的循环信贷协议。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "协议由 CQP 作为借款方，MUFG 作为管理行和协调牵头安排行；额度由 10 亿美元增至 12.5 亿美元，到期日延长。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "客户组合直接持有 LNG，权重 12.0%。",
+       "sources": [
+        "A5-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "新的到期日和下调条款的完整内容",
+      "没有股价和成交量数据，看不出市场反应"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A5-S1": {
+     "title": "LNG 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.03、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nCheniere Energy, Inc.（LNG）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. CQP Amended and Restated Credit and Guaranty Agreement On November 24, 2026 (the “Closing Date”), Cheniere Energy Partners, L.P. (“CQP”), a subsidiary of Cheniere Energy, Inc. (“CEI” or the “Company”), entered into a $1.25 billion Amended and Restated Credit and Guaranty Agreement (the “CQP Revolving Credit Facility”) among CQP, as borrower, Cheniere Energy Investments, LLC, Sabine Pass LNG, L.P., Cheniere Creole Trail Pipeline, L.P., Sabine Pass LNG-GP, LLC, Sabine Pass Tug Services, LLC and Cheniere Pipeline GP Interests, LLC, together with any other subsidiaries of CQP that party thereto from time to time, as subsidiary guarantors, the lenders (the “CQP Revolving Lenders”) and issuing banks party thereto, and MUFG Bank, Ltd., as administrative agent (the “CQP Administrative Agent”), swing line lender and coordinating lead arranger, and MUFG Bank, Ltd. and Société Générale, as joint bookrunners. The CQP Revolving Credit Facility amends and restates CQP’s existing Credit and Guaranty Agreement, dated as of June 23, 2023 (the “Existing CQP Revolving Credit Agreement”), which provided for a senior unsecured revolving credit facility of up to $1.0 billion, to, among other things, (i) extend the maturity date thereunder, (ii) increase the aggregate commitments thereunder by $250 million to up to $1.25 billion, (iii) reduce the\n{\"trading_day\": \"2026-11-30\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000001\", \"report_date\": \"2026-11-30\", \"items\": [\"1.01\", \"2.03\", \"7.01\", \"8.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.03\", \"item_7.01\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-11-30",
+     "url": "https://www.sec.gov/Archives/edgar/data/3570/000119312526482241/d149491d8k.htm",
+     "alert_id": "case_1"
+    },
+    "A5-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 LNG，权重 12.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "YORW",
+   "title": "YORW 发布 SEC 8-K 公告：Item 8.01(其他重大事项公告)",
+   "symbol": "YORW",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_3"
+   ],
+   "who": "other",
+   "date": "2026-11-24",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "York Water 宣布第 624 次连续分红，增 4%",
+     "level": "LOW",
+     "summary": "常规季度分红公告，公司自述连续 30 年提高股息；客户没有持仓，无风险含义。",
+     "facts": [
+      {
+       "text": "2026-11-24，York Water（YORW）在 8-K 中披露：董事会 11 月 23 日宣布季度股息每股 0.2372 美元，提高 4%，2027 年 1 月 15 日付给 2026 年 12 月 31 日登记在册的股东。",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "公司称这是第 624 次连续分红，并称已连续 30 年提高股息。",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "持仓核对显示客户没有直接持有，也没查到会受影响的上下游持仓。",
+       "sources": [
+        "A6-M1"
+       ]
+      }
+     ],
+     "unknown": [],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A6-S1": {
+     "title": "YORW 发布 SEC 8-K 公告：Item 8.01(其他重大事项公告)",
+     "detail": "来源：SEC EDGAR\nYORK WATER CO（YORW）公告原文节选：Item 8.01 Other Events. THE YORK WATER COMPANY DECLARES 624 th CONSECUTIVE DIVIDEND York, Pennsylvania, November 24, 2026: The York Water Company's (NASDAQ: YORW) President and CEO, JT Hand, announced today that the Board of Directors at their November 23 rd meeting declared a quarterly dividend of $0.2372 per share, a 4% increase. The dividend is payable January 15, 2027, to shareholders as of record date December 31, 2026. This is the 624 th consecutive dividend to be paid by The York Water Company. JT Hand, President and CEO, stated, “Reaching 30 consecutive years of dividend increases is a testament to York Water’s continued financial strength and the Board’s confidence in the Company’s long-term direction. Our ongoing investments in water and wastewater infrastructure demonstrate our commitment to maintaining and improving the systems that allow us to deliver safe, reliable, and sustainable service to our growing customer base. With more than 200 years of history behind us, we remain focused on balancing shareholder value with strategic investments that support future growth and ensure we are well-positioned to serve our communities for generations to come.” York Water, which is the oldest publicly traded company in the nation, has never missed a dividend in over 210 years. This is believed to be the longest record of consecutive dividends in America. THE YORK WATER COMPAN\n{\"trading_day\": \"2026-11-24\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000003\", \"report_date\": \"2026-11-24\", \"items\": [\"8.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_8.01\"]}",
+     "date": "2026-11-24",
+     "url": "https://www.sec.gov/Archives/edgar/data/108985/000114036126045468/ef20086497_8k.htm",
+     "alert_id": "case_3"
+    },
+    "A6-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "payment",
+   "title": "StableCoinX Inc. HK$4,000,000，金额远超往常",
+   "symbol": "",
+   "kinds": [
+    "payment"
+   ],
+   "alert_ids": [
+    "payment"
+   ],
+   "who": "party",
+   "date": "2026-12-07",
+   "rule_level": "MEDIUM",
+   "simulated": true,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "向 StableCoinX 付 400 万港元，是往常的 10 倍",
+     "level": "MEDIUM",
+     "summary": "收款账户和备注都与以往一致，也没有催促或保密要求，只有金额一项异常；放行前需要业务方拿出合同或订单来说明这笔 400 万港元的依据。",
+     "facts": [
+      {
+       "text": "2026-12-07 09:00，模拟客户提交向 StableCoinX Inc. 付款 HK$4,000,000，尚未执行，收款账户 SIM-7731，备注「货款」。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "以往 2026 年 3 月 10 日、5 月 10 日、7 月 10 日各付 HK$400,000，中位数 40 万，本次是它的 10 倍；这三次的收款账户同样是 SIM-7731。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "材料里没有账户变更、催促付款或要求保密的记录。",
+       "sources": [
+        "A7-S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "是否有对应的合同、订单或发票支持这笔 10 倍金额",
+      "是否属于分批付款的第一笔"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A7-S1": {
+     "title": "StableCoinX Inc. HK$4,000,000，金额远超往常",
+     "detail": "来源：付款指令检查（模拟数据）\n模拟客户 向 StableCoinX Inc. 付款 HK$4,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍。\n{\"payment_id\": \"SIM-9\", \"payer\": \"模拟客户\", \"payee\": \"StableCoinX Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 4000000.0, \"submitted_at\": \"2026-12-07T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-3\", \"payer\": \"模拟客户\", \"payee\": \"StableCoinX Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-03-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-5\", \"payer\": \"模拟客户\", \"payee\": \"StableCoinX Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-05-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-7\", \"payer\": \"模拟客户\", \"payee\": \"StableCoinX Inc.\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-07-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"rule_code\": \"amount_outlier\", \"label\": \"金额远超往常\", \"detail\": \"以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍\", \"related_ids\": [\"SIM-3\", \"SIM-5\", \"SIM-7\"]}",
+     "date": "2026-12-07 09:00",
+     "url": "",
+     "alert_id": "payment"
+    }
+   }
+  }
+ ],
+ "chain": {
+  "summary": "六件公告里五件是公司自己披露的例行或偏正面文件，其中只有三件与客户持仓有关（YSS 转正 CFO、AD 出售频谱待批、LNG 子公司信贷修订），都不需要马上动作；唯一需要人先核实的是那笔 400 万港元、10 倍于往常的对外付款。系统只能提醒，不能替你停掉这笔付款。",
+  "links": [
+   {
+    "matters": [
+     "CQP",
+     "LNG"
+    ],
+    "text": "同一件事：CQP 的 12.5 亿美元循环信贷修订，CQP 和母公司 Cheniere 在 2026-11-30 各发了一份 8-K。",
+    "sure": true
+   },
+   {
+    "matters": [
+     "USDE",
+     "payment"
+    ],
+    "text": "同一个对手方：这笔 400 万港元的收款方就是刚发三季报的 StableCoinX；按粗略汇率约 51 万美元，与它一个季度的营收 47.8 万美元差不多是同一量级。",
+    "sure": true
+   }
+  ],
+  "first": "payment",
+  "first_why": "",
+  "error": ""
+ }
+}

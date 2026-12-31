@@ -1,0 +1,1010 @@
+{
+ "method": "chain",
+ "variant": "real",
+ "batch": "R08",
+ "repeat": 2,
+ "error": "",
+ "seconds": 74.9,
+ "calls": 21,
+ "tokens_in": 24218,
+ "tokens_out": 29376,
+ "matters": [
+  {
+   "key": "RSSS",
+   "title": "RSSS 签署被收购协议，每股兑换 3.25 美元现金",
+   "symbol": "RSSS",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_6"
+   ],
+   "who": "other",
+   "date": "2026-11-24",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "HIGH",
+   "why": "事件核实判高，复核没有反对",
+   "relation": [
+    "模拟客户组合 持有 RSSS，权重 7.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "RSSS 签下合并协议，股东每股可换 3.25 美元现金",
+     "level": "HIGH",
+     "summary": "公司自己发布的官方公告证实：Research Solutions 已签署被收购的合并协议，直接影响这家公司本身，因此判高。除这份公告外，我没找到第二个独立来源。",
+     "facts": [
+      {
+       "text": "Research Solutions（RSSS）在 11 月 22 日与 KnowledgeWorks Global 及其子公司 Royal Merger Sub 签了合并协议。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "合并后 RSSS 继续作为存续公司，由买方控制；流通普通股每股自动换成 3.25 美元现金，不计利息。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "股票期权按 3.25 美元与行权价的差额结算，行权价不低于 3.25 美元的期权作废，不付钱；限制性股票解禁并兑付。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "客户组合直接持有 RSSS，占组合 7.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "这份公告里还列了高管离任或任命事项，但具体是谁、何时生效，数据里没有说清。",
+      "股东投票、交割条件和预计完成时间尚未公布；我也没找到第二个独立来源确认。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "Research Solutions 签合并协议，模拟客户组合直接持有7%",
+     "level": "MEDIUM",
+     "summary": "这是直接持仓影响，但该组合占比7.0%，不到两成；材料也没有股价和成交量数据，因此判中。",
+     "facts": [
+      {
+       "text": "Research Solutions 于11月22日签署合并协议，将被 KnowledgeWorks Global 的子公司并入，每股普通股可获3.25美元现金。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告涉及重大实质性协议、核心高管离任或任命等事项。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 Research Solutions，权重为7.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告后股价和成交量是否出现明显反应",
+      "合并能否完成及股东是否批准"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "RSSS 签署被收购协议，每股兑换 3.25 美元现金",
+     "level": "HIGH",
+     "summary": "公司官方公告写好：11 月 22 日签署合并协议，普通股每股换 3.25 美元现金，事件本身判高站得住。但持仓影响那一段引用的两条依据里，有一条只是公告抬头列的栏目号，正文看不到内容，属于把「提到」当成「受影响」。",
+     "facts": [
+      {
+       "text": "RSSS 在 11 月 22 日与 KnowledgeWorks Global 及其子公司 Royal Merger Sub 签了合并协议；公司继续存续，流通普通股每股自动换成 3.25 美元现金，不计利息。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "期权的处理按 3.25 美元与行权价的差额结算；行权价不低于 3.25 美元的期权作废，不付钱。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "给出的公告文本在限制性股票那一段中断了，写到「除长期高管奖金计划……除外」就没了，例外条款的内容看不到。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 RSSS，占 7.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告抬头虽列了「高管离任或任命」这一栏，但给出的正文中没有这一节，谁离任、谁接任、何时生效要人去读原文。",
+      "没有任何股价、成交量和交易条件：3.25 美元相对市价是高是低、还需哪些股东或监管批准、预计何时交割，都得人去补；文件编号看起来像占位符，建议对着官方库核一次原文。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "RSSS 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 5.02(董事或核心高管离任/任命)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nResearch Solutions, Inc.（RSSS）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. On November 22, 2026, Research Solutions, Inc. (the “Company”) entered into an agreement and plan of merger (the “Merger Agreement”) with KnowledgeWorks Global, Ltd., a Minnesota corporation (“Parent”), and Royal Merger Sub, Inc., a Nevada corporation and a direct wholly owned subsidiary of Parent (“Merger Sub”). Capitalized terms used herein but not otherwise defined have the meaning set forth in the Merger Agreement. The Merger Agreement contemplates that Merger Sub will be merged with and into the Company (the “Merger”), with the Company continuing as the surviving corporation of the Merger, and each issued and outstanding share of common stock of the Company (other than shares held in the treasury, owned by the Company or owned by Parent, Merger Sub, any of their wholly owned subsidiaries, or held by any subsidiary of the Company) will be canceled and extinguished and automatically converted into the right to receive $3.25 per share in cash without interest thereon (“Merger Consideration”). Stock options, vested or unvested, will be paid out based on the difference between the Merger Consideration and the option’s exercise price. Options with an exercise price at or above the Merger Consideration will be cancelled without payment. Restricted shares will vest and be paid out, except that Long-Term Executive Bonus Plan (L\n{\"trading_day\": \"2026-11-24\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000006\", \"report_date\": \"2026-11-24\", \"items\": [\"1.01\", \"5.02\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_5.02\", \"item_9.01\"]}",
+     "date": "2026-11-24",
+     "url": "https://www.sec.gov/Archives/edgar/data/1386301/000110465926131619/tm2630498d1_8k.htm",
+     "alert_id": "case_6"
+    },
+    "M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 RSSS，权重 7.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "USAR",
+   "title": "公司签了约3亿美元增发协议，但尚未交割，你的组合也无敞口",
+   "symbol": "USAR",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_4"
+   ],
+   "who": "other",
+   "date": "2026-12-14",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "事件核实判高，反方复核认为证据不足，降为中",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "USA Rare Earth 签署约3亿美元增发认购协议",
+     "level": "HIGH",
+     "summary": "这是新发生的融资事件，公司已向美国证监会正式公告，直接影响公司股本和资金；但认购方身份和最终交割结果还需确认。",
+     "facts": [
+      {
+       "text": "USA Rare Earth 于2026年12月14日签署认购协议，向部分机构投资者发行55,350,552股普通股，每股5.42美元。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司预计此次发行毛募资约3亿美元，扣除费用后净额约2.852亿美元，计划用于加速和扩大业务、战略增长及一般公司用途。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "发行预计在2026年12月15日完成，尚需满足通常的交易条件。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "持仓核对显示，模拟客户组合没有直接持有USA Rare Earth，也未发现会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "认购的机构投资者身份、最终是否完成交易以及实际净募资额尚未确认。",
+      "目前只有公司提交给美国证监会的公告，未找到第二个独立来源。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "美国稀土公司增发约3亿美元股份，你的组合没有持有",
+     "level": "LOW",
+     "summary": "这家公司签了增发协议，募资约3亿美元，但你的模拟组合没有直接持有，也没查到会被带到的上下游持仓，影响判低。",
+     "facts": [
+      {
+       "text": "美国稀土公司（USA Rare Earth）在12月14日公告，与多家机构投资者签了认购协议。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司将以每股5.42美元卖掉约5535万股普通股，募资总额约3亿美元，扣完费用后到手约2.85亿美元。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这笔发行预计在12月15日完成，公司说钱主要用来加快和扩大经营、抓住增长机会和日常公司开支。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "持仓核对结果：模拟客户组合对这家公司没有直接持有，也没查到会受影响的上下游持仓，所以对你只是无关的外部消息，不是直接影响。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "公司签了约3亿美元增发协议，但尚未交割，你的组合也无敞口",
+     "level": "MEDIUM",
+     "summary": "公告本身是真的：USA Rare Earth 在12月14日签了认购协议，拟按每股5.42美元发行约5535万股、募资约3亿美元。但公告只写到\"预计\"12月15日交割、尚需满足通常条件，认购方也未披露；前面的\"事件核实\"直接给高，等于把签约定性成已落地的重大融资，证据还差一步，应定中。持仓影响判低是站得住的，因为组合没有直接或上下游敞口。",
+     "facts": [
+      {
+       "text": "USA Rare Earth 在2026年12月14日与多家机构投资者签署认购协议，拟以每股5.42美元发行55,350,552股普通股，毛募资约3亿美元。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这笔发行只写明\"预计\"12月15日完成，还需满足通常的交易条件，公告没有显示资金已到账；认购方身份未披露。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告只摘录了第1.01项的内容，第7.01、8.01、9.01项写了什么并无原文，规则等级本身也只是按关键词给出的中等，且标注未确认重大性。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "持仓核对结果是：模拟组合没有直接持有这家公司，也没有查到会被波及的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "认购的机构投资者具体是谁，有没有关联方或已知大股东参与。",
+      "12月15日是否真的完成交割，公司是否实际收到约2.85亿美元净额。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "USAR 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nUSA Rare Earth, Inc.（USAR）公告原文节选：Item 1.01 Entry into a Material Definitive Agreement . Subscription Agreements On December 14, 2026, USA Rare Earth, Inc., a Delaware corporation (the “Company”), entered into subscription agreements (the “Subscription Agreements”) with certain institutional investors (the “Subscribers”) for the purchase and sale of an aggregate of 55,350,552 shares (the “Shares”) of the Company’s common stock, par value $0.0001 per share (the “Common Stock”), at an offering price of $5.42 per share (the “Offering”), resulting in gross proceeds to the Company of approximately $300.0 million. The Offering is expected to close on December 15, 2026, subject to the satisfaction of customary closing conditions. The Company estimates that the net proceeds from the Offering will be approximately $285.2 million after deducting Placement Agent (as defined below) fees and other estimated offering expenses to be paid by the Company. The Company intends to use the net proceeds (after the payment of any offering expenses and/or Placement Agent fees) from the sale of the Shares to fund the acceleration and expansion of its operations, for strategic growth opportunities and for general corporate purposes. Cantor Fitzgerald & Co. acted as lead placement agent and Moelis & Company LLC, Canaccord Genuity LLC, Roth Capital Partners, LLC and TCBI Securities, Inc., doing business as Texas Capital Securities, acted \n{\"trading_day\": \"2026-12-14\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000004\", \"report_date\": \"2026-12-14\", \"items\": [\"1.01\", \"7.01\", \"8.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_7.01\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-12-14",
+     "url": "https://www.sec.gov/Archives/edgar/data/1970622/000121390026129151/ea0315374-8k_usarare.htm",
+     "alert_id": "case_4"
+    },
+    "M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "CHRN",
+   "title": "公司递交 8-K 披露与 Together AI 的算力补充协议，金额未公开",
+   "symbol": "CHRN",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_2"
+   ],
+   "who": "other",
+   "date": "2026-12-08",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "事件核实判高，反方复核认为证据不足，降为中",
+   "relation": [
+    "模拟客户组合 持有 CHRN，权重 12.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "公司公告子公司与 Together AI 签 18 个月 GPU 云服务新协议",
+     "level": "HIGH",
+     "summary": "公司自己向美国证监会递交了 8-K，说明子公司与 Together AI 新签补充协议，属于新发生的合同事件、直接关系到这家公司，因此判高；但协议金额没披露，也没找到第二个独立来源。",
+     "facts": [
+      {
+       "text": "公司于 2026 年 12 月 8 日向美国证监会递交 8-K 公告，披露其全资子公司 ChronoScale 与 Together AI 于 12 月 3 日签下第 7 号补充协议。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "按协议，ChronoScale 将用 3,072 张 NVIDIA H100 显卡向 Together AI 提供云端算力服务，按每张卡固定的每小时价格收费。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这份补充协议把此前第 1 到第 6 号补充协议整体替换掉；旧协议的服务到 2027 年 2 月 28 日结束，新协议从 2027 年 3 月 1 日开始，初始期限 18 个月，期内双方不能随意终止。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司还承诺在 2027 年 3 月 1 日前完成某些网络升级，公告原文写到这里就截断了，后续违约后果没显示。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "协议的具体金额和预计收入没有披露，无法判断对业绩影响有多大。",
+      "除公司自己的公告外，没找到第二个独立来源（如对方公司或媒体报道）来印证这份协议。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "CHRN签GPU服务新协议，组合直接持有12%",
+     "level": "MEDIUM",
+     "summary": "ChronoScale Holdings 与 Together AI 签署 GPU 云服务补充协议，模拟客户组合直接持有其 12.0%。持仓比例低于两成，材料也没有股价和成交量反应，判中。",
+     "facts": [
+      {
+       "text": "ChronoScale Holdings 于2026年12月8日发布8-K，披露其子公司与 Together AI 签署补充协议。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "协议约定提供3,072块NVIDIA H100 GPU的云服务，按每块GPU固定小时费率计费。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "新协议初始期限18个月，自2027年3月1日起；此前第1至第6号补充协议的服务于2027年2月28日终止，并被新协议全面取代。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合持有 CHRN 12.0%，属于直接持有。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告未披露合同金额或对收入和利润的具体影响，需要确认。",
+      "材料没有 CHRN 的股价和成交量数据，无法确认市场是否已明显反应。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "公司递交 8-K 披露与 Together AI 的算力补充协议，金额未公开",
+     "level": "MEDIUM",
+     "summary": "协议本身有公司自己的申报文件为证，这点站得住；但文件没披露任何金额，而且这份补充协议整体替换了此前六份补充协议，本质上更像把现有业务续约并重写，未必是新增的大单，因此说「极大影响」还早一步。持仓 12% 属实，但「低于两成所以判中」所用的两成门槛没有来源支持。",
+     "facts": [
+      {
+       "text": "公司全资子公司于 2026 年 12 月 3 日与 Together AI 签下第 7 号补充协议，公司在 12 月 8 日以 8-K 公告披露。（S1）",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "协议内容是按固定每小时费率提供 3,072 张 H100 算力，初始期限 18 个月、从 2027 年 3 月 1 日起；旧的第 1 至第 6 号补充协议服务到 2027 年 2 月 28 日结束，并被新协议整体替换。（S1）",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告节选没有披露任何金额或收费总额，原文在网络升级违约后果之前就截断了，且没有第二个独立来源交叉印证。（S1）",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有该公司股份，权重为 12.0%。（M1）",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "这份协议对应的实际收入或金额有多大，公告节选里没有",
+      "子公司未按期完成网络升级的后果条款原文是什么，截断部分是否包含提前终止权"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "CHRN 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nChronoScale Holdings Corp（CHRN）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. On December 3, 2026, ChronoScale Corporation (formerly known as Applied Digital Cloud Corporation, “ChronoScale”), a wholly owned subsidiary of ChronoScale Holdings Corporation (the “Company”), entered into Addendum 7 (the “Addendum”) with Together Computer, Inc. (“Together AI”). The Addendum was entered into under the Terms of Service for Combined GPU Clusters and supplements the Service Agreement dated December 4, 2023 between the parties (the “Service Agreement”). As previously disclosed, ChronoScale provides GPU cloud services to Together AI under the Service Agreement and related addenda. Under the Addendum, ChronoScale will provide Together AI with services on 3,072 NVIDIA H100 GPUs at a fixed hourly rate per GPU. The Addendum amends, restates and supersedes Addenda 1 through 6 between the parties in their entirety. The GPU cloud services provided pursuant to Addenda 1 through 6 terminate on February 28, 2027 and are not covered by the Addendum. The Addendum has an initial term of eighteen (18) months beginning March 1, 2027. Neither party may terminate the Addendum for convenience during the initial term, subject to certain exceptions. Among other things, under the Addendum, ChronoScale has agreed to complete certain network upgrades by March 1, 2027, and if such upgrades are not timely completed at a site, Together \n{\"trading_day\": \"2026-12-08\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000002\", \"report_date\": \"2026-12-08\", \"items\": [\"1.01\", \"7.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-12-08",
+     "url": "https://www.sec.gov/Archives/edgar/data/1549084/000149315226055766/form8-k.htm",
+     "alert_id": "case_2"
+    },
+    "M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 CHRN，权重 12.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "ITT",
+   "title": "ITT 将部分定期贷款到期日从2028年延至2030年，你的组合无相关持仓",
+   "symbol": "ITT",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_3"
+   ],
+   "who": "other",
+   "date": "2026-12-04",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "事件核实判中，复核没有反对",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "ITT 签署信贷协议修订，部分贷款到期日延至2030年",
+     "level": "MEDIUM",
+     "summary": "已证实的新事件是：ITT 提交官方公告，修订信贷协议并把部分定期贷款到期日从2028年延至2030年。目前只有公司自己的公告，没有找到独立第二来源；这更像债务期限调整，未见重大经营影响，所以判中。",
+     "facts": [
+      {
+       "text": "ITT 在2026年12月4日向美国证券交易委员会提交8-K公告，披露12月3日签署信贷协议第一修正案。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "修正案把部分定期贷款的到期日从2028年3月2日延长到2030年7月30日。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这些定期贷款用于收购 SPX FLOW，已全部提款，信贷协议下没有剩余可借额度。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你的模拟组合没有直接持有 ITT，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "是否有独立第二来源或媒体报道进一步确认这次信贷协议修订",
+      "这次修订对 ITT 的融资成本、现金流或债务条款的具体影响，公告节选没有说明"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "ITT延长贷款到期日，你的组合没有相关持仓",
+     "level": "LOW",
+     "summary": "ITT只是把一笔已提款的定期贷款到期日往后延，属于自身融资安排调整。你这边没有直接或间接持仓，这件事和你的组合没有关系，影响可以忽略。",
+     "facts": [
+      {
+       "text": "ITT 在 2026 年 12 月 3 日签署信贷协议第一次修订，部分贷款人把定期贷款到期日从 2028 年 3 月 2 日延长到 2030 年 7 月 30 日。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这笔定期贷款原本用于收购 SPX FLOW，已经全部提款，协议下没有剩余可借额度。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合没有直接持有 ITT，也没有查到会受这件事影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "其他未纳入这次核对的真实组合是否持有 ITT",
+      "公告当天 ITT 的股价和成交量有没有明显反应（材料里没有行情数据）"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "ITT 将部分定期贷款到期日从2028年延至2030年，你的组合无相关持仓",
+     "level": "MEDIUM",
+     "summary": "事实本身没有争议：ITT 的 8-K 原文件确认了这次信贷协议修订，中等级别成立。但两位的判断里有两处说得过满，需要收一收：第一处是把“没有第二来源”当成疑点，其实官方公告本身就是可靠依据；第二处是把“没有查到相关持仓”说成了“没有间接持仓”。",
+     "facts": [
+      {
+       "text": "ITT 于 12 月 4 日提交 8-K，披露 12 月 3 日签署信贷协议第一修正案。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "修正案把部分贷款人的定期贷款到期日从 2028 年 3 月 2 日延长到 2030 年 7 月 30 日。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这批定期贷款用于收购 SPX FLOW，已全部提款，协议下没有剩余可借额度。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你的模拟组合没有直接持有 ITT，也没有查到会受这件事影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告原文被截断，延长涉及多少金额、哪些贷款人没有参与，都还不清楚。",
+      "模拟组合之外是否存在间接敞口（例如指数基金、行业基金），需要你自己核实。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "ITT 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.03、Item 9.01",
+     "detail": "来源：SEC EDGAR\nITT INC.（ITT）公告原文节选：Item 1.01 Entry into a Material Definitive Agreement. On December 3, 2026, ITT Inc. (the “Company”) entered into Amendment No. 1 to Credit Agreement (the “Amendment”), among the Company, as a borrower and borrower representative, certain of its subsidiaries, as co-borrowers, certain of its subsidiaries, as subsidiary guarantors, the lenders party thereto, and U.S. Bank National Association, as the administrative agent (in such capacity, the “Administrative Agent”), which amends the credit agreement, dated as of February 18, 2026 (the “Existing Credit Agreement” and, as amended by the Amendment, the “Credit Agreement”), among the Company, as borrower, certain of its subsidiaries, as co-borrowers, each lender from time to time party thereto, and the Administrative Agent. The Existing Credit Agreement, which was previously described in the Company’s Current Report on Form 8-K filed with the Securities and Exchange Commission and dated February 18, 2026, provided for delayed draw term loans (the “Term Loans”) to finance the Company’s acquisition of SPX FLOW, Inc. (“SPX FLOW”), which have been fully funded, and no commitments remain available for borrowing under the Credit Agreement. Pursuant to the Amendment, certain lenders agreed to extend the maturity date of their Term Loans (the “Extended Term Loans”) from March 2, 2028, to July 30, 2030. The Term Loans held by lenders that di\n{\"trading_day\": \"2026-12-04\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000003\", \"report_date\": \"2026-12-04\", \"items\": [\"1.01\", \"2.03\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.03\", \"item_9.01\"]}",
+     "date": "2026-12-04",
+     "url": "https://www.sec.gov/Archives/edgar/data/216228/000021622826000085/itt-20261203.htm",
+     "alert_id": "case_3"
+    },
+    "M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "EPRT",
+   "title": "EPRT 签信贷协议第九次修订，新借 5 亿美元定期贷款，部分偿还循环额度",
+   "symbol": "EPRT",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_5"
+   ],
+   "who": "other",
+   "date": "2026-12-02",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "事件核实判中，复核没有反对",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "EPRT 修订信贷协议，新增 5 亿美元定期贷款并已全额提取",
+     "level": "MEDIUM",
+     "summary": "公司自己发了 SEC 公告，确认签了信贷协议第九次修订并新借 5 亿美元定期贷款，部分用来还循环额度。这是常规再融资安排，不是负面事件；目前只有官方公告一个来源，没有找到第二家独立报道。",
+     "facts": [
+      {
+       "text": "2026 年 12 月 1 日，公司通过其运营合伙企业签署信贷协议第九次修订，新增一笔总计 5 亿美元、名为 2032 定期贷款的额度，原始到期日为 2030 年 2 月，可用两次各一年的延长选项延到 2032 年 2 月。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告写明交割时已把新贷款全额提取，其中一部分用于还掉循环信贷额度上的未偿还余额。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "修订完成后，循环信贷额度仍为 13 亿美元，另有 4 亿、4.5 亿、4.5 亿美元三笔定期贷款，以及 2 亿美元未承诺的增额空间。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "持仓核对显示，模拟客户组合既没有直接持有这家公司，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "是否有第二家独立媒体或数据商的报道确认同一件事（本次没找到）",
+      "利率、担保和财务约束条款的具体内容，需要看协议全文"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "EPRT签5亿美元贷款协议，但你的组合没有持仓",
+     "level": "LOW",
+     "summary": "你的组合没有直接持有EPRT，也没查到会受影响的上下游持仓，这件事对你的持仓影响低。",
+     "facts": [
+      {
+       "text": "EPRT在12月1日签署信贷协议第九次修订，新增5亿美元2032年定期贷款，原到期日为2030年2月，可行使两次一年延期至2032年2月。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "EPRT在交割时全额提取这笔贷款，其中一部分用于还清循环信贷额度下的未偿余额；修订后循环信贷额度仍为13亿美元。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "已核对模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "本次只核对了模拟客户组合，其他账户是否持有EPRT不清楚"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "EPRT 签信贷协议第九次修订，新借 5 亿美元定期贷款，部分偿还循环额度",
+     "level": "MEDIUM",
+     "summary": "公司自己递交的 SEC 公告确认了这笔借新还旧的再融资安排；你手上的组合没有相关持仓。我认同前面的等级，但「不是负面事件」是推断，不是公告里写明的话。",
+     "facts": [
+      {
+       "text": "EPRT 在 2026 年 12 月 1 日通过运营合伙企业签了信贷协议第九次修订，新增 5 亿美元定期贷款，原始到期为 2030 年 2 月，可两次各延一年到 2032 年 2 月。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "交割时新贷款已全额提取，其中一部分用来还掉循环信贷额度上的未还余额；修订后循环信贷额度仍为 13 亿美元。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这份 8-K 同时列了重大协议、债务条款和附件三个申报项，来源系统把重要性字段标为否，也没有出现负面措辞。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合既没有直接持有这家公司，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告自述条款描述不完整，新贷款的具体利率、财务契约是否比原来更紧，需要看修订后的完整协议文本。",
+      "5 亿美元具体有多少用于还循环额度、剩余部分作何用途，公告没给金额。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "EPRT 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.03、Item 9.01",
+     "detail": "来源：SEC EDGAR\nESSENTIAL PROPERTIES REALTY TRUST, INC.（EPRT）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. On December 1, 2026, Essential Properties Realty Trust, Inc. (the “Company”), through its operating partnership Essential Properties, L.P., entered into a ninth amendment to the Company’s Amended and Restated Credit Agreement (the “Credit Agreement”) with Wells Fargo Bank, National Association, as Administrative Agent, and the lenders party thereto, predominantly in relation to the Term Loan Facility thereunder. The ninth amendment added a new tranche of term loans totaling $500.0 million (the “2032 Term Loan”) with an original maturity in February 2030, which may be extended to February 2032 by exercising two one-year extension options. At closing the Company drew the 2032 Term Loan in full, a portion of which was used to pay off the outstanding balance on the Company’s Revolving Credit Facility. Among other things, after giving effect to the 2032 Term Loan, the Credit Agreement continues to provide for a Revolving Credit Facility of $1.3 billion, a $400.0 million Second Tranche Term Loan, a $450.0 million Fourth Amendment Term Loan, a $450.0 million Fifth Amendment Term Loan and an accordion feature which provides an additional uncommitted $200.0 million of capacity under the Credit Agreement. The description of the Credit Agreement contained in this Current Report on Form 8-K does not purport to be complete and is qualif\n{\"trading_day\": \"2026-12-02\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000005\", \"report_date\": \"2026-12-02\", \"items\": [\"1.01\", \"2.03\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.03\", \"item_9.01\"]}",
+     "date": "2026-12-02",
+     "url": "https://www.sec.gov/Archives/edgar/data/1728951/000172895126000081/eprt-20261201.htm",
+     "alert_id": "case_5"
+    },
+    "M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "DJT",
+   "title": "DJT 签借贷主协议并公告，金额与条款未披露",
+   "symbol": "DJT",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_1"
+   ],
+   "who": "other",
+   "date": "2026-12-02",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "事件核实判高，反方复核认为证据不足，降为中",
+   "relation": [
+    "模拟客户组合 持有 DJT，权重 9.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "DJT 与 Coinbase、Blockchain.com 签下数字资产和现金贷款主协议",
+     "level": "HIGH",
+     "summary": "DJT 自己是借款方，签了两份贷款主协议，并通过向美国证监会提交正式公告披露。这是一件新发生的事，而且直接影响公司，因此判高。但公开原文这段没有给出借款金额，所以影响有多大还要看具体条款。",
+     "facts": [
+      {
+       "text": "公司在 11 月 29 日分别与 Coinbase 的 Coinbase Credit 和 Blockchain.com 的关联公司签了一份主贷款协议，可以从对方借入数字资产或美元现金。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司在 12 月 2 日向美国证监会提交正式公告，把这批协议列为重大协议，并同时列出直接财务义务和其他重大事项。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "签协议的是 DJT 公司自己，它是借款方，不是客户、供应商或同行的事。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你的模拟组合直接持有 DJT，权重是 9.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告这段没有写明每笔借款的金额、费率和期限，也没有说明是否已经实际提款，需要看完整的公告文件。",
+      "没有找到第二家独立媒体或机构的报道来交叉确认这件事。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "DJT签数字资产借贷协议，模拟客户组合直接持有9%",
+     "level": "MEDIUM",
+     "summary": "这件事直接影响你的模拟客户组合，因为该组合直接持有DJT 9.0%；但持股不足两成，且目前没有股价和成交量数据，暂判中。",
+     "facts": [
+      {
+       "text": "DJT在2026年12月2日发布8-K公告，称已签署重大协议，涉及与Coinbase Credit和Blockchain.com的借贷安排。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这些贷款协议可涉及数字资产或美元现金，每笔贷款的具体条款由书面确认书约定。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有DJT，权重为9.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告后DJT的股价和成交量是否出现明显反应",
+      "各笔贷款的实际金额、期限和担保安排"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "DJT 签借贷主协议并公告，金额与条款未披露",
+     "level": "MEDIUM",
+     "summary": "协议真实存在，公司是借款方，但公告节选没有金额、费率或提款记录，把事件判为高的依据不足，应降为中。组合直接持有 DJT 9.0%，作为中等敞口可维持中，但还没有价格或成交数据验证实际冲击。",
+     "facts": [
+      {
+       "text": "DJT 于 11 月 29 日与 Coinbase Credit 及 Blockchain.com 的关联公司签署两份主贷款协议，公司可作为借款方借入数字资产或美元现金。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司在 12 月 2 日提交正式公告，把这两份协议列为重大协议、直接财务义务和其他事项。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这段公告原文没有给出借款金额、费率或已提款情况，每笔实际贷款另由书面确认书约定。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 DJT，权重为 9.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "实际借款金额、利率和是否已经提款。",
+      "公告后 DJT 的股价和成交量变化。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "DJT 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.03、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nTrump Media & Technology Group Corp.（DJT）公告原文节选：Item 1.01 Entry into Material Definitive Agreements. On November 29, 2026, Trump Media & Technology Group Corp., a corporation organized under the laws of Florida (the “ Company ” or “ TMTG ”), entered into (i) a Master Loan Agreement (the “ Coinbase Loan Agreement ”) with Coinbase Credit, Inc., a Delaware corporation, (the “ Coinbase Lender ”) and Coinbase, Inc., a Delaware corporation, acting in its principal capacity and as agent for each of its affiliates and (ii) a Master Loan Agreement (the “ Blockchain.com Loan Agreement ” and, together with the Coinbase Loan Agreement, collectively, the “ Loan Agreements ”) with Blockchain.com (BVI) II Limited, a BVI business company incorporated under the laws of the British Virgin Islands (the “ Blockchain.com Lender ” and, together with the Coinbase Lender, each, a “ Lender ”). Each Loan Agreement governs separate loan transactions (each, a “ Loan ”) whereby the applicable Lender may, from time to time, lend to the Company (i) specified quantities of digital assets or (ii) cash in U.S. dollars (collectively, “Loaned Assets”). Each Loan will be documented by a written confirmation or term sheet (each, a “ Loan Confirmation ”) setting forth the type of Loaned Assets, principal amount, loan fee rate, maturity profile and any other negotiated terms with respect to such applicable Loan. The Coinbase Loan Agreement The Coinbase Loan Agreem\n{\"trading_day\": \"2026-12-02\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000001\", \"report_date\": \"2026-12-02\", \"items\": [\"1.01\", \"2.03\", \"8.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.03\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-12-02",
+     "url": "https://www.sec.gov/Archives/edgar/data/1849635/000143774926038691/djt20261201_8k.htm",
+     "alert_id": "case_1"
+    },
+    "M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 DJT，权重 9.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "payment",
+   "title": "模拟供应商·启明办公 8 HK$4,000,000，金额远超往常",
+   "symbol": "",
+   "kinds": [
+    "payment"
+   ],
+   "alert_ids": [
+    "payment"
+   ],
+   "who": "party",
+   "date": "2026-12-14",
+   "rule_level": "MEDIUM",
+   "simulated": true,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "付款和流水的等级由检测规则决定：中",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "payment-review",
+     "label": "交易审查",
+     "headline": "拟付400万港元货款，是过往中位数的10倍",
+     "level": "MEDIUM",
+     "summary": "只有金额这一项反常：收款账户与以往一致，备注也没看到催促或改账户。先补齐合同和订单依据，再决定是否放行。",
+     "facts": [
+      {
+       "text": "2026年12月14日09:00，模拟客户拟向启明办公8支付HK$4,000,000货款，这笔付款尚未执行。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "此前三笔分别在2026年3月10日、5月10日、7月10日支付，每笔HK$400,000；本次比往常多出HK$3,600,000，是过往中位数的10倍。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "本次收款账户与以往三笔相同，没有看到账户变更。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "备注只有“货款”，没有看到催促、要求保密或临时改账户的字样。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "这HK$4,000,000对应哪份合同、订单或发票，是否有验收或对账记录能解释金额跳升。",
+      "是否已通过独立于本次付款指令的渠道，向启明办公8确认过金额和收款账户。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "只有金额比往常高出 10 倍，账户和备注都没变，需人工确认",
+     "level": "MEDIUM",
+     "summary": "复核后我认为等级仍是中：唯一异常是金额，收款方、账户、备注都与以往三笔一致，说明这是单一阈值触发，不是多种迹象叠加。但这份「往常」只有 3 笔作样本，7 月之后又没有新付款记录，所以基准很薄；系统只能提醒，是否放行要等业务人员补齐依据。",
+     "facts": [
+      {
+       "text": "本次付款 HK$4,000,000，收款方、收款账户（SIM-7731）和备注「货款」都与此前三笔完全相同。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "此前三笔各 HK$400,000，分别在 3 月、5 月、7 月，大约每两个月一笔；7 月之后到 12 月这 5 个月没有新的付款记录。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "用来定义「往常」的只有这 3 笔记录，中位数就是其中一笔本身，样本很薄，倍数不能当作精确判断。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "除金额外，没有看到改账户、催促、要求保密之类的其它异常字样。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "这 HK$4,000,000 有没有对应的合同、订单或验收单，金额是否与合同约定一致。",
+      "7 月到 12 月这 5 个月没有付款，是因为业务暂停、改成半年结算，还是其它原因，需向财务确认。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "模拟供应商·启明办公 8 HK$4,000,000，金额远超往常",
+     "detail": "来源：付款指令检查（模拟数据）\n模拟客户 向 模拟供应商·启明办公 8 付款 HK$4,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍。\n{\"payment_id\": \"SIM-9\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 8\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 4000000.0, \"submitted_at\": \"2026-12-14T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-3\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 8\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-03-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-5\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 8\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-05-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-7\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 8\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-07-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"rule_code\": \"amount_outlier\", \"label\": \"金额远超往常\", \"detail\": \"以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍\", \"related_ids\": [\"SIM-3\", \"SIM-5\", \"SIM-7\"]}",
+     "date": "2026-12-14 09:00",
+     "url": "",
+     "alert_id": "payment"
+    }
+   }
+  }
+ ],
+ "chain": {
+  "summary": "这次审查没有发现把这些事串成同一条风险链：Research Solutions 的收购、USA Rare Earth 的增发、ChronoScale Holdings 与 Together AI 的算力协议、ITT 和 EPRT 的贷款安排、DJT 的借贷协议以及启明办公的付款，分别涉及不同公司或对手方，材料里没有共同原因、同一对手方或上下游关系。Research Solutions、ChronoScale Holdings 和 DJT 三件事都直接影响同一个模拟组合（合计权重 28.0%），但彼此独立，只能按组合敞口分别排优先级，不能当作一条传导链。",
+  "links": [],
+  "first": "RSSS",
+  "first_why": "Research Solutions 是唯一高等级事项，官方公告已确认签署合并协议，且模拟组合直接持有 7.0%；先核实每股 3.25 美元现金对价、交割时间和持仓处置，同时修正把公告栏目号当作影响依据的问题，再排其他中等级事项。",
+  "error": ""
+ }
+}

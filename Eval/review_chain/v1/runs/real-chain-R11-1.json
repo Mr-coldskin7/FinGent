@@ -1,0 +1,1028 @@
+{
+ "method": "chain",
+ "variant": "real",
+ "batch": "R11",
+ "repeat": 1,
+ "error": "",
+ "seconds": 54.1,
+ "calls": 21,
+ "tokens_in": 25024,
+ "tokens_out": 25270,
+ "matters": [
+  {
+   "key": "FOX",
+   "title": "福克斯借入20亿美元并购贷款属实；公告条目标注多于正文细节",
+   "symbol": "FOX",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_6"
+   ],
+   "who": "other",
+   "date": "2026-11-06",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "HIGH",
+   "why": "事件核实判高，复核没有反对",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "Fox 签署 20 亿美元贷款协议，用于支付合并交易的现金对价",
+     "level": "HIGH",
+     "summary": "这是 Fox 自己发布的正式公告中的新事件，不是估值评论或旧闻回顾，直接影响公司本身；但只有这一份来源，没找到第二家独立报道，公告里的事项细节也未全部给出，建议人工再核一遍。",
+     "facts": [
+      {
+       "text": "Fox 在 11 月 5 日签了修订并重述的定期贷款协议，贷款额度从 10 亿美元提高到 20 亿美元，并已全额借出 20 亿美元。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这笔钱用来支付合并交易的部分现金对价和相关费用；同一天 Fox 还签了一份过桥信贷协议。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这份公告同时标注了「完成重大资产收购或处置」「董事或核心高管离任或任命」「公平披露」等条目，但给出的原文节选没有展开这些内容。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "持仓核对显示，模拟客户组合没有直接持有 Fox，也没有查到会受这件事影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "合并交易的具体标的、金额和完成情况，节选里没有写。",
+      "高管变动和资产收购的具体内容没有原文可看，也没找到第二家独立来源交叉核对。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "FOX 发布 8-K 公告，贷款额度翻倍用于并购，你的组合没有相关持仓",
+     "level": "LOW",
+     "summary": "你的组合没有直接持有 FOX，也没有查到会受影响的上下游持仓，所以这件事和你的组合关系很小，判低。",
+     "facts": [
+      {
+       "text": "FOX 在 2026-11-06 发布 8-K 公告，涉及签署重大协议、完成重大资产收购或处置、高管任免等多项内容。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "FOX 在 2026-11-05 签署修订后的定期贷款协议，贷款额度从 10 亿美元提高到 20 亿美元，并已提款 20 亿美元。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这笔贷款资金用于支付并购中的部分现金对价；FOX 同日还签署了过桥信贷协议。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "持仓核对结果显示：模拟客户组合没有直接持有 FOX，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告节选未写明被并购方是谁，需要确认有没有组合间接受该标的或相关行业影响。",
+      "目前只核对了模拟客户组合，其他组合是否持有 FOX 或相关债券仍需确认。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "福克斯借入20亿美元并购贷款属实；公告条目标注多于正文细节",
+     "level": "HIGH",
+     "summary": "福克斯的8-K中，定期贷款额度从10亿提高到20亿美元并已全额提款，这一点原文写得清楚，事件等级为高可以成立。但这份公告列出「完成重大资产收购」「高管任免」等条目标签，原文节选并未展开，不能当成已核实的内容。你的组合没有相关持仓，影响仍是低。",
+     "facts": [
+      {
+       "text": "福克斯在2026年11月6日提交8-K，条目标签里包含签署重大协议、完成重大资产收购或处置、董事或高管任免、公平披露等多项。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告节选写明：11月5日签下修订并重述的定期贷款协议，额度从10亿美元提高到20亿美元，当天已借出20亿美元，用于支付「合并交易」的部分现金对价；同日还签了一份过桥信贷协议。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "节选只展开了贷款和过桥协议的内容，被收购方是谁、交易做到哪一步、股权结构有什么变化，「高管任免」和「公平披露」具体是什么，都没有写出来。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合没有直接持有福克斯，也没有查到会受这件事影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "被收购方是谁、交易金额多大、是否已经交割，需要有人去看8-K全文（尤其是第2.01、5.02、7.01项）确认。",
+      "持仓核对写的是「没有直接持有」，是否通过指数基金、ETF等间接持股，还需要确认。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "FOX 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.01(完成重大资产收购或处置)、Item 2.03、Item 5.02(董事或核心高管离任/任命)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nFox Corp（FOX）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. Amended and Restated Term Loan Agreement On November 5, 2026, the Company entered into an Amended and Restated Term Loan Agreement (the “ Amended and Restated Term Loan Agreement ”), among the Company, as borrower, the lenders party thereto and Morgan Stanley Senior Funding, Inc. (“ Morgan Stanley ”), as administrative agent, which amends and restates in its entirety the Company’s existing Term Loan Agreement, dated as of June 30, 2026 (the “ Term Loan Agreement ”), by and among the Company, as borrower, the lenders party thereto and Morgan Stanley, as administrative agent. The Amended and Restated Term Loan Agreement amended the Term Loan Agreement to, among other things, (i) increase the commitments thereunder from $1.0 billion to $2.0 billion, (ii) remove the ability of the Company to incur additional term loans thereunder and (iii) permit full cash netting in connection with the calculation of the financial covenant contained therein. On the Closing Date, the Company borrowed $2.0 billion of term loans under the Amended and Restated Term Loan Agreement, the proceeds of which were used to pay a portion of the cash consideration and other amounts payable in connection with the Mergers. Bridge Credit Agreement On November 5, 2026, the Company entered into a bridge credit agreement (the “ Bridge Credit Agreement ”), among t\n{\"trading_day\": \"2026-11-06\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000006\", \"report_date\": \"2026-11-06\", \"items\": [\"1.01\", \"2.01\", \"2.03\", \"5.02\", \"7.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.01\", \"item_2.03\", \"item_5.02\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-11-06",
+     "url": "https://www.sec.gov/Archives/edgar/data/1754301/000119312526451888/d141597d8k.htm",
+     "alert_id": "case_6"
+    },
+    "M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "INN",
+   "title": "峰顶酒店提交8-K换 CFO 和 COO，你的组合没有相关持仓",
+   "symbol": "INN",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_3"
+   ],
+   "who": "other",
+   "date": "2026-10-29",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "事件核实判中，反方复核认为证据不足，降为低",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "Summit Hotel 8-K 公告：任命新首席财务官和首席运营官",
+     "level": "MEDIUM",
+     "summary": "Summit Hotel 于 2026 年 10 月 29 日提交 8-K，宣布任命 Michael Nieves 为首席财务官、Adam Wudel 为首席运营官，11 月 1 日生效。这是官方公告、可以确认；但属于常规高管任免，而且你的模拟组合没有相关持仓，对你不构成直接影响。",
+     "facts": [
+      {
+       "text": "2026 年 10 月 29 日，Summit Hotel 向美国证监会提交 8-K，称 Michael Nieves 任执行副总裁兼首席财务官、Adam Wudel 任执行副总裁兼首席运营官，2026 年 11 月 1 日生效。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "Nieves 此前在 PENN Entertainment 任财务高级副总裁兼司库，更早曾在仲量联行和花旗的房地产投行业务部门任职。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "该 8-K 涉及项目为 5.02、7.01、9.01；所给节选只讲了新任安排，没有说明原任者的离任情况或原因。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "已核对你的模拟组合：没有直接持有这家公司，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "只找到公司自己的公告，没有找到第二家独立媒体来源或监管文件",
+      "节选中没有覆盖项目 7.01 和 9.01 的内容，也没有说明原任 CFO、COO 离任的原因"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "INN 换 CFO 和 COO，你的组合没有相关持仓，影响判低",
+     "level": "LOW",
+     "summary": "已核对模拟客户组合，没有直接或上下游持有这家酒店公司。这次只是高管人事任命，和你的持仓没有关系。",
+     "facts": [
+      {
+       "text": "Summit Hotel Properties（INN）在 2026 年 10 月 29 日发布 8-K 公告，宣布任命新的首席财务官和首席运营官，自 11 月 1 日起生效；并附了公平披露条例下的重大说明。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "新任首席财务官上一段经历是在 PENN Entertainment 负责资金、流动性和资本配置；更早在 JLL 做地产并购顾问、在花旗做地产与酒店投行业务。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "已核对模拟客户组合：没有直接持有 INN，也没有查到会受它影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      },
+      {
+       "text": "既然没有持仓，也没有上下游暴露，这次高管变动对组合的影响判为低。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "持仓核对是否覆盖全部客户账户和通过基金间接持有的部分，需要人工确认。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "峰顶酒店提交8-K换 CFO 和 COO，你的组合没有相关持仓",
+     "level": "LOW",
+     "summary": "Summit Hotel（INN）的 8-K 确认了新任首席财务官和首席运营官，属于官方公告；你的模拟组合既没有直接持有，也没有查到会受影响的上下游持仓，所以对你不构成影响。前面把这次说成「只是常规人事任命」还下得太早：同一份 8-K 还列了公平披露条例（Reg FD）这一项，所给节选根本没有这段内容，不能当成无关紧要。",
+     "facts": [
+      {
+       "text": "Summit Hotel（INN）在 2026 年 10 月 29 日提交 8-K，宣布 Michael Nieves 任执行副总裁兼首席财务官、Adam Wudel 任执行副总裁兼首席运营官，2026 年 11 月 1 日生效。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这份 8-K 列出的项目包括 5.02、7.01、9.01，但所给节选只写了任命和高管履历，没有公平披露条例那部分的内容；标题虽提到「离任」，却没有说明谁离任、为什么。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "Nieves 上一份工作是在 PENN Entertainment 任财务高级副总裁兼司库，更早在 JLL 和花旗做房地产相关的并购与投行业务。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "已核对你的模拟组合：没有直接持有这家公司，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "这份 8-K 里公平披露条例项目的具体内容是什么，是否涉及任命之外的事",
+      "是否有原任高管离任以及原因（节选未写明）"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "INN 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nSummit Hotel Properties, Inc.（INN）公告原文节选：Item 5.02. Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers. On October 29, 2026, Summit Hotel Properties, Inc. (the “Company”) announced the appointment, effective as of November 1, 2026, of Michael Nieves as the Company’s Executive Vice President and Chief Financial Officer and the appointment of Adam Wudel as the Company’s Executive Vice President and Chief Operating Officer. CFO Background and Employment Agreement Most recently Mr. Nieves served as Senior Vice President of Finance and Treasurer for PENN Entertainment, Inc. (NYSE: PENN), where he oversaw all treasury functions, liquidity management, capital deployment and strategy, financial and operational analyses, risk management and communications with the investment community. Prior to joining PENN, Mr. Nieves was most recently a Director in JLL’s M&A and Corporate Advisory group where he advised on and executed large real estate acquisitions and capital markets transactions. Prior to JLL, he was a Vice President in Citigroup’s Real Estate and Lodging Investment Banking Group, where he worked on M&A, leveraged loans, and equity and debt capital markets transactions. Before Citigroup, he worked at Willkie Farr & Gallagher as a corporate lawyer, executing bank finance transactions and other corporate and SEC matters. Mr. Nieve\n{\"trading_day\": \"2026-10-29\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000003\", \"report_date\": \"2026-10-29\", \"items\": [\"5.02\", \"7.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_5.02\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-10-29",
+     "url": "https://www.sec.gov/Archives/edgar/data/1497645/000149764526000071/inn-20261029.htm",
+     "alert_id": "case_3"
+    },
+    "M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "SVIA",
+   "title": "美国证监会公告确认三名高管同意离开，你直接持有其 9% 仓位",
+   "symbol": "SVIA",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_4"
+   ],
+   "who": "other",
+   "date": "2026-10-20",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "HIGH",
+   "why": "事件核实判高，复核没有反对",
+   "relation": [
+    "模拟客户组合 持有 SVIA，权重 9.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "SVIA 法务、运营、财务三名高管与董事会同意离职",
+     "level": "HIGH",
+     "summary": "这是公司自己向美国证监会提交的正式公告，三名核心高管离职的消息属实，会直接影响公司治理和经营。但只有这一份官方文件，没有找到第二家独立来源。",
+     "facts": [
+      {
+       "text": "SVIA 在 2026 年 10 月 20 日向美国证监会提交 8-K 公告，写明董事会与三名高管已共同同意他们从公司离职；这三人分别是法务负责人兼秘书、首席运营官、首席财务官。三人的离职日期将按他们各自签的离职协议确定。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "同一份公告还写明，法务负责人与公司签了日期为 2026 年 10 月 20 日的双方离职及免责协议；公告同时包含重大信息披露和附件条目，但公告原文在给出的节选中未展示具体内容。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这是公司自己提交给美国证监会的原始文件，不是媒体报道或评论文章；公告确认三名高管离职时，将不再担任公司及子公司的所有职务。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你的模拟客户组合直接持有 SVIA，权重为 9.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "本次没有找到媒体、公司新闻稿或第二个独立来源来交叉确认这件事。",
+      "三名高管的离职生效日期、继任人选，以及公告里重大信息披露条目（Item 7.01）的具体内容，在给出的节选中都没有展示，需要查看公告原文全文。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "模拟客户组合直接持有 SVIA 9%，公司三名高管将离任",
+     "level": "MEDIUM",
+     "summary": "这是直接持仓关系，不是上下游传导。该组合持有 SVIA 占 9.0%，未到两成；材料也没给股价和成交量数据，所以影响判中。",
+     "facts": [
+      {
+       "text": "SVIA 公告称，首席法务官兼秘书、首席运营官、首席财务官三名高管已与公司双方同意离任，具体离职日期按各自离职协议确定。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这份公告还涉及公平披露条例下的重大说明，并附有相关附件。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 SVIA，权重为 9.0%。",
+       "sources": [
+        "M1"
+       ]
+      },
+      {
+       "text": "影响路径是该组合直接持股，材料没有显示上下游关系。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "三位高管的具体离职日期和离职协议条款，公告节选未完整给出。",
+      "SVIA 在公告前后的股价和成交量是否明显反应，材料没有提供行情数据。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "美国证监会公告确认三名高管同意离开，你直接持有其 9% 仓位",
+     "level": "HIGH",
+     "summary": "事件属实，公司自己提交的正式公告写明首席财务官、首席运营官、法务负责人三人共同同意离任，但公告未说明原因，也未确定离职日期。持仓关系确为直接持股 9.0%，没有股价或成交数据，持仓影响判中；前面说「会直接影响经营」是推断，公告没有给出依据。",
+     "facts": [
+      {
+       "text": "公司提交的正式公告写明，2026 年 10 月 14 日董事会与法务负责人兼秘书、首席运营官、首席财务官三人共同同意离开公司，离职日期按各自离职协议确定，届时不再担任公司及子公司任何职务。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "同一份公告写明，法务负责人与公司签了 2026 年 10 月 20 日的双方离职及免责协议；公告还包括重大信息披露和附件两类条目，但节选中看不到具体内容。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这是公司自己提交给美国证监会的原始文件，不是媒体转述，所以「三人将离任」这一事实可以确认。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你的模拟客户组合直接持有该公司，权重为 9.0%，属于直接持股，不存在上下游传导。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "三人同时离开的原因公告没有写，离职生效的具体日期也还没定，需要有人去读公告原文确认。",
+      "公告提到的重大信息披露条目和附件具体讲了什么，是否与某笔交易有关，需要有人确认。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "SVIA 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nSilvia, Inc.（SVIA）公告原文节选：Item 5.02 Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers. On October 14, 2026, the Board of Directors (the “ Board ”) of Silvia, Inc., a Delaware corporation (the “ Company ”), and each of Kyle Wood, the Company’s Chief Legal Officer and Secretary, Megan Pacchia, the Company’s Chief Operating Officer, and Renae Cormier, the Company’s Chief Financial Officer, mutually agreed that each such officer will separate from the Company. The effective date of each such separation (each, a “ Separation Date ”) will be determined in accordance with the separation agreements entered into with each officer, as further described below. In connection with such separations, each of Mr. Wood, Ms. Pacchia and Ms. Cormier will cease to serve in all positions held with the Company and its subsidiaries as of his or her applicable Separation Date. Each of Mr. Wood, Ms. Pacchia and Ms. Cormier is party to an employment agreement with the Company, copies of which were filed as Exhibits 10.24, 10.25 and 10.27, respectively, to Amendment No. 1 to the Registration Statement on Form S-4 filed by the Company on October 20, 2025. In connection with Mr. Wood’s separation, the Company and Mr. Wood entered into a Mutual Separation Agreement and General Release, dated October 20, 2026, setting forth a Separation Da\n{\"trading_day\": \"2026-10-20\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000004\", \"report_date\": \"2026-10-20\", \"items\": [\"5.02\", \"7.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_5.02\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-10-20",
+     "url": "https://www.sec.gov/Archives/edgar/data/2076163/000149315226047785/form8-k.htm",
+     "alert_id": "case_4"
+    },
+    "M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 SVIA，权重 9.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "PUSA",
+   "title": "Aureus Greenway Holdings 合并交割属实，你的组合没有相关持仓",
+   "symbol": "PUSA",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_5"
+   ],
+   "who": "other",
+   "date": "2026-10-01",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "事件核实判高，反方复核认为证据不足，降为中",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "PUSA 完成与 Legacy Powerus 合并，控制权转移",
+     "level": "HIGH",
+     "summary": "这是新发生的事：Aureus Greenway Holdings 向 SEC 提交 8-K，披露合并交割完成，原 Legacy Powerus 股东拿到公司约 83% 股份和约 93% 表决权，等于换了大股东。只有这一份官方原文，没找到第二个独立来源；持仓核对显示没有相关持仓。",
+     "facts": [
+      {
+       "text": "2026-10-01，Aureus Greenway Holdings（股票代码 PUSA）向 SEC 提交 8-K 公告，披露一笔重大资产收购或处置已经完成交割；公告引用的合并协议即指其与 Legacy Powerus 的合并。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司为这笔合并发行了约 1.346 亿股普通股，另外发行约 2180 万份替代期权和约 2860 万份替代认股权证。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "交割后，Legacy Powerus 原股东持有公司约 83% 的已发行普通股；在优先股交换安排生效后，他们持有公司约 93% 的表决权。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "同一份 8-K 公告还披露，公司解聘审计机构 WWC, P.C.，并披露了股东权利变更、董事或高管变动和公平披露条例相关说明等事项。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "没有找到第二个独立来源，例如新闻稿、交易所公告或媒体报道；这种情况只能依据这一份 SEC 原文核实。",
+      "8-K 公告中关于审计机构变更原因的段落只显示了开头，新聘审计机构以及董事、高管具体人选需要查看公告全文确认。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "PUSA 完成重大合并并更换审计，但你的组合没有持仓",
+     "level": "LOW",
+     "summary": "你的组合没有直接或间接持有 PUSA，也找不到会受这笔合并影响的上下游持仓。这件事和你的持仓基本没有关系，不用特别处理。",
+     "facts": [
+      {
+       "text": "PUSA 在 2026 年 10 月 1 日公告完成重大资产收购：合并完成后，原 Legacy Powerus 的股东合计持有公司已发行普通股约八成，并掌握约九成以上投票权。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "同一份公告还提到：公司更换了审计机构，并有董事或核心高管离任、任命等多项重大变动。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "已核对模拟客户组合：没有直接持有 PUSA，也没有查到会因这次合并而受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      },
+      {
+       "text": "因为没有持仓，所以股价和成交量是否反应都不改变结论。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "如果有人通过本次核对范围之外的基金、专户或衍生品间接持有 PUSA，需要你另行确认。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "Aureus Greenway Holdings 合并交割属实，你的组合没有相关持仓",
+     "level": "LOW",
+     "summary": "前一位对这次事件的判断站得住：8-K 原文写明合并已交割，公司发行约 1.346 亿股，原 Legacy Powerus 股东取得约 83% 普通股、约 93% 表决权，对公司本身确实属于重大事件；但你的组合没有相关持仓，所以对你只是低。唯一需要指出的是，前一位把「股价和成交量是否反应都不改变结论」这句话挂在持仓核对名下，那只是推论，持仓核对并没有给出价格或成交量信息。",
+     "facts": [
+      {
+       "text": "2026 年 10 月 1 日，Aureus Greenway Holdings 向 SEC 提交 8-K，写明与 Legacy Powerus 的合并已完成交割，公司取得其业务。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "为这笔合并，公司发行了约 1.346 亿股普通股，另发约 2180 万份替代期权和约 2860 万份替代认股权证；交割后原 Legacy Powerus 股东持有约 83% 已发行普通股，在优先股交换安排生效后持有约 93% 表决权。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "同一份 8-K 还列有审计机构变更（解聘 WWC, P.C.）、股东权利变更、董事或高管变动、公平披露说明等条目，但给出的原文节选在审计机构那一段就断了，这些条目的具体内容看不到。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "已核对模拟客户组合：没有直接持有该公司，也没有查到会受这笔合并影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "核对用的是「模拟客户组合」，它是否等同你的实际持仓，需要确认；如果不是，要按真实持仓再核对一次。",
+      "8-K 原文节选被截断：董事或高管具体是谁离任、谁上任，以及优先股交换是否在交割当天同步完成，都要看全文才能定。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "PUSA 发布 SEC 8-K 公告：Item 2.01(完成重大资产收购或处置)、Item 3.03、Item 4.01(审计机构变更)、Item 5.01、Item 5.02(董事或核心高管离任/任命)、Item 5.03、Item 5.05、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nAureus Greenway Holdings Inc（PUSA）公告原文节选：Item 2.01 Completion of Acquisition or Disposition of Assets. The disclosure set forth in the “ Introductory Note ” above, including with respect to the Merger, is incorporated into this Item 2.01 by reference. Pursuant to the Closing of the Merger, the Company acquired the businesses of Legacy Powerus. At the Effective Time, the Company issued approximately 134.6 million shares of Common Stock (the “Merger Consideration”) in addition to approximately 21.8 million Replacement Options and 28.6 million Replacement Warrants (as such terms are defined in the Merger Agreement). Immediately following the Effective Time, the Legacy Powerus stockholders owned approximately 83% of the Company’s issued and outstanding Common Stock. After giving effect to the purchase of the Company’s Series A Preferred Stock pursuant to an exchange agreement by and among Andrew Fox, Roman Vintfeld and Michael Sinensky, on one hand, and The Steven Scopellite 2021 Irrevocable Trust, on the other, the Legacy Powerus stockholders hold approximately 93% of the voting power of the Company as of the Closing Date. Item 3.03 Material Modification to Rights of Security Holders. The information set forth in Items 2.01, 5.01 and 5.03 of this Current Report on Form 8-K is incorporated herein by reference. Item 4.01 Changes in Registrant’s Certifying Accountant. (a) Dismissal of WWC, P.C. WWC, P.C. (“WWC”) served as t\n{\"trading_day\": \"2026-10-01\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000005\", \"report_date\": \"2026-10-01\", \"items\": [\"2.01\", \"3.03\", \"4.01\", \"5.01\", \"5.02\", \"5.03\", \"5.05\", \"7.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.01\", \"item_3.03\", \"item_4.01\", \"item_5.01\", \"item_5.02\", \"item_5.03\", \"item_5.05\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-10-01",
+     "url": "https://www.sec.gov/Archives/edgar/data/2009312/000149315226045385/form8-k.htm",
+     "alert_id": "case_5"
+    },
+    "M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "CRI",
+   "title": "Carter's 宣布季度股息，你的组合没有相关持仓，属于常规公告",
+   "symbol": "CRI",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_1"
+   ],
+   "who": "other",
+   "date": "2026-11-19",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "事件核实、持仓影响判低，复核没有反对",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "Carter's 宣布每股 0.25 美元季度股息，属常规公告",
+     "level": "LOW",
+     "summary": "这只是 Carter's 董事会宣布常规季度股息，没有提到任何处罚、调查或经营风险，而且目前只有公司自己的公告一个来源。",
+     "facts": [
+      {
+       "text": "Carter's 董事会宣布季度股息为每股 0.25 美元，12 月 18 日支付给 12 月 3 日登记在册的股东。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司向美国证监会提交了 8-K 表格，并把股息新闻稿作为附件披露，属于公司自己发布的原始文件。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司说明，以后是否继续派发季度股息，以及登记日和支付日如何安排，都由董事会根据经营状况等因素决定。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你的模拟客户组合中没有直接持有 Carter's，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "除了公司自己的公告，没有找到第二个独立来源来报道这件事",
+      "后续季度是否维持同样的股息水平，目前没有公开信息"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "Carter's 宣布季度分红，你的组合没有持仓",
+     "level": "LOW",
+     "summary": "这家公司只是宣布常规季度分红，你的组合既没有直接持有它的股票，也没有与之相关的上下游持仓，因此这次公告对你的持仓没有可查到的影响。",
+     "facts": [
+      {
+       "text": "Carter's 公司宣布每股 0.25 美元的季度现金分红，12 月 18 日支付，12 月 3 日为股权登记日。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "这是一份 8-K 披露文件，属于公平披露条例下的常规说明，并附了分红新闻稿；公告本身没有提到业绩或重大经营变化。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "已核对模拟客户组合：没有直接持有 Carter's 的股票，也没有查到会受这次公告影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "是否有组合通过基金或指数产品间接持有 Carter's，以及间接占比多少，需要人工确认。",
+      "公告当天 Carter's 股价和成交量是否有明显反应，材料里没有给出。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "Carter's 宣布季度股息，你的组合没有相关持仓，属于常规公告",
+     "level": "LOW",
+     "summary": "Carter's 董事会宣布每股 0.25 美元的季度现金股息，是公司自行披露的常规分红事项，没有涉及处罚、调查或重大经营变化；已核对模拟客户组合，没有直接或间接相关的持仓，对你不构成影响。前面两位的判断站得住，但「常规」这个说法只是推断：公告没有给出上期分红作比较，好在这一点不影响等级。",
+     "facts": [
+      {
+       "text": "Carter's 董事会宣布季度现金股息为每股 0.25 美元，12 月 18 日支付给 12 月 3 日登记在册的股东。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公司用 8-K 表格的公平披露条例条目披露此事，并附上分红新闻稿；公告自己写明该条目的信息不视为已提交。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "公告说明，以后是否继续派发季度股息，以及登记日、支付日如何安排，由董事会视经营状况等因素决定；公告全文没有提到业绩变化、处罚或调查。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "已核对模拟客户组合，没有直接持有 Carter's，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "这次每股 0.25 美元是否与上一季度持平（来源里没有上期分红数据，无法确认是否属于「常规」）。",
+      "持仓核对是否只覆盖了模拟客户组合，真实账户或其他关联产品是否也核对过。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "CRI 发布 SEC 8-K 公告：Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nCARTERS INC（CRI）公告原文节选：Item 7.01 Regulation FD Disclosure. On November 19, 2026, the Company announced, in a press release, the declaration of a quarterly cash dividend to the Company’s stockholders. A copy of the Company’s press release is attached hereto as Exhibit 99.1 and is incorporated herein by reference. The information in Item 7.01 of this report shall not be treated as filed for purposes of the Securities Exchange Act of 1934, as amended. [Press release] EX-99.1 2 cri-ex9912026q4dividendpre.htm EX-99.1 Document Exhibit 99.1 Contact: T.C. Robillard VP, Investor Relations TC.Robillard@carters.com Carter’s, Inc. Announces Quarterly Dividend ATLANTA, November 19, 2026 – The Board of Directors of Carter’s, Inc. (NYSE:CRI) today declared a quarterly dividend of $0.25 per share, payable on December 18, 2026, to shareholders of record at the close of business on December 3, 2026. Future declarations of quarterly dividends and the establishment of future record and payment dates will be at the discretion of the Company’s Board of Directors based on a number of factors, including business conditions, the Company’s future financial performance, investment priorities, and other considerations. About Carter’s, Inc. Carter’s, Inc. is North America’s largest and most-enduring apparel company exclusively for babies and young children\n{\"trading_day\": \"2026-11-19\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000001\", \"report_date\": \"2026-11-19\", \"items\": [\"7.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-11-19",
+     "url": "https://www.sec.gov/Archives/edgar/data/1060822/000106082226000129/cri-20261119.htm",
+     "alert_id": "case_1"
+    },
+    "M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "SLN",
+   "title": "SLN 已签被默克现金收购协议，你直接持有 12%",
+   "symbol": "SLN",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_2"
+   ],
+   "who": "other",
+   "date": "2026-10-19",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "HIGH",
+   "why": "事件核实判高，复核没有反对",
+   "relation": [
+    "模拟客户组合 持有 SLN，权重 12.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "news-check",
+     "label": "事件核实",
+     "headline": "SLN 与德国默克签署收购协议，每股现金 6.6667 美元",
+     "level": "HIGH",
+     "summary": "这是新发生的真事件：SLN 自己向美国证监会提交公告，称已与德国默克签署交易协议，默克将以每股 6.6667 美元现金收购公司全部股本。这直接涉及 SLN 本身，不只是评论或旧闻；但交易仍需股东和法院批准。",
+     "facts": [
+      {
+       "text": "SLN 向美国证监会提交 8-K 公告，属于重大协议签署类披露，公告日期为 2026 年 10 月 19 日。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "SLN 于 2026 年 10 月 18 日与德国默克（Merck KGaA）签署交易协议，默克将依据英国公司法第26部分的安排计划，收购 SLN 全部已发行及将发行的股本。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "协议写明股东每持有一股普通股可获 6.6667 美元现金，最终以协议中的条件为准。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "模拟客户组合直接持有 SLN，权重为 12.0%。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "交易还需 SLN 股东投票和英国法院批准，公告摘录中没有时间表，也没写是否还有其他条件。",
+      "我没能找到第二个独立来源（例如默克方面的公告），目前只有 SLN 自己提交的这份文件。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "portfolio-impact",
+     "label": "持仓影响",
+     "headline": "SLN与默克签署收购协议，你的组合直接持有12%",
+     "level": "MEDIUM",
+     "summary": "你的模拟客户组合直接持有SLN 12%，SLN宣布与默克签署整体收购协议，可能对持仓有直接影响。但材料没有股价和成交量数据，无法判断市场反应，因此判中。",
+     "facts": [
+      {
+       "text": "SLN在2026年10月19日发布公告，称10月18日与默克签署交易协议，默克将收购SLN全部已发行及将发行的股本。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "协议约定，SLN普通股股东每股可获得6.6667美元现金。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你的模拟客户组合直接持有SLN，权重为12.0%。",
+       "sources": [
+        "M1"
+       ]
+      },
+      {
+       "text": "材料标注为直接持有，不是通过上下游关系间接影响。",
+       "sources": [
+        "M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "SLN在公告后的股价和成交量有没有明显反应，材料没有提供。",
+      "这笔收购还需满足哪些条件、何时完成，材料没有完整说明。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "SLN 已签被默克现金收购协议，你直接持有 12%",
+     "level": "HIGH",
+     "summary": "公司自己的公告已把收购协议写清，事件核实的「高」站得住；但前一位把持仓影响压到「中」的理由是「没有股价和成交量」，这个理由不成立：真正的未知是交易条件能否满足、以及你持有的是普通股还是 ADS，而不是市场当天怎么反应。",
+     "facts": [
+      {
+       "text": "SLN 在 2026 年 10 月 19 日提交 8-K，公告其 10 月 18 日与德国默克签署交易协议，默克将收购 SLN 全部已发行及将发行的股本。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "协议写明普通股股东每股可获 6.6667 美元现金，但要以协议所列条件得到满足或被豁免为前提。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "你的模拟客户组合直接持有 SLN，权重 12.0%，不是被间接提到。",
+       "sources": [
+        "M1"
+       ]
+      },
+      {
+       "text": "这条记录的机器标记写着「非高重要性」，与公告正文写的整家公司被收购对不上；判断应按公告正文看。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公告节选被截断，完整交易条件、需要哪些批准、以及如果告吹怎么办，材料里都没有。",
+      "你持有的是普通股还是 ADS、ADS 对应的每股对价是多少，公告节选只写了普通股的价格。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "SLN 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nSilence Therapeutics plc（SLN）公告原文节选：Item 1.01 Entry into a Material Definitive Agreement. Transaction Agreement On October 18, 2026, Silence Therapeutics plc, a public limited company incorporated in England and Wales (the “ Company ”), entered into a transaction agreement (the “ Transaction Agreement ”) with Merck KGaA, Darmstadt, Germany, a German corporation with general partners (“ Purchaser ”). The Transaction Agreement provides, among other things, that, subject to the satisfaction or waiver of the conditions set forth therein, Purchaser (or, in the case of the American Depositary Shares of the Company (each a “ Company ADS ”), Purchaser’s nominee, in accordance with the Transaction Agreement) will acquire the entire issued and to be issued share capital of the Company pursuant to a scheme of arrangement under Part 26 of the U.K. Companies Act 2006 (the “ Scheme of Arrangement ” and such acquisition, the “ Transaction ”). Under the Transaction Agreement, at the effective time of the Scheme of Arrangement (the “ Effective Time ”), all ordinary shares, nominal value £0.05 per share (“ Company Ordinary Shares ”), issued and outstanding as of the Effective Time will be transferred to Purchaser, and the holders of Company Ordinary Shares will have the right to receive, for each such share, $6.6667 in cash (the “ Per Share Consideration ”), without interest on the terms and subject to the conditions set forth in \n{\"trading_day\": \"2026-10-19\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000002\", \"report_date\": \"2026-10-19\", \"items\": [\"1.01\", \"7.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-10-19",
+     "url": "https://www.sec.gov/Archives/edgar/data/1479615/000119312526424695/d172259d8k.htm",
+     "alert_id": "case_2"
+    },
+    "M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 SLN，权重 12.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "payment",
+   "title": "模拟供应商·启明办公 11 HK$4,000,000，金额远超往常",
+   "symbol": "",
+   "kinds": [
+    "payment"
+   ],
+   "alert_ids": [
+    "payment"
+   ],
+   "who": "party",
+   "date": "2026-11-19",
+   "rule_level": "MEDIUM",
+   "simulated": true,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "付款和流水的等级由检测规则决定：中",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "payment-review",
+     "label": "交易审查",
+     "headline": "启明办公一笔400万货款，是往常的10倍，收款账户没变",
+     "level": "MEDIUM",
+     "summary": "只有金额一项和以往不同，收款账户、备注都正常，没有催促或改账户的迹象，判中。放行前先补齐能解释这笔大额的合同或订单。",
+     "facts": [
+      {
+       "text": "2026-11-19 拟向启明办公 11 付 HK$4,000,000，备注只有「货款」，这笔付款尚未执行。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "收款账户 SIM-7731 与 2026 年 3 月、5 月、7 月那三笔付款的账户完全一致，没有变更。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "以往三笔各为 HK$400,000，本次是 HK$4,000,000，是它们中位数的 10 倍，多出 HK$3,600,000。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "备注里没有催促、要求保密或临时更换账户的字眼。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "这笔 400 万是否有对应的采购合同、订单或涨价通知能解释这 10 倍的金额，需要向经办人索取。",
+      "启明办公本次是否一次交付了往常十倍的货，需要向采购或仓库确认收货与验收记录。"
+     ],
+     "error": ""
+    },
+    {
+     "reviewer": "sceptic",
+     "label": "反方复核",
+     "headline": "同一供应商、同一账户，本次付款是往常的 10 倍，尚未执行",
+     "level": "MEDIUM",
+     "summary": "同意中等级别：目前只有金额这一项与以往不同，收款账户和备注都与过去三笔一致，看不出改账户或催促的痕迹。但以往只有三笔，样本很小，算法标出金额原因仅是达不到以往水平，不足以说明这笔钱有问题，也不足以说明它没问题；系统只会提醒，不会拦住付款。",
+     "facts": [
+      {
+       "text": "拟向启明办公 11 支付 HK$4,000,000，备注只有「货款」，尚未执行。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "收款账户 SIM-7731 与今年 3 月、5 月、7 月三笔付款的账户相同，没有改过。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "以往三笔各为 HK$400,000，本次是它们的 10 倍，多出 HK$3,600,000。",
+       "sources": [
+        "S1"
+       ]
+      },
+      {
+       "text": "触发提醒的只有金额这一条规则。所谓「没有催促」只是说备注栏这几个字里没有相关字眼，不能当作没有其他沟通的证据。",
+       "sources": [
+        "S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "有没有对应的合同、订单或对账单能解释这笔比以往多出 360 万的金额。",
+      "除了备注栏，提交人有没有在电话、邮件里解释这次为什么金额变大。"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "S1": {
+     "title": "模拟供应商·启明办公 11 HK$4,000,000，金额远超往常",
+     "detail": "来源：付款指令检查（模拟数据）\n模拟客户 向 模拟供应商·启明办公 11 付款 HK$4,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍。\n{\"payment_id\": \"SIM-9\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 11\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 4000000.0, \"submitted_at\": \"2026-11-19T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-3\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 11\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-03-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-5\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 11\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-05-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-7\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 11\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-07-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"rule_code\": \"amount_outlier\", \"label\": \"金额远超往常\", \"detail\": \"以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍\", \"related_ids\": [\"SIM-3\", \"SIM-5\", \"SIM-7\"]}",
+     "date": "2026-11-19 09:00",
+     "url": "",
+     "alert_id": "payment"
+    }
+   }
+  }
+ ],
+ "chain": {
+  "summary": "这次共审查七件事：两件直接涉及你的持仓，SLN 签了默克现金收购协议，SVIA 有三名高管同意离任；其余是四家公司的公告和一笔金额远超往常的供应商付款。给出的材料里找不到共同的原因、共同的对手方或上下游关系，这些事彼此之间看不出传导，只是各自独立的事项。",
+  "links": [],
+  "first": "SLN",
+  "first_why": "先处理 SLN：这是你直接持有的受影响仓位中最大的一笔（12%），收购协议已签但还要股东和法院批准，而且材料没说清你持有的是普通股还是 ADS，这两点直接决定这笔收购最后怎么落到你的持仓上。现有材料也没有股价和成交量数据，不能代替这些核对。其次是 SVIA 三名高管同意离任，公告没写原因和离职日期，值得单独追问。",
+  "error": ""
+ }
+}

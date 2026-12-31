@@ -92,7 +92,7 @@ export async function runLive(items: CaseItem[], skills: Skill[], hear: (m: Revi
     const checks = first.some((o) => !o.error) ? await Promise.all(team.filter((s) => rank(s) === 1).map((s) => opinion(s, m, first))) : [];
     const bank = m.kinds.some((k) => k === 'payment' || k === 'transaction');
     m.opinions = [...first, ...checks];
-    [m.level, m.why] = grade(first, checks, m.rule_level, bank);
+    [m.level, m.why] = grade(first, checks, m.rule_level, bank, !!m.symbol && !m.relation.length && m.who === 'other');
     const line = [...checks, ...first].find((o) => o.headline)?.headline;
     if (!bank && line) m.title = line;
     m.done = true;

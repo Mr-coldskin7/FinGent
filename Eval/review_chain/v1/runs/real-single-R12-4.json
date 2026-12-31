@@ -1,0 +1,507 @@
+{
+ "method": "single",
+ "variant": "real",
+ "batch": "R12",
+ "repeat": 4,
+ "error": "",
+ "seconds": 27.1,
+ "calls": 1,
+ "tokens_in": 5358,
+ "tokens_out": 4297,
+ "matters": [
+  {
+   "key": "LION",
+   "title": "LION 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)、Item 9.01",
+   "symbol": "LION",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_4"
+   ],
+   "who": "other",
+   "date": "2026-12-03",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "LION 与首席财务官、首席运营官续签三年雇佣协议",
+     "level": "LOW",
+     "summary": "这只是一项常规的人事合同续签公告：两位高管各续签三年，薪酬条款没有重大变化，不构成经营异常，你也没有相关持仓。",
+     "facts": [
+      {
+       "text": "2026年12月3日，LION 公告：11月30日薪酬委员会批准与首席财务官 James Barge、首席运营官 Brian Goldsmith 签新雇佣协议，两份协议分别从2026年11月1日和9月1日起算，各延长三年。",
+       "sources": [
+        "A1-S1"
+       ]
+      },
+      {
+       "text": "公告写明薪酬条款没有重大变化，年薪各为125万美元，奖金由委员会酌情决定。",
+       "sources": [
+        "A1-S1"
+       ]
+      },
+      {
+       "text": "已核对你的模拟客户组合，没有直接持有 LION，也没有查到会受影响的上下游持仓。",
+       "sources": [
+        "A1-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "新协议里的离职补偿等完整条款未出现在公告节选中，但不影响本次判断"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A1-S1": {
+     "title": "LION 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nLionsgate Studios Corp.（LION）公告原文节选：Item 5.02 Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers. (e) Compensatory Arrangements of Certain Officers. On November 30, 2026, the Compensation Committee (the “Committee”) of the Board of Directors of Lionsgate Studios Corp. (the “Company”) approved new employment agreements with James W. Barge, the Company’s Chief Financial Officer, and Brian Goldsmith, the Company’s Chief Operating Officer. The new agreements, which were entered into on December 2, 2026, are summarized below, and generally extend the terms of each executive’s current agreement with the Company for three additional years, with no material changes to compensation terms. The following summary is qualified in its entirety by the provisions of the agreements filed herewith, each of which is incorporated herein by this reference. Mr. Barge’s new employment agreement has a term that began on November 1, 2026 and ends on October 31, 2029, while Mr. Goldsmith’s new employment agreement has a term that began on September 1, 2026 and ends on August 30, 2029. Each agreement provides for the executive to receive an annual base salary of $1,250,000 and to be eligible for an annual incentive bonus determined at the discretion of the Committee, in consultation with the Company’s Chief Executive Officer (the “CEO”), with the\n{\"trading_day\": \"2026-12-03\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000004\", \"report_date\": \"2026-12-03\", \"items\": [\"5.02\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_5.02\", \"item_9.01\"]}",
+     "date": "2026-12-03",
+     "url": "https://www.sec.gov/Archives/edgar/data/2052959/000205295926000087/lion-20261130.htm",
+     "alert_id": "case_4"
+    },
+    "A1-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "INGN",
+   "title": "INGN 发布 SEC 8-K 公告：Item 2.01(完成重大资产收购或处置)、Item 2.02(经营业绩与财务状况披露)、Item 5.02(董事或核心高管离任/任命)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 8.01(其他重大事项公告)、Item 9.01",
+   "symbol": "INGN",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_1"
+   ],
+   "who": "other",
+   "date": "2026-11-05",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "INGN 完成出售美国氧疗租赁业务，作价最高约 2480 万美元",
+     "level": "LOW",
+     "summary": "这是已经宣布过的资产出售完成公告，同时披露了三季度业绩；交易本身按计划落地，你也没有相关持仓。",
+     "facts": [
+      {
+       "text": "2026年11月5日，INGN 公告：11月2日完成将美国氧疗租赁业务出售给 Rotech Healthcare，总价估计最高约2480万美元，分六期支付，属2026年9月29日已公布的交易。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "出售资产包括在租和在手存货及相关患者记录，价格需按交割后核对调整。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "同一份公告还包含11月5日发布的第三季度业绩新闻稿。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "已核对你的模拟客户组合，没有直接持有 INGN，也没有查到相关上下游持仓。",
+       "sources": [
+        "A2-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "六期款项的具体时间安排和实际到账情况材料未给出",
+      "三季度业绩的具体数字未出现在节选中"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A2-S1": {
+     "title": "INGN 发布 SEC 8-K 公告：Item 2.01(完成重大资产收购或处置)、Item 2.02(经营业绩与财务状况披露)、Item 5.02(董事或核心高管离任/任命)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nInogen Inc（INGN）公告原文节选：Item 2.01. Completion of Acquisition or Disposition of Assets. On November 2, 2026, Inogen, Inc. (“Inogen” or the “Company”) completed the previously announced sale of the United States oxygen rental business (the “Rental Business”) to Rotech Healthcare Inc. (“Rotech”), pursuant to the terms of the Asset Purchase Agreement, dated as of September 29, 2026 (the “Asset Purchase Agreement”). The assets transferred in the transaction consisted of specified on-rent and on-hand inventory and related patient records. The aggregate purchase price is estimated at up to approximately $24.8 million based on the inventory and patient records to be transferred and is subject to post-closing reconciliation, and payable in six installments. The foregoing description of the Asset Purchase Agreement and the sale of the Rental Business does not purport to be complete and is subject to, and qualified in its entirety by, reference to the full text of the Asset Purchase Agreement, a copy of which was filed as Exhibit 2.1 to the Quarterly Report on Form 10-Q filed by Inogen on November 5, 2026, and is incorporated herein by reference. Item 2.02. Results of Operations and Financial Condition. On November 5, 2026, the Company issued a press release reporting its financial results for the third quarter ended September 30, 2026, which also included an update regarding the completion of the Company’s prev\n{\"trading_day\": \"2026-11-05\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000001\", \"report_date\": \"2026-11-05\", \"items\": [\"2.01\", \"2.02\", \"5.02\", \"7.01\", \"8.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.01\", \"item_2.02\", \"item_5.02\", \"item_7.01\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-11-05",
+     "url": "https://www.sec.gov/Archives/edgar/data/1294133/000129413326000040/ingn-20261030.htm",
+     "alert_id": "case_1"
+    },
+    "A2-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "ALB",
+   "title": "ALB 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 1.02(终止重大实质性协议)、Item 2.03、Item 5.03、Item 9.01",
+   "symbol": "ALB",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_5"
+   ],
+   "who": "other",
+   "date": "2026-10-30",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 ALB，权重 12.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "ALB 签下 15 亿美元新循环信贷，2031 年到期",
+     "level": "LOW",
+     "summary": "这是将旧信贷协议替换为新协议的一次再融资，额度为15亿美元、期限五年，属常规融资安排，不是经营恶化的迹象。",
+     "facts": [
+      {
+       "text": "2026年10月30日，ALB 公告：10月29日签订新的无抵押循环信贷协议，额度最高15亿美元，2031年10月29日到期，同时终止原有重大协议。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "协议要求每个财季末合并杠杆率不高于 3.50:1.00；若以超过5亿美元债务完成收购，可选择连续四个财季上调0.50。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "你的模拟客户组合直接持有 ALB，权重 12.0%。",
+       "sources": [
+        "A3-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "公司当前杠杆率离 3.50 倍上限还有多少空间，材料里没有",
+      "利率加点和具体提款安排未在节选中给出"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A3-S1": {
+     "title": "ALB 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 1.02(终止重大实质性协议)、Item 2.03、Item 5.03、Item 9.01",
+     "detail": "来源：SEC EDGAR\nALBEMARLE CORP（ALB）公告原文节选：Item 1.01 Entry into a Material Definitive Agreement. On October 29, 2026, Albemarle Corporation (the “Company”) entered into a credit agreement (the “2026 Credit Agreement”) among the Company, the lenders party thereto (the “Lenders”), and JPMorgan Chase Bank, N.A., as administrative agent. The 2026 Credit Agreement provides for an unsecured revolving credit facility in the amount of up to $1.5 billion. The facility matures on October 29, 2031. Borrowings under the 2026 Credit Agreement bear interest at variable rates based on the applicable benchmark rate for the currency in which such borrowings are denominated, plus an applicable margin determined by reference to the Company’s credit ratings. Borrowings under the 2026 Credit Agreement are conditioned upon satisfaction of certain customary conditions precedent, including the absence of defaults. The 2026 Credit Agreement includes customary affirmative and negative covenants and includes a financial covenant requiring the Company to maintain a Consolidated Leverage Ratio (as such term is defined in the 2026 Credit Agreement) of less than or equal to 3.50:1.00 as of the end of each fiscal quarter during the term of the 2026 Credit Agreement. At the Company's election, this ratio may be increased by 0.50:1.00 for four consecutive fiscal quarters following certain acquisitions financed with more than $500 million of debt. The 20\n{\"trading_day\": \"2026-10-30\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000005\", \"report_date\": \"2026-10-30\", \"items\": [\"1.01\", \"1.02\", \"2.03\", \"5.03\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_1.02\", \"item_2.03\", \"item_5.03\", \"item_9.01\"]}",
+     "date": "2026-10-30",
+     "url": "https://www.sec.gov/Archives/edgar/data/915913/000091591326000124/alb-20261026.htm",
+     "alert_id": "case_5"
+    },
+    "A3-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 ALB，权重 12.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "CBAN",
+   "title": "CBAN 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.02(经营业绩与财务状况披露)、Item 2.03、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "CBAN",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_6"
+   ],
+   "who": "other",
+   "date": "2026-10-28",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 CBAN，权重 9.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "CBAN 出售三处网点物业回租，两处已完成交割",
+     "level": "LOW",
+     "summary": "这是一项售后回租安排，把自有网点物业换成长期租赁以释放现金；两处已交割、第三处待定，属于可控的正常经营动作。",
+     "facts": [
+      {
+       "text": "2026年10月28日，CBAN 公告：10月27日子公司 Colony Bank 与 MountainSeed Real Estate Services 签买卖协议，出售三处网点物业，总价约 1990 万美元。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "曼彻斯特和托马斯顿两处当日完成交割，合计约 1619 万美元，并同步签订回租协议，初始租期至2041年10月31日，可再续15年。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "第三处蒂夫顿作价约 371 万美元，尚未交割，仍取决于买方查验等条件。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "你的模拟客户组合直接持有 CBAN，权重 9.0%。",
+       "sources": [
+        "A4-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "回租的年租金水平节选被截断，未给出",
+      "同一份公告中的季度业绩数字未出现在节选里"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A4-S1": {
+     "title": "CBAN 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.02(经营业绩与财务状况披露)、Item 2.03、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nCOLONY BANKCORP INC（CBAN）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. ​ On October 27, 2026, Colony Bank (the “Bank”), a Georgia state-chartered bank and wholly owned subsidiary of Colony Bankcorp, Inc. (the “Company”), entered into an Agreement for Purchase and Sale of Property (the “Purchase Agreement”) with MountainSeed Real Estate Services, LLC, a Georgia limited liability company (the “Buyer”), providing for the sale and leaseback of three Bank branch properties for an aggregate gross purchase price of $19,902,410. On that date, the Bank completed the initial sale of the properties in Manchester and Thomaston, Georgia, for an aggregate gross purchase price of $16,188,253. The sale of the third property, in Tifton, Georgia, for $3,714,157 is a follow-on transaction under the Purchase Agreement that has not closed and remains subject to the Buyer’s inspection and termination rights and other closing conditions. ​ Concurrently with the initial closing, the Bank entered into a Master Lease with TFE CLBA LLC, a Delaware limited liability company (the “Landlord”), to lease back the Manchester and Thomaston properties. The Master Lease commenced on October 27, 2026 and has an initial term ending October 31, 2041, with one option to renew all properties then subject to the Master Lease for an additional 15 years, subject to its notice and no-default conditions. Initial annual base rent for the t\n{\"trading_day\": \"2026-10-28\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000006\", \"report_date\": \"2026-10-28\", \"items\": [\"1.01\", \"2.02\", \"2.03\", \"7.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.02\", \"item_2.03\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-10-28",
+     "url": "https://www.sec.gov/Archives/edgar/data/711669/000110465926119632/cban-20261028x8k.htm",
+     "alert_id": "case_6"
+    },
+    "A4-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 CBAN，权重 9.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "PLBC",
+   "title": "PLBC 发布 SEC 8-K 公告：Item 5.03、Item 9.01",
+   "symbol": "PLBC",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_3"
+   ],
+   "who": "other",
+   "date": "2026-11-19",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "PLBC 修改章程细则，董事会开会时间改为决议确定",
+     "level": "LOW",
+     "summary": "只是把董事会定期会议时间从固定为每月第三个周三改成由董事会决议确定，属纯流程性修订，没有业务含义。",
+     "facts": [
+      {
+       "text": "2026年11月19日，PLBC 公告：11月18日董事会通过修订章程细则第3.7条，并整体重述章程细则。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "修订内容仅为：董事会定期会议的日期和时间由董事会决议确定，不再固定为每月第三个周三。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "已核对你的模拟客户组合，没有直接持有，也未查到上下游持仓。",
+       "sources": [
+        "A5-M1"
+       ]
+      }
+     ],
+     "unknown": [],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A5-S1": {
+     "title": "PLBC 发布 SEC 8-K 公告：Item 5.03、Item 9.01",
+     "detail": "来源：SEC EDGAR\nPLUMAS BANCORP（PLBC）公告原文节选：Item 5.03 Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year. On November 18, 2026, the Board of Directors (the “Board”) of Plumas Bancorp (the “Company”) adopted an amendment to Section 3.7 of the Company’s Amended and Restated Bylaws (the “Bylaws”) and restated the Bylaws in their entirety. The amendment to Section 3.7 provides that the dates and times of regular board meetings will be determined from time to time by resolution of the board of directors, rather than fixed as the third Wednesday of each month. The foregoing description of the amendment is qualified in its entirety by reference to the Bylaws, a copy of which is filed as Exhibit 3.1 to this Current Report on Form 8-K and incorporated herein by reference.\n{\"trading_day\": \"2026-11-19\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000003\", \"report_date\": \"2026-11-19\", \"items\": [\"5.03\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_5.03\", \"item_9.01\"]}",
+     "date": "2026-11-19",
+     "url": "https://www.sec.gov/Archives/edgar/data/1168455/000143774926037643/plbc20261118_8k.htm",
+     "alert_id": "case_3"
+    },
+    "A5-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "NRG",
+   "title": "NRG 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 9.01",
+   "symbol": "NRG",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_2"
+   ],
+   "who": "other",
+   "date": "2026-11-12",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "NRG 拟向 LS Power 关联方出售多家发电子公司股权",
+     "level": "LOW",
+     "summary": "这是一项已签署的资产剥离协议，卖方拟将多家发电和开发子公司股权整体转让给 LS Power 的关联方，属主动组合调整，你也没有相关持仓。",
+     "facts": [
+      {
+       "text": "2026年11月12日，NRG 公告：11月9日与 LS Power Equity Advisors 关联方 Orbit Acquisition Holdco 签订买卖协议。",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "拟出售标的包括 Ravenswood 系多家实体、Linebacker Power Funding、Jack County Power Development、Ocean State Power、Wallingford Energy、Rise Development 等的全部股权。",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "已核对你的模拟客户组合，没有直接持有 NRG，也没有查到相关上下游持仓。",
+       "sources": [
+        "A6-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "交易对价、预计交割时间和是否已完成，节选中未给出"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A6-S1": {
+     "title": "NRG 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nNRG ENERGY, INC.（NRG）公告原文节选：Item 1.01 Entry into a Material Definitive Agreement On November 9, 2026, NRG Energy, Inc., a Delaware corporation (the “ Company ”), entered into a Purchase and Sale Agreement (the “ Purchase Agreement ”), by and between the Company and Orbit Acquisition Holdco, LLC, a Delaware limited liability company and an affiliate of LS Power Equity Advisors, LLC (“ Buyer ”). Subject to the terms and conditions of the Purchase Agreement, the Company has agreed to cause certain of its subsidiaries to sell to Buyer all of the issued and outstanding equity interests in (i) Linebacker Power Funding, LLC, a Delaware limited liability company, (ii) Jack County Power Development, LLC, a Delaware limited liability company, (iii) Ravenswood Operations, LLC, a New York limited liability company, (iv) Ravenswood Services, LLC, a New York limited liability company, (v) Ravenswood Holdings, LLC, a Delaware limited liability company, (vi) Ravenswood Unit 40, LLC, a New York limited liability company, (vii) Ocean State Power, LLC, a Rhode Island limited liability company, (viii) Wallingford Energy, LLC, a Connecticut limited liability company, and (ix) Rise Development, LLC, a Delaware limited liability company (collectively, together with their respective direct and indirect subsidiaries, the “ Acquired Companies ”). The acquisition of the equity interests, together with the other transactions contemp\n{\"trading_day\": \"2026-11-12\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000002\", \"report_date\": \"2026-11-12\", \"items\": [\"1.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_9.01\"]}",
+     "date": "2026-11-12",
+     "url": "https://www.sec.gov/Archives/edgar/data/1013871/000110465926125375/tm2629511d1_8k.htm",
+     "alert_id": "case_2"
+    },
+    "A6-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "payment",
+   "title": "模拟供应商·启明办公 12 HK$4,000,000，金额远超往常",
+   "symbol": "",
+   "kinds": [
+    "payment"
+   ],
+   "alert_ids": [
+    "payment"
+   ],
+   "who": "party",
+   "date": "2026-12-03",
+   "rule_level": "MEDIUM",
+   "simulated": true,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "启明办公 12 一笔 HK$400 万付款，是往常数倍，尚未执行",
+     "level": "MEDIUM",
+     "summary": "金额反常这一项成立：本次是历史三笔中位数的10倍；但收款账户没有变，备注也只有“货款”，没有催促或要求保密。三项中只占一项，放行前需补齐合同或订单依据。",
+     "facts": [
+      {
+       "text": "2026年12月3日 09:00 提交向模拟供应商·启明办公 12 付款 HK$4,000,000，收款账户 SIM-7731，备注“货款”，尚未执行。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "2026年3月10日、5月10日、7月10日三笔历史付款均为 HK$400,000，收款账户同为 SIM-7731，本次是中位数的 10.0 倍（差额 HK$3,600,000）。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "付款记录中没有账户变更、催促用语或要求保密的备注。",
+       "sources": [
+        "A7-S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "这笔 400 万是否对应一份大额订单、合同或一次性采购，材料里没有",
+      "以往三笔是否都按月为同一批量级，以及本次是否含预付款，材料未说明"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A7-S1": {
+     "title": "模拟供应商·启明办公 12 HK$4,000,000，金额远超往常",
+     "detail": "来源：付款指令检查（模拟数据）\n模拟客户 向 模拟供应商·启明办公 12 付款 HK$4,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍。\n{\"payment_id\": \"SIM-9\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 12\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 4000000.0, \"submitted_at\": \"2026-12-03T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-3\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 12\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-03-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-5\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 12\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-05-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-7\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 12\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-07-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"rule_code\": \"amount_outlier\", \"label\": \"金额远超往常\", \"detail\": \"以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍\", \"related_ids\": [\"SIM-3\", \"SIM-5\", \"SIM-7\"]}",
+     "date": "2026-12-03 09:00",
+     "url": "",
+     "alert_id": "payment"
+    }
+   }
+  }
+ ],
+ "chain": {
+  "summary": "六件都是公司的常规公告（人事续签、资产出售或回租、再融资、章程修订），其中两件涉及你的持仓但都不是负面变化；唯一需要停下来核实的是向启明办公 12 的一笔 HK$400 万付款，金额是往常的 10 倍，但账户没变、也没有催促迹象。",
+  "links": [],
+  "first": "payment",
+  "first_why": "",
+  "error": ""
+ }
+}

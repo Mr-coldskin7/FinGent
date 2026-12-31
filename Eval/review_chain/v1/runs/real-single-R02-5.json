@@ -1,0 +1,509 @@
+{
+ "method": "single",
+ "variant": "real",
+ "batch": "R02",
+ "repeat": 5,
+ "error": "",
+ "seconds": 31.7,
+ "calls": 1,
+ "tokens_in": 5496,
+ "tokens_out": 5351,
+ "matters": [
+  {
+   "key": "ICFI",
+   "title": "ICFI 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 8.01(其他重大事项公告)、Item 9.01",
+   "symbol": "ICFI",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_3"
+   ],
+   "who": "other",
+   "date": "2026-11-05",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "ICF 公布季度业绩，并宣布每股 0.14 美元股息",
+     "level": "LOW",
+     "summary": "ICF 用正式的美国证监会公告披露季度业绩并宣布小幅季度股息。你没有持有它，也没有查到相关上下游持仓，对组合没有影响。",
+     "facts": [
+      {
+       "text": "2026-11-05 ICF 提交 8-K，披露截至 2026 年 9 月 30 日止季度的业绩，新闻稿作为附件",
+       "sources": [
+        "A1-S1"
+       ]
+      },
+      {
+       "text": "同日董事会宣布季度股息每股 0.14 美元，2027-01-08 支付，登记日 2026-12-04",
+       "sources": [
+        "A1-S1"
+       ]
+      },
+      {
+       "text": "已核对你的组合：没有直接持有，也没有查到会受影响的上下游持仓",
+       "sources": [
+        "A1-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "业绩本身的具体数字（公告节选未给出）",
+      "是否有第二家独立来源报道同一件事"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A1-S1": {
+     "title": "ICFI 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nICF International, Inc.（ICFI）公告原文节选：Item 2.02 Results of Operations and Financial Condition On November 5, 2026, ICF International, Inc. (the “Company”) announced its financial results for the second quarter ended September 30, 2026. The press release containing this announcement is attached hereto as Exhibit 99.1. The information contained in this report, including Exhibit 99.1, is considered to be “furnished” and shall not be deemed “filed” for purposes of Section 18 of the Securities Exchange Act of 1934, as amended (the “Exchange Act”), or otherwise subject to the liability of that section. The information in this report shall not be incorporated by reference in any filing under the Securities Act of 1933, as amended, or the Exchange Act, except as shall be expressly set forth by specific reference in such a filing. The release contains forward-looking statements regarding the Company and includes a cautionary statement identifying important factors that could cause actual result to differ materially from those anticipated. Item 8.01 Other Events On November 5, 2026, the Company's Board of Directors declared a quarterly dividend in an amount equal to $0.14 per share. This quarterly cash dividend will be paid on January 8, 2027, to stockholders of record as of the close of business on December 4, 2026. The cash dividend policy and the payment of future cash dividends under that policy will be made at the discr\n{\"trading_day\": \"2026-11-05\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000003\", \"report_date\": \"2026-11-05\", \"items\": [\"2.02\", \"8.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.02\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-11-05",
+     "url": "https://www.sec.gov/Archives/edgar/data/1362004/000119312526449785/icfi-20261105.htm",
+     "alert_id": "case_3"
+    },
+    "A1-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "MRVL",
+   "title": "MRVL 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "MRVL",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_6"
+   ],
+   "who": "other",
+   "date": "2026-11-02",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "Marvell 与 Lumentum 签署合并协议",
+     "level": "LOW",
+     "summary": "Marvell 公告已与 Lumentum 签署合并协议，Lumentum 将成为其全资子公司。你没有持有 Marvell，但这件事和你的 Lumentum 持仓是同一件事。",
+     "facts": [
+      {
+       "text": "2026-11-02 Marvell 提交 8-K，公告与 Lumentum 签署合并协议，分两步合并，Lumentum 先存续、再并入 Marvell 的全资子公司",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "公告提到双方发布联合新闻稿，其中含 Marvell 的初步营收数字",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "已核对你的组合：没有直接持有 Marvell，也没有查到相关上下游持仓",
+       "sources": [
+        "A2-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "换股比例和交易对价（节选未给出）",
+      "交易还需哪些审批、预计何时完成"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A2-S1": {
+     "title": "MRVL 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nMarvell Technology, Inc.（MRVL）公告原文节选：Item 2.02. Results of Operations and Financial Condition. On November 2, 2026, Marvell Technology, Inc., a Delaware corporation (“ Marvell ”) and Lumentum Holdings Inc., a Delaware corporation (“ Lumentum ”) announced the entry into the Agreement and Plan of Merger (the “ Merger Agreement ”), by and among Marvell, Lumentum, Java Merger Sub, Inc., a Delaware corporation and a wholly owned subsidiary of Marvell (“ Merger Sub I ”) and Java Merger Sub II, Inc., a Delaware corporation and a wholly owned subsidiary of Marvell (“ Merger Sub II ” and together with Merger Sub I, each a “ Merger Sub ” and collectively the “ Merger Subs ”). Upon the terms and subject to the conditions of the Merger Agreement, Merger Sub I will merge with and into Lumentum (the “ First Merger ”), with Lumentum continuing as the surviving corporation (the “ Surviving Corporation ”) and as a wholly owned subsidiary of Marvell, and promptly following the Effective Time (as defined below), the Surviving Corporation will merge with and into Merger Sub II (the “ Second Merger ” and, collectively or in seriatim with the First Merger, as applicable, the “ Merger ”), with Merger Sub II continuing as the surviving corporation of the Second Merger (the “ Second Surviving Corporation ”). In connection with the announcement, Marvell and Lumentum issued a joint press release, which included preliminary revenue for Marve\n{\"trading_day\": \"2026-11-02\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000006\", \"report_date\": \"2026-11-02\", \"items\": [\"2.02\", \"7.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.02\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-11-02",
+     "url": "https://www.sec.gov/Archives/edgar/data/1835632/000119312526442714/d81187d8k.htm",
+     "alert_id": "case_6"
+    },
+    "A2-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "LITE",
+   "title": "LITE 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 5.02(董事或核心高管离任/任命)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "LITE",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_4"
+   ],
+   "who": "other",
+   "date": "2026-11-02",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 LITE，权重 12.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "你持有的 Lumentum 已签约被 Marvell 收购",
+     "level": "MEDIUM",
+     "summary": "Lumentum 于 11 月 1 日与 Marvell 签署合并协议，董事会一致通过。这是真事件，且你有 12% 直接持仓；但材料里没有股价和成交量反应，也没有交易对价，所以定为中。",
+     "facts": [
+      {
+       "text": "2026-11-01 Lumentum 与 Marvell 签署合并协议，董事会一致批准，合并后将作为存续公司成为 Marvell 的全资子公司",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "同一份 8-K 还包含第 5.02 项（董事或高管离任/任命），节选未给出细节",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "你的组合直接持有 Lumentum，权重 12.0%",
+       "sources": [
+        "A3-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "换股比例、现金对价和交易完成条件",
+      "公告后股价和成交量是否明显反应"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A3-S1": {
+     "title": "LITE 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 5.02(董事或核心高管离任/任命)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nLumentum Holdings Inc.（LITE）公告原文节选：Item 1.01. Entry Into a Material Definitive Agreement. The Merger On November 1, 2026, Lumentum Holdings Inc., a Delaware corporation (“ Lumentum ” or the “ Company ”), entered into an Agreement and Plan of Merger (the “ Merger Agreement ”) with Marvell Technology, Inc., a Delaware corporation (“ Marvell ”), Java Merger Sub, Inc., a Delaware corporation and a wholly owned subsidiary of Marvell (“ Merger Sub I ”) and Java Merger Sub II, Inc., a Delaware corporation and a wholly owned subsidiary of Marvell (“ Merger Sub II ” and together with Merger Sub I, each a “ Merger Sub ” and collectively the “ Merger Subs ”). Upon the terms and subject to the conditions of the Merger Agreement, Merger Sub I will merge with and into Lumentum (the “ First Merger ”), with Lumentum continuing as the surviving corporation (the “ Surviving Corporation ”) and as a wholly owned subsidiary of Marvell, and promptly following the Effective Time (as defined below), the Surviving Corporation will merge with and into Merger Sub II (the “ Second Merger ” and, collectively or in seriatim with the First Merger, as applicable, the “ Merger ”), with Merger Sub II continuing as the surviving corporation of the Second Merger (the “ Second Surviving Corporation ”). The board of directors of Lumentum (the “ Lumentum Board ”) has unanimously: (i) approved and declared advisable the Merger Agreement and the transa\n{\"trading_day\": \"2026-11-02\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000004\", \"report_date\": \"2026-11-02\", \"items\": [\"1.01\", \"5.02\", \"7.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_5.02\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-11-02",
+     "url": "https://www.sec.gov/Archives/edgar/data/1633978/000119312526442758/d163169d8k.htm",
+     "alert_id": "case_4"
+    },
+    "A3-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 LITE，权重 12.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "BXMT",
+   "title": "BXMT 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 9.01",
+   "symbol": "BXMT",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_5"
+   ],
+   "who": "other",
+   "date": "2026-10-29",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 BXMT，权重 7.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "黑石按揭信托三季度亏 3.27 亿美元，股息下调",
+     "level": "MEDIUM",
+     "summary": "黑石按揭信托三季度净亏 3.27 亿美元，每股亏损 1.95 美元，四季度股息定为 0.30 美元，低于此前实付的 0.47 美元。你直接持有 7%，盈利转负且派息减少，但缺上年同期数据，定为中。",
+     "facts": [
+      {
+       "text": "2026-10-29 公司公布三季度业绩：归属于公司的净亏损 3.27 亿美元，每股亏损 1.95 美元，可分配每股收益 0.38 美元",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "三季度每股已付股息 0.47 美元，四季度宣布的股息为每股 0.30 美元，2027-01-15 支付，登记日 2026-12-31",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "你的组合直接持有该公司，权重 7.0%",
+       "sources": [
+        "A4-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "上年同期和上一季度的净利润、经营现金流、负债数字（材料只给了本季）",
+      "3.27 亿美元亏损中多少是未实现估值变动、多少是已实现损失"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A4-S1": {
+     "title": "BXMT 发布 SEC 8-K 公告：Item 2.02(经营业绩与财务状况披露)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nBLACKSTONE MORTGAGE TRUST, INC.（BXMT）公告原文节选：Item 2.02 Results of Operations and Financial Condition . On October 29, 2026, Blackstone Mortgage Trust, Inc. (the “Company”) issued a press release and detailed presentation announcing its financial results for the third quarter ended September 30, 2026. The press release and full detailed presentation are furnished as Exhibit 99.1 and Exhibit 99.2, respectively, to this Current Report on Form 8-K and are incorporated herein by reference. In accordance with General Instruction B.2 of Form 8-K, [Press release] EX-99.1 2 a8-kexhibit9913q2026.htm EX-99.1 Document Blackstone Mortgage Trust Reports Third-Quarter 2026 Results New York, October 29, 2026 -- Blackstone Mortgage Trust, Inc. (NYSE: BXMT) today reported its third-quarter 2026 results. The net loss attributable to Blackstone Mortgage Trust for the quarter was $327 million. Third-quarter EPS, Distributable EPS, Distributable EPS prior to realized gains and losses, and dividends paid per basic share were $(1.95), $0.38, $0.42, and $0.47 respectively. In addition, BXMT declared a dividend of $0.30 per share of class A common stock with respect to the fourth quarter of 2026. This dividend is payable on January 15, 2027, to stockholders of record as of December 31, 2026. Tim Johnson, Chief Executive Officer said, “BXMT remains focused on balancing current return with long-term earnings power through disciplined capital allo\n{\"trading_day\": \"2026-10-29\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000005\", \"report_date\": \"2026-10-29\", \"items\": [\"2.02\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_2.02\", \"item_9.01\"]}",
+     "date": "2026-10-29",
+     "url": "https://www.sec.gov/Archives/edgar/data/1061630/000106163026000099/bxmt-20261029.htm",
+     "alert_id": "case_5"
+    },
+    "A4-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 BXMT，权重 7.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "TROX",
+   "title": "TROX 发布 SEC 8-K 公告：Item 8.01(其他重大事项公告)、Item 9.01",
+   "symbol": "TROX",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_2"
+   ],
+   "who": "other",
+   "date": "2026-11-04",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 TROX，权重 9.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "Tronox 宣布每股 0.05 美元季度股息",
+     "level": "LOW",
+     "summary": "Tronox 只是宣布例行季度股息，公告也被归为非重大事项。你直接持有 9%，目前看不到风险信号。",
+     "facts": [
+      {
+       "text": "2026-11-03 董事会宣布季度股息每股 0.05 美元，2027-01-15 支付，登记日 2026-11-16",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "该 8-K 只涉及其他重大事项和附件，未涉及业绩修正或重大交易",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "你的组合直接持有该公司，权重 9.0%",
+       "sources": [
+        "A5-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "与往年同期股息水平是否一致（材料未给历史股息）"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A5-S1": {
+     "title": "TROX 发布 SEC 8-K 公告：Item 8.01(其他重大事项公告)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nTronox Holdings plc（TROX）公告原文节选：Item 8.01. Other Events. Attached as Exhibit 99.1 is a copy of a press release of Tronox Holdings plc (the “Company”), dated November 3, 2026, announcing that the Company’s Board of Directors declared a cash dividend of $0.05 per share payable on January 15, 2027 to shareholders of record at the close of business on November 16, 2026. [Press release] EX-99.1 5 ef20084878_ex99-1.htm EXHIBIT 99.1 Exhibit 99.1 Tronox Declares Fourth Quarter 2026 Dividend STAMFORD, Conn., November 3, 2026 / PRNewswire/ – Tronox Holdings plc (NYSE:TROX), the world’s leading integrated manufacturer of titanium dioxide pigment, announced today that its Board of Directors declared a quarterly dividend of $0.05 per share. The dividend is payable on January 15, 2027 to shareholders of record at the close of business on November 16, 2026. ### About Tronox Tronox Holdings plc is one of the world’s leading producers of high-quality titanium products, including titanium dioxide pigment, specialty-grade titanium dioxide products and high-purity titanium chemicals, and zircon. We mine titanium-bearing mineral sands and operate upgrading facilities that produce high-grade titanium feedstock materials, pig iron and other minerals, including the rar\n{\"trading_day\": \"2026-11-04\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000002\", \"report_date\": \"2026-11-04\", \"items\": [\"8.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_8.01\", \"item_9.01\"]}",
+     "date": "2026-11-04",
+     "url": "https://www.sec.gov/Archives/edgar/data/1530804/000114036126041898/ef20084878_8k.htm",
+     "alert_id": "case_2"
+    },
+    "A5-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 TROX，权重 9.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "UGI",
+   "title": "UGI 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 9.01",
+   "symbol": "UGI",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_1"
+   ],
+   "who": "other",
+   "date": "2026-10-22",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "UGI 子公司应收账款融资协议到期日延长一年",
+     "level": "LOW",
+     "summary": "UGI 子公司把应收账款出售协议的到期日从 2026-10-16 延到 2027-10-15，属于常规续约，公告归为非重大。你没有持有 UGI，也没有查到上下游关联。",
+     "facts": [
+      {
+       "text": "2026-10-22 UGI 公告，其子公司与 PNC 的应收账款购买协议作第 27 次修订，到期日由 2026-10-16 延长至 2027-10-15",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "该 8-K 归为非重大事项，不含业绩数据",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "已核对你的组合：没有直接持有，也没有查到会受影响的上下游持仓",
+       "sources": [
+        "A6-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "融资额度、利率或费用是否发生变化（节选未给出）"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A6-S1": {
+     "title": "UGI 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nUGI CORP /PA/（UGI）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. On October 16, 2026 (the “Effective Date”), UGI Energy Services, LLC (“UGIES”), a Pennsylvania limited liability company and an indirect, wholly owned subsidiary of UGI Corporation (the “Registrant”), and Energy Services Funding Corporation, a wholly owned special purpose subsidiary of UGIES (“ESFC”), entered into that certain Amendment No. 27 (the “Amendment”) to the Receivables Purchase Agreement, dated as of November 30, 2001 (as amended, supplemented or modified from time to time, the “RPA”), among UGIES, as servicer, ESFC, as seller, PNC Bank, National Association, as issuer and administrator (“PNC”) and PNC Capital Markets LLC (“PNCM”), as structuring agent. The Amendment provides for, among other things, extending the Facility Termination Date from October 16, 2026 to October 15, 2027. The RPA was entered into in conjunction with a Purchase and Sale Agreement, dated as of November 30, 2001 (as amended, supplemented or modified from time to time, the “PSA”) between UGIES and ESFC. Under the RPA, UGIES transfers, on an ongoing basis and without recourse, its trade accounts receivable to ESFC. ESFC, in turn, has, in the past, sold, and, subject to certain conditions, may, from time to time in the future, sell an undivided interest in some or all of the receivables to PNC. ESFC’s and UGIES’s obligations under the RPA and\n{\"trading_day\": \"2026-10-22\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000001\", \"report_date\": \"2026-10-22\", \"items\": [\"1.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_9.01\"]}",
+     "date": "2026-10-22",
+     "url": "https://www.sec.gov/Archives/edgar/data/884614/000110465926118169/ugi-20261016x8k.htm",
+     "alert_id": "case_1"
+    },
+    "A6-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "payment",
+   "title": "模拟供应商·启明办公 2 HK$4,000,000，金额远超往常",
+   "symbol": "",
+   "kinds": [
+    "payment"
+   ],
+   "alert_ids": [
+    "payment"
+   ],
+   "who": "party",
+   "date": "2026-11-05",
+   "rule_level": "MEDIUM",
+   "simulated": true,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "向启明办公 2 付 400 万港元，是往常的 10 倍",
+     "level": "MEDIUM",
+     "summary": "一笔尚未执行的付款向老对手方启明办公 2 支付 400 万港元，收款账户与以往三笔完全一致，备注只有「货款」，没有催促、保密或临时改账户。唯一异常是金额，定为中，放行前先补合同和审批。",
+     "facts": [
+      {
+       "text": "2026-11-05 09:00 提交一笔 400 万港元付款给启明办公 2，备注「货款」，尚未执行",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "收款账户为 SIM-7731，与 2026-03-10、2026-05-10、2026-07-10 三笔各 40 万港元的历史付款账户一致，账户没有变更",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "以往三笔的中位数是 40 万港元，本次是它的 10.0 倍；历史付款大致每两个月一次、金额固定",
+       "sources": [
+        "A7-S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "是否有采购合同、发票或订单支撑这次 400 万港元的规模",
+      "这笔付款是否已完成内部大额付款审批"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A7-S1": {
+     "title": "模拟供应商·启明办公 2 HK$4,000,000，金额远超往常",
+     "detail": "来源：付款指令检查（模拟数据）\n模拟客户 向 模拟供应商·启明办公 2 付款 HK$4,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍。\n{\"payment_id\": \"SIM-9\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 2\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 4000000.0, \"submitted_at\": \"2026-11-05T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-3\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 2\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-03-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-5\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 2\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-05-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-7\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 2\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-07-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"rule_code\": \"amount_outlier\", \"label\": \"金额远超往常\", \"detail\": \"以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍\", \"related_ids\": [\"SIM-3\", \"SIM-5\", \"SIM-7\"]}",
+     "date": "2026-11-05 09:00",
+     "url": "",
+     "alert_id": "payment"
+    }
+   }
+  }
+ ],
+ "chain": {
+  "summary": "七件事里五件是带官方公告的公司披露，是否要紧取决于你有没有持仓：Lumentum 被收购（你持有 12%）和黑石按揭信托三季度转亏、股息下调（你持有 7%）是与持仓直接相关的两件，都定为中；其余三件没有持仓或只是例行公告，定为低。唯一还没执行的是那笔 400 万港元付款，金额是往常的 10 倍、账户没变，先补合同和审批再放行；系统只能提醒，不能替你拦下付款。",
+  "links": [
+   {
+    "matters": [
+     "MRVL",
+     "LITE"
+    ],
+    "text": "Marvell 的公告和 Lumentum 的公告说的是同一份合并协议，一边从收购方角度、一边从被收购方角度披露，签署日 2026-11-01、公告日 2026-11-02 相互对应。",
+    "sure": true
+   }
+  ],
+  "first": "payment",
+  "first_why": "",
+  "error": ""
+ }
+}

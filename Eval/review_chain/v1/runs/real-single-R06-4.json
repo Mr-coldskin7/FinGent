@@ -1,0 +1,503 @@
+{
+ "method": "single",
+ "variant": "real",
+ "batch": "R06",
+ "repeat": 4,
+ "error": "",
+ "seconds": 31.9,
+ "calls": 1,
+ "tokens_in": 5493,
+ "tokens_out": 3809,
+ "matters": [
+  {
+   "key": "DMRC",
+   "title": "DMRC 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 5.02(董事或核心高管离任/任命)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "DMRC",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_1"
+   ],
+   "who": "other",
+   "date": "2026-11-16",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 DMRC，权重 9.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "DMRC 与持股股东签合作协议，董事会由 8 人扩至 11 人",
+     "level": "MEDIUM",
+     "summary": "已证实 DMRC 签了合作协议并新增三名董事，属于公司治理层面的实质变化；材料里看不到经营或财务变差，暂列中。",
+     "facts": [
+      {
+       "text": "2026-11-16 DMRC 提交 8-K：11 月 15 日与 Ocho Investments 签合作协议，对方持有 500 万股，董事会由 8 人增至 11 人，新任命三名董事，任期至 2027 年股东会。",
+       "sources": [
+        "A1-S1"
+       ]
+      },
+      {
+       "text": "你的模拟客户组合直接持有 DMRC，权重 9.0%。",
+       "sources": [
+        "A1-M1"
+       ]
+      },
+      {
+       "text": "8-K 同时列入重大协议、高管任免、公平披露和附件四项内容。",
+       "sources": [
+        "A1-S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "合作协议其余条款（对大股东投票、提名的约束）节选中未显示",
+      "新董事背景及其对经营的影响"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A1-S1": {
+     "title": "DMRC 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 5.02(董事或核心高管离任/任命)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nDigimarc Corp（DMRC）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement Cooperation Agreement with Ocho Investments LLC On November 15, 2026 (the “Effective Date”), Digimarc Corporation (the “Company”) entered into a Cooperation Agreement (the “Cooperation Agreement”) with Ocho Investments LLC (“Ocho”), the beneficial owner of 5,000,000 shares of the Company’s common stock, par value $0.001 per share (the “Common Stock”), as of the Effective Date. The Cooperation Agreement will remain in effect until the earlier of (a) December 31, 2027, and (b) the date that is thirty (30) days prior to the first day of the window pursuant to the bylaws of the Company for the submission of shareholder notice of director nominations for the Company’s 2028 annual meeting of shareholders (the “Termination Date”), unless it is earlier terminated in accordance with its terms. Pursuant to the Cooperation Agreement, on the Effective Date, the Board of Directors of the Company (the “Board”) (i) increased the size of the Board from eight (8) to eleven (11) directors; (ii) appointed Andris Upitis, Kevin McConnell and Amy O’Keefe (collectively, the “New Directors”) to fill the three (3) newly created vacancies resulting from the increase in the size of the Board, in each case, effective upon the Effective Date, with an initial term expiring at the Company’s 2027 annual meeting of shareholders (the “2027 Annual Meeting”) a\n{\"trading_day\": \"2026-11-16\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000001\", \"report_date\": \"2026-11-16\", \"items\": [\"1.01\", \"5.02\", \"7.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_5.02\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-11-16",
+     "url": "https://www.sec.gov/Archives/edgar/data/2119322/000143774926037017/desp20261115_8k.htm",
+     "alert_id": "case_1"
+    },
+    "A1-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 DMRC，权重 9.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "WAFD",
+   "title": "WAFD 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)、Item 9.01",
+   "symbol": "WAFD",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_2"
+   ],
+   "who": "other",
+   "date": "2026-11-09",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 WAFD，权重 7.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "WAFD 与 EverBank 合并推进中，向高管支付 165 万美元留任奖金",
+     "level": "MEDIUM",
+     "summary": "这份文件讲的是一笔与合并完成挂钩的高管补偿；真正的实质事件是 WAFD 与 EverBank 的合并，对 7% 持仓有直接影响，但材料没有合并对价和换股条款。",
+     "facts": [
+      {
+       "text": "2026-09-06 WaFd 与 EverBank Financial Corp 签合并协议，EverBank 并入 WaFd，WaFd 为存续公司。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "2026-11-02 WaFd 与首席体验官 Cathy E. Cooper 签函件，合并完成后 60 天内支付 165 万美元一次性款项，条件是留任至交割。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "该 8-K 于 2026-11-09 提交，条款只涉及董事或高管任免与补偿。",
+       "sources": [
+        "A2-S1"
+       ]
+      },
+      {
+       "text": "你的模拟客户组合直接持有 WAFD，权重 7.0%。",
+       "sources": [
+        "A2-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "合并对价、换股比例、预计交割时间未在节选中显示",
+      "合并后你的持股是否转为存续公司股份或现金"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A2-S1": {
+     "title": "WAFD 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nWAFD INC（WAFD）公告原文节选：Item 5.02. Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers. Letter Agreement with Cathy E. Cooper On September 6, 2026, WaFd, Inc., a Washington corporation (“ WaFd ”), entered into an Agreement and Plan of Merger (the “ Merger Agreement ”) with EverBank Financial Corp, a Delaware corporation (“ EverBank ”). The Merger Agreement provides that, upon the terms and subject to the conditions set forth therein, EverBank will merge with and into WaFd (the “ Merger ”), with WaFd continuing as the surviving corporation in the Merger (the “ Surviving Corporation ”). In connection with the Merger, on November 2, 2026, WaFd entered into a letter agreement with Cathy E. Cooper, WaFd’s Chief Experience Officer (the “ Letter Agreement ”), providing for a lump-sum cash payment of $1,650,000 (the “ Continuity Payment ”), payable within 60 days following the closing of the Merger (the “Closing”). The Continuity Payment is subject to Ms. Cooper’s continued employment through the Closing. Under the Letter Agreement, as consideration for the Continuity Payment, effective upon the Closing, Ms. Cooper will waive certain “good reason” triggers under her existing change of control agreement with WaFd to the extent resulting from her transition to her new role with the Surviving Corporation following the C\n{\"trading_day\": \"2026-11-09\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000002\", \"report_date\": \"2026-11-09\", \"items\": [\"5.02\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_5.02\", \"item_9.01\"]}",
+     "date": "2026-11-09",
+     "url": "https://www.sec.gov/Archives/edgar/data/936528/000114036126042592/ef20085161_8k.htm",
+     "alert_id": "case_2"
+    },
+    "A2-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 WAFD，权重 7.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "SUJA",
+   "title": "SUJA 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "SUJA",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_3"
+   ],
+   "who": "other",
+   "date": "2026-10-20",
+   "rule_level": "HIGH",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "SUJA 增补两名董事，董事会从七人扩至九人",
+     "level": "LOW",
+     "summary": "是真的新事件，官方公告可查，但与你的持仓没有任何关系。",
+     "facts": [
+      {
+       "text": "2026-10-16 SUJA 董事会由 7 人增至 9 人，任命 Robert B. Engel 和 Zahir Ibrahim，Engel 同时进入审计委员会。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "公告于 2026-10-20 提交，属高管任免与公平披露事项。",
+       "sources": [
+        "A3-S1"
+       ]
+      },
+      {
+       "text": "已核对你的模拟客户组合，没有直接持有，也没有会受影响的上下游持仓。",
+       "sources": [
+        "A3-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "两名新董事是否代表外部股东提名，节选中未说明"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A3-S1": {
+     "title": "SUJA 发布 SEC 8-K 公告：Item 5.02(董事或核心高管离任/任命)、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nSUJA LIFE, INC.（SUJA）公告原文节选：Item 5.02 Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers. On October 16, 2026 , the Board of Directors (the “Board”) of Suja Life, Inc. (the “Company”) increased the size of the Board from seven to nine members and appointed Robert B. Engel and Zahir Ibrahim to the Board, effective immediately. Mr. Engel will serve as a Class I director until the Company’s Annual Meeting of Stockholders to be held in 2027, and Mr. Ibrahim will serve as a Class II director until the Company’s Annual Meeting of Stockholders to be held in 2028, and in each case until such time as his successor is duly elected and qualified, or until his earlier death, resignation or removal. Concurrently with his appointment as director, Mr. Engel was appointed as a member of the Audit Committee of the Board. Mr. Engel currently serves as Chief Executive Officer and Managing Director of BLT Advisory Services, LLC, a boutique advisory firm he founded in 2017 which provides guidance for business transformation, brand building, governance, business and leadership succession, and leadership development, serves on the board of directors of Allient Inc. (NASDAQ: ALNT), and as a Chairman of the Board of Alaska Power & Telephone (OTC: APTL) and its majority owned subsidiary, SeaLink Networks, Inc. Prior to BLT Advisory Servi\n{\"trading_day\": \"2026-10-20\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000003\", \"report_date\": \"2026-10-20\", \"items\": [\"5.02\", \"7.01\", \"9.01\"], \"high_materiality\": true, \"triggers\": [\"sec_8-k\", \"item_5.02\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-10-20",
+     "url": "https://www.sec.gov/Archives/edgar/data/1934114/000162828026066396/suja-20261016.htm",
+     "alert_id": "case_3"
+    },
+    "A3-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "WEX",
+   "title": "WEX 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.03、Item 9.01",
+   "symbol": "WEX",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_6"
+   ],
+   "who": "other",
+   "date": "2026-11-12",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "WEX 签信贷协议第八次修订，无相关持仓",
+     "level": "LOW",
+     "summary": "只是对既有信贷额度的常规修订，文件明确列为非重大事项，且与你的持仓无关。",
+     "facts": [
+      {
+       "text": "2026-11-10 WEX 及子公司签信贷协议第八次修订与第二份美国担保协议修订，2026-11-12 提交 8-K。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "该文件被标记为非重大（high_materiality 为否）。",
+       "sources": [
+        "A4-S1"
+       ]
+      },
+      {
+       "text": "已核对你的模拟客户组合，没有相关持仓和上下游持仓。",
+       "sources": [
+        "A4-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "修订后的利率、额度、到期日未在节选中显示"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A4-S1": {
+     "title": "WEX 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 2.03、Item 9.01",
+     "detail": "来源：SEC EDGAR\nWEX Inc.（WEX）公告原文节选：Item 1.01 Entry Into a Material Definitive Agreement. On November 10, 2026, WEX Inc. (the “Company”) and certain of its subsidiaries entered into the Eighth Amendment to Amended and Restated Credit Agreement and Second Amendment to U.S Security Agreement (the “Eighth Amendment”), which amends (i) that certain Amended and Restated Credit Agreement, dated as of April 1, 2021, by and among the Company and certain of its subsidiaries identified therein, the lenders party thereto from time to time, and Bank of America, N.A., as administrative agent on behalf of the lenders (as amended by the First Amendment to Amended and Restated Credit Agreement dated April 24, 2023, the Second Amendment to Amended and Restated Credit Agreement dated August 10, 2023, the Third Amendment to Amended and Restated Credit Agreement dated September 26, 2023, the Fourth Amendment to Amended and Restated Credit Agreement dated January 22, 2024, the Fifth Amendment to Amended and Restated Credit Agreement and First Amendment to U.S. Security Agreement, dated May 10, 2024 (the “Fifth Amendment”), that certain Sixth Amendment to Amended and Restated Credit Agreement, dated as of November 26, 2024, that Seventh Amendment to Amended and Restated Credit Agreement, dated as of March 6, 2025 and as further amended, restated, amended and restated, supplemented or otherwise modified prior to the date hereof, the “E\n{\"trading_day\": \"2026-11-12\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000006\", \"report_date\": \"2026-11-12\", \"items\": [\"1.01\", \"2.03\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_2.03\", \"item_9.01\"]}",
+     "date": "2026-11-12",
+     "url": "https://www.sec.gov/Archives/edgar/data/1309108/000114036126043231/ef20085284_8k.htm",
+     "alert_id": "case_6"
+    },
+    "A4-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "CVI",
+   "title": "CVI 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 3.02、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "CVI",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_4"
+   ],
+   "who": "other",
+   "date": "2026-11-03",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [
+    "模拟客户组合 持有 CVI，权重 12.0%（直接持有）"
+   ],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "CVI 拟从 Marathon 关联公司收购两座炼厂及管道资产",
+     "level": "MEDIUM",
+     "summary": "这是真的大额资产收购，公告含未注册发行股份一项，指向可能以股份支付；对 12% 持仓是直接的重大变化，但金额和融资方式还没披露。",
+     "facts": [
+      {
+       "text": "2026-11-02 CVR Energy 与 Marathon Petroleum 的多家子公司签股权与资产购买协议，拟收购圣保罗帕克炼厂 100% 权益、明尼苏达管道 17% 权益及 Mandan 炼厂、营销与物流资产。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "公告 2026-11-03 提交，含重大协议、未注册股权发行、公平披露及附件。",
+       "sources": [
+        "A5-S1"
+       ]
+      },
+      {
+       "text": "你的模拟客户组合直接持有 CVI，权重 12.0%。",
+       "sources": [
+        "A5-M1"
+       ]
+      }
+     ],
+     "unknown": [
+      "交易总对价、现金与股份的支付比例、增发稀释幅度",
+      "收购资金来源及对负债的影响"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A5-S1": {
+     "title": "CVI 发布 SEC 8-K 公告：Item 1.01(签署重大实质性协议)、Item 3.02、Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nCVR ENERGY INC（CVI）公告原文节选：Item 1.01. Entry into a Material Definitive Agreement. Equity and Asset Purchase Agreement On November 2, 2026, CVR Energy, Inc., a Delaware corporation (the “ Company ”), entered into an Equity and Asset Purchase Agreement (the “ Purchase Agreement ”) with Marathon Petroleum Company LP, Tesoro Refining & Marketing Company LLC, Tesoro Logistics Operations LLC, Western Refining Southwest LLC, Western Refining Terminals, LLC and Marathon Petroleum Supply and Trading LLC (collectively, the “ Sellers ”), each a subsidiary or affiliate of Marathon Petroleum Corporation. Pursuant to the Purchase Agreement, the Company has agreed to acquire (i) 100% of the outstanding membership interests of St. Paul Park Refining Co. LLC, which owns the St. Paul Park Refinery, (ii) 17% of the outstanding common interests of Minnesota Pipe Line Company, LLC, (iii) 17% of the outstanding common stock of MPL Investments, Inc. and (iv) certain other assets of the Sellers, including the Mandan Refinery, the related marketing business and terminal, pipeline, rack, tankage and other logistics assets (collectively, the “ Target Assets ”) and to assume certain liabilities related to the Target Assets, other than specified liabilities to be retained by the Sellers. The acquisition of the Target Assets is referred to herein as the “ Acquisition .” Summary of the Terms of the Purchase Agreement Consideration. Th\n{\"trading_day\": \"2026-11-03\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000004\", \"report_date\": \"2026-11-03\", \"items\": [\"1.01\", \"3.02\", \"7.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_1.01\", \"item_3.02\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-11-03",
+     "url": "https://www.sec.gov/Archives/edgar/data/1376139/000119312526444428/d87305d8k.htm",
+     "alert_id": "case_4"
+    },
+    "A5-M1": {
+     "title": "[受影响的持仓] 模拟客户组合 持有 CVI，权重 12.0%",
+     "detail": "直接持有",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "IMO",
+   "title": "IMO 发布 SEC 8-K 公告：Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+   "symbol": "IMO",
+   "kinds": [
+    "news"
+   ],
+   "alert_ids": [
+    "case_5"
+   ],
+   "who": "other",
+   "date": "2026-10-30",
+   "rule_level": "MEDIUM",
+   "simulated": false,
+   "done": true,
+   "level": "LOW",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "Imperial Oil 宣布四季度股息 87 美分，与上季持平",
+     "level": "LOW",
+     "summary": "只是常规季度派息公告，股息与上一季相同，且与你的持仓无关。",
+     "facts": [
+      {
+       "text": "2026-10-30 Imperial Oil 宣布四季度每股 87 加元股息，2027-01-01 派发，2026-12-03 登记。",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "本次股息与 2026 年三季度同为 87 分，公司称已连续 32 年提高年度股息。",
+       "sources": [
+        "A6-S1"
+       ]
+      },
+      {
+       "text": "已核对你的模拟客户组合，没有相关持仓和上下游持仓。",
+       "sources": [
+        "A6-M1"
+       ]
+      }
+     ],
+     "unknown": [],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A6-S1": {
+     "title": "IMO 发布 SEC 8-K 公告：Item 7.01(公平披露条例（Reg FD）重大说明)、Item 9.01",
+     "detail": "来源：SEC EDGAR\nIMPERIAL OIL LTD（IMO）公告原文节选：Item 7.01 Regulation FD Disclosure On October 30, 2026, Imperial Oil Limited (the “company”) by means of a press release announced that the board of directors declared a quarterly cash dividend of 87 cents per share on the outstanding common shares of the company for the fourth quarter of 2026. The dividend is payable on January 1, 2027, to shareholders of record at the close of business on December 3, 2026. A copy of the press release is attached as Exhibit 99.1 to this report. [Press release] EX-99.1 2 q42026dividend8-kexhibit.htm EX-99.1 Document Exhibit 99.1 Imperial declares fourth quarter 2026 dividend Calgary, AB – October 30, 2026 – Imperial Oil Limited (TSE: IMO, NYSE American: IMO) today declared a quarterly dividend of 87 cents per share on the outstanding common shares of the company, payable on January 1, 2027, to shareholders of record at the close of business on December 3, 2026. This fourth quarter 2026 dividend compares with the third quarter 2026 dividend of 87 cents per share. Imperial has a long and successful history of growth and financial stability in Canada as a leading member of the petroleum industry. The company has paid dividends every year for over a century and has increased its annual dividend payment for 32 consecutive years. -30- For further information: Investor relations Media relations (587) 962-4401 (587) 476-7010 Source:\n{\"trading_day\": \"2026-10-30\", \"time_precision\": \"day\", \"latency_eligible\": false, \"form\": \"8-K\", \"cik\": \"0\", \"accession_number\": \"eval-00000005\", \"report_date\": \"2026-10-30\", \"items\": [\"7.01\", \"9.01\"], \"high_materiality\": false, \"triggers\": [\"sec_8-k\", \"item_7.01\", \"item_9.01\"]}",
+     "date": "2026-10-30",
+     "url": "https://www.sec.gov/Archives/edgar/data/49938/000004993826000048/imo-20261030.htm",
+     "alert_id": "case_5"
+    },
+    "A6-M1": {
+     "title": "[持仓核对] 没有相关的持仓",
+     "detail": "已核对 模拟客户组合：没有直接持有，也没有查到会受影响的上下游持仓。",
+     "date": "",
+     "url": "",
+     "alert_id": ""
+    }
+   }
+  },
+  {
+   "key": "payment",
+   "title": "模拟供应商·启明办公 6 HK$4,000,000，金额远超往常",
+   "symbol": "",
+   "kinds": [
+    "payment"
+   ],
+   "alert_ids": [
+    "payment"
+   ],
+   "who": "party",
+   "date": "2026-11-16",
+   "rule_level": "MEDIUM",
+   "simulated": true,
+   "done": true,
+   "level": "MEDIUM",
+   "why": "",
+   "relation": [],
+   "opinions": [
+    {
+     "reviewer": "single",
+     "label": "单个模型",
+     "headline": "向启明办公付 HK$400 万，是往常金额的十倍",
+     "level": "MEDIUM",
+     "summary": "收款账户与以往三笔一致，备注也是普通货款，只有金额这一项反常，判中；放行前请由你方用留存的电话对接人确认，并取得合同或订单与收货凭证。",
+     "facts": [
+      {
+       "text": "2026-11-16 09:00 向模拟供应商·启明办公 6 提交 HK$4,000,000 付款，尚未执行，账号 SIM-7731，备注货款。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "同一收款方此前三笔分别为 2026-03-10、2026-05-10、2026-07-10 各 HK$400,000，账号同为 SIM-7731，中位数 HK$400,000，本次是其 10.0 倍。",
+       "sources": [
+        "A7-S1"
+       ]
+      },
+      {
+       "text": "本次提交时间为上午 9 点，备注无催促、无保密要求，也没有临时改账户。",
+       "sources": [
+        "A7-S1"
+       ]
+      }
+     ],
+     "unknown": [
+      "是否对应一份多次提货的大合同或大额订单",
+      "货物是否已交付、由谁验收"
+     ],
+     "error": ""
+    }
+   ],
+   "sources": {
+    "A7-S1": {
+     "title": "模拟供应商·启明办公 6 HK$4,000,000，金额远超往常",
+     "detail": "来源：付款指令检查（模拟数据）\n模拟客户 向 模拟供应商·启明办公 6 付款 HK$4,000,000，尚未执行。金额远超往常：以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍。\n{\"payment_id\": \"SIM-9\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 6\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 4000000.0, \"submitted_at\": \"2026-11-16T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-3\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 6\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-03-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-5\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 6\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-05-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"payment_id\": \"SIM-7\", \"payer\": \"模拟客户\", \"payee\": \"模拟供应商·启明办公 6\", \"payee_account\": \"SIM-7731\", \"amount_hkd\": 400000.0, \"submitted_at\": \"2026-07-10T09:00:00+08:00\", \"memo\": \"货款\"}\n{\"rule_code\": \"amount_outlier\", \"label\": \"金额远超往常\", \"detail\": \"以往 3 笔的中位数是 HK$400,000，本次是它的 10.0 倍\", \"related_ids\": [\"SIM-3\", \"SIM-5\", \"SIM-7\"]}",
+     "date": "2026-11-16 09:00",
+     "url": "",
+     "alert_id": "payment"
+    }
+   }
+  }
+ ],
+ "chain": {
+  "summary": "六件 SEC 公告里，真正与你的直接持仓有关的只有两件：DMRC 董事会大改、CVI 大额并购，都需要补文件再判断；另外 SUJA、WEX、Imperial Oil 三件与持仓无关，判低。唯一待处理的资金事项是那笔 400 万港元付款（往常的 10 倍），金额这一项反常，判中，需先核实再放行。以上都是提醒，系统不会拦截付款或下单。",
+  "links": [],
+  "first": "payment",
+  "first_why": "",
+  "error": ""
+ }
+}
