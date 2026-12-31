@@ -269,3 +269,19 @@ def test_reject_missing_explicit_safety_fields_and_duplicate_keys(tmp_path):
     result = cli("--check", bad, STORY)
     assert result.returncode != 0 and "duplicate JSON key" in result.stderr
     assert "[2] PASS" in result.stdout
+
+
+def test_news_links_are_not_mistaken_for_api_keys():
+    from scripts.audit_release_replay import PATTERNS
+    from Sentinel.export_replay import audit_replay_payload
+
+    link = "https://finance.yahoo.com/articles/" + "sk-" + "hynix-stock-gains-7-12.html"
+    assert audit_replay_payload(link) == []
+    assert not PATTERNS["credential"].search(link)
+    for body in (
+        "0123456789abcdef" * 2,  # one long run
+        "proj-" + "aB3_" * 12,  # broken up by separators
+        "ant-api03-" + "xY9-" * 20,
+    ):
+        assert audit_replay_payload("key=" + "sk-" + body)
+        assert PATTERNS["credential"].search("key=" + "sk-" + body)

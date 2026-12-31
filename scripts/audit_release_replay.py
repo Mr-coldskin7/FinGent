@@ -18,7 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from pydantic import ValidationError
-from Sentinel.export_replay import audit_replay_payload, build_acts, build_timeline
+from Sentinel.export_replay import (
+    KEY_PREFIX,
+    audit_replay_payload,
+    build_acts,
+    build_timeline,
+)
 from Sentinel.portfolios import load_portfolios, load_relations
 from Sentinel.schemas import EvaluationReport, ReplayBundle
 
@@ -36,7 +41,7 @@ PATTERNS = {
     "secret assignment": re.compile(
         rf"""\b{KEY}['"]?\s*[:=]\s*['"]?[^\s'"\x7d,]""", re.I
     ),
-    "credential": re.compile(r"\b(?:sk-[\w-]{8,}|bearer\s+\S+)", re.I),
+    "credential": re.compile(rf"\b(?:{KEY_PREFIX}[\w-]{{8,}}|bearer\s+\S+)", re.I),
     "webhook": re.compile(
         r"hooks\.slack\.com/(?:services|workflows)/|discord(?:app)?\.com/api/(?:v\d+/)?webhooks/"
         r"|(?:oapi|api)\.dingtalk\.com/robot/send|open\.feishu\.cn/open-apis/bot/"
