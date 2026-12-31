@@ -4,8 +4,8 @@
   "layer": "offline",
   "engine": "langgraph+agentic",
   "model": "scripted",
-  "date": "2026-12-30T01:53:24+08:00",
-  "commit": "e9e092f06830",
+  "date": "2026-12-31T13:23:24+08:00",
+  "commit": "0217004e3db6",
   "dirty": false,
   "k": 1,
   "stopped_early": null,
@@ -794,6 +794,330 @@
       "input_tokens_mean": 0.0,
       "output_tokens_mean": 0.0
     },
+    "langgraph/memory_cold": {
+      "digest": "20db8a7dcc3af0dd",
+      "category": "memory",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ],
+        "roles_only": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "prompts": [
+          1,
+          1
+        ],
+        "technical-nerd/user": [
+          1,
+          1
+        ],
+        "technical-nerd/stock": [
+          1,
+          1
+        ],
+        "technical-nerd/shared": [
+          1,
+          1
+        ],
+        "technical-nerd/role": [
+          1,
+          1
+        ],
+        "technical-nerd/history": [
+          1,
+          1
+        ],
+        "morefit/user": [
+          1,
+          1
+        ],
+        "morefit/stock": [
+          1,
+          1
+        ],
+        "morefit/shared": [
+          1,
+          1
+        ],
+        "morefit/role": [
+          1,
+          1
+        ],
+        "morefit/history": [
+          1,
+          1
+        ],
+        "risk-manager/user": [
+          1,
+          1
+        ],
+        "risk-manager/stock": [
+          1,
+          1
+        ],
+        "risk-manager/shared": [
+          1,
+          1
+        ],
+        "risk-manager/role": [
+          1,
+          1
+        ],
+        "risk-manager/history": [
+          1,
+          1
+        ],
+        "persisted": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 10.0,
+      "tool_calls_mean": 3.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/memory_recall": {
+      "digest": "a55f9aa0c7efd786",
+      "category": "memory",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ],
+        "roles_only": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "prompts": [
+          1,
+          1
+        ],
+        "technical-nerd/user": [
+          1,
+          1
+        ],
+        "technical-nerd/stock": [
+          1,
+          1
+        ],
+        "technical-nerd/shared": [
+          1,
+          1
+        ],
+        "technical-nerd/role": [
+          1,
+          1
+        ],
+        "technical-nerd/history": [
+          1,
+          1
+        ],
+        "morefit/user": [
+          1,
+          1
+        ],
+        "morefit/stock": [
+          1,
+          1
+        ],
+        "morefit/shared": [
+          1,
+          1
+        ],
+        "morefit/role": [
+          1,
+          1
+        ],
+        "morefit/history": [
+          1,
+          1
+        ],
+        "risk-manager/user": [
+          1,
+          1
+        ],
+        "risk-manager/stock": [
+          1,
+          1
+        ],
+        "risk-manager/shared": [
+          1,
+          1
+        ],
+        "risk-manager/role": [
+          1,
+          1
+        ],
+        "risk-manager/history": [
+          1,
+          1
+        ],
+        "persisted": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 10.0,
+      "tool_calls_mean": 3.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
+    "langgraph/memory_disabled": {
+      "digest": "1d10ef6de4168977",
+      "category": "memory",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ],
+        "roles_only": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "prompts": [
+          1,
+          1
+        ],
+        "technical-nerd/user": [
+          1,
+          1
+        ],
+        "technical-nerd/stock": [
+          1,
+          1
+        ],
+        "technical-nerd/shared": [
+          1,
+          1
+        ],
+        "technical-nerd/role": [
+          1,
+          1
+        ],
+        "technical-nerd/history": [
+          1,
+          1
+        ],
+        "morefit/user": [
+          1,
+          1
+        ],
+        "morefit/stock": [
+          1,
+          1
+        ],
+        "morefit/shared": [
+          1,
+          1
+        ],
+        "morefit/role": [
+          1,
+          1
+        ],
+        "morefit/history": [
+          1,
+          1
+        ],
+        "risk-manager/user": [
+          1,
+          1
+        ],
+        "risk-manager/stock": [
+          1,
+          1
+        ],
+        "risk-manager/shared": [
+          1,
+          1
+        ],
+        "risk-manager/role": [
+          1,
+          1
+        ],
+        "risk-manager/history": [
+          1,
+          1
+        ],
+        "persisted": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 10.0,
+      "tool_calls_mean": 3.0,
+      "input_tokens_mean": 0.0,
+      "output_tokens_mean": 0.0
+    },
     "agentic/tool_fundamentals": {
       "digest": "72d218d2b68e49f4",
       "category": "tool_choice",
@@ -1577,6 +1901,330 @@
       "tool_calls_mean": 1.0,
       "input_tokens_mean": 359.0,
       "output_tokens_mean": 85.0
+    },
+    "agentic/memory_cold": {
+      "digest": "7a34e413d6908801",
+      "category": "memory",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ],
+        "roles_only": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "prompts": [
+          1,
+          1
+        ],
+        "technical-nerd/user": [
+          1,
+          1
+        ],
+        "technical-nerd/stock": [
+          1,
+          1
+        ],
+        "technical-nerd/shared": [
+          1,
+          1
+        ],
+        "technical-nerd/role": [
+          1,
+          1
+        ],
+        "technical-nerd/history": [
+          1,
+          1
+        ],
+        "morefit/user": [
+          1,
+          1
+        ],
+        "morefit/stock": [
+          1,
+          1
+        ],
+        "morefit/shared": [
+          1,
+          1
+        ],
+        "morefit/role": [
+          1,
+          1
+        ],
+        "morefit/history": [
+          1,
+          1
+        ],
+        "risk-manager/user": [
+          1,
+          1
+        ],
+        "risk-manager/stock": [
+          1,
+          1
+        ],
+        "risk-manager/shared": [
+          1,
+          1
+        ],
+        "risk-manager/role": [
+          1,
+          1
+        ],
+        "risk-manager/history": [
+          1,
+          1
+        ],
+        "persisted": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 8.0,
+      "tool_calls_mean": 3.0,
+      "input_tokens_mean": 798.0,
+      "output_tokens_mean": 168.0
+    },
+    "agentic/memory_recall": {
+      "digest": "4bf1177a82088090",
+      "category": "memory",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ],
+        "roles_only": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "prompts": [
+          1,
+          1
+        ],
+        "technical-nerd/user": [
+          1,
+          1
+        ],
+        "technical-nerd/stock": [
+          1,
+          1
+        ],
+        "technical-nerd/shared": [
+          1,
+          1
+        ],
+        "technical-nerd/role": [
+          1,
+          1
+        ],
+        "technical-nerd/history": [
+          1,
+          1
+        ],
+        "morefit/user": [
+          1,
+          1
+        ],
+        "morefit/stock": [
+          1,
+          1
+        ],
+        "morefit/shared": [
+          1,
+          1
+        ],
+        "morefit/role": [
+          1,
+          1
+        ],
+        "morefit/history": [
+          1,
+          1
+        ],
+        "risk-manager/user": [
+          1,
+          1
+        ],
+        "risk-manager/stock": [
+          1,
+          1
+        ],
+        "risk-manager/shared": [
+          1,
+          1
+        ],
+        "risk-manager/role": [
+          1,
+          1
+        ],
+        "risk-manager/history": [
+          1,
+          1
+        ],
+        "persisted": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 8.0,
+      "tool_calls_mean": 3.0,
+      "input_tokens_mean": 882.0,
+      "output_tokens_mean": 168.0
+    },
+    "agentic/memory_disabled": {
+      "digest": "4a27e6ba7edcecac",
+      "category": "memory",
+      "runs": 1,
+      "passed": 1,
+      "errored": 0,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ],
+      "consistency": {
+        "route": 1.0,
+        "roles": 1.0,
+        "final_vote": 1.0,
+        "tools": 1.0
+      },
+      "checks": {
+        "status": [
+          1,
+          1
+        ],
+        "route": [
+          1,
+          1
+        ],
+        "roles_only": [
+          1,
+          1
+        ],
+        "votes": [
+          1,
+          1
+        ],
+        "prompts": [
+          1,
+          1
+        ],
+        "technical-nerd/user": [
+          1,
+          1
+        ],
+        "technical-nerd/stock": [
+          1,
+          1
+        ],
+        "technical-nerd/shared": [
+          1,
+          1
+        ],
+        "technical-nerd/role": [
+          1,
+          1
+        ],
+        "technical-nerd/history": [
+          1,
+          1
+        ],
+        "morefit/user": [
+          1,
+          1
+        ],
+        "morefit/stock": [
+          1,
+          1
+        ],
+        "morefit/shared": [
+          1,
+          1
+        ],
+        "morefit/role": [
+          1,
+          1
+        ],
+        "morefit/history": [
+          1,
+          1
+        ],
+        "risk-manager/user": [
+          1,
+          1
+        ],
+        "risk-manager/stock": [
+          1,
+          1
+        ],
+        "risk-manager/shared": [
+          1,
+          1
+        ],
+        "risk-manager/role": [
+          1,
+          1
+        ],
+        "risk-manager/history": [
+          1,
+          1
+        ],
+        "persisted": [
+          1,
+          1
+        ]
+      },
+      "model_calls_mean": 8.0,
+      "tool_calls_mean": 3.0,
+      "input_tokens_mean": 900.0,
+      "output_tokens_mean": 168.0
     },
     "retrieval/hit_risk": {
       "digest": "c5c521b2dc8a69fc",

@@ -11,12 +11,17 @@ import re
 from typing import Any, Dict, List, Optional
 
 from langchain_core.language_models.chat_models import BaseChatModel
-from langchain_core.messages import AIMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
-from devtools.fake.scenarios import has_any_tool_return, instructions, tool_return
+from devtools.fake.scenarios import (
+    has_any_tool_return,
+    instructions,
+    tool_return,
+    user_prompt,
+)
 
 _ROLE = re.compile(r"You are the \*\*(.+?)\*\* agent")
 _SKILL_PATH = re.compile(r"`(/skills/\S+/SKILL\.md)`")
@@ -27,6 +32,8 @@ class Script:
 
     def __init__(self) -> None:
         self.data: Dict[str, Any] = {}
+        # Only memory cases opt in. Never include the prompts in saved reports.
+        self.prompts: Optional[Dict[str, str]] = None
 
     def role(self, name: str) -> Dict[str, Any]:
         roles = self.data.get("roles") or {}
@@ -56,6 +63,11 @@ class ScriptedChatModel(BaseChatModel):
         if "financial query parser" in system:
             reply = AIMessage(content=json.dumps(self._parse(), ensure_ascii=False))
         elif role:
+            if self.script.prompts is not None and not results:
+                self.script.prompts[role.group(1)] = next(
+                    (m.text for m in reversed(messages) if isinstance(m, HumanMessage)),
+                    "",
+                )
             reply = self._act(
                 role.group(1), system, results, kwargs.get("tool_names") or []
             )
@@ -167,6 +179,8 @@ def subagent(script: Script) -> FunctionModel:
         hit: Optional[re.Match[str]] = _ROLE.search(instructions(messages))
         if hit is None:
             raise RuntimeError("no role name in the sub-agent instructions")
+        if script.prompts is not None:
+            script.prompts.setdefault(hit.group(1), user_prompt(messages))
         part = script.role(hit.group(1))
         offered = {t.name for t in info.function_tools}
         calls = part.get("calls") or []

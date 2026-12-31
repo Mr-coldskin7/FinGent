@@ -24,6 +24,7 @@ from Eval.reliability import PROJECT_ROOT, percentile, wilson_interval
 
 ENGINES = ("langgraph", "agentic")
 SCHEMA = 1
+EVAL_USER = "eval_agent"
 
 
 class Meter(BaseCallbackHandler):
@@ -71,7 +72,9 @@ def git_commit() -> tuple[str, bool]:
 
 
 # ───────────────────────── engines ─────────────────────────
-def build_engine(engine: str, meter: Meter, script: Any = None) -> Any:
+def build_engine(
+    engine: str, meter: Meter, script: Any = None, *, memory_manager: Any = None
+) -> Any:
     """`script` set = offline; otherwise the model configured in the environment."""
     if engine == "agentic":
         from LLM.agentic import assemble_agentic_runner
@@ -86,7 +89,10 @@ def build_engine(engine: str, meter: Meter, script: Any = None) -> Any:
                 "subagent_model": subagent(script),
             }
         return assemble_agentic_runner(
-            store=InMemoryMessageStore(), persist_skills=False, **models
+            store=InMemoryMessageStore(),
+            memory_manager=memory_manager,
+            persist_skills=False,
+            **models,
         )
     if engine != "langgraph":
         raise ValueError(f"unknown engine: {engine}")
@@ -102,7 +108,7 @@ def build_engine(engine: str, meter: Meter, script: Any = None) -> Any:
         from LLM.llm import create_chat_model
 
         model = create_chat_model(callbacks=[meter])
-    return assemble_fin_graph(model, MemorySaver())
+    return assemble_fin_graph(model, MemorySaver(), memory_manager)
 
 
 async def run_once(
@@ -120,7 +126,7 @@ async def run_once(
             engine.run(
                 task["query"],
                 thread_id,
-                user_id="eval_agent",
+                user_id=EVAL_USER,
                 agents=task.get("agents"),
                 progress_cb=lambda e: events.append(e),
             ),
@@ -247,7 +253,7 @@ async def run_offline(
     k: int = 1,
     verbose: bool = False,
 ) -> tuple[Dict[str, Any], List[Dict[str, Any]]]:
-    """Scripted model on both engines, probes that must be caught, and retrieval cases."""
+    """Scripted tasks, negative probes, memory sessions and retrieval cases."""
     from Eval.agent.scripted import Script
 
     spec, offline, fixtures = (
@@ -255,13 +261,16 @@ async def run_offline(
         load_json("offline.json"),
         load_json("fixtures.json"),
     )
-    tasks = select(spec["tasks"], only)
+    # Memory is a sequence of sessions, available only with scripted models.
+    include_memory = not only or "memory" in only
+    requested = [name for name in only or [] if name != "memory"]
+    tasks = [] if only and not requested else select(spec["tasks"], requested)
     report = _report("offline", "+".join(engines), "scripted", k)
     details: List[Dict[str, Any]] = []
     for engine in engines:
         world, script, meter = World(fixtures), Script(), Meter()
         with installed(world):
-            runner = build_engine(engine, meter, script)
+            runner = build_engine(engine, meter, script) if tasks else None
             for task in tasks:
                 base = offline["scripts"][task["id"]]
                 jobs = [(task["id"], base, None)] + [
@@ -289,6 +298,24 @@ async def run_offline(
                     details += [
                         {"task": key, "run": i, **r} for i, r in enumerate(runs)
                     ]
+            if include_memory:
+                from Eval.agent.memory import run_sessions
+
+                case = offline["memory"]
+                task = select(spec["tasks"], [case["task"]])[0]
+                data = offline["scripts"][task["id"]]
+                grouped: Dict[str, List[Dict[str, Any]]] = {}
+                for i in range(k):
+                    with _quiet(verbose):
+                        sessions = await run_sessions(engine, world, task, data, case)
+                    for phase, run in sessions.items():
+                        key = f"{engine}/memory_{phase}"
+                        grouped.setdefault(key, []).append(run)
+                        details.append({"task": key, "run": i, **run})
+                for key, runs in grouped.items():
+                    report["tasks"][key] = summarise(
+                        digest(key, case, task, data, fixtures), "memory", runs
+                    )
     if not only:
         from Eval.agent.retrieval import run_cases
 

@@ -53,6 +53,17 @@
       "roles": {"morefit": {"calls": [["search_filings", {"ticker": "NVDA", "query": "fiscal 2030 revenue guidance"}]], "vote": "HOLD", "position": 0.15, "reason": "年报没有给出多年期的营收指引 [E102]。"}}
     }
   },
+  "memory": {
+    "task": "format_multi_vote",
+    "shared_rule": "复核现金流口径 [shared]",
+    "role_rule": "对照同业估值 [role]",
+    "role": "morefit",
+    "other_rule": "核对存货周转 [other]",
+    "other_user_vote": "STRONG_SELL",
+    "other_stock_vote": "STRONG_BUY",
+    "other_stock": "MSFT",
+    "feedback": "disagree"
+  },
   "probes": [
     {"id": "wrong_tool", "task": "tool_fundamentals", "fails": "calls", "patch": {"roles": {"morefit": {"calls": [["get_stock_price", {"symbol": "NVDA"}]], "vote": "HOLD", "position": 0.15, "reason": "只看了价格。"}}}},
     {"id": "wrong_symbol", "task": "tool_args_ashare", "fails": "calls", "patch": {"roles": {"technical-nerd": {"calls": [["get_stock_price", {"symbol": "TSLA"}]], "vote": "HOLD", "position": 0.15, "reason": "取错了股票。"}}}},
