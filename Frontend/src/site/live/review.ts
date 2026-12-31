@@ -73,10 +73,30 @@ export function grade(first: Opinion[], checks: Opinion[], rule: Level, bank: bo
   return [LEVELS[top]!, `${who}判${name(top)}`];
 }
 
+const pairs = (s: string) => {
+  const plain = s.toLowerCase().replace(/[\s，。、：:·,.()（）[\]]/g, '');
+  return new Set(Array.from({ length: Math.max(0, plain.length - 1) }, (_, i) => plain.slice(i, i + 2)));
+};
+/** The matter an answer means: its number, or its name in roughly the same words, as small models tend to write. Null when that is not clear. */
+export function findMatter(said: unknown, matters: Matter[]): Matter | null {
+  const name = String(said ?? '').trim();
+  const number = /^\[?A(\d+)\b/.exec(name)?.[1];
+  if (number) return matters[Number(number) - 1] ?? null;
+  const exact = matters.find((m) => name && (name === m.symbol || name === m.title));
+  if (exact) return exact;
+  const want = pairs(name);
+  if (want.size < 4) return null;
+  const found = matters.map((m) => {
+    const has = pairs(`${m.symbol} ${m.title}`);
+    return { m, score: [...want].filter((p) => has.has(p)).length / want.size };
+  }).sort((a, b) => b.score - a.score);
+  return found[0] && found[0].score >= 0.5 && found[0].score - (found[1]?.score ?? 0) >= 0.2 ? found[0].m : null;
+}
+
 /** A1, A2 ... in the answer are the matters in this order; the page shows their names. */
 export function readChain(raw: string, matters: Matter[]): Chain {
   const a = readJson(raw);
-  const of = (id: unknown) => matters[Number(/^A(\d+)$/.exec(String(id).trim())?.[1]) - 1];
+  const of = (id: unknown) => findMatter(id, matters);
   const named = (v: unknown, max: number) => text(v, max).replace(/\bA(\d+)\b/g, (id) => { const m = of(id); return m ? m.symbol || m.title.split(/[，：]/)[0]!.slice(0, 24) : id; });
   const links = list(a.links).flatMap((l) => {
     const { matters: ids, text: said, sure } = (l ?? {}) as { matters?: unknown; text?: unknown; sure?: unknown };

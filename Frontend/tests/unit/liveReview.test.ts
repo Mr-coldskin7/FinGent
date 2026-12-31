@@ -1,8 +1,8 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { Ask } from '../../src/site/live/consult';
 import { toMessages } from '../../src/site/live/consult';
-import { grade, readChain, readOpinion, reviewMessages, type ReviewAsk } from '../../src/site/live/review';
-import type { ReviewMessage, Skill } from '../../src/utils/review';
+import { findMatter, grade, readChain, readOpinion, reviewMessages, type ReviewAsk } from '../../src/site/live/review';
+import type { Matter, ReviewMessage, Skill } from '../../src/utils/review';
 
 const chat = vi.hoisted(() => vi.fn());
 vi.mock('../../src/site/live/model', async (load) => ({ ...(await load<object>()), PROVIDERS: [{ id: 'free', free: true, base: '', name: '', model: '', keys: '' }], chat }));
@@ -54,6 +54,18 @@ it('没有依据的事实不算，也就没有等级；定级和后端同一套�
   expect(grade([opinion('甲', 'HIGH')], [opinion('乙', 'LOW')], 'LOW', false)).toEqual(['MEDIUM', '甲判高，乙认为证据不足，降为中']);
   expect(grade([], [], 'HIGH', false)[0]).toBe('HIGH');
   expect(readChain('{"first": "A7"}', []).first).toBe('');
+});
+
+it('开源模型写名字不写编号时也能对上，说不清是哪件就不猜', () => {
+  const [a, b, c] = ['SVB Financial因大规模抛售证券导致巨额亏损并拟紧急募资', '模拟基金·维港创投在 Silicon Valley Bank 的运营账户 HK$39,000,000，金额远超往常', 'First Republic Bank 股价停牌引发市场担忧，你目前无直接持仓。']
+    .map((title, i) => ({ key: `k${i}`, symbol: i ? '' : 'SIVB', title }) as Matter) as [Matter, Matter, Matter];
+  const all = [a, b, c];
+  expect(findMatter('[A2]', all)).toBe(b);
+  expect(findMatter('A9', all)).toBeNull();
+  // Real answers of the open model.
+  expect(findMatter('SVB Financial 因抛售证券产生巨额亏损并紧急募资', all)).toBe(a);
+  expect(findMatter('维港创投在 Silicon Valley Bank 的运营账户异常付款', all)).toBe(b);
+  for (const vague of ['银行', '', null, '维港创投的风险很大，需要继续观察市场']) expect(findMatter(vague, all)).toBeNull();
 });
 
 it('转发程序只接受限定大小的审查，材料里的标签不能跳出来', () => {
