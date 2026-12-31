@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** 官网的风险指挥中心：一次巡检的记录、模拟案例和会诊回放，全部在浏览器里运行，不连后端。 */
+/** 官网的风险指挥中心：一次巡检的记录、模拟案例和会诊回放，不连后端；会诊用 site-worker/ 的免费额度，用完就播放录好的。 */
 import { computed, defineAsyncComponent, onMounted, ref, shallowRef } from 'vue';
 import AmlPanel from '../components/risk/AmlPanel.vue';
 import FinancialsPanel from '../components/risk/FinancialsPanel.vue';
@@ -66,8 +66,8 @@ onMounted(async () => {
     </nav>
 
     <div v-show="page === 'all'">
-      <p class="mute">{{ t(['左边是所有来源的预警。选一条，看它的处理链路：用到了哪些数据、谁参与会诊、走到了哪一步，再自己做一次人工确认。', 'Alerts from every source are on the left. Pick one to see its chain: which data was used, who was consulted and how far it got. Then make the human decision yourself.']) }}</p>
-      <p class="small mute">{{ t(['行情、新闻和财报来自一次真实巡检，推送是演练。可疑交易和付款指令是模拟数据。你的结论只留在这个页面。在完整版里可以拖拽编排这条链路，也能导入自己的表格。', 'Prices, news and statements come from one real patrol; pushes were a dry run. Transactions and payments are simulated. Your decisions stay on this page. In the full version you can rearrange the chain by dragging and import your own tables. Alert details are in Chinese.']) }} {{ t(['记录于', 'Recorded']) }} {{ when(recordedAt) }} UTC+8</p>
+      <p class="mute">{{ t(['左边选一条预警，先看发生了什么，再点「发起会诊」让几个 Agent 分头分析，最后由你确认或忽略。', 'Pick an alert on the left, read what happened, start a consultation to have several agents look into it, then confirm or ignore it yourself.']) }}</p>
+      <p class="small mute">{{ t(['行情、新闻和财报来自一次真实巡检，推送是演练。会诊用 Cloudflare 的免费额度实时运行，额度用完时播放预先录好的，页面会写明。预警内容会经过我们的转发程序，不需要填 Key。可疑交易和付款指令是模拟数据。你的结论只留在这个页面。在完整版里可以拖拽编排这条链路，也能导入自己的表格。', 'Prices, news and statements come from one real patrol; pushes were a dry run. Consultations run live on a free Cloudflare allowance; when it is used up a recording plays instead, and the page says so. The alert passes through our relay; no key is needed. Transactions and payments are simulated. Your decisions stay on this page. In the full version you can rearrange the chain by dragging and import your own tables. Alert details are in Chinese.']) }} {{ t(['记录于', 'Recorded']) }} {{ when(recordedAt) }} UTC+8</p>
       <div class="frame"><Workspace :source="recorded" /></div>
     </div>
 

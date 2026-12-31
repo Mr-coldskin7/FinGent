@@ -75,7 +75,7 @@ export interface AlertList {
   categories: { id: string; label: string; count: number }[];
   counts: { pending: number; simulated: number };
 }
-export interface AlertDetail { alert: Alert; event: { source_name?: string } | null; flow: FlowStep[] }
+export interface AlertDetail { alert: Alert; event: { source_name?: string } | null; flow: FlowStep[]; /** where a consultation on the website came from */ note?: string }
 /** 会诊会用到的一条材料；kind 就是它的数据源 */
 export interface Material { kind: string; label: string; title: string; detail: string; date: string; alert_id: string; simulated: boolean; for_roles: boolean }
 /** 会诊前就能知道的：材料，以及没选工作流时由谁会诊 */
@@ -97,6 +97,8 @@ export interface AlertSource {
   detail(id: string): Promise<AlertDetail>;
   decide?(id: string, d: Decision): Promise<unknown>;
   team(id: string): Promise<Team>;
+  /** Runs a consultation without the backend: the website's demo */
+  consult?(id: string, tell: (m: Message) => void, signal: AbortSignal): Promise<void>;
   /** 连着后端，可以发起会诊 */
   live?: boolean;
 }
@@ -122,6 +124,7 @@ export type Message =
   | { type: 'thought'; t_ms: number; agent?: string; text: string }
   | { type: 'steps'; t_ms: number; steps: Step[] }
   | { type: 'result'; alert_id: string }
+  | { type: 'restart' }
   | { type: 'error'; error: string };
 
 export interface Seat {
@@ -206,6 +209,10 @@ export function applyActivity(run: Activity, m: Message): void {
 }
 
 export function applyMessage(run: LiveRun, m: Message): void {
+  if (m.type === 'restart') {
+    Object.assign(run, { stage: STAGE_ORDER[0], seats: [], log: [], thoughts: {} });
+    return;
+  }
   if (m.type === 'stage') {
     run.stage = STAGES[m.stage] ?? run.stage;
     if (!m.agent) return;

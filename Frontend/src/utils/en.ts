@@ -1721,4 +1721,9 @@ export const EN: Record<string, string> = {
   "下一条待处理": "Next to do",
   "你来决定": "Your decision",
   "处理结果": "Outcome",
+  "拿不准？先让 Agent 会诊，通常不到 1 分钟。": "Not sure? Let the agents look first, usually under a minute.",
+  "Agent 已经会诊过，可以再来一次。": "The agents have been consulted. You can run it again.",
+  "这场会诊由 Cloudflare 免费额度上的开源模型实时完成，没有联网取数。": "This consultation ran live on an open model within Cloudflare's free allowance, without looking anything up.",
+  "实时会诊暂时用不了（免费额度用完或网络不通），下面是预先录好的会诊。": "Live consultation is not available right now (free allowance used up, or no connection). This one was recorded beforehand, in Chinese.",
+  "这条预警没有录好的会诊": "There is no recorded consultation for this alert",
 };

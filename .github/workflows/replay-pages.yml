@@ -27,7 +27,7 @@ jobs:
           cache: npm
           cache-dependency-path: Frontend/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm test -- tests/unit/replay.test.ts tests/components/Site.test.ts
+      - run: npm test -- tests/unit/replay.test.ts tests/components/Site.test.ts tests/components/RiskPage.test.ts tests/unit/siteConsult.test.ts
       - run: node build-site.mjs
         env:
           VITE_FREE_API: ${{ vars.FREE_API }} # address of site-worker/; empty hides the free option

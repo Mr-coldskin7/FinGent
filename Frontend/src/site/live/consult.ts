@@ -1,6 +1,7 @@
 /** Who takes part in the demo and what they are told. Shorter than the app's roles: no tools, prices only. */
 import type { Lang } from '../../utils/i18n';
 import type { Text } from '../content';
+import { caseMessages, type CaseAsk } from './case';
 import type { Message } from './model';
 
 export interface Role {
@@ -22,7 +23,8 @@ End with one separate line, exactly VIEW: up, VIEW: flat or VIEW: down. It is wh
 const WRITE: Record<Lang, string> = { zh: 'Write in Simplified Chinese.', en: 'Write in English.' };
 
 /** One question to the model, as data. The free service gets this instead of a prompt, so it cannot be used as a general chatbot. */
-export type Ask = { facts: string; question: string; lang: Lang } & (
+export type Ask = CaseAsk | StockAsk;
+type StockAsk = { facts: string; question: string; lang: Lang } & (
   | { role: string; own?: string }
   | { said: { label: string; text: string }[] }
 );
@@ -31,6 +33,7 @@ export const OWN_ROLE = 'own';
 /** The prompt for an Ask, or null when it does not fit the limits. Runs in the page and in site-worker/. */
 export function toMessages(ask: Ask, maxOwn = MAX_SKILL): Message[] | null {
   const ok = (v: unknown, max: number): v is string => typeof v === 'string' && !!v.trim() && v.length <= max;
+  if (ask && 'desk' in ask) return caseMessages(ask);
   if (!ask || !ok(ask.facts, 2000) || !ok(ask.question, 300) || !['zh', 'en'].includes(ask.lang)) return null;
   const about = `Facts:\n${ask.facts}\n\nQuestion: ${ask.question}`;
   if ('said' in ask) {

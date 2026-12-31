@@ -66,3 +66,6 @@ LLM/skills/custom-*/
 
 # Local notes
 /docs/CHANGES.md
+
+# Local state of wrangler dev
+.wrangler/

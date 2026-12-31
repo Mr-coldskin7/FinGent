@@ -7,7 +7,7 @@ import { holdingsVersion } from '../../utils/holdings';
 import { tr, tx } from '../../utils/i18n';
 import {
   LEVELS, STAGE_ORDER, TRIGGERS, applyMessage, clock, isCase, liveAlerts, opened, plainTitle, requested, statusText, streamConsultation,
-  type Alert, type AlertDetail, type AlertList, type AlertSource, type Decision, type FlowStep, type Holding, type LiveRun, type Subject, type Team,
+  type Alert, type AlertDetail, type AlertList, type AlertSource, type Decision, type FlowStep, type Holding, type LiveRun, type Message, type Subject, type Team,
 } from '../../utils/risk';
 import { call, loadWorkflows, riskFlow, wanted, workflows } from '../../utils/studio';
 import { trend } from '../../utils/theme';
@@ -93,7 +93,7 @@ let timer: ReturnType<typeof setInterval> | undefined;
 const here = computed(() => (run.value && !idle.value && run.value.alertId === (detail.value?.alert.alert_id ?? '') ? run.value : null));
 const bank = computed(() => (detail.value ? isCase(detail.value.alert) : !!here.value?.aml));
 const flow = computed(() => (bank.value ? undefined : riskFlows.value.find((w) => w.id === flowId.value)));
-const canConsult = computed(() => !!props.source.live && detail.value?.alert.status === 'pending' && !!detail.value.event);
+const canConsult = computed(() => !!(props.source.live || props.source.consult) && detail.value?.alert.status === 'pending' && !!detail.value.event);
 /** 会诊过的显示当时的链路；没会诊过或正在会诊的显示这次要用的 */
 const past = computed(() => !!detail.value?.alert.consulted && !here.value);
 const materials = computed(() => (past.value && detail.value?.alert.materials) || team.value?.materials || null);
@@ -140,16 +140,18 @@ async function start(subject: Subject, title: string) {
   const chosen = aml ? undefined : riskFlows.value.find((w) => w.id === flowId.value);
   let result = '', problem = '';
   try {
-    await streamConsultation(
+    const hear = (m: Message) => {
+      if (m.type === 'result') result = m.alert_id;
+      else if (m.type === 'error') problem = m.error;
+      else applyMessage(live, m);
+    };
+    if (props.source.consult) await props.source.consult(alertId, hear, mine.signal);
+    else await streamConsultation(
       {
         ...('alert_id' in subject ? { alert_id: subject.alert_id } : { event: subject.event }),
         ...(chosen ? { workflow: toGraph(chosen.nodes.map((n) => n.agent), chosen.edges) } : {}),
       },
-      (m) => {
-        if (m.type === 'result') result = m.alert_id;
-        else if (m.type === 'error') problem = m.error;
-        else applyMessage(live, m);
-      },
+      hear,
       mine.signal,
     );
     if (!result && !problem) problem = tx('连接中断，没有收到结论');
@@ -341,6 +343,7 @@ onUnmounted(() => {
           </span>
         </div>
         <p v-if="error" class="fault" role="alert">{{ error }}</p>
+        <p v-if="detail?.note" class="small mute" role="status" data-test="note">{{ tx(detail.note) }}</p>
         <div class="tabs views" role="tablist" :aria-label="tx('这条预警')">
           <button type="button" role="tab" :aria-selected="tab === 'result'" :disabled="!detail" @click="tab = 'result'"><i class="dot" />{{ tx('结论') }}</button>
           <button type="button" role="tab" :aria-selected="tab === 'process'" data-test="process" @click="tab = 'process'"><i class="dot" :class="{ run: running && here }" />{{ detail && !past && !here ? tx('会诊流程和材料') : tx('会诊过程') }}</button>
@@ -372,13 +375,13 @@ onUnmounted(() => {
           <template #consult>
             <div v-if="canConsult && !(running && here)" class="consult">
               <div>
-                <p>{{ detail.alert.consulted ? tx('Agent 已经会诊过，可以换个流程再来一次。') : tx('拿不准？先让 Agent 会诊，通常 2 到 4 分钟。') }}</p>
+                <p>{{ detail.alert.consulted ? source.live ? tx('Agent 已经会诊过，可以换个流程再来一次。') : tx('Agent 已经会诊过，可以再来一次。') : source.live ? tx('拿不准？先让 Agent 会诊，通常 2 到 4 分钟。') : tx('拿不准？先让 Agent 会诊，通常不到 1 分钟。') }}</p>
                 <p v-if="bank" class="small mute">{{ tx('可疑交易和付款指令固定由这三个角色会诊，不使用自己编排的工作流。') }}</p>
-                <p v-else-if="!detail.alert.private" class="small mute">{{ tx('这条预警所有账号共用。用到你的私有数据时，结论只写进你自己的副本。') }}</p>
+                <p v-else-if="source.live && !detail.alert.private" class="small mute">{{ tx('这条预警所有账号共用。用到你的私有数据时，结论只写进你自己的副本。') }}</p>
               </div>
               <div class="flex">
                 <button type="button" class="btn slim" :disabled="running" @click="consult(detail.alert)">{{ detail.alert.consulted ? tx('重新会诊') : tx('发起会诊') }}</button>
-                <template v-if="!bank">
+                <template v-if="source.live && !bank">
                   <select v-model="flowId" class="field flow" :aria-label="tx('会诊工作流')" :disabled="running">
                     <option value="">{{ tx('默认链路') }}</option>
                     <option v-for="w in riskFlows" :key="w.id" :value="w.id">{{ w.name }}</option>

@@ -1,4 +1,6 @@
+import tapes from '../../src/site/consult-demo.json';
 import { flushPromises, mount } from '@vue/test-utils';
+import { recorded } from '../../src/site/recorded';
 import { afterEach, expect, it, vi } from 'vitest';
 import feeds from '../../public/rss.json';
 import RiskPage from '../../src/site/RiskPage.vue';
@@ -72,10 +74,35 @@ it('风险指挥中心在浏览器里筛选和下结论，会诊没有做过就�
   // Every source that found something is part of the chain.
   await rows[0]!.trigger('click');
   await flushPromises();
-  expect(w.findAll('button').some((b) => b.text().includes('发起会诊'))).toBe(false);
   await w.findAll('button').find((b) => b.text() === '核实无误，放行')!.trigger('click');
   await flushPromises();
   expect(w.text()).toContain('核实无误，已放行');
   await w.get('[data-test=process]').trigger('click');
   expect(w.get('[data-node="人工确认"]').text()).toContain('你在这个页面做了结论');
+});
+
+it('没有免费额度时播放录好的会诊，写明是录的，之后能自己确认', async () => {
+  vi.stubGlobal('fetch', async () => new Response('', { status: 404 }));
+  vi.useFakeTimers();
+  const w = mount(RiskPage);
+  await flushPromises();
+  await w.findAll('[data-testid=alert-row]')[0]!.trigger('click');
+  await flushPromises();
+  await w.findAll('button').find((b) => b.text() === '发起会诊')!.trigger('click');
+  await vi.advanceTimersByTimeAsync(20_000);
+  await flushPromises();
+  vi.useRealTimers();
+  expect(w.get('[data-test=note]').text()).toContain('预先录好');
+  expect(w.get('article').text()).toContain(Object.values(tapes)[0]!.chair.slice(0, 20));
+  expect(w.findAll('button').some((b) => b.text() === '确认预警')).toBe(true);
+  w.unmount();
+});
+
+it('每条演示预警都有录好的会诊，角色齐全', async () => {
+  const { alerts } = await recorded.list({ category: '', risk_level: '', status: '' });
+  for (const a of alerts) {
+    const tape = (tapes as Record<string, { roles: Record<string, { text: string; call: string | null }>; chair: string }>)[a.alert_id]!;
+    expect(Object.keys(tape.roles)).toEqual((await recorded.team(a.alert_id)).roles);
+    expect(Object.values(tape.roles).every((r) => r.text && r.call) && tape.chair).toBeTruthy();
+  }
 });
