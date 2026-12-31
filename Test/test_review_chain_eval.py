@@ -116,3 +116,8 @@ def test_a_company_is_named_with_or_without_its_legal_form():
     assert build.short_name("Zanqor Systems Holdings, Inc.") == "Zanqor Systems"
     assert build.names("merger with Zanqor Systems was", "ZANQOR SYSTEMS INC")
     assert not build.names("a vital sign", "Vital Corp")
+
+
+def test_a_date_is_moved_once_and_years_agree_with_it():
+    out = build.rename("On November 3, 2026 (2026-11-03), fourth quarter 2026", [])
+    assert out == "On October 3, 2023 (2023-10-03), fourth quarter 2023"

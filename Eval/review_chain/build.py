@@ -94,28 +94,30 @@ def rename(value: str, table: list[tuple[str, str]]) -> str:
     for real, fake in table:
         value = re.sub(rf"(?<!\w){re.escape(real)}(?!\w)", fake, value, flags=re.I)
 
+    value = re.sub(r"(?i)\b(https?://|www\.)\S+", "[website]", value)
+
     def moved(m: re.Match[str]) -> str:
         try:
-            day = (
-                date(
-                    int(m[3]),
-                    [str(x) for x in MONTHS].index(m[1].title()) + 1,
-                    int(m[2]),
-                )
-                + SHIFT
-            )
+            if m["iso"]:
+                return (date.fromisoformat(m["iso"]) + SHIFT).isoformat()
+            if m["month"]:
+                month = [str(x) for x in MONTHS].index(m["month"].title()) + 1
+                day = date(int(m["y"]), month, int(m["d"])) + SHIFT
+                return f"{MONTHS[day.month - 1]} {day.day}, {day.year}"
         except ValueError:
             return m[0]
-        return f"{MONTHS[day.month - 1]} {day.day}, {day.year}"
+        # A year alone: "fiscal 2026", "third quarter of 2025".
+        return str(int(m["year"]) - 3)
 
-    value = re.sub(rf"\b({'|'.join(MONTHS)})\s+(\d{{1,2}}),\s+(\d{{4}})", moved, value)
-    value = re.sub(
-        r"\b20\d\d-\d\d-\d\d\b",
-        lambda m: (date.fromisoformat(m[0]) + SHIFT).isoformat(),
+    # One pass, so that a date already moved is not moved again.
+    return re.sub(
+        r"\b(?P<iso>20\d\d-\d\d-\d\d)\b"
+        rf"|\b(?P<month>{'|'.join(MONTHS)})\s+(?P<d>\d{{1,2}}),\s+(?P<y>\d{{4}})\b"
+        r"|\b(?P<year>20[2-4]\d)\b",
+        moved,
         value,
+        flags=re.I,
     )
-    # What is left of the year: "fiscal 2026", "third quarter of 2025".
-    return re.sub(r"\b20(2[0-9])\b", lambda m: str(2000 + int(m[1]) - 3), value)
 
 
 def disguise(batch: dict[str, Any], start: int) -> dict[str, Any]:
@@ -124,7 +126,10 @@ def disguise(batch: dict[str, Any], start: int) -> dict[str, Any]:
         fake = FAKE[(start + n) % len(FAKE)]
         real, code = item["company"], item["symbol"]
         table += [(real, f"{fake} Inc."), (short_name(real), fake)]
-        first = short_name(real).split()[0]
+        words = short_name(real).split()
+        if len(words) > 2:  # "FG Imperii" for FG Imperii Acquisition
+            table.append((" ".join(words[:2]), fake))
+        first = words[0]
         if len(first) > 4:  # "the Bancorp" is a word, "Verizon" is the company
             table.append((first, fake))
         table.append((code, f"{fake[:3].upper()}{n}"))
