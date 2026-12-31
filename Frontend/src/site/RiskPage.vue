@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** 官网的风险指挥中心：录好的审查、一次巡检的记录、模拟案例和会诊回放，不连后端；单条会诊用 site-worker/ 的免费额度，用完就播放录好的。 */
-import { computed, defineAsyncComponent, onMounted, ref, shallowRef } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, shallowRef, watch } from 'vue';
 import AmlPanel from '../components/risk/AmlPanel.vue';
 import FinancialsPanel from '../components/risk/FinancialsPanel.vue';
 import PaymentPanel from '../components/risk/PaymentPanel.vue';
@@ -8,7 +8,11 @@ import Workspace from '../components/risk/Workspace.vue';
 import { lang } from '../utils/i18n';
 import aml from './aml-demo.json';
 import type { Text } from './content';
+import EvalNumbers from './EvalNumbers.vue';
+import EvalPage from './EvalPage.vue';
+import MonitorPage from './MonitorPage.vue';
 import ReviewCase from './ReviewCase.vue';
+import ReviewEval from './ReviewEval.vue';
 import { financials, payments, recorded, recordedAt } from './recorded';
 
 interface Item { title: string; url: string; published_at: string }
@@ -17,9 +21,13 @@ interface Snapshot { schema_version: string; checked_at: string; feeds: Feed[] }
 
 const Replay = defineAsyncComponent(() => import('../replay/Replay.vue'));
 const t = (text: Text) => text[lang.value === 'en' ? 1 : 0];
-type Page = 'review' | 'all' | 'sources' | 'replay';
-const page = ref<Page>('review');
-const PAGES: [Page, Text][] = [['review', ['审查', 'Review']], ['all', ['单条预警', 'Single alerts']], ['sources', ['数据来源', 'Data sources']], ['replay', ['会诊回放', 'Consultation replay']]];
+type Page = 'review' | 'eval' | 'monitor' | 'all' | 'sources' | 'replay';
+/** #/eval and #/monitor are places on this page. */
+const props = defineProps<{ open?: string }>();
+const asked = (): Page => (props.open === 'eval' || props.open === 'monitor' ? props.open : 'review');
+const page = ref<Page>(asked());
+watch(() => props.open, () => (page.value = asked()));
+const PAGES: [Page, Text][] = [['review', ['审查', 'Review']], ['eval', ['评测成绩', 'Evaluation']], ['monitor', ['实时监控', 'Live monitor']], ['all', ['单条预警', 'Single alerts']], ['sources', ['数据来源', 'Data sources']], ['replay', ['会诊回放', 'Consultation replay']]];
 /** 数据来源里正在看的那一个 */
 type Tab = 'aml' | 'payment' | 'financials' | 'rss';
 const tab = ref<Tab>('payment');
@@ -62,11 +70,15 @@ onMounted(async () => {
 
 <template>
   <div class="risk">
+    <EvalNumbers @more="page = 'eval'" />
     <nav class="tabs" role="tablist" :aria-label="t(['风险指挥中心', 'Risk command centre'])">
       <button v-for="[id, name] in PAGES" :key="id" type="button" role="tab" :aria-selected="page === id" @click="page = id"><i class="dot" />{{ t(name) }}</button>
     </nav>
 
     <div v-show="page === 'review'"><ReviewCase :shown="page === 'review'" /></div>
+
+    <div v-if="page === 'eval'"><ReviewEval /><EvalPage /></div>
+    <div v-if="page === 'monitor'"><MonitorPage /></div>
 
     <div v-show="page === 'all'">
       <p class="mute">{{ t(['左边选一条预警，先看发生了什么，再点「发起会诊」让几个 Agent 分头分析，最后由你确认或忽略。', 'Pick an alert on the left, read what happened, start a consultation to have several agents look into it, then confirm or ignore it yourself.']) }}</p>

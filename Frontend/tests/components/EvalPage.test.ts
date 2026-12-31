@@ -19,7 +19,8 @@ it('官网评测页提供中英双语，新闻、时延与冻结历史分表显�
   const w = mount(Site);
   await flushPromises();
   expect(fetchMock).toHaveBeenCalledWith('./eval-news.json', { cache: 'no-store' });
-  expect(w.get('h1').text()).toBe('评测成绩');
+  expect(w.get('h1').text()).toBe('风险指挥中心');
+  expect(w.get('.risk [aria-selected=true]').text()).toBe('评测成绩');
   expect(w.findAll('.evaluation table')).toHaveLength(3);
   expect(w.find('.notice').exists()).toBe(false);
   expect(seed.meta.label_mode).toBe('conservative_union');
@@ -39,7 +40,7 @@ it('官网评测页提供中英双语，新闻、时延与冻结历史分表显�
   expect(w.text()).not.toContain('待云端实测');
   lang.value = 'en';
   await nextTick();
-  expect(w.get('h1').text()).toBe('Evaluation');
+  expect(w.get('h1').text()).toBe('Risk centre');
   for (const text of ['Higher of two grades · pending review', 'Exact grade agreement 85.00%',
     'Binary agreement 95.00%', 'Cohen κ 0.857143']) {
     expect(w.get('.evaluation').text()).toContain(text);
