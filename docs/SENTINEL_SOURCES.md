@@ -17,6 +17,7 @@ uv run python -m Sentinel.runner --watch --interval 300 --enable-all --dry-run-p
 | `--enable-cn` | [东财 7×24](https://kuaixun.eastmoney.com/) 最近 50 条中当天的快讯和[持仓公告](https://data.eastmoney.com/notices/)。公告按实际展示时间过滤，每个市场最多 10 页，每页 100 条。同时启用监管源时，港股公告由披露易提供。 |
 | `--enable-crypto` | Kraken 的 BTC、ETH、USDT、USDC 美元现货五分钟收盘价，以及 Binance 的 BTCUSDT、ETHUSDT 永续合约资金费率。组合中请使用 `BTC-USD`、`ETH-USD`、`USDT-USD`、`USDC-USD`。裸代码 BTC 和 ETH 沿用美股 ETF 语义。 |
 | `--enable-intraday` | Yahoo Finance 的股票五分钟行情。使用已完成的 K 线。A 股可用 `600519.SS`、`000001.SZ`，港股可用 `0700.HK`。 |
+| `--enable-rss` | 用户在“风险指挥中心 → 信息源”里添加的 RSS 或 Atom 链接，每个账号最多 20 个。按关键词、内置风险词或全部新内容预警，每个源每轮最多 10 条。添加时已有的内容只列出，不预警。只访问公网地址。 |
 
 资金费率按单个结算周期计，绝对值大于 0.1% 时告警，同一合约同一结算时点只报一次。非稳定币的五分钟开盘至收盘涨跌幅绝对值大于 2% 时告警。稳定币收盘价偏离 1 美元超过 0.5% 时告警，按 UTC 日和偏离方向去重。阈值在 `Sentinel/markets.py`，用于演示，未经收益或误报率验证。行情回看 20 分钟，建议每 5 分钟轮询。轮询间隔过长或任务积压可能漏掉窗口内的信号。
 
