@@ -8,15 +8,15 @@ watch a consultation while it happens.
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import json
 import time
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, AsyncIterator, Awaitable, Callable, Optional
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from sse_starlette import EventSourceResponse, ServerSentEvent
 
 from Data.accounts import owner
@@ -40,7 +40,7 @@ from Sentinel.portfolios import (
 )
 from Sentinel.runner import deterministic_alert_id
 from Sentinel.schemas import Event, Portfolio, RiskAlert
-from Sentinel.store import SentinelStore
+from Sentinel.store import SentinelStore, owner_suffix
 
 SCAN_TTL_S = 300
 RELATIONS = Path(__file__).parent / "examples" / "demo_event.json"
@@ -56,11 +56,29 @@ Run = Callable[..., Awaitable[dict[str, Any]]]
 
 
 class LiveRequest(BaseModel):
-    event: MarketEvent | str = Field(description="事件，或一段新闻 / 公告原文")
+    event: MarketEvent | str | None = Field(
+        default=None, description="事件，或一段新闻 / 公告原文"
+    )
+    alert_id: Optional[str] = Field(
+        default=None, description="已有预警的编号，结论写回这条预警"
+    )
     agents: Optional[list[str]] = None
     workflow: Optional[Workflow] = None
 
+    @model_validator(mode="after")
+    def _one_subject(self) -> "LiveRequest":
+        if (self.event is None) == (self.alert_id is None):
+            raise ValueError("event 和 alert_id 要且只能给一个")
+        # A bank case comes from its stored alert, so its level cannot be sent in.
+        if (
+            isinstance(self.event, MarketEvent)
+            and self.event.event_type == "suspicious_transaction"
+        ):
+            raise ValueError("可疑交易请从已有的案例发起会诊")
+        return self
+
     def risk_request(self, user_id: str = "") -> RiskRequest:
+        """An empty `user_id` means the sample portfolios of the patrol."""
         portfolios, own = followed(user_id)
         if own:  # a stock that is only watched is no position
             for p in portfolios:
@@ -155,6 +173,57 @@ def live_message(step: dict[str, Any]) -> dict[str, Any] | None:
     return None
 
 
+@dataclass
+class Target:
+    """A stored alert that asked for a consultation. `owner` is the owner of the row."""
+
+    alert_id: str
+    owner: str
+    event: Event
+
+
+def find_target(alert_id: str, user_id: str) -> Target:
+    store = SentinelStore(owner=user_id)
+    detail = store.get_alert_detail(alert_id)
+    if detail is None:
+        raise HTTPException(404, f"预警不存在: {alert_id}")
+    if detail["alert"].status != "pending":
+        raise HTTPException(409, "这条预警已经处理过，不能再会诊")
+    if detail["event"] is None:
+        raise HTTPException(409, "没有找到这条预警的原始事件，不能会诊")
+    owner = user_id if detail["private"] else ""
+    return Target(alert_id, owner, detail["event"])
+
+
+def update_target(result: dict[str, Any], target: Target) -> str:
+    """Write the conclusion into the alert that asked for it. If a person has decided in the
+    meantime, their decision stays and a market consultation is kept beside it."""
+    store = SentinelStore(owner=target.owner)
+    before = store.get_alert(target.alert_id)
+    if before is None:
+        raise RuntimeError("会诊期间这条预警被删除，结论没有保存")
+    votes = result["risk_alert"].get("agent_votes") or []
+    if votes and all(v.get("degraded") for v in votes):
+        raise RuntimeError("所有角色都没有完成，原预警没有改动")
+    now = iso(datetime.now(timezone.utc))
+    new = {**result["risk_alert"], "consulted_at": now}
+    if result["event"]["event_type"] == "suspicious_transaction":
+        if before.status != "pending":
+            raise RuntimeError("会诊期间已有人工结论，会诊意见没有写入")
+        # Title, level, checklist and advice belong to the rule that raised the case.
+        kept = ("aml_panel", "consultation_steps", "rule_version", "consulted_at")
+        new = {**before.model_dump(mode="json"), **{k: new[k] for k in kept}}
+    alert = RiskAlert.model_validate(
+        {
+            **new,
+            "alert_id": before.alert_id,
+            "event_id": before.event_id,
+            "created_at": before.created_at,
+        }
+    )
+    return store.replace_pending_alert(alert).alert_id
+
+
 def store_result(result: dict[str, Any], store: SentinelStore) -> str:
     """Keep the event and its alert in the sentinel database; returns the alert id."""
     now = iso(datetime.now(timezone.utc))
@@ -162,16 +231,24 @@ def store_result(result: dict[str, Any], store: SentinelStore) -> str:
     raw["detected_at"] = raw.get("detected_at") or now
     raw["occurred_at"] = raw.get("occurred_at") or raw["detected_at"]
     event = Event.model_validate(raw)
-    alert = RiskAlert.model_validate(result["risk_alert"])
-    alert.alert_id = deterministic_alert_id(event)
-    if store.owner:  # two people may consult about the same event
-        alert.alert_id += "_" + hashlib.sha256(store.owner.encode()).hexdigest()[:8]
+    alert = RiskAlert.model_validate({**result["risk_alert"], "consulted_at": now})
+    known = store.alert_for_event(event.event_id)
+    # Two people may consult about the same event.
+    alert.alert_id = (
+        known.alert_id
+        if known
+        else deterministic_alert_id(event) + owner_suffix(store.owner)
+    )
     store.save_event(event)
     return store.replace_pending_alert(alert).alert_id
 
 
 async def stream(
-    req: RiskRequest, run: Run, user_id: str = "", note: str = ""
+    req: RiskRequest,
+    run: Run,
+    user_id: str = "",
+    note: str = "",
+    target: Optional[Target] = None,
 ) -> AsyncIterator[dict[str, Any]]:
     queue: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
 
@@ -180,7 +257,15 @@ async def stream(
             queue.put_nowait(message)
 
     def on_result(result: dict[str, Any]) -> None:
-        alert_id = store_result(result, SentinelStore(owner=user_id))
+        try:
+            alert_id = (
+                update_target(result, target)
+                if target
+                else store_result(result, SentinelStore(owner=user_id))
+            )
+        except RuntimeError as e:
+            queue.put_nowait({"type": "error", "error": str(e)})
+            return
         queue.put_nowait({"type": "result", "alert_id": alert_id})
 
     async def work() -> None:
@@ -234,12 +319,19 @@ def build_router(run: Run) -> APIRouter:
     @router.post("/stream")
     async def post_stream(req: LiveRequest):
         user_id = owner()
+        target = None
+        if req.alert_id:
+            target = await asyncio.to_thread(find_target, req.alert_id, user_id)
+            event = target.event.model_dump(mode="json")
+            req = req.model_copy(update={"event": MarketEvent.model_validate(event)})
+            # Everybody reads a shared alert, so no personal holdings may go into it.
+            user_id = target.owner
         # Today's prices first: the weights in the request follow from them.
         note = write_note(await positions(user_id)) if user_id else ""
         request = await asyncio.to_thread(req.risk_request, user_id)
 
         async def events():
-            async for m in stream(request, run, user_id, note):
+            async for m in stream(request, run, user_id, note, target):
                 yield {"data": json.dumps(m, ensure_ascii=False, default=str)}
 
         return EventSourceResponse(

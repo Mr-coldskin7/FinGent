@@ -202,12 +202,41 @@ def deterministic_alert_id(event: Event) -> str:
     return f"alt_{day}_{sym}_{suffix}"
 
 
+def aml_rule_alert(event: Event) -> RiskAlert:
+    """The alert of a simulated bank case: level, checklist and advice of its own rule."""
+    level = event.raw_data.get("risk_level")
+    return RiskAlert(
+        alert_id=deterministic_alert_id(event),
+        event_id=event.event_id,
+        title=f"【模拟数据】{event.title}",
+        created_at=event.detected_at,
+        risk_level=level if level in ("HIGH", "MEDIUM", "LOW") else "MEDIUM",
+        impact_analysis=event.summary,
+        action_recommendations=list(event.raw_data.get("action_recommendations", [])),
+        human_confirm_items=[
+            HumanConfirmItem.model_validate(item)
+            for item in event.raw_data.get("human_confirm_items", [])
+        ],
+        evidence=[
+            EvidenceItem(
+                id="E01",
+                title=event.source_name or "模拟交易",
+                source_type="simulated_transaction",
+                published_at=event.occurred_at,
+                excerpt=event.summary,
+            )
+        ],
+    )
+
+
 async def default_rule_analyzer(
     event: Event,
     portfolios: list[Portfolio],
     relations: list[RelationEdge],
 ) -> RiskAlert:
     """1 号风控大脑未接入时的规则化默认分析器（覆盖量价异动 / 宏观 / 8-K / 新闻四类事件）。"""
+    if event.event_type == "suspicious_transaction":
+        return aml_rule_alert(event)
     triggers = list(event.raw_data.get("triggers") or [])
     ret = event.raw_data.get("return_1d")
     sigma = event.raw_data.get("sigma_multiple")
@@ -244,31 +273,6 @@ async def default_rule_analyzer(
     if grade in ("HIGH", "MEDIUM", "LOW"):
         risk_level = grade
     reason = event.raw_data.get("llm_reason") or event.raw_data.get("rule_reason")
-    if event.event_type == "suspicious_transaction":
-        return RiskAlert(
-            alert_id=deterministic_alert_id(event),
-            event_id=event.event_id,
-            title=f"【模拟数据】{event.title}",
-            created_at=event.detected_at,
-            risk_level=risk_level,
-            impact_analysis=event.summary,
-            action_recommendations=list(
-                event.raw_data.get("action_recommendations", [])
-            ),
-            human_confirm_items=[
-                HumanConfirmItem.model_validate(item)
-                for item in event.raw_data.get("human_confirm_items", [])
-            ],
-            evidence=[
-                EvidenceItem(
-                    id="E01",
-                    title=event.source_name or "模拟交易",
-                    source_type="simulated_transaction",
-                    published_at=event.occurred_at,
-                    excerpt=event.summary,
-                )
-            ],
-        )
     affected = match_affected_holdings(event, portfolios, relations)
     direct_count = sum(1 for h in affected if h.relation == "direct")
     indirect_count = sum(1 for h in affected if h.relation == "indirect")

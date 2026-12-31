@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -33,6 +34,37 @@ SCHEMA_VERSION = 4
 
 # Alerts of feeds that people follow; each feed decides itself whether it pushes.
 RSS_EVENT_PREFIX = "evt_rss_"
+
+CATEGORY_LABELS = {
+    "market": "行情",
+    "filing": "公告",
+    "news": "新闻",
+    "macro": "宏观",
+    "crypto": "加密",
+    "aml": "可疑交易",
+    "rss": "信息源",
+    "other": "其他",
+}
+# Derived on every read, so alerts stored by older versions have a category too.
+_CATEGORY = f"""CASE
+    WHEN substr(a.event_id, 1, {len(RSS_EVENT_PREFIX)}) = '{RSS_EVENT_PREFIX}' THEN 'rss'
+    WHEN e.event_type = 'suspicious_transaction' THEN 'aml'
+    WHEN e.event_type = 'price_volume_anomaly' THEN 'market'
+    WHEN e.event_type = 'filing_event' THEN 'filing'
+    WHEN e.event_type = 'news_event' THEN 'news'
+    WHEN e.event_type = 'macro_event' THEN 'macro'
+    WHEN e.event_type = 'crypto_event' THEN 'crypto'
+    ELSE 'other' END"""
+_SIMULATED = "COALESCE(json_extract(e.payload, '$.raw_data.is_simulated'), 0)"
+_JOINED = "alerts a LEFT JOIN events e ON e.event_id = a.event_id"
+# An account that has its own copy of a patrol alert (bank cases) sees only that copy.
+_VISIBLE = """a.owner IN ('', ?) AND NOT (a.owner = '' AND EXISTS (
+    SELECT 1 FROM alerts own WHERE own.event_id = a.event_id || ?
+    AND own.owner = ? AND own.owner != ''))"""
+# Open alerts first, then by level; at the same level real alerts before simulated ones.
+_URGENT = f"""CASE a.status WHEN 'pending' THEN 0 ELSE 1 END,
+    CASE a.risk_level WHEN 'HIGH' THEN 0 WHEN 'MEDIUM' THEN 1 ELSE 2 END,
+    {_SIMULATED}, a.created_at DESC, a.alert_id DESC"""
 
 RunStatus = Literal["running", "completed", "failed", "recovered"]
 
@@ -98,6 +130,11 @@ def default_sentinel_db_path() -> Path:
     return Path(env) if env else DEFAULT_DB_PATH
 
 
+def owner_suffix(owner: str) -> str:
+    """Tail of the ids of an account's own copies; empty for the shared ones."""
+    return "_" + hashlib.sha256(owner.encode()).hexdigest()[:8] if owner else ""
+
+
 def _now_iso() -> str:
     return datetime.now(SHANGHAI).isoformat(timespec="seconds")
 
@@ -158,6 +195,10 @@ class SentinelStore:
     def _query(self, sql: str, args: tuple[Any, ...] = ()) -> list[sqlite3.Row]:
         with closing(self._conn()) as conn:
             return conn.execute(sql, args).fetchall()
+
+    @property
+    def _visible_args(self) -> tuple[str, str, str]:
+        return self.owner, owner_suffix(self.owner), self.owner
 
     def _exec(self, sql: str, args: tuple[Any, ...] = ()) -> sqlite3.Cursor:
         with closing(self._conn()) as conn, conn:
@@ -304,8 +345,8 @@ class SentinelStore:
 
     def get_alert(self, alert_id: str) -> RiskAlert | None:
         rows = self._query(
-            "SELECT payload FROM alerts WHERE alert_id = ? AND owner IN ('', ?)",
-            (alert_id, self.owner),
+            f"SELECT a.payload FROM alerts a WHERE a.alert_id = ? AND {_VISIBLE}",
+            (alert_id, *self._visible_args),
         )
         return RiskAlert.model_validate_json(rows[0]["payload"]) if rows else None
 
@@ -318,27 +359,70 @@ class SentinelStore:
         portfolio_id: str | None = None,
         limit: int = 100,
     ) -> list[RiskAlert]:
-        sql = "SELECT payload FROM alerts WHERE owner IN ('', ?)"
-        args: list[Any] = [self.owner]
-        if risk_level:
-            sql += " AND risk_level = ?"
-            args.append(risk_level)
-        if status:
-            sql += " AND status = ?"
-            args.append(status)
-        if symbol:
-            sql += " AND symbol = ?"
-            args.append(symbol.strip().upper())
-        sql += " ORDER BY created_at DESC, alert_id DESC"
-        rows = self._query(sql, tuple(args))
-        alerts = [RiskAlert.model_validate_json(r["payload"]) for r in rows]
-        if portfolio_id:
-            alerts = [
-                a
-                for a in alerts
-                if any(h.portfolio_id == portfolio_id for h in a.affected_holdings)
-            ]
-        return alerts[:limit]
+        rows = self.list_alert_rows(
+            risk_level=risk_level,
+            status=status,
+            symbol=symbol,
+            portfolio_id=portfolio_id,
+            limit=limit,
+        )
+        return [r["alert"] for r in rows]
+
+    def list_alert_rows(
+        self,
+        *,
+        risk_level: RiskLevel | None = None,
+        status: AlertStatus | None = None,
+        category: str | None = None,
+        symbol: str | None = None,
+        portfolio_id: str | None = None,
+        alert_id: str | None = None,
+        urgent_first: bool = False,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        """Alerts with their source category, in one query."""
+        sql = (
+            f"SELECT a.payload, a.owner, {_CATEGORY} AS category, "
+            f"{_SIMULATED} AS simulated FROM {_JOINED} WHERE {_VISIBLE}"
+        )
+        args: list[Any] = [*self._visible_args]
+        for column, value in (
+            ("a.risk_level", risk_level),
+            ("a.status", status),
+            (_CATEGORY, category),
+            ("a.symbol", symbol.strip().upper() if symbol else None),
+            ("a.alert_id", alert_id),
+        ):
+            if value:
+                sql += f" AND {column} = ?"
+                args.append(value)
+        sql += f" ORDER BY {_URGENT if urgent_first else 'a.created_at DESC, a.alert_id DESC'}"
+        out: list[dict[str, Any]] = []
+        for r in self._query(sql, tuple(args)):
+            alert = RiskAlert.model_validate_json(r["payload"])
+            if portfolio_id and not any(
+                h.portfolio_id == portfolio_id for h in alert.affected_holdings
+            ):
+                continue
+            out.append(
+                {
+                    "alert": alert,
+                    "category": r["category"],
+                    "is_simulated": bool(r["simulated"]),
+                    "private": r["owner"] != "",
+                }
+            )
+            if len(out) >= limit:
+                break
+        return out
+
+    def category_counts(self) -> dict[str, int]:
+        rows = self._query(
+            f"SELECT {_CATEGORY} AS category, COUNT(*) AS n FROM {_JOINED} "
+            f"WHERE {_VISIBLE} GROUP BY 1",
+            self._visible_args,
+        )
+        return {r["category"]: int(r["n"]) for r in rows}
 
     def list_unpushed_alerts(
         self, levels: tuple[RiskLevel, ...] = ("HIGH", "MEDIUM")
@@ -359,6 +443,7 @@ class SentinelStore:
         return [RiskAlert.model_validate_json(r["payload"]) for r in rows]
 
     def alert_counts(self) -> dict[str, int]:
+        """Real alerts only; simulated cases are counted under `simulated`."""
         counts = {
             "HIGH": 0,
             "MEDIUM": 0,
@@ -366,31 +451,28 @@ class SentinelStore:
             "pending": 0,
             "confirmed": 0,
             "ignored": 0,
+            "simulated": 0,
         }
         for r in self._query(
-            "SELECT risk_level, COUNT(*) AS n FROM alerts "
-            "WHERE owner IN ('', ?) GROUP BY risk_level",
-            (self.owner,),
+            f"SELECT a.risk_level, a.status, {_SIMULATED} AS simulated, COUNT(*) AS n "
+            f"FROM {_JOINED} WHERE {_VISIBLE} GROUP BY 1, 2, 3",
+            self._visible_args,
         ):
-            if r["risk_level"] in counts:
-                counts[r["risk_level"]] = int(r["n"])
-        for r in self._query(
-            "SELECT status, COUNT(*) AS n FROM alerts "
-            "WHERE owner IN ('', ?) GROUP BY status",
-            (self.owner,),
-        ):
-            if r["status"] in counts:
-                counts[r["status"]] = int(r["n"])
+            for key in (
+                ("simulated",) if r["simulated"] else (r["risk_level"], r["status"])
+            ):
+                counts[key] += int(r["n"])
         return counts
 
     def get_alert_detail(self, alert_id: str) -> dict[str, Any] | None:
-        alert = self.get_alert(alert_id)
-        if alert is None:
+        rows = self.list_alert_rows(alert_id=alert_id)
+        if not rows:
             return None
+        alert = rows[0]["alert"]
         event = self.get_event(alert.event_id)
         push_logs = self.list_push_logs(alert_id=alert.alert_id)
         return {
-            "alert": alert,
+            **rows[0],
             "event": event,
             "push_logs": push_logs,
         }
@@ -404,28 +486,16 @@ class SentinelStore:
         note: str = "",
         resolved_at: str | None = None,
     ) -> RiskAlert | None:
-        # Patrol alerts are shared (owner ''): every account may handle them.
-        alert = self.get_alert(alert_id)
-        if alert is None:
-            return None
-        checked_set = set(checked_item_ids or [])
-        for item in alert.human_confirm_items:
-            if item.id in checked_set:
-                item.checked = True
-        alert.status = "confirmed"
-        alert.resolution = ResolutionRecord(
-            action="confirmed",
-            operator=operator.strip() or "风控经理",
-            checked_item_ids=list(checked_item_ids or []),
-            note=note.strip(),
-            resolved_at=resolved_at or _now_iso(),
+        return self.resolve(
+            alert_id,
+            ResolutionRecord(
+                action="confirmed",
+                operator=operator.strip() or "风控经理",
+                checked_item_ids=list(checked_item_ids or []),
+                note=note.strip(),
+                resolved_at=resolved_at or _now_iso(),
+            ),
         )
-        cur = self._exec(
-            "UPDATE alerts SET status = ?, payload = ? "
-            "WHERE alert_id = ? AND owner IN ('', ?)",
-            (alert.status, alert.model_dump_json(), alert.alert_id, self.owner),
-        )
-        return alert if cur.rowcount else None
 
     def ignore_alert(
         self,
@@ -435,17 +505,26 @@ class SentinelStore:
         operator: str = "风控经理",
         resolved_at: str | None = None,
     ) -> RiskAlert | None:
-        # Patrol alerts are shared (owner ''): every account may handle them.
+        return self.resolve(
+            alert_id,
+            ResolutionRecord(
+                action="ignored",
+                operator=operator.strip() or "风控经理",
+                reason=reason.strip(),
+                resolved_at=resolved_at or _now_iso(),
+            ),
+        )
+
+    def resolve(self, alert_id: str, record: ResolutionRecord) -> RiskAlert | None:
+        """Write a human decision. Patrol alerts are shared: every account may handle them."""
         alert = self.get_alert(alert_id)
         if alert is None:
             return None
-        alert.status = "ignored"
-        alert.resolution = ResolutionRecord(
-            action="ignored",
-            operator=operator.strip() or "风控经理",
-            reason=reason.strip(),
-            resolved_at=resolved_at or _now_iso(),
-        )
+        checked = set(record.checked_item_ids)
+        for item in alert.human_confirm_items:
+            item.checked = item.id in checked
+        alert.status = record.action
+        alert.resolution = record
         cur = self._exec(
             "UPDATE alerts SET status = ?, payload = ? "
             "WHERE alert_id = ? AND owner IN ('', ?)",

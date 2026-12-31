@@ -206,6 +206,8 @@ class ResolutionRecord(BaseModel):
     checked_item_ids: list[str] = Field(default_factory=list)
     note: str = ""
     reason: str = ""
+    # Suspicious transactions have three outcomes; `action` alone would lose one.
+    decision: Literal["confirmed_suspicious", "escalated", "dismissed"] | None = None
     resolved_at: str
 
 

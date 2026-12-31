@@ -13,6 +13,9 @@ AGENT_LABELS = {
     "debate": "多空辩论",
     "stress-test": "压力测试",
     "voting": "风险委员会汇总",
+    "aml-analyst": "交易分析员",
+    "aml-compliance": "合规官",
+    "aml-sceptic": "反方复核员",
 }
 
 TOOL_TITLES = {

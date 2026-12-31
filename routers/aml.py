@@ -15,6 +15,8 @@ from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BaseModel, Field
 
 from Data.accounts import owner
+from Sentinel.aml_alerts import decide_case, sync_aml_alerts
+from Sentinel.schemas import RiskAlert
 from Sentinel.suspicious_tx import (
     AML_DISCLAIMER,
     AmlReviewAction,
@@ -83,10 +85,20 @@ def _build_summary(
     }
 
 
+def _with_alert(case: SuspiciousCase, alert: RiskAlert) -> dict[str, Any]:
+    """The case, its alert in the common list and what the consultation concluded."""
+    return {
+        **case.model_dump(mode="json"),
+        "alert_id": alert.alert_id,
+        "aml_panel": (alert.model_extra or {}).get("aml_panel"),
+    }
+
+
 def _load_demo_payload(
     current_owner: str, rule_code: AmlRuleCode | None
 ) -> dict[str, Any]:
     transactions = get_simulated_transactions()
+    alerts = sync_aml_alerts(current_owner)
     store = get_aml_review_store(current_owner)
     all_cases = store.apply_reviews(detect_suspicious_cases(transactions))
     shown_cases = (
@@ -101,14 +113,14 @@ def _load_demo_payload(
         "rules": list_rule_definitions(),
         "summary": _build_summary(transactions, all_cases),
         "transactions": [tx.model_dump(mode="json") for tx in transactions],
-        "cases": [c.model_dump(mode="json") for c in shown_cases],
+        "cases": [_with_alert(c, alerts[c.case_id]) for c in shown_cases],
         "events": [case_to_event_dict(c) for c in shown_cases],
     }
 
 
 def _save_case_review(
     current_owner: str, case_id: str, req: AmlReviewRequest
-) -> SuspiciousCase:
+) -> tuple[SuspiciousCase, RiskAlert]:
     transactions = get_simulated_transactions()
     demo_cases = detect_suspicious_cases(transactions)
     target = next((c for c in demo_cases if c.case_id == case_id), None)
@@ -125,15 +137,15 @@ def _save_case_review(
             detail=f"存在不属于该案例的合规核对项 ID: {', '.join(invalid_ids)}",
         )
 
-    store = get_aml_review_store(current_owner)
-    store.save_review(
+    alert = decide_case(
+        current_owner,
         case_id,
-        action=req.action,
-        checked_item_ids=req.checked_item_ids,
-        operator=req.operator,
-        note=req.note,
+        req.action,
+        req.checked_item_ids,
+        req.operator,
+        req.note,
     )
-    return store.apply_reviews([target])[0]
+    return get_aml_review_store(current_owner).apply_reviews([target])[0], alert
 
 
 @router.get("/demo")
@@ -169,13 +181,13 @@ async def review_aml_case(
 ) -> dict[str, Any]:
     """记录并持久化当前账号的人工合规复核结果；未知案例返回 404，非法核对项返回 422。"""
     current_owner = owner()
-    updated_case = await asyncio.to_thread(
+    updated_case, alert = await asyncio.to_thread(
         _save_case_review, current_owner, case_id, req
     )
     return {
         "success": True,
         "is_simulated": True,
         "message": "已完成合规人工复核并写入留痕记录",
-        "case": updated_case.model_dump(mode="json"),
+        "case": _with_alert(updated_case, alert),
         "event": case_to_event_dict(updated_case),
     }

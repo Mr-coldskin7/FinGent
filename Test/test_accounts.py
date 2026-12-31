@@ -312,7 +312,9 @@ def test_alerts_are_private_and_never_exported_or_pushed():
     _alert(shared, "patrol")
 
     def seen(who):
-        return {x["alert_id"] for x in who.get("/api/v1/alerts").json()["alerts"]}
+        found = who.get("/api/v1/alerts").json()["alerts"]
+        # Every account also has its own copies of the simulated bank cases.
+        return {x["alert_id"] for x in found if not x["is_simulated"]}
 
     assert seen(a) == {"alt_mine", "alt_patrol"} and seen(b) == {"alt_patrol"}
     assert a.get("/api/v1/alerts").json()["counts"]["HIGH"] == 2

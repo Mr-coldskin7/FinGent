@@ -30,6 +30,7 @@ import asyncio
 import re
 from collections import Counter
 import contextvars
+from datetime import datetime, timezone
 
 from RAG.point_in_time import as_of_from_input, bind_as_of, reset_as_of
 from Data.hk_symbols import resolve_hk
@@ -37,6 +38,7 @@ from LLM.holdings_note import holdings_note
 from LLM.language import language, language_note
 from LLM.workflow import Workflow, remaining_depth
 from LLM.voting import MAX_SINGLE_POSITION, vote_thresholds, weighted_vote
+from Risk.aml import AML_ROLES, aml_alert, run_aml_panel
 from Risk.assess import assess
 from Risk.attribution import check_causes
 from Risk.debate import needs_debate, run_debate
@@ -271,6 +273,7 @@ class FinGraph:
         workflow.add_node("voting", self._voting)  # 通用投票汇总
         workflow.add_node("debate_node", self._debate)  # 意见不一致时的多空辩论
         workflow.add_node("risk_assess", self._risk_assess)  # 风险分级与人工确认项
+        workflow.add_node("aml_node", self._aml)  # 可疑交易案例会诊（没有买卖投票）
         workflow.add_node(
             "chat_node", self._chat
         )  # 闲聊/通用问题直接回复（不走分析流程）
@@ -293,6 +296,7 @@ class FinGraph:
         route_mapping["chat_node"] = "chat_node"
         route_mapping["sector_node"] = "sector_node"
         route_mapping["screen_node"] = "screen_node"
+        route_mapping["aml_node"] = "aml_node"
         route_mapping["end"] = END
 
         workflow.add_conditional_edges(
@@ -315,6 +319,7 @@ class FinGraph:
         workflow.add_edge("clarify_node", END)
         workflow.add_edge("chat_node", END)
         workflow.add_edge("sector_node", END)
+        workflow.add_edge("aml_node", END)
 
         return workflow.compile(checkpointer=self.checkpointer)
 
@@ -572,6 +577,8 @@ class FinGraph:
             return self._event_parse(state, event["symbol"])
         if event and event.get("event_type") == "macro_event":
             return self._event_parse(state, None)
+        if event and event.get("event_type") == "suspicious_transaction":
+            return {"parse_result": {"status": "ready"}, "status": "ready"}
         try:
             result = await self.preprocessor.async_parse(
                 state["input"], thread_id=state["thread_id"]
@@ -669,6 +676,12 @@ class FinGraph:
         print("\n┌─ [route] 路由节点")
         parse_result = state["parse_result"] or {}
         print(f"│  parse_result: {parse_result}")
+
+        if (state.get("event") or {}).get("event_type") == "suspicious_transaction":
+            info = self._make_route_info(
+                "multi", list(AML_ROLES), "可疑交易案例，不涉及买卖", "event"
+            )
+            return {"next_agent": "aml_node", "status": "routed", "route_info": info}
 
         intent_type = (parse_result.get("intent") or {}).get("type", "")
 
@@ -1324,6 +1337,28 @@ class FinGraph:
         out = result.model_dump(mode="json")
         record("debate", **out)
         return {"debate": out}
+
+    # -------------------------------------------------------------------------
+    # 可疑交易会诊 — 角色和结论规则见 Risk/aml.py；失败时不生成结论
+    # -------------------------------------------------------------------------
+    async def _aml(self, state: GraphStatus) -> dict:
+        event = MarketEvent.model_validate(state.get("event"))
+        try:
+            panel = await run_aml_panel(
+                getattr(self.preprocessor, "model", None),
+                event,
+                loads_lenient,
+                emit_progress,
+            )
+        except ValueError as e:
+            return {"result": f"会诊没有完成：{e}", "status": "error"}
+        record("aml_result", detail=f"{panel.recommendation}（{panel.summary}）")
+        alert = aml_alert(event, panel, datetime.now(timezone.utc))
+        return {
+            "risk_alert": alert.model_dump(mode="json"),
+            "result": f"{panel.recommendation}：{panel.summary}",
+            "status": "completed",
+        }
 
     # -------------------------------------------------------------------------
     # 通用投票汇总 — 遍历 agent_results，支持动态权重
