@@ -10,7 +10,7 @@ import { getSaved, listSaved, removeSaved, type Saved } from './utils/history';
 import { requested } from './utils/risk';
 import { workflows } from './utils/studio';
 import { VIEWS, type View } from './utils/views';
-import type { Edge } from './utils/workflow';
+import { toGraph, type Graph } from './utils/workflow';
 import EvidenceModal from './components/EvidenceModal.vue';
 import Sidebar from './components/Sidebar.vue';
 import TopBar from './components/TopBar.vue';
@@ -49,14 +49,13 @@ const picked = ref<string[]>([]);
 const workflowId = ref(localStorage.getItem('fingent.workflowId') || '');
 watch(workflowId, (v) => localStorage.setItem('fingent.workflowId', v));
 
-interface Graph { nodes: string[]; edges: Edge[] }
 let abort: AbortController | undefined;
 
 async function send(graph?: Graph) {
   const question = text.value.trim();
   if (!question || loading.value) return;
   const flow = workflows.value.find((w) => w.id === workflowId.value);
-  const used = graph ?? (flow && { nodes: flow.nodes.map((n) => n.agent), edges: flow.edges });
+  const used = graph ?? (flow && toGraph(flow.nodes.map((n) => n.agent), flow.edges));
   const request = {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -172,8 +171,8 @@ onUnmounted(() => removeEventListener('keydown', onKey));
       />
       <!-- 切走后这几页的内容要保留：进行中的会诊、没保存的画布、回测结果 -->
       <KeepAlive>
-        <RiskCenter v-if="view === 'risk'" />
-        <AgentStudio v-else-if="view === 'studio'" :loading="loading" :progress="progress" @run="runInStudio" @open-chat="go('chat')" />
+        <RiskCenter v-if="view === 'risk'" @studio="go('studio')" />
+        <AgentStudio v-else-if="view === 'studio'" :loading="loading" :progress="progress" @run="runInStudio" @open-chat="go('chat')" @open-risk="go('risk')" />
         <BacktestPanel v-else-if="view === 'backtest'" />
       </KeepAlive>
       <HoldingsPanel v-if="view === 'holdings'" @analyze="analyze" @consult="consult" />

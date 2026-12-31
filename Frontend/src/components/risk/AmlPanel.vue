@@ -440,7 +440,7 @@ onActivated(() => mounted && !props.demo && void loadDemo());
           <p v-else class="mute">{{ tx('还没有会诊。') }}</p>
           <div class="flex review-actions">
             <button v-if="activeCase.review_status === 'pending'" type="button" class="btn" @click="consult(activeCase)">{{ activeCase.aml_panel ? tx('重新会诊') : tx('发起会诊') }}</button>
-            <button type="button" class="quiet small" @click="opened = activeCase.alert_id">{{ tx('在风险总览中查看') }}</button>
+            <button type="button" class="quiet small" @click="opened = activeCase.alert_id">{{ tx('在风险指挥中心查看') }}</button>
           </div>
         </section>
 

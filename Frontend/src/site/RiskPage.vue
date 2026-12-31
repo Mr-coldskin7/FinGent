@@ -3,8 +3,8 @@
 import { computed, defineAsyncComponent, onMounted, ref, shallowRef } from 'vue';
 import AmlPanel from '../components/risk/AmlPanel.vue';
 import FinancialsPanel from '../components/risk/FinancialsPanel.vue';
-import Overview from '../components/risk/Overview.vue';
 import PaymentPanel from '../components/risk/PaymentPanel.vue';
+import Workspace from '../components/risk/Workspace.vue';
 import { lang } from '../utils/i18n';
 import aml from './aml-demo.json';
 import type { Text } from './content';
@@ -16,15 +16,17 @@ interface Snapshot { schema_version: string; checked_at: string; feeds: Feed[] }
 
 const Replay = defineAsyncComponent(() => import('../replay/Replay.vue'));
 const t = (text: Text) => text[lang.value === 'en' ? 1 : 0];
-type Tab = 'all' | 'aml' | 'payment' | 'financials' | 'rss' | 'replay';
-const tab = ref<Tab>('all');
+type Page = 'all' | 'sources' | 'replay';
+const page = ref<Page>('all');
+const PAGES: [Page, Text][] = [['all', ['预警与会诊', 'Alerts and consultation']], ['sources', ['数据来源', 'Data sources']], ['replay', ['会诊回放', 'Consultation replay']]];
+/** 数据来源里正在看的那一个 */
+type Tab = 'aml' | 'payment' | 'financials' | 'rss';
+const tab = ref<Tab>('payment');
 const TABS: [Tab, Text][] = [
-  ['all', ['风险总览', 'All alerts']],
-  ['aml', ['可疑交易', 'Suspicious transactions']],
+  ['aml', ['银行流水', 'Bank transactions']],
   ['payment', ['付款指令', 'Payment instructions']],
-  ['financials', ['经营监测', 'Financials']],
+  ['financials', ['财报', 'Financials']],
   ['rss', ['信息源', 'Feeds']],
-  ['replay', ['会诊回放', 'Consultation replay']],
 ];
 
 const snapshot = shallowRef<Snapshot | null>(null);
@@ -60,14 +62,17 @@ onMounted(async () => {
 <template>
   <div class="risk">
     <nav class="tabs" role="tablist" :aria-label="t(['风险指挥中心', 'Risk command centre'])">
-      <button v-for="[id, name] in TABS" :key="id" type="button" role="tab" :aria-selected="tab === id" @click="tab = id"><i class="dot" />{{ t(name) }}</button>
+      <button v-for="[id, name] in PAGES" :key="id" type="button" role="tab" :aria-selected="page === id" @click="page = id"><i class="dot" />{{ t(name) }}</button>
     </nav>
 
-    <div v-show="tab === 'all'" class="aml">
-      <p class="mute">{{ t(['所有来源的预警在同一个列表里，点开一条，看它走到了哪一步，再自己做一次人工确认。', 'Alerts from every source share one list. Open one to see how far it got, then make the human decision yourself.']) }}</p>
-      <p class="small mute">{{ t(['行情、新闻和财报来自一次真实巡检，推送是演练。可疑交易和付款指令是模拟数据。你的结论只留在这个页面，各标签互不影响。', 'Prices, news and statements come from one real patrol; pushes were a dry run. Transactions and payments are simulated. Your decisions stay on this page, separately in each tab. Alert details are in Chinese.']) }} {{ t(['记录于', 'Recorded']) }} {{ when(recordedAt) }} UTC+8</p>
-      <Overview :source="recorded" />
+    <div v-show="page === 'all'">
+      <p class="mute">{{ t(['左边是所有来源的预警。选一条，看它的处理链路：用到了哪些数据、谁参与会诊、走到了哪一步，再自己做一次人工确认。', 'Alerts from every source are on the left. Pick one to see its chain: which data was used, who was consulted and how far it got. Then make the human decision yourself.']) }}</p>
+      <p class="small mute">{{ t(['行情、新闻和财报来自一次真实巡检，推送是演练。可疑交易和付款指令是模拟数据。你的结论只留在这个页面。在完整版里可以拖拽编排这条链路，也能导入自己的表格。', 'Prices, news and statements come from one real patrol; pushes were a dry run. Transactions and payments are simulated. Your decisions stay on this page. In the full version you can rearrange the chain by dragging and import your own tables. Alert details are in Chinese.']) }} {{ t(['记录于', 'Recorded']) }} {{ when(recordedAt) }} UTC+8</p>
+      <div class="frame"><Workspace :source="recorded" /></div>
     </div>
+
+    <div v-show="page === 'sources'">
+    <div class="flex small subs" role="tablist" :aria-label="t(['数据来源', 'Data sources'])"><button v-for="[id, name] in TABS" :key="id" type="button" role="tab" class="btn slim" :class="{ main: tab === id }" :aria-selected="tab === id" @click="tab = id">{{ t(name) }}</button></div>
     <div v-if="tab === 'payment'" class="aml"><PaymentPanel :demo="payments" /></div>
     <div v-if="tab === 'financials'" class="aml"><p class="small mute">{{ t(['记录于', 'Recorded']) }} {{ when(recordedAt) }} UTC+8</p><FinancialsPanel :demo="financials" /></div>
 
@@ -96,7 +101,8 @@ onMounted(async () => {
       <p v-else class="mute" role="status">{{ t(['加载中', 'Loading']) }}</p>
     </div>
 
-    <div v-if="tab === 'replay'">
+    </div>
+    <div v-if="page === 'replay'">
       <p class="mute">{{ t(['从发现异常、分头查证、辩论到人工确认的完整过程，播放的是事先录好的内容。', 'The whole process from spotting a problem to investigation, debate and human confirmation. This is a recording.']) }} <a href="./replay/">{{ t(['全屏打开', 'Open full screen']) }}</a></p>
       <div class="stage"><Replay embedded /></div>
     </div>
@@ -116,5 +122,8 @@ ul { list-style: none; }
 .items a, .items span { overflow-wrap: anywhere; text-decoration: none; }
 .items a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .items li:not(.hit) a { color: var(--mute); }
+.subs { margin-bottom: 12px; }
+.frame { display: flex; height: min(900px, 90svh); margin-top: 20px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+@media (max-width: 1020px) { .frame { height: auto; max-height: none; } }
 .stage { display: flex; height: min(860px, 86svh); margin-top: 20px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 </style>

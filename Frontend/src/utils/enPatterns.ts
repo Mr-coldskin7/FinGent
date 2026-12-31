@@ -51,7 +51,7 @@ export const PATTERNS: [RegExp, string][] = [
   [/^将 (.+) 列入重点观察，下一次巡检时复评$/, 'Put $1 on the watch list and review it at the next check'],
   [/^排查关联标的 (.+) 的间接敞口（(.+)）$/, 'Check indirect exposure through $1 ($2)'],
   [/^复核(.*)的 (.+) 仓位敞口与限额$/, 'Review $2 exposure and limits in $1'],
-  // 风险总览的六个环节
+  // 风险指挥中心的六个环节
   [/^账户 (.+)，(\d+) 笔交易$/, 'Account $1, $2 transactions'],
   [/^(\d+) 笔交易$/, '$1 transactions'],
   [/^直接持仓 (\d+) 处，间接 (\d+) 处$/, '$1 direct and $2 indirect holdings'],

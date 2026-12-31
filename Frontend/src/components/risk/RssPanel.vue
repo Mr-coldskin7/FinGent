@@ -147,7 +147,7 @@ const check = (s: Source) => act(s, async () => {
   try {
     const { new_alerts, source } = await call<{ new_alerts: number; source: Source }>(`/rss/sources/${s.id}/check`, 'POST');
     put(source);
-    notice.value = new_alerts ? tx('发现 {0} 条新预警，可在「风险总览」里查看。', new_alerts) : tx('已检查，没有新的命中内容。');
+    notice.value = new_alerts ? tx('发现 {0} 条新预警，可在「风险指挥中心」里查看。', new_alerts) : tx('已检查，没有新的命中内容。');
     if (opened.value === s.id) await loadItems(s.id);
   } catch (e) {
     await load();

@@ -11,7 +11,7 @@ import RiskDots from '../dots/RiskDots.vue';
 import AmlOpinions from './AmlOpinions.vue';
 import VoteGrid, { type VoteRow } from '../dots/VoteGrid.vue';
 
-const props = defineProps<{ alert: Alert; withSteps?: boolean; decide?: (d: Decision) => Promise<void> }>();
+const props = defineProps<{ alert: Alert; withSteps?: boolean; bare?: boolean; decide?: (d: Decision) => Promise<void> }>();
 
 const checked = ref<string[]>(props.alert.human_confirm_items.filter((i) => i.checked).map((i) => i.id));
 const note = ref('');
@@ -54,8 +54,8 @@ async function submit(action: Decision['action'], decision?: Decision['decision'
 
 <template>
   <article>
-    <h2>{{ plainTitle(alert) }}</h2>
-    <div class="flex">
+    <h2 v-if="!bare">{{ plainTitle(alert) }}</h2>
+    <div v-if="!bare" class="flex">
       <RiskDots :level="alert.risk_level" text />
       <span v-if="alert.is_simulated" class="tag">{{ tx('模拟数据') }}</span>
       <span class="mute">{{ tx(statusText(alert)) }}{{ tx('，') }}{{ alert.created_at.slice(0, 16).replace('T', ' ') }}<template v-if="alert.risk_score !== undefined && !bankCase">{{ tx('，风险分 {0}', alert.risk_score) }}</template></span>

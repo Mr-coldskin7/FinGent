@@ -1,14 +1,14 @@
-/** 官网的风险总览：一次真实巡检的记录加模拟案例。筛选和人工结论只在页面里，不连后端。 */
+/** 官网的风险指挥中心：一次真实巡检的记录加模拟案例。筛选和人工结论只在页面里，不连后端。 */
 import { reactive } from 'vue';
 import type { Found } from '../components/risk/FinancialsPanel.vue';
 import type { Checks } from '../components/risk/PaymentPanel.vue';
-import type { Alert, AlertDetail, AlertSource } from '../utils/risk';
+import type { Alert, AlertDetail, AlertSource, Team } from '../utils/risk';
 import recording from './overview-demo.json';
 
 export const recordedAt = recording.recorded_at;
 export const payments = recording.payments as Checks;
 export const financials = recording.financials as unknown as Found;
-const details = reactive(recording.details as unknown as Record<string, AlertDetail>);
+const details = reactive(recording.details as unknown as Record<string, AlertDetail & { team: Team }>);
 
 export const recorded: AlertSource = {
   async list({ category, risk_level, status }) {
@@ -20,6 +20,7 @@ export const recorded: AlertSource = {
     return { alerts, categories: recording.categories, counts: { pending, simulated: recording.counts.simulated } };
   },
   detail: async (id) => details[id]!,
+  team: async (id) => details[id]!.team,
   async decide(id, d) {
     const found = details[id]!;
     const at = new Date().toISOString();

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { agentAvatar, agentLabel, setAgentProfiles } from '../../src/utils/agents';
 import { SHAPES, botValue, defaultBot, parseBot } from '../../src/utils/bot';
-import { arrange, connectError, levels, type Edge } from '../../src/utils/workflow';
+import { arrange, connectError, fullCanvas, isSource, levels, toGraph, type Edge } from '../../src/utils/workflow';
 
 const chain: Edge[] = [['a', 'b'], ['b', 'c']];
 
@@ -26,6 +26,17 @@ describe('工作流', () => {
     const names = [...'abcdef'];
     const edges = names.slice(0, 4).map((n, i) => [n, names[i + 1]!] as Edge);
     expect(connectError(names, edges, 'e', 'f')).toContain('最多 5');
+  });
+
+  it('数据源只能作为起点，不占角色的链长，发送时和角色分开', () => {
+    const names = ['source:payment', 'a', 'b'];
+    expect(connectError(names, [], 'a', 'source:payment')).toContain('起点');
+    expect(connectError(names, [], 'source:payment', 'b')).toBe('');
+    expect(toGraph(names, [['source:payment', 'a'], ['a', 'b']])).toEqual({ nodes: ['a', 'b'], edges: [['a', 'b']], inputs: [['payment', 'a']] });
+    expect(toGraph(['a'], [])).not.toHaveProperty('inputs');
+    const { nodes } = fullCanvas(['a', 'b'], [['a', 'b']]);
+    expect(nodes.filter((n) => n.x === 0).every((n) => isSource(n.agent))).toBe(true);
+    expect(new Set(nodes.map((n) => `${n.x},${n.y}`)).size).toBe(nodes.length);
   });
 
   it('自动排列从左到右，且不重叠', () => {
