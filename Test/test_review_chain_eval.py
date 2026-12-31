@@ -127,3 +127,30 @@ def test_a_company_is_named_with_or_without_its_legal_form():
 def test_a_date_is_moved_once_and_years_agree_with_it():
     out = build.rename("On November 3, 2026 (2026-11-03), fourth quarter 2026", [])
     assert out == "On October 3, 2023 (2023-10-03), fourth quarter 2023"
+
+
+def test_the_text_starts_at_a_heading_and_hides_every_name():
+    main = (
+        "See the terms in Item 5.03 below), which changed. Item 2.02 Results. Net loss "
+        "grew. Item 9.01 Exhibits. SIGNATURES"
+    )
+    text = build.excerpt(main, "EX-99.1 2 zanqor-q3.htm EX-99.1 Zanqor lost money")
+    assert text == (
+        "Item 2.02 Results. Net loss grew. [Press release] EX-99.1 Zanqor lost money"
+    )
+    hidden = build.rename(
+        "ZanqorCash ir@zanqor.com zanqor-q3.htm", [("Zanqor", "Kelso")]
+    )
+    assert hidden == "KelsoCash [website] [website]"
+
+
+def test_only_reports_that_can_explain_a_fall_are_asked_about():
+    texts = {"a": {"ex": "press"}, "b": {"ex": ""}}
+
+    def ok(codes: list[str], number: str = "a", name: str = "Zanqor Inc") -> bool:
+        f = {"items": codes, "adsh": number, "name": name, "sic": "2834"}
+        return build.usable(f, texts)
+
+    assert ok(["2.02", "9.01"]) and ok(["3.02"], "b")
+    assert not ok(["5.07"]) and not ok(["2.02"], "b")
+    assert not ok(["3.02"], name="Zanqor Acquisition Corp")

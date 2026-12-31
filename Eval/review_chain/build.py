@@ -16,11 +16,12 @@ from typing import Any
 
 HERE = Path(__file__).parent
 # Seed; batches with a link, of one industry only, quiet; most days between two filings.
-SETS = {"v1": (20261231, 5, 4, 3, 21), "v2": (20270101, 2, 6, 4, 45)}
+SETS = {"v2": (20270101, 5, 13, 6, 30)}
 SIZE = 6  # filings in a batch
-EXCERPT = 1400  # of the first set, which turned out to hide what matters
-LONG = (2500, 4000)  # of the report and of its press release, since the second set
+LONG = (2500, 4000)  # characters of the report and of its press release
 SHIFT = timedelta(days=-1127)  # dates of the renamed version
+# Reports that say something about the business, not votes, dividends or appointments.
+CONTENT = {"1.02", "1.03", "2.02", "2.04", "2.05", "2.06", "3.01", "3.02", "4.02"}
 FORMAL = {"1.03", "2.04", "4.02"}
 SUFFIX = re.compile(
     r"[,.]?\s+(inc|corp|corporation|co|company|ltd|limited|plc|llc|lp|l\.p|n\.v|s\.a|holdings?|group|trust|/[a-z]{2}/?)\.?$",
@@ -58,19 +59,18 @@ def names(text: str, other: str) -> bool:
 
 
 def excerpt(main: str, exhibit: str) -> str:
-    """The report itself: from the first item heading; the press release if that says little."""
-    starts = [m.start() for m in re.finditer(r"\bItem\s*\d\.\d\d", main, re.I)]
-    body = main[starts[0] :] if starts else main
-    body = re.split(r"\bSIGNATURES?\b", body)[0].strip()
-    said = re.sub(r"(?is)\bItem\s*9\.01.*$", "", body).strip()
-    if exhibit and len(said) < 900 or "Exhibit 99" in said and len(said) < 1100:
-        return f"{said[:500]} [Press release] {exhibit[: EXCERPT - 520]}".strip()
-    return said[:EXCERPT]
-
-
-def long_excerpt(main: str, exhibit: str) -> str:
-    starts = [m.start() for m in re.finditer(r"\bItem\s*\d\.\d\d", main, re.I)]
+    # A heading, not "described in Item 5.03 below".
+    starts = [
+        m.start()
+        for m in re.finditer(r"\b(?:Item|ITEM)\s*\d\.\d\d", main)
+        if not re.search(
+            r"(?i)\b(in|under|to|and|of|by|see|this)\W*$", main[: m.start()]
+        )
+        and not re.match(r"\W*(above|below|of|is|and|to|in|by)\b", main[m.end() :])
+    ]
     body = re.split(r"\bSIGNATURES?\b", main[starts[0] :] if starts else main)[0]
+    # The table of contents line EDGAR puts first: "EX-99.1 2 ex99-1.htm EX-99.1".
+    exhibit = re.sub(r"^\s*EX-99\S*\s+\d+\s+\S+\.html?\s+", "", exhibit)
     said = re.sub(r"(?is)\bItem\s*9\.01.*$", "", body).strip()[: LONG[0]]
     return f"{said} [Press release] {exhibit[: LONG[1]]}" if exhibit else said
 
@@ -82,6 +82,21 @@ def only_cause(f: dict[str, Any], others: dict[str, Any]) -> bool:
         number != f["adsh"] and -4 <= (date.fromisoformat(d) - day).days <= 7
         for number, d, _ in others[f["cik"]]
     )
+
+
+def usable(f: dict[str, Any], texts: dict[str, Any]) -> bool:
+    """The report can explain a price move: it is about the business and its text is here."""
+    codes, t = set(f["items"]), texts[f["adsh"]]
+    shell = f["sic"] == "6770" or re.search(r"(?i)\b(acquisition|spac)\b", f["name"])
+    return bool(
+        codes & CONTENT
+        and not shell
+        and (t["ex"] or "2.02" not in codes)  # results without the press release
+    )
+
+
+def alike(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    return ("2.02" in a["items"]) == ("2.02" in b["items"])
 
 
 def full(f: dict[str, Any], texts: dict[str, Any]) -> str:
@@ -111,8 +126,19 @@ def linked_pairs(
 def rename(value: str, table: list[tuple[str, str]]) -> str:
     for real, fake in table:
         value = re.sub(rf"(?<!\w){re.escape(real)}(?!\w)", fake, value, flags=re.I)
+        if len(real) > 4:  # BrazeAI, OlinHuntsman
+            for word in {real, real.title()}:
+                value = re.sub(
+                    rf"(?<!\w){re.escape(word)}(?=[A-Z])|(?<=[a-z]){re.escape(word)}\b",
+                    fake,
+                    value,
+                )
 
-    value = re.sub(r"(?i)\b(https?://|www\.)\S+", "[website]", value)
+    value = re.sub(
+        r"(?i)\b(https?://|www\.)\S+|\S*@\w\S*|\b[\w-]+\.(com|net|org|io|ai|htm)\b",
+        "[website]",
+        value,
+    )
 
     def moved(m: re.Match[str]) -> str:
         try:
@@ -178,18 +204,29 @@ def build(folder: Path, version: str, seen: set[str]) -> dict[str, Any]:
         f
         for f in json.loads((folder / "filings.json").read_text())
         if f["name"] not in seen
-        and len(excerpt(texts[f["adsh"]]["main"], texts[f["adsh"]]["ex"])) > 250
+        and re.match(
+            r"(?is)item\s*\d\.\d\d.{380}",
+            excerpt(texts[f["adsh"]]["main"], texts[f["adsh"]]["ex"]),
+        )
     ]
     rng = random.Random(seed)
     pool.sort(key=lambda f: f["adsh"])
     rng.shuffle(pool)
     pairs = linked_pairs(pool, texts)
-    cut = excerpt
-    if version != "v1":
-        cut = long_excerpt
-        others = json.loads((folder / "others.json").read_text())
-        pool = [f for f in pool if only_cause(f, others)]
+    others = json.loads((folder / "others.json").read_text())
+    pool = [f for f in pool if only_cause(f, others) and usable(f, texts)]
     used: set[str] = set()
+
+    body = {f["adsh"]: full(f, texts) for f in pool}
+    for pair in pairs:
+        body |= {f["adsh"]: full(f, texts) for f in pair}
+
+    def strangers(f: dict[str, Any], others_in: list[dict[str, Any]]) -> bool:
+        """One naming the other would leave the answer open."""
+        return not any(
+            names(body[f["adsh"]], g["name"]) or names(body[g["adsh"]], f["name"])
+            for g in others_in
+        )
 
     def take(n: int, test: Any) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
@@ -209,7 +246,12 @@ def build(folder: Path, version: str, seen: set[str]) -> dict[str, Any]:
     for a, b in pairs:
         if len(batches) == linked:
             break
-        if {a["cik"], b["cik"]} & used:
+        shown = [
+            excerpt(texts[f["adsh"]]["main"], texts[f["adsh"]]["ex"]) for f in (a, b)
+        ]
+        if {a["cik"], b["cik"]} & used or not (
+            names(shown[0], b["name"]) or names(shown[1], a["name"])
+        ):
             continue
         used |= {a["cik"], b["cik"]}
         batches.append(("linked", [a, b], [a]))
@@ -242,24 +284,36 @@ def build(folder: Path, version: str, seen: set[str]) -> dict[str, Any]:
             return all(near(f, s, apart) for s in seeds)
 
         chosen, held = list(chosen), list(held)
+
+        def fits(
+            f: dict[str, Any], kind: str, now: list[dict[str, Any]] = chosen
+        ) -> bool:
+            return f["cls"] == kind and close(f) and strangers(f, now)
+
         if kind != "quiet":
-            own = take(1, lambda f: f["cls"] == "severe" and close(f))
-            other = take(1, lambda f: f["cls"] == "severe" and close(f))
-            calm = take(1, lambda f: f["cls"] == "calm" and close(f))
-            chosen += [*own, *other, *calm]
-            held += [*own, *calm]
+            own = take(1, lambda f, ok=fits: ok(f, "severe"))[0]
+            chosen.append(own)
+            other = take(1, lambda f, ok=fits: ok(f, "severe"))[0]
+            chosen.append(other)
+            # A held company with the same sort of report and no fall: the type tells nothing.
+            calm = take(1, lambda f, ok=fits, o=own: ok(f, "calm") and alike(f, o))[0]
+            chosen.append(calm)
+            held += [own, calm]
         else:
-            other = take(1, lambda f: f["cls"] == "severe")
-            calm = take(
-                2, lambda f, o=other: f["cls"] == "calm" and near(f, o[0], apart)
+            other = take(1, lambda f: f["cls"] == "severe")[0]
+            chosen.append(other)
+        while len(chosen) < SIZE:
+            chosen += take(
+                1,
+                lambda f, ok=fits, o=other: ok(f, "calm") and near(f, o, apart),
             )
-            chosen += [*other, *calm]
-            held += calm
-        chosen += take(SIZE - len(chosen), lambda f: f["cls"] == "calm" and close(f))
+            if kind == "quiet" and len(held) < 2:
+                held.append(chosen[-1])
         rng.shuffle(chosen)
+        rng.shuffle(held)  # the weight tells nothing either
         day = max(f["date"] for f in chosen)
         # In every second batch that is not quiet, money goes to one of the companies.
-        payee = other[0] if kind != "quiet" and number % 2 else None
+        payee = other if kind != "quiet" and number % 2 else None
         items = [
             {
                 "symbol": f["ticker"],
@@ -267,11 +321,8 @@ def build(folder: Path, version: str, seen: set[str]) -> dict[str, Any]:
                 "date": f["date"],
                 "codes": f["items"],
                 "url": texts[f["adsh"]]["url"],
-                # Where the second part of the text comes from; the first set had no such field.
-                **(
-                    {"press_url": texts[f["adsh"]]["ex_url"]} if version != "v1" else {}
-                ),
-                "text": cut(texts[f["adsh"]]["main"], texts[f["adsh"]]["ex"]),
+                "press_url": texts[f["adsh"]]["ex_url"],
+                "text": excerpt(texts[f["adsh"]]["main"], texts[f["adsh"]]["ex"]),
             }
             for f in chosen
         ]
@@ -312,13 +363,9 @@ def build(folder: Path, version: str, seen: set[str]) -> dict[str, Any]:
 
 if __name__ == "__main__":
     version = sys.argv[2]
-    seen = {
-        item["company"]
-        for v in SETS
-        if v < version
-        for b in json.loads((HERE / v / "cases.json").read_text("utf-8"))["real"]
-        for item in b["items"]
-    }
+    from Eval.review_chain.audit import earlier
+
+    seen = earlier(version)
     cases = build(Path(sys.argv[1]), version, seen)
     target = HERE / version / "cases.json"
     target.parent.mkdir(exist_ok=True)
