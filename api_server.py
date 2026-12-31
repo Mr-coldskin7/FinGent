@@ -50,6 +50,7 @@ from LLM.registry import all_agents
 from LLM.workflow import Workflow
 from Risk.consult import RiskRequest, analyze
 from Risk.desk import build_router as build_risk_router
+from Risk.review import build_review_router
 from Risk.desk import live_message
 from Risk.schemas import MarketEvent, Portfolio, RelationEdge
 from Risk.transcript import listen
@@ -542,6 +543,7 @@ async def risk_analyze(req: RiskRequest):
 
 # The lambda keeps following fin_graph when the model or the roles change.
 app.include_router(build_risk_router(lambda *a, **kw: fin_graph.run(*a, **kw)))
+app.include_router(build_review_router(lambda: fin_graph.preprocessor.model))
 
 
 @app.post("/api/v1/chat")
