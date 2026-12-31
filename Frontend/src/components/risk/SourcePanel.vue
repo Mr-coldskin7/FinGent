@@ -2,6 +2,7 @@
 /** 一个数据源的设置和内容，或者分级规则（kind = grading）。编排页的侧栏和风险指挥中心的“数据来源”用的是同一个。 */
 import { defineAsyncComponent, ref } from 'vue';
 import { tx } from '../../utils/i18n';
+import { prefs } from '../../utils/mine';
 import { SOURCES } from '../../utils/workflow';
 import ImportPanel from './ImportPanel.vue';
 import RulesForm from './RulesForm.vue';
@@ -9,7 +10,8 @@ import RulesForm from './RulesForm.vue';
 const AmlPanel = defineAsyncComponent(() => import('./AmlPanel.vue'));
 const PaymentPanel = defineAsyncComponent(() => import('./PaymentPanel.vue'));
 const FinancialsPanel = defineAsyncComponent(() => import('./FinancialsPanel.vue'));
-const RssPanel = defineAsyncComponent(() => import('./RssPanel.vue'));
+const ImportDialog = defineAsyncComponent(() => import('./ImportDialog.vue'));
+const adding = ref(false);
 defineProps<{ kind: string }>();
 /** 导入或删除之后重新读取下面的内容 */
 const round = ref(0);
@@ -27,10 +29,11 @@ const round = ref(0);
       <p v-else-if="kind === 'relation'" class="small mute">{{ tx('来自公司年报里披露的供应关系，保存在 config/relations.yaml。') }}</p>
       <details v-if="kind === 'transaction' || kind === 'payment'" class="fold"><summary>{{ tx('修改报警规则') }}</summary><RulesForm class="form" :section="kind === 'payment' ? 'payments' : 'aml'" @saved="round++" /></details>
     </div>
-    <AmlPanel v-if="kind === 'transaction'" :key="round" />
-    <PaymentPanel v-else-if="kind === 'payment'" :key="round" />
+    <AmlPanel v-if="kind === 'transaction' && prefs?.demo_data" :key="round" />
+    <PaymentPanel v-else-if="kind === 'payment' && prefs?.demo_data" :key="round" />
     <FinancialsPanel v-else-if="kind === 'financials'" />
-    <RssPanel v-else-if="kind === 'feed'" />
+    <button v-else-if="kind === 'feed'" type="button" class="btn main open" @click="adding = true">{{ tx('接入和管理来源') }}</button>
+    <ImportDialog v-if="adding" @close="adding = false" />
   </div>
 </template>
 
@@ -38,6 +41,7 @@ const round = ref(0);
 .panel { container-type: inline-size; }
 .own { display: flex; flex-direction: column; gap: 26px; max-width: 760px; padding: 18px 32px 8px; }
 .form { padding: 14px 0; }
+.open { margin: 0 32px 18px; }
 .panel :deep(.pad) { padding-top: 18px; }
 @container (max-width: 560px) {
   .own { padding-inline: 20px; }

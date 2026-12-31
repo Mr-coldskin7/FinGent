@@ -353,6 +353,10 @@ def build_router(run: Run) -> APIRouter:
     @router.get("/scan")
     async def get_scan(refresh: bool = False):
         portfolios, own = await asyncio.to_thread(followed, owner())
+        if not any(p.holdings for p in portfolios):
+            nothing: dict[str, Any] = {"holdings": [], "failed": [], "portfolios": []}
+            at = datetime.now(BEIJING).isoformat(timespec="seconds")
+            return {"success": True, "scanned_at": at, "own": own, **nothing}
         key = (
             str(own),
             *(f"{h.symbol}|{h.name}" for p in portfolios for h in p.holdings),

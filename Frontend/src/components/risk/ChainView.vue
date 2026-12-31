@@ -1,9 +1,10 @@
 <script setup lang="ts">
-/** 一条预警的链路：发现 → 数据源 → 角色 → 分级 → 人工确认和推送。和 Agent 编排用同一套节点，这里只看不改。 */
+/** 一条预警的链路：预警 → 数据源 → 角色 → 分级 → 人工确认和推送。和 Agent 编排用同一套节点，这里只看不改。 */
 import { computed, nextTick, onActivated, watch } from 'vue';
 import { VueFlow, useVueFlow } from '@vue-flow/core';
 import '@vue-flow/core/dist/style.css';
 import { tx } from '../../utils/i18n';
+import { askPush } from '../../utils/push';
 import type { FlowStep, Material } from '../../utils/risk';
 import { SOURCES, arrange, isSource, kindOf, sourceId, stepEdges, stepPlaces, type Edge, type Graph } from '../../utils/workflow';
 import AgentNode, { type NodeRun } from '../studio/AgentNode.vue';
@@ -54,6 +55,7 @@ const edges = computed(() => {
 const note = (kind: string) => (props.materials ? (count(kind) ? tx('{0} 条', count(kind)) : tx('无记录')) : '…');
 function click(id: string) {
   if (id === '分级') emit('rules');
+  if (id === '推送') askPush.value = true;
   else if (isSource(id)) emit('pick', props.kind === kindOf(id) ? '' : kindOf(id));
 }
 

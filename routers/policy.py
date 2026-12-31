@@ -13,6 +13,7 @@ from Risk.assess import grade
 from Risk.policy import Grading
 from Risk.schemas import AffectedHolding, MarketEvent
 from Sentinel.aml_alerts import bank_cases, sync_aml_alerts
+from Sentinel.mine import MineStore
 from Sentinel.payments import PaymentRules
 from Sentinel.policy import Policy, PolicyStore, Saved
 from Sentinel.runner import aml_rule_alert
@@ -70,7 +71,10 @@ def regrade(alert: RiskAlert, event: Event, rules: Grading) -> str:
 def _bank(user: str, policy: Policy) -> dict[str, tuple[str, str]]:
     """Payment or case -> (title, level)"""
     out = {}
+    demo = MineStore(user).preferences().demo_data
     for case_id, event in bank_cases(user, policy).items():
+        if event.raw_data.get("is_simulated") and not demo:
+            continue
         payment = event.raw_data.get("payment") or {}
         alert = aml_rule_alert(event)
         out[payment.get("payment_id") or case_id] = (alert.title, alert.risk_level)

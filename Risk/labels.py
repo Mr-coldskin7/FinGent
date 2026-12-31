@@ -31,6 +31,8 @@ TOOL_TITLES = {
     "get_market_sentiment": "读取市场情绪",
     "get_sector_sentiment": "读取行业情绪",
     "get_macro_snapshot": "读取宏观市场快照",
+    "get_macro_indicators": "读取宏观数据和日程",
+    "get_financial_news": "读取财经新闻",
     "calculate_var": "计算在险价值 VaR",
     "calculate_portfolio_risk_metrics": "计算波动与回撤",
     "calculate_position_size": "测算仓位上限",

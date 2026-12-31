@@ -30,6 +30,9 @@ PUBLIC_PATH_PATTERNS = (
     re.compile(r"^/api/v1/eval/runs(/.*)?$"),
     re.compile(r"^/api/v1/backtest-chart$"),
 )
+# 公司内部系统推送消息的地址：路径里的随机密钥就是凭证（只存哈希，可随时更换），
+# 只能写入一条消息，读不到任何数据。对方系统常常只能填一个网址，所以不要求请求头。
+INBOX_PATH = re.compile(r"^/api/v1/inbox/[A-Za-z0-9_\-]{43}$")
 
 
 # Reachable without an account: they are how one gets a session.
@@ -64,6 +67,8 @@ def is_public(method: str, path: str) -> bool:
     if method.upper() == "OPTIONS":
         return True
     if not path.startswith(API_PREFIX):
+        return True
+    if method.upper() == "POST" and INBOX_PATH.fullmatch(path):
         return True
     return any(p.match(path) for p in PUBLIC_PATH_PATTERNS)
 

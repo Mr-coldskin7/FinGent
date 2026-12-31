@@ -7,6 +7,7 @@ import '@vue-flow/core/dist/style.css';
 import { agentLabel } from '../../utils/agents';
 import type { ChatProgress } from '../../utils/chat';
 import { friendlyError } from '../../utils/errors';
+import { askPush } from '../../utils/push';
 import { agents, call, loadAgents, loadWorkflows, riskFlow, wanted, workflows } from '../../utils/studio';
 import {
   MAX_NODES, SOURCES, arrange, connectError, fullCanvas, isSource, kindOf, sourceId, stepEdges, stepPlaces, toGraph,
@@ -18,6 +19,7 @@ import AgentEditor from './AgentEditor.vue';
 import AgentNode, { type NodeRun } from './AgentNode.vue';
 import SourceNode from './SourceNode.vue';
 import StepNode from '../risk/StepNode.vue';
+import WorkflowGallery, { type Start } from './WorkflowGallery.vue';
 
 const props = defineProps<{ loading: boolean; progress: ChatProgress | null }>();
 const emit = defineEmits<{
@@ -33,6 +35,8 @@ const grid = computed(() => {
   return { backgroundSize: `${22 * zoom}px ${22 * zoom}px`, backgroundPosition: `${x}px ${y}px` };
 });
 
+/** 先选或新建一个工作流，再进画布 */
+const home = ref(true);
 const id = ref('');
 const name = ref('');
 const nodes = ref<FlowNode[]>([]);
@@ -53,7 +57,6 @@ const notice = ref('');
 const failed = ref(false);
 const busy = ref(false);
 const confirming = ref<'delete' | 'discard' | ''>('');
-const pending = ref('');
 const runs = ref<Record<string, NodeRun>>({});
 const finished = ref(false);
 const mine = ref(false);
@@ -67,8 +70,8 @@ const missing = computed(() => roles.value.filter((n) => !known.value.has(n)));
 
 /** 风控模式里首尾固定的环节，只显示，不能改 */
 const STEPS: Record<string, string> = {
-  发现: '哨兵巡检、信息源或导入的数据触发', 关联对象: '匹配持仓、上下游和交易方', 分级: '汇总各角色意见，按规则定级。双击修改规则',
-  人工确认: '由人逐项核对后下结论', 推送: '高、中风险发到飞书、企业微信或钉钉',
+  预警: '哨兵巡检、信息源或导入的数据触发', 关联对象: '匹配持仓、上下游和交易方', 分级: '汇总各角色意见，按规则定级。双击修改规则',
+  人工确认: '由人逐项核对后下结论', 推送: '高、中风险发到你连接的渠道。双击设置推送',
 };
 const fixed = computed(() => (mode.value === 'risk' ? stepPlaces(nodes.value) : []));
 const flowNodes = computed(() => [
@@ -103,6 +106,7 @@ async function attempt(work: () => Promise<void>) {
 const refit = () => nextTick(() => setTimeout(() => fitView({ padding: 0.25, maxZoom: 1 }), 30));
 
 function open(w?: Workflow) {
+  home.value = false;
   id.value = w?.id ?? '';
   name.value = w?.name ?? '';
   nodes.value = (w?.nodes ?? []).map((n) => ({ ...n }));
@@ -115,22 +119,36 @@ function open(w?: Workflow) {
   confirming.value = '';
   refit();
 }
-/** 切换前若有未保存的修改，先让用户确认。 */
-function request(target: string) {
-  pending.value = target;
+/** 回到全部工作流前，若有未保存的修改，先让用户确认。 */
+function leave() {
   if (dirty.value && nodes.value.length) confirming.value = 'discard';
-  else go(target);
+  else close();
+}
+function close() {
+  open();
+  home.value = true;
+  say('');
 }
 const RISK_ROLES = ['anomaly-attribution', 'technical-nerd', 'morefit', 'sentiment-analyzer', 'risk-manager'];
-/** 新的风控工作流：数据源、角色和连线都先摆好，在这个基础上改 */
-function go(target: string) {
-  open(workflows.value.find((w) => w.id === target));
-  if (target !== 'risk') return;
-  const team = RISK_ROLES.filter((r) => known.value.has(r));
-  const canvas = fullCanvas(team.length ? team : agents.value.slice(0, 3).map((a) => a.name), []);
-  mode.value = 'risk';
-  nodes.value = canvas.nodes;
-  edges.value = canvas.edges;
+const CHAT_ROLES = ['technical-nerd', 'morefit', 'sentiment-analyzer'];
+/** 模板只是起点：先摆好，想怎么改都行 */
+function create(from: Start) {
+  open();
+  if (from === 'blank') return;
+  const pickRoles = (names: string[]) => {
+    const team = names.filter((r) => known.value.has(r));
+    return team.length ? team : agents.value.slice(0, 3).map((a) => a.name);
+  };
+  if (from === 'risk') {
+    const canvas = fullCanvas(pickRoles(RISK_ROLES), []);
+    mode.value = 'risk';
+    nodes.value = canvas.nodes;
+    edges.value = canvas.edges;
+  } else {
+    const team = pickRoles(CHAT_ROLES), judge = known.value.has('risk-manager') && !team.includes('risk-manager') ? ['risk-manager'] : [];
+    edges.value = judge.flatMap((j) => team.map((t): Edge => [t, j]));
+    nodes.value = arrange([...team, ...judge].map((agent) => ({ agent, x: 0, y: 0 })), edges.value);
+  }
   refit();
 }
 
@@ -199,7 +217,7 @@ const remove = () =>
   attempt(async () => {
     await call(`/studio/workflows/${id.value}`, 'DELETE');
     await loadWorkflows();
-    open(workflows.value[0]);
+    close();
     say(tx('已删除'));
   });
 
@@ -245,7 +263,7 @@ watch(
 onMounted(() =>
   attempt(async () => {
     await Promise.all([loadAgents(), loadWorkflows()]);
-    if (!take() && !nodes.value.length) open(workflows.value[0]);
+    take();
   }),
 );
 /** 从风险指挥中心点“编辑流程”过来；没保存的修改不会被覆盖 */
@@ -272,12 +290,13 @@ function take(): boolean {
 watch(() => !!editing.value || !!source.value, refit);
 onPaneReady(refit);
 onActivated(() => {
-  if (!take()) refit();
+  if (!take() && !home.value) refit();
 });
 </script>
 
 <template>
-  <div class="studio">
+  <WorkflowGallery v-if="home" :workflows="workflows" :notice="notice" :failed="failed" @open="open" @create="create" />
+  <div v-else class="studio">
     <aside class="palette">
       <div class="title"><h3>{{ tx('角色') }}</h3><button type="button" class="quiet small" @click="edit(null)">{{ tx('新建') }}</button></div>
       <p class="small mute">{{ tx('拖到画布，或点击加入') }}</p>
@@ -301,16 +320,12 @@ onActivated(() => {
 
     <section class="work">
       <div class="flex tools">
-        <select class="field" :value="id" :aria-label="tx('选择工作流')" :disabled="loading" @change="request(($event.target as HTMLSelectElement).value)">
-          <option value="">{{ tx('新工作流') }}</option>
-          <option value="risk">{{ tx('新风控工作流') }}</option>
-          <option v-for="w in workflows" :key="w.id" :value="w.id">{{ w.mode === 'risk' ? tx('风控：{0}', w.name) : w.name }}</option>
-        </select>
-        <select v-model="mode" class="field mode" :aria-label="tx('用途')" :disabled="loading">
-          <option value="chat">{{ tx('问答') }}</option>
-          <option value="risk">{{ tx('风控会诊') }}</option>
-        </select>
+        <button type="button" class="btn back" :disabled="loading" :title="tx('全部工作流')" @click="leave"><svg class="glyph" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>{{ tx('返回') }}</button>
         <input v-model="name" class="field" maxlength="30" :placeholder="tx('给工作流起个名字')" :aria-label="tx('工作流名称')" />
+        <fieldset class="seg small" :aria-label="tx('用在哪里')" :disabled="loading">
+          <label><input v-model="mode" type="radio" value="chat" />{{ tx('智能对话') }}</label>
+          <label><input v-model="mode" type="radio" value="risk" />{{ tx('风险会诊') }}</label>
+        </fieldset>
         <button type="button" class="btn" :disabled="busy || !name.trim() || !roles.length || !dirty" @click="save()">{{ tx('保存') }}</button>
         <span v-if="dirty && nodes.length" class="small mute">{{ name.trim() ? tx('未保存') : tx('起个名字就能保存') }}</span>
         <span class="flex push">
@@ -323,7 +338,7 @@ onActivated(() => {
       <div v-if="confirming" class="flex ask" role="alert">
         <span>{{ confirming === 'delete' ? tx('删除工作流“{0}”？', name) : tx('当前修改还没保存，要放弃吗？') }}</span>
         <button v-if="confirming === 'delete'" type="button" class="btn slim" @click="remove">{{ tx('删除') }}</button>
-        <button v-else type="button" class="btn slim" @click="go(pending)">{{ tx('放弃修改') }}</button>
+        <button v-else type="button" class="btn slim" @click="close">{{ tx('放弃修改') }}</button>
         <button type="button" class="quiet small" @click="confirming = ''">{{ tx('取消') }}</button>
       </div>
       <p v-if="notice || missing.length" class="notice" :class="{ fault: failed || missing.length }" role="status">
@@ -335,7 +350,7 @@ onActivated(() => {
           id="agent-studio" :nodes="flowNodes" :edges="flowEdges" :nodes-draggable="!loading" :nodes-connectable="!loading"
           :delete-key-code="null" :min-zoom="0.3" :max-zoom="1.6" :connection-radius="35"
           @connect="connect" @node-drag-stop="moved" @node-click="names.includes($event.node.id) && (picked = { node: $event.node.id })"
-          @node-double-click="(names.includes($event.node.id) || $event.node.id === '分级') && edit($event.node.id)" @edge-click="edges.some((e) => edgeId(e) === $event.edge.id) && (picked = { edge: $event.edge.id })" @pane-click="picked = {}"
+          @node-double-click="$event.node.id === '推送' ? (askPush = true) : (names.includes($event.node.id) || $event.node.id === '分级') && edit($event.node.id)" @edge-click="edges.some((e) => edgeId(e) === $event.edge.id) && (picked = { edge: $event.edge.id })" @pane-click="picked = {}"
         >
           <template #node-agent="{ id: agent }">
             <AgentNode :id="agent" :selected="picked.node === agent" :run="runs[agent]" :missing="agents.length > 0 && !known.has(agent)" />
@@ -387,7 +402,8 @@ onActivated(() => {
 .work { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .tools, .ask, .notice { padding: 10px 18px; }
 .tools { border-bottom: 1px solid var(--line); }
-.tools select { width: 170px; } .tools .mode { width: 124px; } .tools input { width: 190px; }
+.back { gap: 6px; padding: 0 16px 0 12px; }
+.tools > input { width: 190px; }
 .ask { background: var(--soft); }
 .notice { flex: none; }
 .canvas { position: relative; flex: 1; min-height: 240px; overflow: hidden; background-image: radial-gradient(var(--line) 1.2px, transparent 1.3px); }

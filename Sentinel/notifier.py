@@ -1,4 +1,4 @@
-"""飞书 / 企业微信 / 微信 iLink 主动推送模块（仅自动推送 HIGH / MEDIUM 风险，带去重与脱敏）。
+"""飞书 / 企业微信 / 邮箱 / 微信 iLink 主动推送模块（仅自动推送 HIGH / MEDIUM 风险，带去重与脱敏）。
 
 安全约束：
 - Webhook URL 与签名密钥仅从环境变量读取，绝不写入数据库、日志或错误文本；
@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
+from Sentinel.email_push import mailbox, send_email
 from Sentinel.ilink_bridge import ilink_paths, push_ilink
 from Sentinel.schemas import PushChannel, PushLog, RiskAlert
 from Sentinel.store import SentinelStore
@@ -150,6 +151,21 @@ def build_wecom_markdown(alert: RiskAlert) -> dict[str, Any]:
     return {"msgtype": "markdown", "markdown": {"content": content}}
 
 
+def build_email_text(alert: RiskAlert) -> str:
+    parts = [
+        f"标的：{alert.symbol or '宏观事件'}",
+        f"影响分析：{alert.impact_analysis or '详见指挥中心'}",
+        *_preview_lines(alert),
+    ]
+    if alert.action_recommendations:
+        parts += ["", "建议处置动作："]
+        parts += [f"{i}. {a}" for i, a in enumerate(alert.action_recommendations, 1)]
+    if alert.human_confirm_items:
+        parts += ["", "待人工确认事项："]
+        parts += [f"- {item.text}" for item in alert.human_confirm_items]
+    return "\n".join([*parts, "", f"预警编号：{alert.alert_id}"])
+
+
 async def _default_http_sender(
     url: str, payload: dict[str, Any]
 ) -> tuple[bool, str | None]:
@@ -227,10 +243,12 @@ async def notify_alert(
         targets.append(("wecom", resolved_wecom, build_wecom_markdown(alert)))
 
     script, data_dir = ilink_paths(ilink_bridge_path, ilink_data_dir)
+    box = mailbox()
     # A routine simulation has its own channel. Settings previews preserve each channel.
-    if dry_run and not preview_all and targets:
-        targets = [("dry_run", "", {})]
-    if not targets and script is None:
+    simulated = dry_run and not preview_all and bool(targets or box)
+    if simulated:
+        targets, box = [], None
+    if not targets and box is None and (script is None or simulated):
         targets.append(("dry_run", "", {}))
         dry_run = True
 
@@ -268,6 +286,16 @@ async def notify_alert(
         if key not in completed:
             ok, err = (True, None) if dry_run else await send(url, payload)
             record(channel, key, ok, err)
+
+    if box is not None:
+        key = delivery_key("email")
+        if key not in completed:
+            ok, err = (
+                (True, None)
+                if dry_run
+                else await send_email(box, title, build_email_text(alert))
+            )
+            record("email", key, ok, err)
 
     if script is not None:
         key = delivery_key("wecom_ilink" if resolved_wecom else "wecom")

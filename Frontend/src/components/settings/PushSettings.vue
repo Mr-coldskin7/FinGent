@@ -5,7 +5,7 @@ import { tx } from '../../utils/i18n';
 import { call } from '../../utils/studio';
 
 interface Status {
-  channels: { feishu: boolean; wecom: boolean; ilink: boolean };
+  channels: { feishu: boolean; wecom: boolean; email?: boolean; ilink: boolean };
   ilink: {
     bridge_ready: boolean;
     logged_in: boolean;
@@ -35,7 +35,7 @@ const error = ref('');
 const confirming = ref(false);
 const waiting = ref<'login' | 'bind' | ''>('');
 const labels = computed<Record<string, string>>(() => ({
-  feishu: tx('飞书'), wecom: tx('企业微信'), ilink: tx('微信 ClawBot'), dry_run: tx('未配置渠道'),
+  feishu: tx('飞书'), wecom: tx('企业微信'), email: tx('邮箱'), ilink: tx('微信 ClawBot'), dry_run: tx('未配置渠道'),
 }));
 const rows = computed(() => {
   const s = state.value;

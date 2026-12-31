@@ -383,6 +383,7 @@ class SentinelStore:
         alert_id: str | None = None,
         urgent_first: bool = False,
         limit: int = 100,
+        simulated: bool = True,
     ) -> list[dict[str, Any]]:
         """Alerts with their source category, in one query."""
         sql = (
@@ -400,6 +401,8 @@ class SentinelStore:
             if value:
                 sql += f" AND {column} = ?"
                 args.append(value)
+        if not simulated:
+            sql += f" AND NOT {_SIMULATED}"
         sql += f" ORDER BY {_URGENT if urgent_first else 'a.created_at DESC, a.alert_id DESC'}"
         out: list[dict[str, Any]] = []
         for r in self._query(sql, tuple(args)):
@@ -420,10 +423,10 @@ class SentinelStore:
                 break
         return out
 
-    def category_counts(self) -> dict[str, int]:
+    def category_counts(self, simulated: bool = True) -> dict[str, int]:
         rows = self._query(
             f"SELECT {_CATEGORY} AS category, COUNT(*) AS n FROM {_JOINED} "
-            f"WHERE {_VISIBLE} GROUP BY 1",
+            f"WHERE {_VISIBLE}{'' if simulated else f' AND NOT {_SIMULATED}'} GROUP BY 1",
             self._visible_args,
         )
         return {r["category"]: int(r["n"]) for r in rows}

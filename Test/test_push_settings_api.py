@@ -131,6 +131,7 @@ def test_workflow(client, tmp_path, caplog):
     check_private(poll.text, tmp_path)
     assert poll.json()["status"]["channels"] == {
         "wecom": True,
+        "email": False,
         "feishu": True,
         "ilink": True,
     }

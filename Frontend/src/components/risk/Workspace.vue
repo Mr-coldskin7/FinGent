@@ -2,6 +2,7 @@
 /** 左边是待处理的预警，右边是选中的那条：它走过的链路、会诊材料、结论和人工确认。 */
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { friendlyError } from '../../utils/errors';
+import { prefer, prefs } from '../../utils/mine';
 import { holdingsVersion } from '../../utils/holdings';
 import { tr, tx } from '../../utils/i18n';
 import {
@@ -17,6 +18,7 @@ import ThoughtBox from '../dots/ThoughtBox.vue';
 import type { NodeRun } from '../studio/AgentNode.vue';
 import AlertReport from './AlertReport.vue';
 import ChainView from './ChainView.vue';
+import StarButton from '../StarButton.vue';
 
 interface Scan { scanned_at: string; portfolios: string[]; own?: boolean; holdings: Holding[]; failed: string[] }
 const props = withDefaults(defineProps<{ source?: AlertSource; shown?: boolean }>(), { source: () => liveAlerts, shown: true });
@@ -105,7 +107,7 @@ const runs = computed<Record<string, NodeRun>>(() => {
   return Object.fromEntries((a?.agent_votes ?? []).map((v) => [v.agent, { status: v.degraded ? 'error' : 'done', vote: v.vote }]));
 });
 const NEW_STEPS: FlowStep[] = [
-  { step: '发现', state: 'done', text: '你发起的会诊', at: null },
+  { step: '预警', state: 'done', text: '你发起的会诊', at: null },
   ...['关联对象', '分级', '人工确认', '推送'].map((step): FlowStep => ({ step, state: 'none', text: '等待会诊结论', at: null })),
 ];
 const listed = computed(() => (materials.value ?? []).filter((m) => !kind.value || m.kind === kind.value));
@@ -209,6 +211,13 @@ function take(): boolean {
 }
 watch([requested, opened], take);
 watch(filter, load);
+async function showDemo(box: HTMLInputElement) {
+  if (!(await prefer({ demo_data: box.checked }))) box.checked = !!prefs.value?.demo_data;
+  else {
+    home();
+    await Promise.all([load(), loadScan()]);
+  }
+}
 if (props.source.live) watch(holdingsVersion, () => void loadScan());
 // Imports, feeds and workflows may have changed on another page.
 watch(() => props.shown, (now) => {
@@ -258,7 +267,8 @@ onUnmounted(() => {
           <option v-for="(name, id) in STATUS" :key="id" :value="id">{{ tx(name) }}</option>
         </select>
       </div>
-      <p v-if="found" class="small mute hint" role="status">{{ tx('待确认 {0} 条，另有模拟案例 {1} 条', found.counts.pending, found.counts.simulated) }}</p>
+      <p v-if="found" class="small mute hint" role="status">{{ source.live && !prefs?.demo_data ? tx('待确认 {0} 条', found.counts.pending) : tx('待确认 {0} 条，另有模拟案例 {1} 条', found.counts.pending, found.counts.simulated) }}</p>
+      <label v-if="source.live && prefs" class="tick small hint"><input type="checkbox" :checked="prefs.demo_data" @change="showDemo($event.target as HTMLInputElement)" />{{ tx('显示演示用的模拟数据') }}</label>
       <p v-if="listError" class="fault small hint" role="alert">{{ listError }}</p>
       <p v-if="loading && !found" class="small mute hint" role="status"><i class="dot run" /> {{ tx('加载中') }}</p>
       <p v-else-if="found && !found.alerts.length" class="small mute hint">{{ tx('没有符合条件的预警。') }}</p>
@@ -311,6 +321,7 @@ onUnmounted(() => {
           <template v-if="detail"><RiskDots :level="detail.alert.risk_level" text /><span v-if="detail.alert.is_simulated" class="tag">{{ tx('模拟数据') }}</span><span class="mute">{{ tx(statusText(detail.alert)) }}{{ tx('，') }}{{ detail.alert.created_at.slice(0, 16).replace('T', ' ') }}</span></template>
           <span v-if="here" class="mute" role="status">{{ tx('{0}，用时 {1}', running ? tx(here.stage) : error ? tx('没有完成') : tx('会诊完成'), clock(seconds * 1000)) }}</span>
           <span v-if="source.live" class="flex push">
+            <StarButton v-if="detail" :item="{ kind: 'alert', key: detail.alert.alert_id, title: plainTitle(detail.alert).slice(0, 400), source: (detail.alert.category_label ?? '').slice(0, 100), at: detail.alert.created_at }" />
             <template v-if="!bank">
               <select v-model="flowId" class="field flow" :aria-label="tx('会诊工作流')" :disabled="running">
                 <option value="">{{ tx('默认链路') }}</option>

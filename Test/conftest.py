@@ -20,6 +20,8 @@ os.environ["FINGENT_MEMORY_DB"] = os.path.join(_TEST_MEMORY_DIR, "test_l3.db")
 os.environ["FINGENT_DATABASE_URL"] = f"sqlite:///{_TEST_MEMORY_DIR}/history.db"
 # Accounts have their own tests (test_accounts.py); the rest calls the API directly.
 os.environ["FINGENT_REQUIRE_LOGIN"] = "false"
+# The sample portfolios and simulated bank cases are what most tests work with.
+os.environ["FINGENT_DEMO_DATA"] = "true"
 os.environ["FINGENT_MACRO_DB"] = os.path.join(_TEST_MEMORY_DIR, "test_macro.db")
 os.environ["FINGENT_SENTINEL_DB"] = os.path.join(_TEST_MEMORY_DIR, "test_sentinel.db")
 # Providers load .env during collection. Never launch a local bridge in offline tests.

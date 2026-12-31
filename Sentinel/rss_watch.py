@@ -40,6 +40,12 @@ MAX_SOURCES = 20
 MAX_KEPT = 500  # items remembered per feed; a feed is read to 100 items
 MAX_ALERTS = 10  # per feed and check; the rest follow in the next check
 CHECK_GAP_S = 30
+INBOX = "inbox:"  # followed by the hash of the key; the key itself is never stored
+
+
+def inbox_url(key: str) -> str:
+    return INBOX + hashlib.sha256(key.encode()).hexdigest()
+
 
 Analyzer = Callable[[Event, list[Portfolio], list[RelationEdge]], Awaitable[RiskAlert]]
 Fetch = Callable[[str], Awaitable[Feed]]
@@ -55,6 +61,7 @@ CREATE TABLE IF NOT EXISTS rss_sources (
     symbols TEXT NOT NULL,
     push INTEGER NOT NULL,
     paused INTEGER NOT NULL DEFAULT 0,
+    remind INTEGER NOT NULL DEFAULT 1,
     created_at TEXT NOT NULL,
     last_checked_at TEXT,
     last_ok_at TEXT,
@@ -86,13 +93,21 @@ class RssSource:
     symbols: list[str]
     push: bool
     paused: bool
+    remind: bool  # say so inside the app
     created_at: str
     last_checked_at: str | None
     last_ok_at: str | None
     last_error: str | None
 
+    @property
+    def receives(self) -> bool:
+        """True: another system posts messages here. False: we read a feed."""
+        return self.url.startswith(INBOX)
+
     def public(self) -> dict[str, Any]:
-        return {k: v for k, v in self.__dict__.items() if k != "owner"}
+        out = {k: v for k, v in self.__dict__.items() if k != "owner"}
+        kind = "inbox" if self.receives else "feed"
+        return {**out, "kind": kind, "url": "" if self.receives else self.url}
 
 
 def _now() -> str:
@@ -103,7 +118,7 @@ def _source(row: sqlite3.Row) -> RssSource:
     data = dict(row)
     for key in ("keywords", "symbols"):
         data[key] = json.loads(data[key])
-    for key in ("push", "paused"):
+    for key in ("push", "paused", "remind"):
         data[key] = bool(data[key])
     return RssSource(**data)
 
@@ -116,6 +131,15 @@ class RssStore:
         for statement in _SCHEMA.split(";"):
             if statement.strip():
                 self.db._exec(statement)
+        fields = {r["name"] for r in self.db._query("PRAGMA table_info(rss_sources)")}
+        if "remind" not in fields:
+            try:
+                self.db._exec(
+                    "ALTER TABLE rss_sources ADD COLUMN remind INTEGER NOT NULL DEFAULT 1"
+                )
+            except sqlite3.OperationalError as e:  # another process was faster
+                if "duplicate column" not in str(e):
+                    raise
 
     def sources(self, owner: str) -> list[RssSource]:
         rows = self.db._query(
@@ -134,13 +158,39 @@ class RssStore:
         )
         return _source(rows[0]) if rows else None
 
+    def by_key(self, key: str) -> RssSource | None:
+        rows = self.db._query(
+            "SELECT * FROM rss_sources WHERE url = ?", (inbox_url(key),)
+        )
+        return _source(rows[0]) if rows else None
+
+    def rekey(self, owner: str, source_id: str, key: str) -> None:
+        self.db._exec(
+            "UPDATE rss_sources SET url = ? WHERE owner = ? AND id = ?",
+            (inbox_url(key), owner, source_id),
+        )
+
+    def received(
+        self, owner: str, limit: int = 100
+    ) -> list[tuple[RssSource, FeedItem, str | None]]:
+        """What all sources of one account brought in, newest first."""
+        found = [
+            (s, item, alert_id)
+            for s in self.sources(owner)
+            for item, alert_id in self.items(s, limit)
+        ]
+        found.sort(
+            key=lambda f: datetime.fromisoformat(f[1].published_at), reverse=True
+        )
+        return found[:limit]
+
     def add(self, owner: str, url: str, values: dict[str, Any]) -> RssSource:
         source_id = uuid.uuid4().hex[:16]
         try:
             # Counted in the same statement, so two requests cannot pass the limit together.
             cur = self.db._exec(
                 "INSERT INTO rss_sources (id, owner, name, url, mode, keywords, symbols, "
-                "push, created_at) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? "
+                "push, remind, created_at) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? "
                 "WHERE (SELECT COUNT(*) FROM rss_sources WHERE owner = ?) < ?",
                 (
                     source_id,
@@ -151,6 +201,7 @@ class RssStore:
                     json.dumps(values["keywords"], ensure_ascii=False),
                     json.dumps(values["symbols"]),
                     int(values["push"]),
+                    int(values.get("remind", True)),
                     _now(),
                     owner,
                     MAX_SOURCES,
@@ -172,7 +223,7 @@ class RssStore:
             if isinstance(v, bool)
             else v
             for k, v in values.items()
-            if k in ("name", "mode", "keywords", "symbols", "push", "paused")
+            if k in ("name", "mode", "keywords", "symbols", "push", "paused", "remind")
         }
         if not columns:
             return self.get(owner, source_id) is not None
@@ -320,10 +371,15 @@ async def check_source(
     fetch: Fetch = fetch_feed,
     sender: WebhookSender | None = None,
     dry_run_push: bool = False,
+    posted: Feed | None = None,
 ) -> int:
-    """Read one feed and return the number of new alerts. Raises FeedError if unreadable."""
+    """Read one feed and return the number of new alerts. Raises FeedError if unreadable.
+    `posted` = messages another system sent us; such a source is never fetched."""
     try:
-        feed = await fetch(source.url)
+        if source.receives:
+            feed = posted or Feed(source.name, [])
+        else:
+            feed = await fetch(source.url)
     except FeedError as e:
         db.checked(source.id, str(e))
         raise
@@ -377,6 +433,13 @@ async def _retry_push(
             await notify_alert(alert, store, sender=sender, dry_run=dry_run)
 
 
+def _due(source: RssSource, older_than_s: float) -> bool:
+    if not older_than_s or not source.last_checked_at:
+        return True
+    last = datetime.fromisoformat(source.last_checked_at)
+    return (datetime.now(SHANGHAI) - last).total_seconds() >= older_than_s
+
+
 async def check_all(
     path: Path | str | None = None,
     *,
@@ -384,8 +447,10 @@ async def check_all(
     fetch: Fetch = fetch_feed,
     sender: WebhookSender | None = None,
     dry_run_push: bool = False,
+    older_than_s: float = 0,
 ) -> tuple[int, list[str]]:
-    """One round over the feeds of all accounts: new alerts, and the ids that failed."""
+    """One round over the feeds of all accounts: new alerts, and the ids that failed.
+    `older_than_s` leaves out feeds that were read more recently than that."""
     db = RssStore(path)
     gate = asyncio.Semaphore(4)
     failed: list[str] = []
@@ -407,5 +472,7 @@ async def check_all(
                 failed.append(source.id)
                 return 0
 
-    counts = await asyncio.gather(*(one(s) for s in db.active()))
+    counts = await asyncio.gather(
+        *(one(s) for s in db.active() if _due(s, older_than_s))
+    )
     return sum(counts), failed

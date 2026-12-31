@@ -78,7 +78,7 @@ def test_sector_node_uses_grounded_context_and_no_invented_numbers(monkeypatch):
     out = asyncio.run(g._sector({"input": "科技股还能买吗"}))
     assert out["result"] == "框架回答"
     assert "上涨 9 只" in seen["system"]
-    assert "不要编造" not in seen["system"]
+    assert "暂无可用数据" not in seen["system"]
 
 
 def test_sector_node_without_data_tells_model_not_to_invent(monkeypatch):
@@ -94,6 +94,7 @@ def test_sector_node_without_data_tells_model_not_to_invent(monkeypatch):
 
     monkeypatch.setattr(market_context, "tech_market_context", no_ctx)
     asyncio.run(_graph(model=FakeModel())._sector({"input": "科技股还能买吗"}))
+    assert "暂无可用数据" in seen["system"]
     assert "不要编造" in seen["system"]
 
 

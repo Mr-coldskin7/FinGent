@@ -24,7 +24,7 @@ const bank: Alert = {
   },
 } as unknown as Alert;
 const flow = (over: Partial<Record<string, FlowStep['state']>> = {}): FlowStep[] =>
-  ['发现', '关联对象', '分级', '会诊', '人工确认', '推送'].map((step) => ({ step, state: over[step] ?? 'done', text: `${step}说明`, at: null }));
+  ['预警', '关联对象', '分级', '会诊', '人工确认', '推送'].map((step) => ({ step, state: over[step] ?? 'done', text: `${step}说明`, at: null }));
 
 const material = (kind: string, title: string, over = {}): Material => ({ kind, label: '付款记录', title, detail: '', date: '2026-12-01', alert_id: '', simulated: false, for_roles: true, ...over });
 const materials = [material('payment', '付给甲公司'), material('alert', '拆分转账', { alert_id: 'b1' })];
@@ -77,7 +77,7 @@ it('链路显示数据源、角色和各环节的实际状态，点数据源只�
   const w = mount(Workspace, { props: { source: source() } });
   await flushPromises();
   const step = (name: string) => w.get(`[data-node="${name}"] [data-state]`).attributes('data-state');
-  expect(['发现', '分级', '人工确认', '推送'].map(step)).toEqual(['done', 'done', 'waiting', 'dry_run']);
+  expect(['预警', '分级', '人工确认', '推送'].map(step)).toEqual(['done', 'done', 'waiting', 'dry_run']);
   expect(w.text()).not.toContain('规则基线');
   const edges = w.get('[data-edges]').attributes('data-edges')!;
   // Only a source with records feeds the roles.

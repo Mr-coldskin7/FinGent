@@ -41,15 +41,26 @@ def load_portfolios(path: Path = Path("config/portfolios.yaml")) -> list[Portfol
     return [Portfolio.model_validate(item) for item in items]
 
 
-def followed(user_id: str) -> tuple[list[Portfolio], bool]:
+def followed(user_id: str, for_risk: bool = True) -> tuple[list[Portfolio], bool]:
     """What this account follows, watched stocks with weight 0, and whether it is its own.
-    An account that has not added anything yet gets the sample portfolios."""
+    For the risk centre, only the stocks the person wants it to check.
+    An account that has not added anything yet has no portfolio, or the sample ones when it
+    shows demo data."""
     from Data.accounts import get_accounts, weights_of
+    from Sentinel.mine import MineStore
 
-    rows = get_accounts().holdings(user_id) if user_id else []
+    try:
+        rows = get_accounts().holdings(user_id)
+    except Exception:
+        if user_id:
+            raise
+        rows = []  # without accounts the database of accounts may not exist
+    prefer = MineStore(user_id).preferences()
     if not rows:
-        return load_portfolios(), False
-    weights = weights_of(rows)
+        return (load_portfolios() if prefer.demo_data else []), False
+    weights = weights_of(rows)  # of everything, also when some are left out below
+    if for_risk:
+        rows = [r for r in rows if r["symbol"] not in prefer.risk_skip]
     mine = Portfolio(
         portfolio_id="mine",
         name="我的持仓",

@@ -36,7 +36,7 @@ ConsultationStepType = Literal[
     "stress_test",
     "vote_summary",
 ]
-PushChannel = Literal["feishu", "wecom", "dry_run"]
+PushChannel = Literal["feishu", "wecom", "email", "dry_run"]
 PushStatus = Literal["sent", "failed", "dry_run", "skipped"]
 TimelineKind = Literal[
     "event",

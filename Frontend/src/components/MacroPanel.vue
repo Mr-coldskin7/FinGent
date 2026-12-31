@@ -101,10 +101,14 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { API_BASE, apiFetch } from '../utils/api';
 import { friendlyError, httpError } from '../utils/errors';
 import { tr, tx } from '../utils/i18n';
+import StarButton from './StarButton.vue';
 
 const emit = defineEmits<{
   analyze: [symbol: string, name: string];
+  news: [topic: string];
 }>();
+/** bare = 放在别的页面里，不自带留白和滚动 */
+defineProps<{ bare?: boolean }>();
 
 const REGIONS: readonly [RegionFilter, string][] = [
   ['ALL', '全部'],
@@ -342,8 +346,8 @@ const activePoint = computed<ChartPoint | null>(() => {
 </script>
 
 <template>
-  <div class="view">
-    <div class="pad">
+  <div :class="{ view: !bare }">
+    <div :class="{ pad: !bare }">
       <!-- a) 顶部控制栏：区域筛选 + 收益率利差徽章 + 更新时间与刷新 -->
       <header class="macro-head flex">
         <div class="tabs" role="tablist" :aria-label="tx('宏观区域')">
@@ -408,7 +412,7 @@ const activePoint = computed<ChartPoint | null>(() => {
                 <span class="tag">{{ rel.category }}</span>
                 <span class="small mute push">{{ formatReleaseTime(rel.release_time_bj) }}</span>
               </div>
-              <div class="release-title">{{ rel.title }}</div>
+              <div class="flex title-row"><div class="release-title">{{ rel.title }}</div><StarButton v-if="bare" :item="{ kind: 'release', key: rel.macro_id, title: rel.title, source: rel.source_name.slice(0, 100), at: rel.release_time_bj }" /></div>
               <div class="flex release-bottom">
                 <span class="num countdown-num">{{ tr(rel.countdown_label) }}</span>
                 <span
@@ -495,7 +499,8 @@ const activePoint = computed<ChartPoint | null>(() => {
                   {{ selectedIndicator.source_name }} ↗
                 </a>
               </div>
-              <h2 class="detail-title">{{ selectedIndicator.name }}</h2>
+              <div class="flex title-row"><h2 class="detail-title">{{ selectedIndicator.name }}</h2><StarButton v-if="bare" :item="{ kind: 'indicator', key: selectedIndicator.id, title: selectedIndicator.name, source: selectedIndicator.source_name.slice(0, 100), at: selectedIndicator.as_of ?? '' }" /></div>
+              <button v-if="bare" type="button" class="quiet small" @click="emit('news', selectedIndicator.category)">{{ tx('看{0}相关的新闻', tr(selectedIndicator.category)) }}</button>
             </div>
             <div class="detail-latest push">
               <span class="num detail-big">{{ formatValue(selectedIndicator.value, selectedIndicator.unit) }}</span>
@@ -573,11 +578,11 @@ const activePoint = computed<ChartPoint | null>(() => {
           <!-- 受影响组合持仓表 -->
           <div class="holdings-block">
             <div class="flex section-head">
-              <h3>{{ tx('受影响组合持仓') }}</h3>
-              <span class="small mute">{{ tx('按行业经验规则匹配样例组合，未经历史数据验证。点击「分析」可诊断单只股票') }}</span>
+              <h3>{{ tx('受影响的持仓') }}</h3>
+              <span class="small mute">{{ tx('按行业经验规则匹配，未经历史数据验证。点击「分析」可诊断单只股票') }}</span>
             </div>
             <p v-if="!selectedIndicator.affected_holdings.length" class="small mute">
-              {{ tx('当前组合暂无直接关联持仓。') }}
+              {{ tx('你的股票里没有直接关联的。') }}
             </p>
             <div v-else class="scroll-x">
               <table class="grid-table">
@@ -648,6 +653,8 @@ const activePoint = computed<ChartPoint | null>(() => {
 
 <style scoped>
 .space { margin-top: 16px; }
+.title-row { gap: 4px; flex-wrap: nowrap; }
+.title-row > :first-child { min-width: 0; }
 .section { margin-top: 30px; }
 .section-head { margin-bottom: 12px; gap: 12px; }
 .macro-head { gap: 12px 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }

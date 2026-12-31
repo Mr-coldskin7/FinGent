@@ -167,7 +167,7 @@ async def test_steps_report_only_what_happened():
     alert = await add(store, "news_event", 1)
     c = client()
     got = flow(c, alert.alert_id)
-    assert list(got) == ["发现", "关联对象", "分级", "会诊", "人工确认", "推送"]
+    assert list(got) == ["预警", "关联对象", "分级", "会诊", "人工确认", "推送"]
     assert got["关联对象"][0] == "none"
     assert got["会诊"] == ("none", "未会诊")
     assert got["人工确认"][0] == "waiting" and got["推送"][0] == "none"

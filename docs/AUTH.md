@@ -107,7 +107,7 @@ CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 ```bash
 TOKEN=<你的令牌>
 
-# 公开接口：无需令牌
+# 公开接口：无需令牌（内部系统推送消息的地址 POST /api/v1/inbox/<密钥> 也不需要，密钥就是凭证）
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/api/v1/eval/runs            # 200
 
 # 受保护接口

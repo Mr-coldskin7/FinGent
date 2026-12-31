@@ -7,16 +7,20 @@ import type { User } from './utils/account';
 import { failure, newProgress, readChatStream, restoreChat, toMessage, type ChatItem, type ChatProgress } from './utils/chat';
 import { friendlyError, httpError } from './utils/errors';
 import { getSaved, listSaved, removeSaved, type Saved } from './utils/history';
-import { requested } from './utils/risk';
+import { loadMine, mineTab } from './utils/mine';
+import { marketTab, type MarketTab } from './utils/news';
+import { askPush } from './utils/push';
+import { opened, requested } from './utils/risk';
 import { workflows } from './utils/studio';
 import { VIEWS, type View } from './utils/views';
 import { toGraph, type Graph } from './utils/workflow';
+import MessageToast from './components/MessageToast.vue';
 import EvidenceModal from './components/EvidenceModal.vue';
 import Sidebar from './components/Sidebar.vue';
 import TopBar from './components/TopBar.vue';
 import ChatView from './components/chat/ChatView.vue';
-import HoldingsPanel from './components/HoldingsPanel.vue';
-import MarketPanel from './components/MarketPanel.vue';
+import MarketPage from './components/market/MarketPage.vue';
+import MinePage from './components/mine/MinePage.vue';
 import RulesPanel from './components/RulesPanel.vue';
 import SettingsPanel from './components/settings/SettingsPanel.vue';
 
@@ -24,7 +28,6 @@ const RiskCenter = defineAsyncComponent(() => import('./components/risk/RiskCent
 const AgentStudio = defineAsyncComponent(() => import('./components/studio/AgentStudio.vue'));
 const BacktestPanel = defineAsyncComponent(() => import('./components/BacktestPanel.vue'));
 const EvalPanel = defineAsyncComponent(() => import('./components/EvalPanel.vue'));
-const MacroPanel = defineAsyncComponent(() => import('./components/MacroPanel.vue'));
 
 const view = ref<View>('chat');
 const menu = ref(false);
@@ -111,6 +114,7 @@ const loadPast = async () => {
   past.value = await listSaved('chat', userId).catch(() => past.value);
 };
 onMounted(loadPast);
+onMounted(loadMine);
 
 async function openChat(id: string) {
   go('chat');
@@ -142,11 +146,30 @@ function consult(event: Record<string, unknown>, about: string) {
   requested.value = { event, title: about };
   go('risk');
 }
+function market(tab: MarketTab) {
+  marketTab.value = tab;
+  go('market');
+}
+function fromHome(to: MarketTab | 'risk' | 'topics') {
+  if (to === 'risk') go('risk');
+  else if (to === 'topics') {
+    mineTab.value = 'topics';
+    go('mine');
+  } else market(to);
+}
+function openAlert(id: string) {
+  opened.value = id;
+  go('risk');
+}
 function runInStudio(question: string, graph: Graph) {
   if (loading.value) return;
   text.value = question;
   void send(graph);
 }
+
+// Asked for from any page: an alert, a consultation, or connecting a push channel.
+watch([opened, requested], ([o, r]) => { if (o || r) go('risk'); }, { flush: 'sync' });
+watch(askPush, (on) => { if (on) go('settings'); }, { flush: 'sync' });
 
 const onKey = (e: KeyboardEvent) => {
   if (e.key === 'Escape') menu.value = false;
@@ -167,7 +190,7 @@ onUnmounted(() => removeEventListener('keydown', onKey));
         v-show="view === 'chat'"
         v-model:text="text" v-model:picked="picked" v-model:workflow="workflowId"
         :messages="messages" :progress="progress" :thread-id="threadId" :user-id="userId"
-        @send="send()" @stop="stop" @edit="go('studio')"
+        @send="send()" @stop="stop" @edit="go('studio')" @go="fromHome"
       />
       <!-- 切走后这几页的内容要保留：进行中的会诊、没保存的画布、回测结果 -->
       <KeepAlive>
@@ -175,15 +198,15 @@ onUnmounted(() => removeEventListener('keydown', onKey));
         <AgentStudio v-else-if="view === 'studio'" :loading="loading" :progress="progress" @run="runInStudio" @open-chat="go('chat')" @open-risk="go('risk')" />
         <BacktestPanel v-else-if="view === 'backtest'" />
       </KeepAlive>
-      <HoldingsPanel v-if="view === 'holdings'" @analyze="analyze" @consult="consult" />
-      <MarketPanel v-else-if="view === 'market'" @analyze="analyze" />
-      <MacroPanel v-else-if="view === 'macro'" @analyze="analyze" />
+      <MinePage v-if="view === 'mine'" @analyze="analyze" @consult="consult" @alert="openAlert" @macro="market('macro')" />
+      <MarketPage v-else-if="view === 'market'" @analyze="analyze" @consult="consult" />
       <EvalPanel v-else-if="view === 'eval'" />
       <RulesPanel v-else-if="view === 'rules'" :user-id="userId" />
       <SettingsPanel v-else-if="view === 'settings'" @studio="go('studio')" />
     </main>
   </div>
   <EvidenceModal />
+  <MessageToast />
 </template>
 
 <style scoped>

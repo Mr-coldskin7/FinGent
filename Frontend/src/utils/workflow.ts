@@ -54,7 +54,7 @@ export function stepPlaces(placed: FlowNode[]): { step: string; x: number; y: nu
   const xs = placed.map((n) => n.x), ys = placed.map((n) => n.y);
   const left = Math.min(...xs) - COL, right = Math.max(...xs) + COL, middle = (Math.min(...ys) + Math.max(...ys)) / 2;
   return [
-    { step: '发现', x: left, y: middle - 90 }, { step: '关联对象', x: left, y: middle + 40 }, { step: '分级', x: right, y: middle - 20 },
+    { step: '预警', x: left, y: middle - 90 }, { step: '关联对象', x: left, y: middle + 40 }, { step: '分级', x: right, y: middle - 20 },
     { step: '人工确认', x: right + COL - 20, y: middle - 90 }, { step: '推送', x: right + COL - 20, y: middle + 40 },
   ];
 }

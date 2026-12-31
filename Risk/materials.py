@@ -21,6 +21,8 @@ from Risk.schemas import BEIJING, MarketEvent
 from Sentinel.aml_alerts import split_payments
 from Sentinel.financials import fetch_financial_events, load_credit_watch
 from Sentinel.imports import ImportStore
+from Sentinel.mine import MineStore
+from Sentinel.newsroom import NewsStore, mentioned, title_key
 from Sentinel.payments import simulated_payments
 from Sentinel.portfolios import (
     DEFAULT_RELATIONS_PATH,
@@ -120,24 +122,6 @@ def _names(user_id: str, companies: list[dict[str, Any]]) -> dict[str, str]:
     return {n: s for n, s in found.items() if len(n) >= 2}
 
 
-def _mentioned(text: str, names: dict[str, str]) -> list[str]:
-    hits = []
-    for name, symbol in names.items():
-        for word in {name, symbol}:
-            if word.isascii():  # GE must not match inside "general"
-                # One or two letters are ordinary words too often.
-                hit = len(word) > 2 and re.search(
-                    rf"(?<![A-Za-z0-9]){re.escape(word)}(?![A-Za-z0-9])",
-                    text,
-                    0 if word == symbol else re.I,
-                )
-            else:
-                hit = word in text
-            if hit:
-                hits.append(symbol)
-    return list(dict.fromkeys(hits))
-
-
 def _alerts(
     store: SentinelStore,
     event: MarketEvent,
@@ -145,12 +129,13 @@ def _alerts(
     symbols: dict[str, str],
     parties: list[str],
     until: date | None,
+    demo: bool,
 ) -> list[Material]:
     tail = owner_suffix(store.owner)
     base = event.event_id.removesuffix(tail) if tail else event.event_id
     out = []
     since = (until or datetime.now(BEIJING).date()) - timedelta(days=LOOKBACK_DAYS)
-    for row in store.list_alert_rows(urgent_first=True, limit=500):
+    for row in store.list_alert_rows(urgent_first=True, limit=500, simulated=demo):
         alert = row["alert"]
         if alert.alert_id == alert_id or alert.event_id in (event.event_id, base):
             continue
@@ -210,12 +195,16 @@ def _parties(raw: dict[str, Any]) -> list[str]:
 
 
 def _records(
-    parties: list[str], known: set[str], imports: ImportStore
+    parties: list[str], known: set[str], imports: ImportStore, demo: bool
 ) -> list[Material]:
     """Bank records with the same party, beyond those the case already contains."""
     out: list[Material] = []
     mine = imports.rows("transactions")
-    built_in = [t.model_dump(mode="json") for t in get_simulated_transactions()]
+    built_in = (
+        [t.model_dump(mode="json") for t in get_simulated_transactions()]
+        if demo
+        else []
+    )
     for rows, simulated in ((mine, False), (built_in, True)):
         hits = [
             r
@@ -240,7 +229,7 @@ def _records(
                 )
             )
     paid, waiting = split_payments(imports.rows("payments"))
-    sim_paid, sim_waiting = simulated_payments()
+    sim_paid, sim_waiting = simulated_payments() if demo else ([], [])
     for done, todo, simulated in (
         (paid, waiting, False),
         (sim_paid, sim_waiting, True),
@@ -268,9 +257,13 @@ def _records(
 
 
 def _feeds(
-    user_id: str, symbols: dict[str, str], names: dict[str, str], until: date | None
+    user_id: str,
+    symbols: dict[str, str],
+    names: dict[str, str],
+    until: date | None,
+    subject: str,
 ) -> list[Material]:
-    """Items of the feeds this account follows, also those that raised no alert."""
+    """Own feeds, also items that raised no alert, and the stored news of the last days."""
     wanted = {n: s for n, s in names.items() if s in symbols}
     wanted |= {s: s for s in symbols}
     db, out = RssStore(), []
@@ -278,7 +271,7 @@ def _feeds(
         for item, alert_id in db.items(source, limit=100):
             if alert_id or (until and item.published_at[:10] > until.isoformat()):
                 continue  # items with an alert are among the alerts
-            if _mentioned(f"{item.title} {item.summary}", wanted):
+            if mentioned(f"{item.title} {item.summary}", wanted):
                 out.append(
                     _m(
                         "feed",
@@ -288,6 +281,23 @@ def _feeds(
                         private=bool(user_id),
                     )
                 )
+    seen = {title_key(m.title) for m in out} | {title_key(subject)}
+    for h in NewsStore().read(user_id):
+        if title_key(h.title) in seen or (
+            until and h.published_at[:10] > until.isoformat()
+        ):
+            continue
+        if set(h.symbols) & set(symbols) or mentioned(h.title, wanted):
+            out.append(
+                _m(
+                    "feed",
+                    h.title,
+                    detail=f"{h.source}。{h.summary[:200]}",
+                    date=h.published_at[:10],
+                    # It may come from a feed or a holding only this account has.
+                    private=bool(user_id),
+                )
+            )
     out.sort(key=lambda m: m.date, reverse=True)
     return out[:MAX_EACH]
 
@@ -341,10 +351,12 @@ def _local(
     names = _names(user_id, companies)
     raw = event.raw_data.model_dump(mode="json")
     parties = _parties(raw)
+    # Simulated records belong to a simulated case, or to somebody who asked for them.
+    demo = bool(raw.get("is_simulated") or MineStore(user_id).preferences().demo_data)
     text = " ".join([event.title, event.summary, event.text, *parties])
     given: list[str] = [s for s in [event.symbol, *event.related_symbols] if s]
     # In a bank case a listed company counts when it is a party.
-    found = given or _mentioned(text, names)
+    found = given or mentioned(text, names)
     subject: list[str] = list(dict.fromkeys(found))[:5]
     symbols = {s: f"同一家公司 {s}" for s in subject}
     out: list[Material] = []
@@ -366,7 +378,7 @@ def _local(
     out = out[:MAX_EACH]
 
     until = None if bank else event.day()
-    out = [*_alerts(store, event, alert_id, symbols, parties, until), *out]
+    out = [*_alerts(store, event, alert_id, symbols, parties, until, demo), *out]
 
     portfolios, own = followed(user_id)
     plain = Event.model_validate(
@@ -396,11 +408,11 @@ def _local(
     # A company event looks for records with that company; a bank case for its own parties.
     who = parties or [n for n, s in names.items() if s in subject]
     known = set(raw.get("matched_tx_ids") or [])
-    records = _records(who, known, imports) if who else []
+    records = _records(who, known, imports, demo) if who else []
     if until:
         records = [r for r in records if r.date <= until.isoformat()]
     out += records
-    out += _feeds(user_id, symbols, names, until)
+    out += _feeds(user_id, symbols, names, until, event.title)
     for c in companies:
         if c["symbol"] in subject:
             out.append(

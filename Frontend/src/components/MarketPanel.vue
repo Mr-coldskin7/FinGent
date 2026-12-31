@@ -58,7 +58,14 @@ import { trend } from '../utils/theme';
 
 const emit = defineEmits<{
   analyze: [symbol: string, name: string];
+  watch: [symbol: string, on: boolean];
 }>();
+/** bare = 放在别的页面里；watching = 已关注的代码 -> 是否有股数 */
+const props = defineProps<{ bare?: boolean; watching?: Record<string, boolean> }>();
+const plain = (symbol: string) => symbol.toUpperCase().replace(/^(SH|SZ|BJ)(?=\d{6}$)/, '').replace(/\.(SS|SZ|SH|BJ|HK)$/, '').replace(/^0+(?=\d{1,4}$)/, '');
+/** 「我的」里对应的代码；两边的写法不同，例如 00700 和 0700.HK */
+const mine = (symbol: string) => Object.keys(props.watching ?? {}).find((s) => plain(s) === plain(symbol));
+const held = (symbol: string) => !!props.watching?.[mine(symbol) ?? ''];
 
 const CACHE_TTL = 30000; // 30 秒内视为新鲜，不重复请求
 const REFRESH_PAGES = 5; // a refresh reloads at most this many pages
@@ -227,8 +234,8 @@ const title = (row: MarketStockRow) => (lang.value === 'en' && row.nameEn) || ro
 </script>
 
 <template>
-  <div class="view">
-    <div class="pad">
+  <div :class="{ view: !bare }">
+    <div :class="{ pad: !bare }">
       <div class="flex">
         <div class="tabs" role="tablist" :aria-label="tx('市场')">
           <button v-for="[id, label] in MARKETS" :key="id" type="button" role="tab" :aria-selected="!wanted && activeTab === id" @click="openTab(id)"><i class="dot" />{{ tx(label) }}</button>
@@ -269,7 +276,7 @@ const title = (row: MarketStockRow) => (lang.value === 'en' && row.nameEn) || ro
               <td class="r"><span class="num move" :class="trend(stock.changePercent ?? 0)">{{ signed(stock.changePercent, 2, '%') }}</span></td>
               <td class="r size">{{ formatNumber(stock.volume) }}</td>
               <td v-if="!wanted" class="r size">{{ formatNumber(activeTab === 'us' ? stock.marketCap : stock.turnover) }}</td>
-              <td class="r"><button type="button" class="quiet" :aria-label="tx('分析{0}', title(stock))" @click="emit('analyze', stock.symbol, title(stock))">{{ tx('分析') }}</button></td>
+              <td class="r acts"><button v-if="watching" type="button" class="quiet" :aria-pressed="!!mine(stock.symbol)" :disabled="held(stock.symbol)" :aria-label="tx('关注{0}', title(stock))" @click="emit('watch', mine(stock.symbol) ?? stock.symbol, !mine(stock.symbol))">{{ held(stock.symbol) ? tx('已持有') : mine(stock.symbol) ? tx('已关注') : tx('关注') }}</button><button type="button" class="quiet" :aria-label="tx('分析{0}', title(stock))" @click="emit('analyze', stock.symbol, title(stock))">{{ tx('分析') }}</button></td>
             </tr>
           </tbody>
         </table>
@@ -290,6 +297,7 @@ const title = (row: MarketStockRow) => (lang.value === 'en' && row.nameEn) || ro
 td { white-space: nowrap; }
 .who { white-space: normal; min-width: 130px; line-height: 1.4; }
 .who span { display: block; }
+.acts button + button { margin-left: 14px; }
 .grid-table :is(th, td):last-child { padding-right: 0; }
 /* On a phone the percentage matters more than the amount. */
 @media (max-width: 720px) {

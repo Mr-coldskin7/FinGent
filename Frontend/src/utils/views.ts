@@ -1,10 +1,9 @@
 export const VIEWS = {
   chat: '智能对话',
-  holdings: '我的持仓',
+  market: '市场动态',
+  mine: '我的',
   risk: '风险指挥中心',
   studio: 'Agent 编排',
-  market: '行情',
-  macro: '宏观监控',
   backtest: '回测',
   eval: '评测',
   rules: '规则',

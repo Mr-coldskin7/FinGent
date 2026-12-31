@@ -22,7 +22,7 @@ try:
     from Data.memory import get_memory_manager
 except ImportError:
     get_memory_manager = None
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 import os
 from dotenv import load_dotenv
 import json
@@ -262,6 +262,45 @@ _ABOUT_HOLDINGS = re.compile(
 )
 
 
+MAX_TOOL_ROUNDS = 3
+
+
+async def ask_with_tools(model: Any, system: str, question: str) -> str:
+    """Answer a question that goes to no role, e.g. when the next payrolls come out. The
+    model may look up macro data and news first."""
+    from LLM.macro_tools import MACRO_TOOLS
+
+    messages: list[Any] = [
+        SystemMessage(content=system),
+        HumanMessage(content=question),
+    ]
+    tools = {t.name: t for t in MACRO_TOOLS}
+    try:
+        for _ in range(MAX_TOOL_ROUNDS):
+            reply = await model.bind_tools(MACRO_TOOLS).ainvoke(messages)
+            if not reply.tool_calls:
+                return str(reply.text)
+            messages.append(reply)
+            results = await asyncio.gather(
+                *(
+                    tools[c["name"]].ainvoke(c["args"])
+                    if c["name"] in tools
+                    else asyncio.sleep(0, "没有这个工具")
+                    for c in reply.tool_calls
+                )
+            )
+            messages += [
+                ToolMessage(content=str(r), tool_call_id=c["id"])
+                for c, r in zip(reply.tool_calls, results)
+            ]
+        messages.append(HumanMessage(content="不要再查了，用已经查到的内容回答。"))
+    except Exception as e:  # e.g. a model without tool calls
+        print(f"│  ⚠️ 工具查询失败，直接回答: {str(e)[:80]}")
+        messages = messages[:2]
+    reply = await model.ainvoke(messages)
+    return reply.content if isinstance(reply.content, str) else str(reply.content)
+
+
 class FinGraph:
     def __init__(
         self,
@@ -371,23 +410,16 @@ class FinGraph:
             f"你是 FinGent，一个 AI 股票分析助手。用简洁、自然、口语化的{'英文' if language() == 'en' else '中文'}回答。"
             "正常陪用户聊天；介绍自己时可以提到你能做：个股技术面/基本面/风险/舆情分析、"
             "多 Agent 投票决策、策略回测。如果用户问到具体股票，引导他直接说股票名称或代码。"
-            "回答控制在几句话以内。"
+            "用户问宏观数据、数据发布时间或最近发生了什么时，先用工具查，再回答，并写明数据日期或新闻来源。"
+            "工具里没有的数字不要编造。回答控制在几句话以内。"
         )
         if _ABOUT_HOLDINGS.search(user_input):
             system_prompt += holdings_note() or (
                 "\n\n用户在问自己的持仓，但没有让你看到。说明这一点，并告诉用户可以在"
-                "「我的持仓」里给股票勾选「让 Agent 知道」；不要猜测持仓内容。"
+                "「我的」里给股票勾选「让 Agent 知道」；不要猜测持仓内容。"
             )
         try:
-            resp = await model.ainvoke(
-                [
-                    SystemMessage(content=system_prompt),
-                    HumanMessage(content=user_input),
-                ]
-            )
-            answer = (
-                resp.content if isinstance(resp.content, str) else str(resp.content)
-            )
+            answer = await ask_with_tools(model, system_prompt, user_input)
         except Exception as e:
             print(f"│  ⚠️ 闲聊回复失败: {e}")
             answer = "你好！我是 FinGent，可以帮你分析 A 股、港股和美股。直接告诉我股票名称或代码就可以开始～"
@@ -420,27 +452,26 @@ class FinGraph:
             return {"result": self._sector_fallback_text(), "status": "completed"}
 
         context_block = (
-            f"【实时背景（仅此处数字可引用）】\n{context_text}\n"
+            f"【实时背景】\n{context_text}\n"
             if context_text
-            else "【实时背景】暂无可用数据。不要编造任何价格、涨跌或估值数字。\n"
+            else "【实时背景】暂无可用数据，需要时用工具查。不要编造任何价格、涨跌或估值数字。\n"
         )
         system_prompt = (
             "你是 FinGent，一个 AI 股票分析助手。用户在问板块或市场层面的问题，没有指定具体股票。"
-            f"请用简洁、口语化的{'英文' if language() == 'en' else '中文'}回答，不超过 8 行：\n"
+            f"请用简洁、口语化的{'英文' if language() == 'en' else '中文'}回答，不超过 8 行。\n"
+            "你可以用工具查宏观数据和发布日程、市场快照、最近的财经新闻。需要数字或近况时先查；"
+            "引用时写明数据日期或新闻来源，工具和背景里都没有的数字不要编造。\n"
+            "如果用户只是问某个数据、发布时间或最近的新闻，直接回答，不必套用下面的框架。\n"
+            "如果用户在问板块或市场怎么看：\n"
             "1) 先给出判断框架：估值水平、业绩兑现、资金与情绪、利率与监管、仓位与风险承受能力；\n"
-            "2) 结合下方实时背景说明当前可观察到的信号（只能引用背景中的数字）；单日涨跌只代表当天表现，不能据此断言资金流向或趋势；\n"
+            "2) 结合下方实时背景说明当前可观察到的信号（只能引用背景和工具结果中的数字）；单日涨跌只代表当天表现，不能据此断言资金流向或趋势；\n"
             "3) 明确说明'还能不能买'没有统一答案，取决于个人周期和风险承受能力，不构成投资建议；\n"
             "4) 最后一句引导：想看具体标的，直接说股票名称或代码（如「英伟达」「AAPL」），我会做多 Agent 完整分析。\n\n"
             + context_block
             + holdings_note()
         )
         try:
-            resp = await model.ainvoke(
-                [SystemMessage(content=system_prompt), HumanMessage(content=user_input)]
-            )
-            answer = (
-                resp.content if isinstance(resp.content, str) else str(resp.content)
-            )
+            answer = await ask_with_tools(model, system_prompt, user_input)
         except Exception as e:
             print(f"│  ⚠️ 板块回答失败: {e}")
             answer = self._sector_fallback_text(context_text)

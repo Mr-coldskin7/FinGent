@@ -33,6 +33,9 @@ FAKE_TOOL_NAMES = [
     "search_filings",
     "calculate_var",
     "search_stock_news",
+    "get_macro_snapshot",
+    "get_macro_indicators",
+    "get_financial_news",
     "get_market_sentiment",
     "get_sector_sentiment",
 ]

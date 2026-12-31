@@ -112,7 +112,7 @@ def flow_steps(
 ) -> list[dict[str, Any]]:
     simulated = event is not None and event.raw_data.get("is_simulated") is True
     rows: list[tuple[str, tuple[StepState, str, str | None]]] = [
-        ("发现", _found(event)),
+        ("预警", _found(event)),
         ("关联对象", (*_linked(alert, event), None)),
         ("分级", ("done", LEVELS[alert.risk_level], None)),
         (
