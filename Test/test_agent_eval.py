@@ -189,6 +189,48 @@ def test_agreement_and_errored_runs():
     assert row["consistency"]["final_vote"] == 1.0
 
 
+@pytest.mark.parametrize(
+    "fault,failed",
+    [
+        ("other_rule", "risk-manager/user"),
+        ("other_user_vote", "risk-manager/user"),
+        ("other_stock_vote", "risk-manager/stock"),
+        ("role_rule", "risk-manager/role"),
+        ("missing_feedback", "risk-manager/history"),
+        ("missing_prompt", "prompts"),
+        ("missing_shared", "risk-manager/shared"),
+    ],
+)
+def test_memory_grader_detects_leaks_and_omissions(fault, failed):
+    from Eval.agent.memory import grade_prompts
+
+    case = load_json("offline.json")["memory"]
+    roles = ["morefit", "risk-manager"]
+    text = f"{case['shared_rule']} 综合决策: HOLD (用户反馈: disagree)"
+    prompts = {"morefit": text + case["role_rule"], "risk-manager": text}
+    assert all(grade_prompts(prompts, roles, case, "recall", "HOLD").values())
+    if fault == "missing_feedback":
+        prompts["risk-manager"] = text.replace("disagree", "agree")
+    elif fault == "missing_prompt":
+        del prompts["risk-manager"]
+    elif fault == "missing_shared":
+        prompts["risk-manager"] = text.replace(case["shared_rule"], "")
+    else:
+        prompts["risk-manager"] += case[fault]
+    checks = grade_prompts(prompts, roles, case, "recall", "HOLD")
+    assert not checks[failed]
+
+
+def test_memory_grader_rejects_a_disabled_rule():
+    from Eval.agent.memory import grade_prompts
+
+    case = load_json("offline.json")["memory"]
+    text = f"{case['shared_rule']} 综合决策: HOLD (用户反馈: disagree)"
+    prompts = {"morefit": text + case["role_rule"]}
+    checks = grade_prompts(prompts, ["morefit"], case, "disabled", "HOLD")
+    assert not checks["morefit/role"]
+
+
 # ───────────────────────── fixed tools ─────────────────────────
 
 
