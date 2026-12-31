@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -24,6 +25,7 @@ from dotenv import dotenv_values, set_key, unset_key
 
 import config
 from api_auth import validate_token
+from Sentinel.email_push import ADDRESS, MAX_TO, recipients
 
 _lock = threading.Lock()
 
@@ -88,6 +90,11 @@ FIELDS: tuple[Field, ...] = (
     _f("FEISHU_WEBHOOK_URL", "push", "secret"),
     _f("FEISHU_WEBHOOK_SECRET", "push", "secret"),
     _f("WECOM_WEBHOOK_URL", "push", "secret"),
+    _f("SMTP_USER", "push"),
+    _f("SMTP_PASSWORD", "push", "secret"),
+    _f("PUSH_EMAIL_TO", "push"),
+    _f("SMTP_HOST", "push"),
+    _f("SMTP_PORT", "push", "int", 465, low=1, high=65535),
     _f("ILINK_BRIDGE_PATH", "push"),
     _f("ILINK_DATA_DIR", "push", default="./memory/ilink"),
     _f("OLLAMA_BASE_URL", "rag", "url", "http://localhost:11434"),
@@ -99,7 +106,7 @@ FIELDS: tuple[Field, ...] = (
         "storage",
         "select",
         "memory",
-        options=("memory", "redis"),
+        options=("memory", "sqlite", "redis"),
         restart=True,
     ),
     _f("CACHE_DEFAULT_TTL", "storage", "int", 300, low=0, high=86400, restart=True),
@@ -197,6 +204,14 @@ def _check(f: Field, raw: str) -> str:
         parts = urlsplit(value)
         if parts.scheme not in ("http", "https") or not parts.netloc:
             raise SettingsError(f.key, "必须是 http 或 https 开头的地址")
+    elif f.key in ("SMTP_USER", "PUSH_EMAIL_TO"):
+        found = recipients(value)
+        limit = MAX_TO if f.key == "PUSH_EMAIL_TO" else 1
+        if not 1 <= len(found) <= limit or not all(map(ADDRESS.fullmatch, found)):
+            raise SettingsError(f.key, "邮箱地址不对，多个收件人用逗号隔开，最多 10 个")
+        value = ",".join(found)
+    elif f.key == "SMTP_HOST" and not re.fullmatch(r"[A-Za-z0-9.\-]{1,253}", value):
+        raise SettingsError(f.key, "只填服务器名，例如 smtp.qq.com")
     elif f.kind == "date":
         try:
             date.fromisoformat(value)
@@ -253,6 +268,11 @@ def save(changes: Mapping[str, Optional[str]]) -> list[str]:
         )
     if "QIANWEN_API_KEY" in clean and clean["QIANWEN_API_KEY"] is None:
         raise SettingsError("QIANWEN_API_KEY", "不能清空，请直接填新的")
+    if os.environ.get("SMTP_PASSWORD", "").strip() and not clean.get("SMTP_PASSWORD"):
+        for key in ("SMTP_HOST", "SMTP_USER"):
+            # Otherwise the stored code would be sent to another server.
+            if clean.get(key, "") and clean[key] != os.environ.get(key, "").strip():
+                raise SettingsError(key, "换发件邮箱或服务器时请同时填写它的授权码")
     if "MODEL_BASE_URL" in clean and not clean.get("QIANWEN_API_KEY"):
         target = clean["MODEL_BASE_URL"] or BY_KEY["MODEL_BASE_URL"].default
         if target.rstrip("/") != config.get_settings().model_base_url.rstrip("/"):

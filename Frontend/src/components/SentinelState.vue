@@ -41,15 +41,15 @@ onUnmounted(() => clearInterval(timer));
 </script>
 
 <template>
-  <button v-if="status || failed" type="button">
-    <i class="dot" :class="!failed && last ? 'on' : 'off'" />
-    <span><span class="line">{{ title }}</span><span class="line mute">{{ detail }}</span></span>
+  <button v-if="status || failed" type="button" :title="`${title}\n${detail}`">
+    <i class="dot" :class="!failed && (pending || last) ? 'on' : 'off'" />
+    <span class="line">{{ title }}</span>
   </button>
 </template>
 
 <style scoped>
-button { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 8px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
-button:hover { background: var(--soft); }
-.dot { width: 7px; height: 7px; }
-.line { display: block; }
+button { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 32px; padding: 0 10px; border-radius: 9px; color: var(--mute); font-size: 13px; line-height: 1.5; }
+button:hover { background: var(--soft); color: var(--fg); }
+.dot { flex: none; width: 8px; height: 8px; margin: 0 5px; }
+.line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

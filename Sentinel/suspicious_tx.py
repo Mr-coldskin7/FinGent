@@ -23,6 +23,7 @@ import threading
 from collections import defaultdict
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 from pathlib import Path
 from typing import Any, Literal
 
@@ -33,7 +34,7 @@ DEFAULT_AML_DB_PATH = PROJECT_ROOT / "memory" / "aml_demo.db"
 HK_TZ = timezone(timedelta(hours=8))
 
 TxDirection = Literal["in", "out"]
-TxChannel = Literal["FPS", "SWIFT", "WIRE", "CHATS"]
+TxChannel = Literal["FPS", "SWIFT", "WIRE", "CHATS", "OTHER"]
 SupportedCurrency = Literal["USD", "HKD", "CNH", "CNY"]
 AmlRuleCode = Literal["structuring", "rapid_pass_through", "late_night_large"]
 AmlRiskLevel = Literal["HIGH", "MEDIUM"]
@@ -52,6 +53,7 @@ FX_TO_USD: dict[str, float] = {
 }
 
 AML_SOURCE_NAME = "银行反洗钱规则引擎（模拟数据）"
+AML_IMPORT_SOURCE = "银行反洗钱规则引擎（导入的流水）"
 AML_DISCLAIMER = (
     "以下全部为模拟账户交易流水，仅用于银行反洗钱（AML）可疑交易监测与人工复核流程演示，"
     "不含任何真实客户信息。"
@@ -1035,8 +1037,13 @@ def detect_suspicious_cases(
 def case_to_event_dict(case: SuspiciousCase) -> dict[str, Any]:
     """将 SuspiciousCase 转换为团队约定的 Event 字典契约（event_type=suspicious_transaction）。"""
     day_compact = case.occurred_at[:10].replace("-", "")
+    imported = not case.is_simulated
+    event_id = f"evt_{day_compact}_{case.account_id}_{case.rule_code}"
+    if imported:  # new rows make a new case
+        ids = "|".join([event_id, *case.matched_tx_ids])
+        event_id = f"evt_{day_compact}_import_{sha256(ids.encode()).hexdigest()[:12]}"
     return {
-        "event_id": f"evt_{day_compact}_{case.account_id}_{case.rule_code}",
+        "event_id": event_id,
         "event_type": "suspicious_transaction",
         "symbol": None,
         "related_symbols": [],
@@ -1044,12 +1051,17 @@ def case_to_event_dict(case: SuspiciousCase) -> dict[str, Any]:
         "detected_at": case.detected_at,
         "title": case.title,
         "summary": case.summary,
-        "source_name": AML_SOURCE_NAME,
+        "source_name": AML_IMPORT_SOURCE if imported else AML_SOURCE_NAME,
         "source_url": "",
         "raw_data": {
-            "is_simulated": True,
+            "is_simulated": case.is_simulated,
+            "imported": imported,
             "region": "HK",
-            "case_id": case.case_id,
+            "case_id": f"import:{event_id}" if imported else case.case_id,
+            "matched_transactions": [
+                t.model_dump(mode="json", exclude={"is_simulated"})
+                for t in case.matched_transactions
+            ],
             "rule_code": case.rule_code,
             "rule_label": case.rule_label,
             "risk_level": case.risk_level,

@@ -72,7 +72,7 @@ it('显示持仓和关注，消息可以筛选并发起会诊', async () => {
   expect(w.findAll('.knows').map((k) => k.text())).toEqual(['知道', '不知道']);
   expect(w.text()).toContain('没有取全：腾讯控股');
   expect(w.findAll('li')).toHaveLength(2);
-  await w.get('.tick input').setValue(true);
+  await w.get('.filters .tick input').setValue(true);
   expect(w.findAll('li').map((l) => l.get('a').text())).toEqual(['消息 a']);
   await w.get('li button').trigger('click');
   expect(w.emitted('consult')![0]).toEqual([{ event_id: 'a' }, '消息 a']);

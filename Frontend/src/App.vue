@@ -7,16 +7,22 @@ import type { User } from './utils/account';
 import { failure, newProgress, readChatStream, restoreChat, toMessage, type ChatItem, type ChatProgress } from './utils/chat';
 import { friendlyError, httpError } from './utils/errors';
 import { getSaved, listSaved, removeSaved, type Saved } from './utils/history';
-import { requested } from './utils/risk';
+import { loadMine, mineTab } from './utils/mine';
+import { marketTab, type MarketTab } from './utils/news';
+import { askPush } from './utils/push';
+import { opened, requested } from './utils/risk';
+import { openedRun } from './utils/runs';
 import { workflows } from './utils/studio';
 import { VIEWS, type View } from './utils/views';
-import type { Edge } from './utils/workflow';
+import { toGraph, type Graph } from './utils/workflow';
+import MessageToast from './components/MessageToast.vue';
 import EvidenceModal from './components/EvidenceModal.vue';
 import Sidebar from './components/Sidebar.vue';
 import TopBar from './components/TopBar.vue';
 import ChatView from './components/chat/ChatView.vue';
-import HoldingsPanel from './components/HoldingsPanel.vue';
-import MarketPanel from './components/MarketPanel.vue';
+import MarketPage from './components/market/MarketPage.vue';
+import MinePage from './components/mine/MinePage.vue';
+import RunsPage from './components/runs/RunsPage.vue';
 import RulesPanel from './components/RulesPanel.vue';
 import SettingsPanel from './components/settings/SettingsPanel.vue';
 
@@ -24,7 +30,6 @@ const RiskCenter = defineAsyncComponent(() => import('./components/risk/RiskCent
 const AgentStudio = defineAsyncComponent(() => import('./components/studio/AgentStudio.vue'));
 const BacktestPanel = defineAsyncComponent(() => import('./components/BacktestPanel.vue'));
 const EvalPanel = defineAsyncComponent(() => import('./components/EvalPanel.vue'));
-const MacroPanel = defineAsyncComponent(() => import('./components/MacroPanel.vue'));
 
 const view = ref<View>('chat');
 const menu = ref(false);
@@ -49,14 +54,13 @@ const picked = ref<string[]>([]);
 const workflowId = ref(localStorage.getItem('fingent.workflowId') || '');
 watch(workflowId, (v) => localStorage.setItem('fingent.workflowId', v));
 
-interface Graph { nodes: string[]; edges: Edge[] }
 let abort: AbortController | undefined;
 
 async function send(graph?: Graph) {
   const question = text.value.trim();
   if (!question || loading.value) return;
   const flow = workflows.value.find((w) => w.id === workflowId.value);
-  const used = graph ?? (flow && { nodes: flow.nodes.map((n) => n.agent), edges: flow.edges });
+  const used = graph ?? (flow && toGraph(flow.nodes.map((n) => n.agent), flow.edges));
   const request = {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -96,6 +100,11 @@ async function send(graph?: Graph) {
   void loadPast();
 }
 const stop = () => abort?.abort();
+/** From the sidebar: back to a running or empty chat, otherwise a new one */
+function startChat() {
+  if (view.value === 'chat' || !loading.value) newChat();
+  go('chat');
+}
 
 function newChat() {
   stop();
@@ -108,10 +117,17 @@ function newChat() {
 
 // ── 历史对话：存在后端数据库里 ──
 const past = ref<Saved[]>([]);
+const pastFailed = ref(false);
 const loadPast = async () => {
-  past.value = await listSaved('chat', userId).catch(() => past.value);
+  try {
+    past.value = await listSaved('chat', userId);
+    pastFailed.value = false;
+  } catch {
+    pastFailed.value = true;
+  }
 };
 onMounted(loadPast);
+onMounted(loadMine);
 
 async function openChat(id: string) {
   go('chat');
@@ -143,11 +159,31 @@ function consult(event: Record<string, unknown>, about: string) {
   requested.value = { event, title: about };
   go('risk');
 }
+function market(tab: MarketTab) {
+  marketTab.value = tab;
+  go('market');
+}
+function fromHome(to: MarketTab | 'risk' | 'topics') {
+  if (to === 'risk') go('risk');
+  else if (to === 'topics') {
+    mineTab.value = 'topics';
+    go('mine');
+  } else market(to);
+}
+function openAlert(id: string) {
+  opened.value = id;
+  go('risk');
+}
 function runInStudio(question: string, graph: Graph) {
   if (loading.value) return;
   text.value = question;
   void send(graph);
 }
+
+// Asked for from any page: an alert, a consultation, or connecting a push channel.
+watch([opened, requested], ([o, r]) => { if (o || r) go('risk'); }, { flush: 'sync' });
+watch(openedRun, (id) => { if (id) go('runs'); }, { flush: 'sync' });
+watch(askPush, (on) => { if (on) go('settings'); }, { flush: 'sync' });
 
 const onKey = (e: KeyboardEvent) => {
   if (e.key === 'Escape') menu.value = false;
@@ -158,7 +194,7 @@ onUnmounted(() => removeEventListener('keydown', onKey));
 
 <template>
   <div class="app">
-    <Sidebar :current="view" :open="menu" :chats="past" :chat="view === 'chat' ? threadId : null" :username="user.username" @go="go" @open-chat="openChat" @remove-chat="removeChat" @close="menu = false" />
+    <Sidebar :current="view" :open="menu" :chats="past" :failed="pastFailed" :chat="view === 'chat' ? threadId : null" :username="user.username" @go="go" @new-chat="startChat" @open-chat="openChat" @remove-chat="removeChat" @close="menu = false" />
     <main>
       <TopBar :title="title" :bare="view === 'chat' && !messages.length" @menu="menu = true">
         <button v-if="view === 'chat'" type="button" class="fresh" @click="newChat"><svg class="glyph" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>{{ tx('新对话') }}</button>
@@ -168,23 +204,24 @@ onUnmounted(() => removeEventListener('keydown', onKey));
         v-show="view === 'chat'"
         v-model:text="text" v-model:picked="picked" v-model:workflow="workflowId"
         :messages="messages" :progress="progress" :thread-id="threadId" :user-id="userId"
-        @send="send()" @stop="stop" @edit="go('studio')"
+        @send="send()" @stop="stop" @edit="go('studio')" @go="fromHome"
       />
       <!-- 切走后这几页的内容要保留：进行中的会诊、没保存的画布、回测结果 -->
       <KeepAlive>
-        <RiskCenter v-if="view === 'risk'" />
-        <AgentStudio v-else-if="view === 'studio'" :loading="loading" :progress="progress" @run="runInStudio" @open-chat="go('chat')" />
+        <RiskCenter v-if="view === 'risk'" @studio="go('studio')" />
+        <AgentStudio v-else-if="view === 'studio'" :loading="loading" :progress="progress" @run="runInStudio" @open-chat="go('chat')" @open-risk="go('risk')" />
         <BacktestPanel v-else-if="view === 'backtest'" />
       </KeepAlive>
-      <HoldingsPanel v-if="view === 'holdings'" @analyze="analyze" @consult="consult" />
-      <MarketPanel v-else-if="view === 'market'" @analyze="analyze" />
-      <MacroPanel v-else-if="view === 'macro'" @analyze="analyze" />
+      <MinePage v-if="view === 'mine'" @analyze="analyze" @consult="consult" @alert="openAlert" @macro="market('macro')" />
+      <MarketPage v-else-if="view === 'market'" @analyze="analyze" @consult="consult" />
+      <RunsPage v-else-if="view === 'runs'" :user-id="userId" @chat="openChat" @alert="openAlert" />
       <EvalPanel v-else-if="view === 'eval'" />
       <RulesPanel v-else-if="view === 'rules'" :user-id="userId" />
       <SettingsPanel v-else-if="view === 'settings'" @studio="go('studio')" />
     </main>
   </div>
   <EvidenceModal />
+  <MessageToast />
 </template>
 
 <style scoped>

@@ -28,6 +28,7 @@ defineExpose({ focus: () => box.value?.focus() });
 <template>
   <form class="askbar" @submit.prevent="send">
     <textarea ref="box" v-model="text" rows="1" :aria-label="tx('提问')" :placeholder="placeholder" @keydown.enter="onEnter" />
+    <slot />
     <button v-if="loading" type="button" class="btn" @click="emit('stop')">{{ tx('停止') }}</button>
     <button v-else type="submit" class="btn main" :disabled="!text.trim()">{{ tx('发送') }}</button>
   </form>
@@ -35,4 +36,5 @@ defineExpose({ focus: () => box.value?.focus() });
 
 <style scoped>
 textarea { padding-block: 8px; line-height: 24px; resize: none; height: 40px; }
+textarea:placeholder-shown { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>

@@ -155,7 +155,7 @@ onBeforeUnmount(() => {
   lookup?.abort();
 });
 const getKey = computed<Text>(() => [`到 ${provider.value.name} 领取 Key`, `Get a key from ${provider.value.name}`]);
-const cost = computed<Text>(() => provider.value.free ? ['免费体验，不用填 Key。每人每天约 3 次，当天总额度用完为止。', 'Free, no key needed. About 3 tries per person per day, while today\'s allowance lasts.'] : [`会调用模型 ${calls.value} 次，费用记在你的账号上。`, `Makes ${calls.value} model calls, billed to your account.`]);
+const cost = computed<Text>(() => provider.value.free ? ['免费体验，不用填 Key。每人每天约 5 次，当天总额度用完为止。', 'Free, no key needed. About 5 tries per person per day, while today\'s allowance lasts.'] : [`会调用模型 ${calls.value} 次，费用记在你的账号上。`, `Makes ${calls.value} model calls, billed to your account.`]);
 const source = computed<Text>(() => [`行情来自腾讯，截至 ${stock.value?.asOf}。数字由网页计算，不经过模型。`, `Prices from Tencent, up to ${stock.value?.asOf}. The numbers are calculated by this page, not by a model.`]);
 
 const VIEW: Record<View, Text> = { up: ['看多', 'Positive'], flat: ['中性', 'Neutral'], down: ['看空', 'Negative'] };

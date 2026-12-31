@@ -11,7 +11,7 @@ import RiskDots from '../dots/RiskDots.vue';
 import AmlOpinions from './AmlOpinions.vue';
 import VoteGrid, { type VoteRow } from '../dots/VoteGrid.vue';
 
-const props = defineProps<{ alert: Alert; withSteps?: boolean; decide?: (d: Decision) => Promise<void> }>();
+const props = defineProps<{ alert: Alert; withSteps?: boolean; bare?: boolean; decide?: (d: Decision) => Promise<void> }>();
 
 const checked = ref<string[]>(props.alert.human_confirm_items.filter((i) => i.checked).map((i) => i.id));
 const note = ref('');
@@ -54,8 +54,8 @@ async function submit(action: Decision['action'], decision?: Decision['decision'
 
 <template>
   <article>
-    <h2>{{ plainTitle(alert) }}</h2>
-    <div class="flex">
+    <h2 v-if="!bare">{{ plainTitle(alert) }}</h2>
+    <div v-if="!bare" class="flex">
       <RiskDots :level="alert.risk_level" text />
       <span v-if="alert.is_simulated" class="tag">{{ tx('模拟数据') }}</span>
       <span class="mute">{{ tx(statusText(alert)) }}{{ tx('，') }}{{ alert.created_at.slice(0, 16).replace('T', ' ') }}<template v-if="alert.risk_score !== undefined && !bankCase">{{ tx('，风险分 {0}', alert.risk_score) }}</template></span>
@@ -71,6 +71,30 @@ async function submit(action: Decision['action'], decision?: Decision['decision'
           <details><summary>{{ votes[index]!.degraded ? tx('未完成，按观望计') : tx('{0}，看理由', voteLabel(votes[index]!.vote)) }}</summary><p>{{ votes[index]!.summary }}</p></details>
         </template>
       </VoteGrid>
+    </section>
+
+    <section v-if="alert.action_recommendations.length"><h3>{{ tx('建议动作') }}</h3><ul><li v-for="a in alert.action_recommendations" :key="a">{{ tr(a) }}</li></ul></section>
+
+    <section class="review"><h3>{{ alert.status === 'pending' ? tx('你来决定') : tx('处理结果') }}</h3>
+      <slot name="consult" />
+      <label v-for="i in alert.human_confirm_items" :key="i.id" class="tick"><input v-model="checked" type="checkbox" :value="i.id" :disabled="alert.status !== 'pending' || !decide" />{{ tr(i.text) }}</label>
+      <p v-if="alert.status === 'pending' && !decide" class="mute">{{ tx('待确认') }}</p>
+      <template v-else-if="alert.status === 'pending'">
+        <input v-model="note" class="field note" maxlength="500" :placeholder="tx('备注（可选）')" :aria-label="tx('备注')" />
+        <p v-if="error" class="fault" role="alert">{{ error }}</p>
+        <div v-if="bankCase" class="flex">
+          <button type="button" class="btn main" :disabled="busy" @click="submit('confirm', 'confirmed_suspicious')">{{ tx(payment ? '拒绝付款' : '确认可疑') }}</button>
+          <button type="button" class="btn" :disabled="busy" @click="submit('confirm', 'escalated')">{{ tx(payment ? '升级处理' : '升级合规上报') }}</button>
+          <button type="button" class="btn" :disabled="busy" @click="submit('ignore')">{{ tx(payment ? '核实无误，放行' : '标记误报') }}</button>
+        </div>
+        <div v-else class="flex">
+          <button type="button" class="btn main" :disabled="busy || !ready" @click="submit('confirm')">{{ tx('确认预警') }}</button>
+          <button type="button" class="btn" :disabled="busy" @click="submit('ignore')">{{ tx('忽略') }}</button>
+          <span v-if="!ready" class="small mute">{{ tx('逐条核对后才能确认') }}</span>
+        </div>
+      </template>
+      <p v-else class="mute">{{ tx(statusText(alert)) }}<template v-if="alert.resolution">{{ tx('，') }}{{ alert.resolution.resolved_at.slice(0, 16).replace('T', ' ') }} {{ alert.resolution.note || alert.resolution.reason }}</template></p>
+      <slot name="next" />
     </section>
 
     <section v-if="!bankCase"><h3>{{ tx('受影响的仓位') }}</h3>
@@ -96,8 +120,6 @@ async function submit(action: Decision['action'], decision?: Decision['decision'
       </div>
     </section>
 
-    <section v-if="alert.action_recommendations.length"><h3>{{ tx('建议动作') }}</h3><ul><li v-for="a in alert.action_recommendations" :key="a">{{ tr(a) }}</li></ul></section>
-
     <section v-if="alert.evidence.length"><h3>{{ tx('证据') }}</h3>
       <details v-for="e in alert.evidence" :key="e.id" class="fold"><summary>[{{ e.id }}] {{ tr(e.title) || e.source_type }}</summary><p class="mute">{{ e.excerpt }}</p><a v-if="safe(e.url)" :href="e.url" target="_blank" rel="noopener noreferrer">{{ tx('查看来源') }}</a></details>
     </section>
@@ -106,25 +128,6 @@ async function submit(action: Decision['action'], decision?: Decision['decision'
       <p v-for="(s, i) in alert.consultation_steps" :key="i" class="small"><time class="mute">{{ s.timestamp.slice(11, 19) }}</time> {{ tr(s.agent_label) }}{{ tx('，') }}{{ brief(s).title }} <span class="mute">{{ tr(s.detail) }}</span></p></details>
     </section>
 
-    <section class="review"><h3>{{ tx('人工确认') }}</h3>
-      <label v-for="i in alert.human_confirm_items" :key="i.id" class="tick"><input v-model="checked" type="checkbox" :value="i.id" :disabled="alert.status !== 'pending' || !decide" />{{ tr(i.text) }}</label>
-      <p v-if="alert.status === 'pending' && !decide" class="mute">{{ tx('待确认') }}</p>
-      <template v-else-if="alert.status === 'pending'">
-        <input v-model="note" class="field note" maxlength="500" :placeholder="tx('备注（可选）')" :aria-label="tx('备注')" />
-        <p v-if="error" class="fault" role="alert">{{ error }}</p>
-        <div v-if="bankCase" class="flex">
-          <button type="button" class="btn main" :disabled="busy" @click="submit('confirm', 'confirmed_suspicious')">{{ tx(payment ? '拒绝付款' : '确认可疑') }}</button>
-          <button type="button" class="btn" :disabled="busy" @click="submit('confirm', 'escalated')">{{ tx(payment ? '升级处理' : '升级合规上报') }}</button>
-          <button type="button" class="btn" :disabled="busy" @click="submit('ignore')">{{ tx(payment ? '核实无误，放行' : '标记误报') }}</button>
-        </div>
-        <div v-else class="flex">
-          <button type="button" class="btn main" :disabled="busy || !ready" @click="submit('confirm')">{{ tx('确认预警') }}</button>
-          <button type="button" class="btn" :disabled="busy" @click="submit('ignore')">{{ tx('忽略') }}</button>
-          <span v-if="!ready" class="small mute">{{ tx('逐条核对后才能确认') }}</span>
-        </div>
-      </template>
-      <p v-else class="mute">{{ tx(statusText(alert)) }}<template v-if="alert.resolution">{{ tx('，') }}{{ alert.resolution.resolved_at.slice(0, 16).replace('T', ' ') }} {{ alert.resolution.note || alert.resolution.reason }}</template></p>
-    </section>
   </article>
 </template>
 
@@ -132,7 +135,9 @@ async function submit(action: Decision['action'], decision?: Decision['decision'
 article { overflow-wrap: anywhere; }
 h2 { margin-bottom: 10px; }
 h3 { margin-bottom: 12px; }
-section { margin-top: 36px; }
+section { margin-top: 32px; }
+section:first-of-type { margin-top: 0; }
+.review { padding: 20px 22px; border: 1px solid var(--line); border-radius: 18px; }
 ul { padding-left: 18px; }
 .tag { padding: 1px 8px; border: 1px solid var(--fg); border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 summary { cursor: pointer; }

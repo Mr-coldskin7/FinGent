@@ -2,8 +2,8 @@
 
 The LLM agents supply opinions and causes; the level, the actions and the items a human must
 confirm come from the rules below, so the same inputs always give the same alert and every
-level can be explained line by line. Thresholds are a first version: tune them on the
-labelled event set, and bump RULE_VERSION whenever they change.
+level can be explained line by line. The numbers are settings, see Risk/policy.py; bump
+RULE_VERSION there whenever the defaults change.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping, Optional, Sequence
 
 from Risk.labels import agent_label
+from Risk.policy import Grading, active_rules, points_for
 from Risk.schemas import (
     BEIJING,
     AffectedHolding,
@@ -34,20 +35,11 @@ from Risk.schemas import (
     normalize_symbol,
 )
 
-RULE_VERSION = "risk-v2"  # v2: high volatility counts as well
-
 BULLISH = {"BUY", "STRONG_BUY"}
 BEARISH = {"SELL", "STRONG_SELL", "REDUCE"}
 
-HIGH_SCORE = 5
-MEDIUM_SCORE = 3
-LOW_CONFIDENCE = 0.5
-CONCENTRATED_WEIGHT = 0.20
-MATERIAL_WEIGHT = 0.05
 REPLAY_AGE = timedelta(days=3)
 HIGH_BETA = 1.0
-HIGH_VOLATILITY = 0.40  # annualised; same line as the high_risk_watch screen
-SEVERE_STRESS_LOSS = 0.05
 MAX_HOPS = 3
 
 LEVEL_ZH = {"HIGH": "高", "MEDIUM": "中", "LOW": "低"}
@@ -173,8 +165,10 @@ def grade(
     reports: Mapping[str, Mapping[str, Any]],
     final_vote: str,
     affected: Sequence[AffectedHolding],
+    rules: Optional[Grading] = None,
 ) -> tuple[RiskLevel, int, list[str]]:
     """Additive score with a readable driver per rule; see module docstring."""
+    rules = rules or active_rules().grading
     score = 0
     drivers: list[str] = []
 
@@ -186,42 +180,46 @@ def grade(
     raw = event.raw_data if event else None
     if raw and raw.sigma_multiple is not None:
         z = abs(raw.sigma_multiple)
-        points = 3 if z >= 4 else 2 if z >= 3 else 1 if z >= 2 else 0
-        if points:
+        if points := points_for(z, rules.price_move):
             add(points, f"当日波动为近 20 日日波动的 {z:.1f} 倍")
-    if raw and raw.vol_ratio is not None and raw.vol_ratio >= 2:
-        add(1, f"成交量为近 20 日均量的 {raw.vol_ratio:.1f} 倍")
+    if raw and raw.vol_ratio is not None:
+        if points := points_for(raw.vol_ratio, rules.volume):
+            add(points, f"成交量为近 20 日均量的 {raw.vol_ratio:.1f} 倍")
     if raw and raw.daily_vol20_prev is not None:
         annual = raw.daily_vol20_prev * math.sqrt(252)
-        if annual >= HIGH_VOLATILITY:
+        if points := points_for(annual, rules.annual_volatility):
+            line = max(s.at for s in rules.annual_volatility if annual >= s.at)
             add(
-                1,
-                f"事件前 20 个交易日的年化波动率 {annual:.0%}，超过 {HIGH_VOLATILITY:.0%}",
+                points,
+                f"事件前 20 个交易日的年化波动率 {annual:.0%}，超过 {line:.0%}",
             )
 
     valid = {n: r for n, r in reports.items() if not is_degraded(r)}
     if valid:
         bearish = [n for n, r in valid.items() if r.get("vote") in BEARISH]
-        share = len(bearish) / len(valid)
-        if share >= 0.5:
-            add(2, f"{len(bearish)}/{len(valid)} 个有效 Agent 看空或建议减仓")
-        elif bearish:
-            add(1, f"{len(bearish)}/{len(valid)} 个有效 Agent 看空或建议减仓")
+        share = sum(map(rules.weight_of, bearish)) / sum(map(rules.weight_of, valid))
+        if bearish and (points := points_for(share, rules.bearish_share)):
+            why = f"{len(bearish)}/{len(valid)} 个有效 Agent 看空或建议减仓"
+            if any(rules.weight_of(n) != 1 for n in valid):
+                why += f"，按角色权重占 {share:.0%}"
+            add(points, why)
 
     direct = max((a.weight for a in affected if a.relation == "direct"), default=0.0)
-    if direct >= CONCENTRATED_WEIGHT:
-        add(2, f"单一组合最高直接敞口 {direct:.1%}")
-    elif direct >= MATERIAL_WEIGHT:
-        add(1, f"单一组合最高直接敞口 {direct:.1%}")
-    elif any(
-        a.relation == "indirect" and a.weight >= MATERIAL_WEIGHT for a in affected
-    ):
-        add(1, "存在间接关联敞口")
+    indirect = max((a.weight for a in affected if a.relation == "indirect"), default=0)
+    if direct and (points := points_for(direct, rules.direct_weight)):
+        add(points, f"单一组合最高直接敞口 {direct:.1%}")
+    elif indirect and (points := points_for(indirect, rules.indirect_weight)):
+        add(points, "存在间接关联敞口")
 
     level: RiskLevel = (
-        "HIGH" if score >= HIGH_SCORE else "MEDIUM" if score >= MEDIUM_SCORE else "LOW"
+        "HIGH"
+        if score >= rules.high_score
+        else "MEDIUM"
+        if score >= rules.medium_score
+        else "LOW"
     )
-    if final_vote == "STRONG_SELL" and valid and level != "HIGH":
+    strong = final_vote == "STRONG_SELL" and rules.strong_sell_is_high
+    if strong and valid and level != "HIGH":
         level = "HIGH"
         drivers.append("最终决策为 STRONG_SELL，等级上调为 HIGH")
     # Missing analysis must never read as "safe".
@@ -246,6 +244,7 @@ def confirm_items(
     debate: Optional[Debate] = None,
 ) -> list[ConfirmItem]:
     items: list[ConfirmItem] = []
+    rules = active_rules().grading
 
     def ask(code: str, reason_type: ReasonType, question: str, why: str) -> None:
         items.append(
@@ -266,7 +265,9 @@ def confirm_items(
         )
     if breaches:
         ask("LIMIT_BREACH", "high_risk", "是否启动超限处理？", "；".join(breaches[:3]))
-    severe = [s for s in stress or [] if s.portfolio_impact_pct <= -SEVERE_STRESS_LOSS]
+    severe = [
+        s for s in stress or [] if s.portfolio_impact_pct <= -rules.severe_stress_loss
+    ]
     if severe:
         worst = min(severe, key=lambda s: s.portfolio_impact_pct)
         ask(
@@ -297,13 +298,17 @@ def confirm_items(
             "辩论后仍未解决，请核实：",
             "；".join(debate.unresolved),
         )
-    low = [n for n, r in valid.items() if float(r.get("confidence") or 0) < 0.5]
+    low = [
+        n
+        for n, r in valid.items()
+        if float(r.get("confidence") or 0) < rules.low_confidence
+    ]
     if low:
         ask(
             "LOW_CONFIDENCE",
             "low_confidence",
             "低置信度结论是否需要补充调查？",
-            f"置信度低于 {LOW_CONFIDENCE:.0%}：{names(low)}",
+            f"置信度低于 {rules.low_confidence:.0%}：{names(low)}",
         )
     if any(not c.supported for c in causes):
         ask(
@@ -600,5 +605,6 @@ def assess(
         causes=causes,
         stress_tests=list(stress or []),
         debate=debate,
-        rule_version=RULE_VERSION,
+        rule_version=active_rules().version,
+        final_vote=final_vote,
     )

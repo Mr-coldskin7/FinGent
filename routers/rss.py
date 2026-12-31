@@ -1,22 +1,36 @@
-"""The feeds an account follows: add, test, change, check now, remove."""
+"""Where messages come from: feeds an account follows, and addresses other systems post to."""
 
 from __future__ import annotations
 
+import hashlib
+import json
+import secrets
+import time
+from collections import deque
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 from Data.accounts import owner
 from Sentinel.news_monitor import SHANGHAI
-from Sentinel.rss import FeedError, FeedItem, check_url, fetch_feed, suggested_feeds
+from Sentinel.rss import (
+    Feed,
+    FeedError,
+    FeedItem,
+    check_url,
+    fetch_feed,
+    suggested_feeds,
+)
 from Sentinel.rss_watch import (
     CHECK_GAP_S,
+    MAX_ALERTS,
     MAX_SOURCES,
     RssSource,
     RssStore,
     check_source,
+    inbox_url,
     judge,
     to_event,
 )
@@ -45,16 +59,27 @@ class PreviewIn(BaseModel):
     keywords: Words = []
 
 
-class SourceIn(PreviewIn):
+class Rule(BaseModel):
+    mode: Mode = "keywords"
+    keywords: Words = []
     name: Name = ""
     symbols: Symbols = []
     push: bool = False
+    remind: bool = True
 
     @model_validator(mode="after")
-    def _needs_words(self) -> "SourceIn":
+    def _needs_words(self) -> "Rule":
         if self.mode == "keywords" and not self.keywords:
             raise ValueError("请至少填写一个关键词")
         return self
+
+
+class SourceIn(Rule):
+    url: str = Field(min_length=1, max_length=2000)
+
+
+class InboxIn(Rule):
+    name: Annotated[Name, Field(min_length=1)] = Field(default=...)
 
 
 class SourceChange(BaseModel):
@@ -63,6 +88,7 @@ class SourceChange(BaseModel):
     keywords: Words | None = None
     symbols: Symbols | None = None
     push: bool | None = None
+    remind: bool | None = None
     paused: bool | None = None
 
 
@@ -126,6 +152,7 @@ async def add_source(req: SourceIn):
                 "keywords": list(dict.fromkeys(req.keywords)),
                 "symbols": list(dict.fromkeys(req.symbols)),
                 "push": req.push,
+                "remind": req.remind,
             },
         )
     except FeedError as e:
@@ -190,4 +217,145 @@ def list_items(source_id: str):
             }
             for item, alert_id in db.items(source)
         ],
+    }
+
+
+@router.get("/received")
+def list_received():
+    """One list of everything that came in, whichever way."""
+    return {
+        "success": True,
+        "items": [
+            {
+                **_row(item, source.mode, source.keywords),
+                "source": source.name,
+                "source_id": source.id,
+                "remind": source.remind,
+                "summary": item.summary[:600],
+                "alert_id": alert_id,
+                "event": to_event(source, item).model_dump(mode="json"),
+            }
+            for source, item, alert_id in RssStore().received(owner())
+        ],
+    }
+
+
+# ── Addresses that other systems post to ──
+MAX_POST_BYTES = 256_000
+POSTS_PER_MINUTE = 60
+_posts: dict[str, deque[float]] = {}
+post_router = APIRouter(prefix="/api/v1/inbox", tags=["inbox"])
+
+
+@router.post("/inboxes")
+def add_inbox(req: InboxIn):
+    """The key is shown once. Whoever has it can post, and nothing else."""
+    db, key = RssStore(), secrets.token_urlsafe(32)
+    try:
+        source = db.add(owner(), inbox_url(key), req.model_dump())
+    except FeedError as e:
+        raise HTTPException(400, str(e)) from e
+    # A feed starts with old news that is only listed; here the first message counts.
+    db.checked(source.id, None)
+    return {"success": True, "source": _mine(db, source.id).public(), "key": key}
+
+
+@router.post("/inboxes/{source_id}/key")
+def new_key(source_id: str):
+    """A new address; the old one stops working."""
+    db, key = RssStore(), secrets.token_urlsafe(32)
+    if not _mine(db, source_id).receives:
+        raise HTTPException(400, "这个信息源不是接收地址")
+    db.rekey(owner(), source_id, key)
+    return {"success": True, "key": key}
+
+
+def _text(message: dict[str, Any], *names: str) -> str:
+    for name in names:
+        value = message.get(name)
+        if isinstance(value, (str, int, float)) and str(value).strip():
+            return str(value).strip()
+    return ""
+
+
+def read_message(message: Any) -> FeedItem:
+    """Systems name their fields differently, so the usual names are all accepted."""
+    if isinstance(message, str):
+        message = {"text": message}
+    if not isinstance(message, dict):
+        raise HTTPException(400, "每条消息应该是一段文字，或者带 title 的 JSON 对象")
+    body = _text(
+        message, "text", "summary", "content", "message", "body", "description"
+    )
+    lines = body.splitlines()
+    title = _text(message, "title", "subject", "headline") or (
+        lines[0] if lines else ""
+    )
+    if not title:
+        raise HTTPException(400, "消息里没有 title 或 text")
+    url = _text(message, "url", "link")
+    if not url.startswith(("http://", "https://")):
+        url = ""
+    now = datetime.now(SHANGHAI)
+    try:
+        at = datetime.fromisoformat(_text(message, "time", "published_at", "date"))
+        at = at.replace(tzinfo=SHANGHAI) if at.tzinfo is None else at
+        at = min(at.astimezone(SHANGHAI), now)
+    except (ValueError, OverflowError):
+        at = now
+    key = _text(message, "id") or f"{title}\n{body}\n{url}"
+    return FeedItem(
+        hashlib.sha256(key.encode()).hexdigest()[:32],
+        title[:300],
+        body[:4000],
+        url[:2000],
+        at.isoformat(timespec="seconds"),
+    )
+
+
+def _too_many(source_id: str) -> bool:
+    now, seen = time.monotonic(), _posts.setdefault(source_id, deque())
+    while seen and now - seen[0] > 60:
+        seen.popleft()
+    if len(seen) >= POSTS_PER_MINUTE:
+        return True
+    seen.append(now)
+    return False
+
+
+@post_router.post("/{key}")
+async def receive(key: str, request: Request):
+    """No login: the key in the address is the permission. See api_auth.py."""
+    db = RssStore()
+    source = db.by_key(key)
+    if source is None:
+        raise HTTPException(404, "地址不对，或者已经更换")
+    if source.paused:
+        raise HTTPException(409, "这个接收地址已暂停")
+    if _too_many(source.id):
+        raise HTTPException(429, f"每分钟最多 {POSTS_PER_MINUTE} 次")
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_POST_BYTES:
+            raise HTTPException(413, f"内容超过 {MAX_POST_BYTES // 1000} KB")
+    text = bytes(data).decode("utf-8", errors="replace").strip()
+    try:
+        body = json.loads(text)
+    except (ValueError, RecursionError):
+        if text[:1] in ("{", "["):
+            raise HTTPException(400, "JSON 格式不正确") from None
+        body = text
+    messages = body if isinstance(body, list) else [body]
+    if not 1 <= len(messages) <= MAX_ALERTS:
+        raise HTTPException(400, f"一次发送 1 到 {MAX_ALERTS} 条消息")
+    items = [read_message(m) for m in messages]
+    known = db.known(source.id)
+    alerts = await check_source(
+        db, source, analyzer=default_rule_analyzer, posted=Feed(source.name, items)
+    )
+    return {
+        "success": True,
+        "received": len({i.key for i in items} - known),
+        "new_alerts": alerts,
     }

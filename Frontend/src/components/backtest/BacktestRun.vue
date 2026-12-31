@@ -21,7 +21,8 @@ import { voteLabel } from '../../utils/chat';
 import { toBars, tradesOn } from '../../utils/series';
 import BacktestCandleChart from '../BacktestCandleChart.vue';
 import EquityDots from '../EquityDots.vue';
-import { call } from '../../utils/studio';
+import { call, loadAgents } from '../../utils/studio';
+import NewRole from './NewRole.vue';
 import StrategyDialog from './StrategyDialog.vue';
 
 /** 一种回测模式的表单、运行和结果。两种模式各有一份，互不影响。 */
@@ -70,6 +71,17 @@ const own = computed(() => (strategy.value?.own ? (strategy.value as OwnStrategy
 /** 打开的弹窗：'new' 是新增，否则是要修改的那一个 */
 const editing = ref<OwnStrategy | 'new' | null>(null);
 const removing = ref(false);
+// ── 新建分析角色 ──
+const addingRole = ref(false);
+const newRole = ref('');
+const roleNote = ref('');
+function roleSaved(name: string) {
+  void loadAgents().catch(() => {}); // 新角色的名称和头像
+  addingRole.value = false;
+  roleNote.value = '';
+  newRole.value = name;
+  emit('strategies');
+}
 let chosen = '';
 watch(() => config.strategy, () => (removing.value = false));
 
@@ -94,6 +106,12 @@ watch(
   () => props.options,
   (now, before) => {
     if (!now || !before) return resetConfig();
+    if (newRole.value) {
+      const usable = now.agents.some((a) => a.name === newRole.value);
+      if (!usable) roleNote.value = tx('角色已保存，但它只用实时新闻或联网搜索，没有历史数据，不能参加回测。给它加上行情或财报工具就可以。');
+      else if (!config.agents.includes(newRole.value)) toggleAgent(newRole.value);
+      newRole.value = '';
+    }
     if (!chosen) return;
     config.strategy = chosen;
     chosen = '';
@@ -312,7 +330,7 @@ const cancelBacktest = async () => {
         <ul v-if="own" class="small mute" data-test="own"><li v-for="l in own.lines[lang]" :key="l">{{ l }}</li></ul>
         <p v-else class="small mute">{{ tr(strategy?.description) || tx('固定规则，不调用模型，结果可复现') }}</p>
         <div class="flex small">
-          <button type="button" class="quiet" data-test="new-strategy" :disabled="running" @click="editing = 'new'">{{ tx('新增策略') }}</button>
+          <button type="button" class="btn slim" data-test="new-strategy" :disabled="running" @click="editing = 'new'">＋ {{ tx('新增策略') }}</button>
           <template v-if="own">
             <button type="button" class="quiet" :disabled="running" @click="editing = own">{{ tx('修改这个策略') }}</button>
             <button v-if="!removing" type="button" class="quiet" :disabled="running" @click="removing = true">{{ tx('删除') }}</button>
@@ -326,6 +344,7 @@ const cancelBacktest = async () => {
             <input type="checkbox" data-test="role" :checked="config.agents.includes(a.name)" @click="toggleAgent(a.name)" />{{ agentLabel(a.name) }}
           </label>
         </div>
+        <div class="flex small"><button type="button" class="btn slim" data-test="new-role" :disabled="running" @click="addingRole = true">＋ {{ tx('新建角色') }}</button><span class="mute">{{ roleNote || tx('自己写分析方式，保存后就能参加回测') }}</span></div>
         <p class="small mute" data-test="contamination-hint">
           {{ tx('会调用模型并产生费用。') }}
           <template v-if="options?.model_cutoff">{{ tx('{0} 的知识截止到 {1}，更早的行情它可能见过，那一段成绩不能证明预测能力。', options.model, options.model_cutoff) }}</template>
@@ -378,6 +397,7 @@ const cancelBacktest = async () => {
       <p v-if="error" class="fault error-message" role="alert">{{ tr(error) }}</p>
     </form>
 
+    <NewRole v-if="addingRole" @saved="roleSaved" @close="addingRole = false" />
     <StrategyDialog v-if="editing" :strategy="editing === 'new' ? undefined : editing" @saved="strategySaved" @close="editing = null" />
 
     <details v-if="past.length" class="fold past">

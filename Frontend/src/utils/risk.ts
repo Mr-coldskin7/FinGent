@@ -4,6 +4,7 @@ import { tr, tx } from './i18n';
 import { API_BASE, apiFetch } from './api';
 import { httpError } from './errors';
 import { call } from './studio';
+import type { Graph } from './workflow';
 
 export type Level = 'HIGH' | 'MEDIUM' | 'LOW';
 export interface Step {
@@ -46,6 +47,9 @@ export interface Alert {
   /** 只有自己能看到；否则所有账号共用 */
   private?: boolean;
   consulted?: boolean;
+  /** 会诊过才有：当时用到的材料和工作流 */
+  materials?: Material[];
+  workflow?: Graph | null;
   /** 只有可疑交易案例会诊后才有 */
   aml_panel?: AmlResult | null;
   /** 只有风控大脑会诊过的预警才有下面几项 */
@@ -71,24 +75,32 @@ export interface AlertList {
   categories: { id: string; label: string; count: number }[];
   counts: { pending: number; simulated: number };
 }
-export interface AlertDetail { alert: Alert; event: { source_name?: string } | null; flow: FlowStep[] }
+export interface AlertDetail { alert: Alert; event: { source_name?: string } | null; flow: FlowStep[]; /** where a consultation on the website came from */ note?: string }
+/** 会诊会用到的一条材料；kind 就是它的数据源 */
+export interface Material { kind: string; label: string; title: string; detail: string; date: string; alert_id: string; simulated: boolean; for_roles: boolean }
+/** 会诊前就能知道的：材料，以及没选工作流时由谁会诊 */
+export interface Team { materials: Material[]; roles: string[]; edges: [string, string][] }
 export interface Decision { action: 'confirm' | 'ignore'; decision?: 'confirmed_suspicious' | 'escalated'; checked: string[]; note: string }
 
 /** 会诊的对象：一个新事件，或一条已有的预警（结论写回这条预警） */
 export type Subject = { event: Record<string, unknown> | string } | { alert_id: string; aml: boolean };
-/** 别的页面请求的会诊；现场会诊页取走后清空 */
+/** 别的页面请求的会诊；风险指挥中心取走后清空 */
 export const requested = ref<(Subject & { title: string }) | null>(null);
-/** 别的页面要求打开的预警；风险总览取走后清空 */
+/** 别的页面要求打开的预警；风险指挥中心取走后清空 */
 export const opened = ref<string | null>(null);
 /** 可疑交易和付款指令：不涉及买卖，结论有三种 */
 export const isCase = (a: Alert): boolean => a.category === 'aml' || a.category === 'payment';
 
-/** 风险总览从这里取数。官网可以换成一份导出的 JSON；没有 decide / consult 时不显示对应按钮。 */
+/** 风险指挥中心从这里取数。官网可以换成一份导出的 JSON；没有 decide 或不是 live 时不显示对应按钮。 */
 export interface AlertSource {
   list(filter: { category: string; risk_level: string; status: string }): Promise<AlertList>;
   detail(id: string): Promise<AlertDetail>;
   decide?(id: string, d: Decision): Promise<unknown>;
-  consult?(a: Alert): void;
+  team(id: string): Promise<Team>;
+  /** Runs a consultation without the backend: the website's demo */
+  consult?(id: string, tell: (m: Message) => void, signal: AbortSignal): Promise<void>;
+  /** 连着后端，可以发起会诊 */
+  live?: boolean;
 }
 export async function decideAlert(id: string, d: Decision): Promise<Alert> {
   const { alert } = await call<{ alert: Alert }>(`/alerts/${encodeURIComponent(id)}/${d.action}`, 'POST', d.action === 'confirm'
@@ -100,7 +112,8 @@ export const liveAlerts: AlertSource = {
   list: (filter) => call<AlertList>(`/alerts?${new URLSearchParams([['sort', 'urgent'], ['limit', '200'], ...Object.entries(filter).filter(([, v]) => v)])}`),
   detail: (id) => call<AlertDetail>(`/alerts/${encodeURIComponent(id)}`),
   decide: decideAlert,
-  consult: (a) => { requested.value = { alert_id: a.alert_id, aml: isCase(a), title: a.title }; },
+  team: (id) => call<Team>(`/risk/materials?${new URLSearchParams({ alert_id: id })}`),
+  live: true,
 };
 
 export type Message =
@@ -111,6 +124,7 @@ export type Message =
   | { type: 'thought'; t_ms: number; agent?: string; text: string }
   | { type: 'steps'; t_ms: number; steps: Step[] }
   | { type: 'result'; alert_id: string }
+  | { type: 'restart' }
   | { type: 'error'; error: string };
 
 export interface Seat {
@@ -195,6 +209,10 @@ export function applyActivity(run: Activity, m: Message): void {
 }
 
 export function applyMessage(run: LiveRun, m: Message): void {
+  if (m.type === 'restart') {
+    Object.assign(run, { stage: STAGE_ORDER[0], seats: [], log: [], thoughts: {} });
+    return;
+  }
   if (m.type === 'stage') {
     run.stage = STAGES[m.stage] ?? run.stage;
     if (!m.agent) return;

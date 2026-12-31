@@ -1,6 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import AgentPicker from '../../src/components/AgentPicker.vue';
+import WhoMenu from '../../src/components/chat/WhoMenu.vue';
+import { agents, type AgentInfo } from '../../src/utils/studio';
 
 const AGENTS = {
   agents: [
@@ -19,8 +21,7 @@ function mountWith(response: Response | Error, selected: string[] = []) {
   return { w, fetchMock };
 }
 
-// 最后一个 chip 是“编排”入口，不是角色
-const chips = (w: ReturnType<typeof mount>) => w.findAll('button.chip').filter((c) => c.text() !== '编排');
+const chips = (w: ReturnType<typeof mount>) => w.findAll('button.chip');
 
 describe('AgentPicker', () => {
   it('加载注册表，按中文标签显示；默认是「自动」', async () => {
@@ -64,17 +65,35 @@ describe('AgentPicker', () => {
   });
 
   it('选用工作流后不再看单独勾选的角色；点角色则退出工作流', async () => {
-    vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(
-      url.endsWith('/workflows') ? { workflows: [{ id: 'wf_1', name: '早会', nodes: [], edges: [] }] } : AGENTS,
-    ))));
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(AGENTS))));
     const w = mount(AgentPicker, {
-      props: { selected: [] as string[], workflow: '', 'onUpdate:workflow': (v: string) => w.setProps({ workflow: v }) },
+      props: { selected: [] as string[], workflow: 'wf_1', 'onUpdate:workflow': (v: string) => w.setProps({ workflow: v }) },
     });
     await flushPromises();
-    await w.get('select').setValue('wf_1');
-    expect(w.props('workflow')).toBe('wf_1');
     expect(w.find('.chip.active').exists()).toBe(false);
     await chips(w)[1]!.trigger('click');
     expect(w.props('workflow')).toBe('');
   });
+});
+
+it('发送键旁的菜单：选工作流后关上，角色可以多选', async () => {
+  agents.value = AGENTS.agents as unknown as AgentInfo[];
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ workflows: [{ id: 'wf_1', name: '早会', nodes: [], edges: [] }] })));
+  const w = mount(WhoMenu, {
+    props: {
+      label: '', roles: true, selected: [] as string[], workflow: 'gone',
+      'onUpdate:selected': (v: string[]) => w.setProps({ selected: v }), 'onUpdate:workflow': (v: string) => w.setProps({ workflow: v }),
+    },
+  });
+  await flushPromises();
+  expect(w.props('workflow')).toBe(''); // it was deleted meanwhile
+  const item = (text: string) => w.findAll('.menu button').find((b) => b.text().startsWith(text))!;
+  await w.get('.pick').trigger('click');
+  await item('基本面分析').trigger('click');
+  await item('风控分析').trigger('click');
+  expect(w.props('selected')).toEqual(['morefit', 'risk-manager']);
+  await item('早会').trigger('click');
+  expect([w.props('workflow'), w.props('selected')]).toEqual(['wf_1', []]);
+  expect(w.find('.menu').exists()).toBe(false);
+  w.unmount();
 });

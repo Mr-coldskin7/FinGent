@@ -15,6 +15,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from Data.accounts import owner
+from Sentinel.mine import MineStore
 from Sentinel.aml_alerts import decide_case, sync_aml_alerts
 from Sentinel.flow import consulted_roles, flow_steps
 from Sentinel.portfolios import load_portfolios, universe_symbols
@@ -58,7 +59,7 @@ def _public(row: dict[str, Any]) -> dict[str, Any]:
 @router.get("/alerts")
 def list_alerts(
     risk_level: Annotated[Optional[RiskLevel], Query()] = None,
-    status: Annotated[Optional[AlertStatus], Query()] = None,
+    status: Annotated[Optional[AlertStatus | Literal["handled"]], Query()] = None,
     category: Annotated[Optional[str], Query()] = None,
     symbol: Annotated[Optional[str], Query()] = None,
     portfolio_id: Annotated[Optional[str], Query()] = None,
@@ -69,7 +70,9 @@ def list_alerts(
         raise HTTPException(422, f"没有这个来源类别: {category}")
     sync_aml_alerts(owner())
     store = get_sentinel_store()
+    demo = MineStore(owner()).preferences().demo_data
     rows = store.list_alert_rows(
+        simulated=demo,
         risk_level=risk_level,
         status=status,
         category=category,
@@ -78,7 +81,7 @@ def list_alerts(
         urgent_first=sort == "urgent",
         limit=limit,
     )
-    found = store.category_counts()
+    found = store.category_counts(demo)
     return {
         "success": True,
         "total": len(rows),

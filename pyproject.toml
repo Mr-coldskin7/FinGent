@@ -13,6 +13,7 @@ dependencies = [
     "langgraph-prebuilt==1.0.5",   # 必须与 langgraph 1.0.5 配套，否则 tool_node 导入 ExecutionInfo 失败
     "langgraph-sdk==0.3.1",
     "langgraph-checkpoint-redis==0.2.0",   # Redis checkpoint（可选启用，见 FINGENT_CHECKPOINTER）
+    "langgraph-checkpoint-sqlite==3.0.1",   # 对话进度存进本地数据库（可选启用，见 FINGENT_CHECKPOINTER）
     "openai>=2.14.0",
     # ── Web 服务 ─────────────────────────────────────────────────────
     "fastapi==0.133.0",
@@ -26,6 +27,7 @@ dependencies = [
     "yfinance==0.2.66",                    # 美股
     "pandas==2.3.3",
     "numpy==2.2.6",
+    "openpyxl>=3.1",                       # 导入本地 Excel 表格
     "httpx==0.28.1",                       # web_search / Tiingo
     "requests==2.32.5",
     # ── 存储 / 记忆 ──────────────────────────────────────────────────

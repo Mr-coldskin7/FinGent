@@ -93,10 +93,12 @@ Create an account on first use. Its data stays in the local database.
 | Page | Purpose |
 |---|---|
 | 智能对话 (Chat) | Ask questions in natural language, such as "Analyse AAPL" |
-| 我的持仓 (My holdings) | Add stocks by share count or amount, read their news and filings, and choose which ones the agents may know about |
-| 风险指挥中心 (Risk command centre) | Pick a holding or paste news to start a consultation, then handle the alert |
+| 市场动态 (Markets) | Financial news, quotes and macro data in one place; news can be pushed |
+| 我的 (Mine) | Your stocks, topics you follow and starred items; choose per stock what the agents may know and what the risk centre checks |
+| 风险指挥中心 (Risk command centre) | Import tables, feeds or messages from internal systems, start a consultation, then handle the alert |
 | Agent 编排 (Agent studio) | Design agents and workflows, or import a local skill as an agent |
-| 行情, 回测 (Market, Backtest) | View quotes, run backtests, and add your own backtest strategies in plain words |
+| 运行记录 (Runs) | Replay every step of a past question or consultation; saving can be switched off |
+| 回测 (Backtest) | Run backtests, and add your own strategies, in plain words or in a form |
 | 评测, 规则 (Evaluation, Rules) | View reliability reports and manage rules learned from feedback |
 
 ### Command line
@@ -145,10 +147,11 @@ Set these on the Settings page or in `.env`. The page writes to `.env`; keys can
 | `MODEL_NAME` | `qwen-max` | Model name |
 | `BOCHA_API_KEY` | None | News search. Without it, consultations have no news evidence |
 | `SEC_USER_AGENT` | See the example file | Contact details sent to the SEC. Replace with your own |
-| `FEISHU_WEBHOOK_URL`, `WECOM_WEBHOOK_URL` | None | Alert channels. If neither is set, alerts are only logged |
+| `FEISHU_WEBHOOK_URL`, `WECOM_WEBHOOK_URL` | None | Alert channels. Without any channel, alerts are only logged |
+| `SMTP_USER`, `SMTP_PASSWORD`, `PUSH_EMAIL_TO` | None | Email channel: sender, authorisation code, recipients |
 | `FINGENT_RISK_PANEL` | See the example file | Agents used for single-stock consultations |
 | `FINGENT_ENGINE` | `langgraph` | Chat engine; `agentic` is the alternative |
-| `FINGENT_CHECKPOINTER` | `memory` | Conversation memory; `redis` is the alternative |
+| `FINGENT_CHECKPOINTER` | `memory` | Conversation state: `memory` is lost on restart, `sqlite` is a local file, `redis` needs a server |
 | `FINGENT_DATABASE_URL` | Local SQLite, `memory/history.db` | Where chats and backtests are kept. For MySQL, run `uv sync --group mysql` and use `mysql+pymysql://user@host:3306/fingent?charset=utf8mb4`. A password goes after the user name, separated by a colon |
 | `FINGENT_API_TOKEN` | None | Access token. Without it, protected endpoints accept local requests only |
 

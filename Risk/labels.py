@@ -31,10 +31,16 @@ TOOL_TITLES = {
     "get_market_sentiment": "读取市场情绪",
     "get_sector_sentiment": "读取行业情绪",
     "get_macro_snapshot": "读取宏观市场快照",
+    "get_macro_indicators": "读取宏观数据和日程",
+    "get_financial_news": "读取财经新闻",
     "calculate_var": "计算在险价值 VaR",
     "calculate_portfolio_risk_metrics": "计算波动与回撤",
     "calculate_position_size": "测算仓位上限",
     "assess_liquidity_risk": "评估流动性风险",
+    "calculate_correlation_matrix": "计算相关性",
+    "list_stock_universe": "列出候选股票",
+    "screen_stocks": "筛选股票",
+    "fuzzy_search_us_symbols": "查找股票代码",
 }
 
 

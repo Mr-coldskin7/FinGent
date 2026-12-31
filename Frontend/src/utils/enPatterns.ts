@@ -34,6 +34,8 @@ export const PATTERNS: [RegExp, string][] = [
   [/^成交量为近 20 日均量的 (\S+) 倍$/, 'Volume is $1 times the 20-day average'],
   [/^事件前 20 个交易日的年化波动率 (\S+)，超过 (\S+)$/, 'Annual volatility over the 20 days before the event was $1, above $2'],
   [/^(\d+)\/(\d+) 个有效 Agent 看空或建议减仓$/, '$1 of $2 agents are bearish or suggest reducing'],
+  [/^(\d+)\/(\d+) 个有效 Agent 看空或建议减仓，按角色权重占 (\S+)$/, '$1 of $2 agents are bearish or suggest reducing, $3 by role weight'],
+  [/^risk-v2 自定义第 (\d+) 版$/, 'risk-v2, own version $1'],
   [/^单一组合最高直接敞口 (\S+)$/, 'Largest direct exposure in one portfolio is $1'],
   [/^(.+)：(\S+) 占 (\S+)，超过单一标的限额 (\S+)$/, '$1: $2 is $3, above the single-stock limit of $4'],
   [/^(.+)：(.+) 合计 (\S+)，超过行业限额 (\S+)$/, '$1: $2 adds up to $3, above the sector limit of $4'],
@@ -51,7 +53,7 @@ export const PATTERNS: [RegExp, string][] = [
   [/^将 (.+) 列入重点观察，下一次巡检时复评$/, 'Put $1 on the watch list and review it at the next check'],
   [/^排查关联标的 (.+) 的间接敞口（(.+)）$/, 'Check indirect exposure through $1 ($2)'],
   [/^复核(.*)的 (.+) 仓位敞口与限额$/, 'Review $2 exposure and limits in $1'],
-  // 风险总览的六个环节
+  // 风险指挥中心的六个环节
   [/^账户 (.+)，(\d+) 笔交易$/, 'Account $1, $2 transactions'],
   [/^(\d+) 笔交易$/, '$1 transactions'],
   [/^直接持仓 (\d+) 处，间接 (\d+) 处$/, '$1 direct and $2 indirect holdings'],
@@ -106,5 +108,8 @@ export const PATTERNS: [RegExp, string][] = [
   [/^以前付到尾号 (\S+)，这次是尾号 (\S+)$/, 'Earlier payments went to the account ending $1; this one ends $2'],
   [/^以前没有向该收款方付过款，本次 (\S+)$/, 'Never paid before; this payment is $1'],
   [/^以往 (\d+) 笔的中位数是 (\S+)，本次是它的 (\S+) 倍$/, 'The median of $1 earlier payments is $2; this one is $3 times that'],
-  [/^24 小时内已向同一账户提交过 (\S+)$/, '$1 was already submitted to the same account within 24 hours'],
+  [/^(\S+) 小时内已向同一账户提交过 (\S+)$/, '$2 was already submitted to the same account within $1 hours'],
+  [/^(\S+) 小时内向同一账户提交过同样金额。$/, 'The same amount was submitted to the same account within $1 hours.'],
+  [/^以前没有付过款的收款方，单笔达到 (\S+)。$/, 'A payee never paid before, with a single payment of at least $1.'],
+  [/^金额达到该收款方以往付款中位数的 (\S+) 倍，至少有 (\d+) 笔历史才判断。$/, 'At least $1 times the median of earlier payments to this payee, with $2 or more on record.'],
 ];

@@ -165,17 +165,30 @@ app.add_middleware(
 from routers.alerts import router as sentinel_alerts_router
 from routers.aml import router as aml_router
 from routers.financials import router as financials_router
+from routers.imports import router as imports_router
+from routers.mine import router as mine_router
+from routers.news import router as news_router
+from routers.policy import router as policy_router
+from routers.rss import post_router as inbox_router
 from routers.rss import router as rss_router
 
 app.include_router(sentinel_alerts_router)
 app.include_router(aml_router)
 app.include_router(financials_router)
 app.include_router(rss_router)
+app.include_router(inbox_router)
+app.include_router(imports_router)
+app.include_router(policy_router)
+app.include_router(news_router)
+app.include_router(mine_router)
 
 from Data import history
 from routers.history import router as history_router
+from routers.runs import router as runs_router
+from LLM.run_log import RunLog, wanted
 
 app.include_router(history_router)
+app.include_router(runs_router)
 
 from Data import accounts
 from Data.positions import positions
@@ -615,10 +628,14 @@ async def chat_stream(req: ChatRequest):
             {"event": "progress", "data": json.dumps(event, ensure_ascii=False)}
         )
 
+    title = req.user_input or (req.event.title if req.event else "")
+    save_run = await asyncio.to_thread(wanted)
+    log = RunLog("chat", title, req.user_id or "", save_run)
     thoughts: dict[str, str] = {}
 
     def on_step(step: dict) -> None:
         """What each role is doing right now: tool calls, results, thoughts."""
+        log.add(step)
         message = live_message(step)
         if message and message["type"] == "reasoning":
             who = message["agent"] or ""
@@ -645,6 +662,7 @@ async def chat_stream(req: ChatRequest):
                 )
             if result.get("status") == "error":
                 error = result.get("result", "分析失败")
+                log.finish("error", error, thread_id=thread_id)
                 await _keep_chat(req, thread_id, {"error": error})
                 await queue.put(
                     {
@@ -654,6 +672,9 @@ async def chat_stream(req: ChatRequest):
                 )
             else:
                 response = _build_chat_response(result, thread_id)
+                if log.save:
+                    response["run_id"] = log.id
+                log.finish("done", result.get("result"), thread_id=thread_id)
                 await _keep_chat(
                     req, thread_id, {"response": response, "thoughts": thoughts}
                 )
@@ -664,6 +685,7 @@ async def chat_stream(req: ChatRequest):
                     }
                 )
         except asyncio.TimeoutError:
+            log.finish("error", "分析超时了（5分钟）")
             await queue.put(
                 {
                     "event": "error",
@@ -677,6 +699,7 @@ async def chat_stream(req: ChatRequest):
             import traceback
 
             traceback.print_exc()
+            log.finish("error", str(e))
             await queue.put(
                 {
                     "event": "error",
@@ -685,6 +708,7 @@ async def chat_stream(req: ChatRequest):
             )
         finally:
             await queue.put(None)  # 结束哨兵
+            await log.keep()
 
     async def event_generator():
         task = asyncio.create_task(run_graph())

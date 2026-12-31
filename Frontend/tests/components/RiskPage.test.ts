@@ -1,15 +1,18 @@
+import tapes from '../../src/site/consult-demo.json';
 import { flushPromises, mount } from '@vue/test-utils';
+import { recorded } from '../../src/site/recorded';
 import { afterEach, expect, it, vi } from 'vitest';
 import feeds from '../../public/rss.json';
 import RiskPage from '../../src/site/RiskPage.vue';
 import Site from '../../src/site/Site.vue';
 
+vi.mock('@vue-flow/core', () => import('../setup-flow'));
 vi.mock('../../src/replay/Replay.vue', () => ({ __esModule: true, default: { template: '<div data-replay />' } }));
 afterEach(() => {
   vi.unstubAllGlobals();
   history.replaceState(null, '', '/');
 });
-const tab = (w: ReturnType<typeof mount>, name: string) => w.findAll('.risk > nav button').find((b) => b.text() === name)!;
+const tab = (w: ReturnType<typeof mount>, name: string) => w.findAll('.risk [role=tab]').find((b) => b.text() === name)!;
 
 it('官网有单独的风险指挥中心页，可疑交易不连后端也能复核', async () => {
   const fetchMock = vi.fn(async () => Response.json(feeds));
@@ -18,7 +21,7 @@ it('官网有单独的风险指挥中心页，可疑交易不连后端也能复�
   const w = mount(Site);
   await flushPromises();
   expect(w.get('h1').text()).toBe('风险指挥中心');
-  await tab(w, '可疑交易').trigger('click');
+  await tab(w, '银行流水').trigger('click');
   expect(w.findAll('[data-testid="aml-case-card"]')).toHaveLength(3);
   expect(w.text()).toContain('模拟数据');
   await w.findAll('button').find((b) => b.text() === '标记误报')!.trigger('click');
@@ -28,7 +31,7 @@ it('官网有单独的风险指挥中心页，可疑交易不连后端也能复�
   await tab(w, '会诊回放').trigger('click');
   await vi.waitFor(() => expect(w.find('[data-replay]').exists()).toBe(true));
   // Coming back keeps the decision, and nothing but the feed snapshot was requested.
-  await tab(w, '可疑交易').trigger('click');
+  await tab(w, '银行流水').trigger('click');
   expect(w.get('[data-testid="pending-count"]').text()).toBe('2');
   expect(fetchMock.mock.calls).toEqual([['./rss.json', { cache: 'no-store' }]]);
   w.unmount();
@@ -56,22 +59,50 @@ it('公告读取不到时说明，不影响其他部分', async () => {
   expect(w.get('[role="alert"]').text()).toContain('暂时读取不到');
 });
 
-it('风险总览在浏览器里筛选和下结论，会诊没有做过就不显示做过', async () => {
+it('风险指挥中心在浏览器里筛选和下结论，会诊没有做过就不显示做过', async () => {
   vi.stubGlobal('fetch', async () => new Response('', { status: 404 }));
   const w = mount(RiskPage);
   await flushPromises();
   const all = w.findAll('[data-testid=alert-row]').length;
+  await w.get('[data-test=filter]').trigger('click');
   await w.get('select[aria-label="来源"]').setValue('payment');
   await flushPromises();
   const rows = w.findAll('[data-testid=alert-row]');
   expect(rows.length).toBeGreaterThan(0);
   expect(rows.length).toBeLessThan(all);
   expect(rows.every((r) => r.text().includes('模拟数据'))).toBe(true);
+  // Every source that found something is part of the chain.
   await rows[0]!.trigger('click');
   await flushPromises();
-  expect(w.findAll('button').some((b) => b.text().includes('发起会诊'))).toBe(false);
   await w.findAll('button').find((b) => b.text() === '核实无误，放行')!.trigger('click');
   await flushPromises();
-  expect(w.get('.steps').text()).toContain('你在这个页面做了结论');
   expect(w.text()).toContain('核实无误，已放行');
+  await w.get('[data-test=process]').trigger('click');
+  expect(w.get('[data-node="人工确认"]').text()).toContain('你在这个页面做了结论');
+});
+
+it('没有免费额度时播放录好的会诊，写明是录的，之后能自己确认', async () => {
+  vi.stubGlobal('fetch', async () => new Response('', { status: 404 }));
+  vi.useFakeTimers();
+  const w = mount(RiskPage);
+  await flushPromises();
+  await w.findAll('[data-testid=alert-row]')[0]!.trigger('click');
+  await flushPromises();
+  await w.findAll('button').find((b) => b.text() === '发起会诊')!.trigger('click');
+  await vi.advanceTimersByTimeAsync(20_000);
+  await flushPromises();
+  vi.useRealTimers();
+  expect(w.get('[data-test=note]').text()).toContain('预先录好');
+  expect(w.get('article').text()).toContain(Object.values(tapes)[0]!.chair.slice(0, 20));
+  expect(w.findAll('button').some((b) => b.text() === '确认预警')).toBe(true);
+  w.unmount();
+});
+
+it('每条演示预警都有录好的会诊，角色齐全', async () => {
+  const { alerts } = await recorded.list({ category: '', risk_level: '', status: '' });
+  for (const a of alerts) {
+    const tape = (tapes as Record<string, { roles: Record<string, { text: string; call: string | null }>; chair: string }>)[a.alert_id]!;
+    expect(Object.keys(tape.roles)).toEqual((await recorded.team(a.alert_id)).roles);
+    expect(Object.values(tape.roles).every((r) => r.text && r.call) && tape.chair).toBeTruthy();
+  }
 });

@@ -1,5 +1,5 @@
 """
-Checkpointer 工厂 — memory | redis 可插拔切换
+Checkpointer 工厂 — memory | sqlite | redis 可插拔切换
 
 用法（同步场景，如 CLI / 模块加载）:
     checkpointer, cleanup = get_checkpointer()
@@ -15,7 +15,7 @@ Checkpointer 工厂 — memory | redis 可插拔切换
             await cleanup()
 
 环境变量:
-    FINGENT_CHECKPOINTER=memory (默认) | redis
+    FINGENT_CHECKPOINTER=memory (默认，重启后丢失) | sqlite (本地文件) | redis
     REDIS_URL=redis://localhost:6379/0   (redis 模式)
 """
 
@@ -25,6 +25,24 @@ import os
 
 def _mode() -> str:
     return os.getenv("FINGENT_CHECKPOINTER", "memory").strip().lower() or "memory"
+
+
+_local = None  # one connection per process
+
+
+def _sqlite():
+    global _local
+    if _local is None:
+        from LLM.sqlite_checkpoints import LocalSaver
+
+        _local = LocalSaver()
+    return _local
+
+
+def forget(thread_id: str) -> None:
+    """Deleting a conversation also deletes what was kept to continue it."""
+    if _local is not None:
+        _local.forget(thread_id)
 
 
 def _redis_ctx():
@@ -54,6 +72,9 @@ def get_checkpointer():
 
         return checkpointer, cleanup
 
+    if mode == "sqlite":
+        return _sqlite(), lambda: None
+
     from langgraph.checkpoint.memory import MemorySaver
 
     return MemorySaver(), lambda: None
@@ -74,6 +95,9 @@ async def get_checkpointer_async():
             await ctx.__aexit__(*args)
 
         return checkpointer, cleanup
+
+    if mode == "sqlite":
+        return _sqlite(), None
 
     from langgraph.checkpoint.memory import MemorySaver
 

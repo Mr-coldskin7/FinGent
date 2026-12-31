@@ -32,6 +32,7 @@ from sqlalchemy import (
     create_engine,
     delete,
     event,
+    func,
     insert,
     select,
     update,
@@ -159,6 +160,45 @@ class History:
         with self.engine.connect() as c:
             return [dict(r) for r in c.execute(query).mappings()]
 
+    def list_with_first(self, kind: str, user_id: str, limit: int) -> list[dict]:
+        """Like `list`, each row merged with the first item of the record."""
+        first = (
+            select(_items.c.record_id, func.min(_items.c.seq).label("seq"))
+            .group_by(_items.c.record_id)
+            .subquery()
+        )
+        query = (
+            select(
+                _records.c.id, _records.c.title, _records.c.created_at, _items.c.body
+            )
+            .join(first, first.c.record_id == _records.c.id)
+            .join(_items, _items.c.seq == first.c.seq)
+            .where(_records.c.kind == kind, _records.c.user_id == user_id)
+            .order_by(_records.c.created_at.desc())
+            .limit(limit)
+        )
+        with self.engine.connect() as c:
+            rows = c.execute(query).all()
+        return [
+            {**json.loads(body), "id": rid, "title": title, "created_at": at}
+            for rid, title, at, body in rows
+        ]
+
+    def trim(self, kind: str, user_id: str, keep: int) -> None:
+        """Delete all but the newest `keep` records."""
+        query = (
+            select(_records.c.id)
+            .where(_records.c.kind == kind, _records.c.user_id == user_id)
+            .order_by(_records.c.created_at.desc(), _records.c.id.desc())
+            .offset(keep)
+            .limit(1000)  # MySQL has no OFFSET without LIMIT
+        )
+        with self.engine.begin() as c:
+            old = [r[0] for r in c.execute(query)]
+            if old:
+                c.execute(delete(_items).where(_items.c.record_id.in_(old)))
+                c.execute(delete(_records).where(_records.c.id.in_(old)))
+
     def get(self, kind: str, record_id: str, user_id: str = "") -> Optional[dict]:
         with self.engine.connect() as c:
             head = (
@@ -228,6 +268,13 @@ def owner_of(kind: str, record_id: str) -> Optional[str]:
             return c.execute(query).scalar()
     except SQLAlchemyError:
         return None
+
+
+def trim(kind: str, user_id: str, keep: int) -> None:
+    try:
+        get_history().trim(kind, user_id, keep)
+    except Exception as e:
+        print(f"⚠️ 旧记录没有清理: {type(e).__name__}: {str(e)[:200]}")
 
 
 def save(kind: str, record_id: str, title: str, body: Any, user_id: str = "") -> None:

@@ -376,13 +376,14 @@ class SentinelStore:
         self,
         *,
         risk_level: RiskLevel | None = None,
-        status: AlertStatus | None = None,
+        status: AlertStatus | Literal["handled"] | None = None,
         category: str | None = None,
         symbol: str | None = None,
         portfolio_id: str | None = None,
         alert_id: str | None = None,
         urgent_first: bool = False,
         limit: int = 100,
+        simulated: bool = True,
     ) -> list[dict[str, Any]]:
         """Alerts with their source category, in one query."""
         sql = (
@@ -392,7 +393,7 @@ class SentinelStore:
         args: list[Any] = [*self._visible_args]
         for column, value in (
             ("a.risk_level", risk_level),
-            ("a.status", status),
+            ("a.status", status if status != "handled" else None),
             (_CATEGORY, category),
             ("a.symbol", symbol.strip().upper() if symbol else None),
             ("a.alert_id", alert_id),
@@ -400,6 +401,10 @@ class SentinelStore:
             if value:
                 sql += f" AND {column} = ?"
                 args.append(value)
+        if status == "handled":
+            sql += " AND a.status != 'pending'"
+        if not simulated:
+            sql += f" AND NOT {_SIMULATED}"
         sql += f" ORDER BY {_URGENT if urgent_first else 'a.created_at DESC, a.alert_id DESC'}"
         out: list[dict[str, Any]] = []
         for r in self._query(sql, tuple(args)):
@@ -420,10 +425,10 @@ class SentinelStore:
                 break
         return out
 
-    def category_counts(self) -> dict[str, int]:
+    def category_counts(self, simulated: bool = True) -> dict[str, int]:
         rows = self._query(
             f"SELECT {_CATEGORY} AS category, COUNT(*) AS n FROM {_JOINED} "
-            f"WHERE {_VISIBLE} GROUP BY 1",
+            f"WHERE {_VISIBLE}{'' if simulated else f' AND NOT {_SIMULATED}'} GROUP BY 1",
             self._visible_args,
         )
         return {r["category"]: int(r["n"]) for r in rows}
@@ -437,6 +442,9 @@ class SentinelStore:
             f"SELECT a.payload FROM alerts a "
             f"WHERE a.owner = '' AND a.status = 'pending' AND a.risk_level IN ({placeholders}) "
             "AND substr(a.event_id, 1, ?) != ? "
+            # Bank records are simulated or a person's own import: neither leaves the machine.
+            "AND NOT EXISTS (SELECT 1 FROM events e WHERE e.event_id = a.event_id "
+            "  AND e.event_type = 'suspicious_transaction') "
             "AND NOT EXISTS ("
             "  SELECT 1 FROM push_logs p "
             "  WHERE p.alert_id = a.alert_id AND p.status IN ('sent', 'dry_run')"
@@ -475,11 +483,58 @@ class SentinelStore:
         alert = rows[0]["alert"]
         event = self.get_event(alert.event_id)
         push_logs = self.list_push_logs(alert_id=alert.alert_id)
+        # A private copy of a patrol alert: the push was made for the original.
+        tail = owner_suffix(self.owner)
+        if tail and rows[0]["private"] and alert.alert_id.endswith(tail):
+            push_logs += self.list_push_logs(alert.alert_id.removesuffix(tail))
         return {
             **rows[0],
             "event": event,
             "push_logs": push_logs,
         }
+
+    def own_copy(self, alert_id: str) -> RiskAlert | None:
+        """This account's own copy of a shared alert, so that a consultation may use private
+        data. The shared alert stays as it is for everybody else."""
+        tail = owner_suffix(self.owner)
+        event = None
+        shared = self.get_alert(alert_id)
+        if shared is not None:
+            event = self.get_event(shared.event_id)
+        if not tail or shared is None or event is None:
+            return None
+        event = event.model_copy(update={"event_id": event.event_id + tail})
+        self.save_event(event)
+        copy = shared.model_copy(
+            update={
+                "alert_id": shared.alert_id + tail,
+                "event_id": event.event_id,
+            }
+        )
+        self.save_alert(copy)
+        return copy
+
+    def forget_imported(self, keep: set[str]) -> None:
+        """Drop open alerts of imported records that no longer exist. Decided ones stay."""
+        rows = self._query(
+            f"SELECT a.event_id FROM {_JOINED} WHERE a.owner = ? "
+            "AND json_extract(e.payload, '$.raw_data.imported') = 1",
+            (self.owner,),
+        )
+        self.forget_open({r["event_id"] for r in rows} - keep)
+
+    def forget_open(self, event_ids: set[str]) -> None:
+        """Drop these events of this account as far as nobody has decided about them."""
+        for event_id in event_ids:
+            cur = self._exec(
+                "DELETE FROM alerts WHERE owner = ? AND event_id = ? AND status = 'pending'",
+                (self.owner, event_id),
+            )
+            if cur.rowcount:
+                self._exec(
+                    "DELETE FROM events WHERE event_id = ? AND owner = ?",
+                    (event_id, self.owner),
+                )
 
     def confirm_alert(
         self,

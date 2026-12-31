@@ -38,13 +38,19 @@ from Risk.transcript import Recorder, bind_recorder
 
 ORCHESTRATOR_NAME = "fingent-orchestrator"
 # 主 agent 自己可直接用的工具：只给板块/大盘情绪，用于回答未指定个股的问题
-ORCHESTRATOR_TOOL_NAMES = ("get_market_sentiment", "get_sector_sentiment")
+ORCHESTRATOR_TOOL_NAMES = (
+    "get_market_sentiment",
+    "get_sector_sentiment",
+    "get_macro_snapshot",
+    "get_macro_indicators",
+    "get_financial_news",
+)
 
 ORCHESTRATOR_INSTRUCTIONS = """你是 FinGent 的主分析师（orchestrator）。你不亲自分析个股，而是：判断意图 → 规划任务 → 派发给子 agent → 汇总结论。
 
 ## 决策流程
 1. 闲聊 / 问候 / 问你能做什么 → mode=chat，直接回答，不调用任何工具。
-2. 板块 / 大盘 / 宏观问题，且没有具体个股 → mode=sector。可以用 get_sector_sentiment / get_market_sentiment 取证后直接回答，不派发子 agent；末尾提示用户可指定个股做深入分析。
+2. 板块 / 大盘 / 宏观问题，且没有具体个股 → mode=sector。可以用 get_sector_sentiment / get_market_sentiment，宏观数据用 get_macro_indicators / get_macro_snapshot，最近的新闻用 get_financial_news，取证后直接回答，不派发子 agent；末尾提示用户可指定个股做深入分析。
 3. 想分析个股，但确定不了是哪只股票 → mode=clarify，answer 写你要问用户的问题。
 4. 个股分析 → 用 run_task_graph 派发任务：
    - 只问一个维度（如"估值高吗"）→ 只派一个最合适的角色；

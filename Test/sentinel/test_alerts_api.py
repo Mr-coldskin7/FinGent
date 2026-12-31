@@ -135,6 +135,13 @@ def test_alerts_api_list_detail_confirm_and_ignore(tmp_path: Path, monkeypatch):
         == 404
     )
 
+    handled = client.get("/api/v1/alerts", params={"status": "handled"}).json()
+    assert {a["status"] for a in handled["alerts"]} <= {"confirmed", "ignored"}
+    assert "alt_20240410_NVDA_001" in [a["alert_id"] for a in handled["alerts"]]
+    left = client.get("/api/v1/alerts", params={"status": "pending"}).json()["alerts"]
+    every = client.get("/api/v1/alerts").json()["alerts"]
+    assert len(left) + len(handled["alerts"]) == len(every)
+
     # 5. 哨兵状态概览接口
     res_status = client.get("/api/v1/sentinel/status")
     assert res_status.status_code == 200

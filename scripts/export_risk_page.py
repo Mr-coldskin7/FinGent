@@ -54,6 +54,7 @@ def aml_demo() -> dict[str, Any]:
 
 async def overview_demo() -> dict[str, Any]:
     """The alert list, every detail, the payments and the statements as the API returns them."""
+    from Risk.desk import materials_of
     from routers.alerts import get_alert_detail, list_alerts
     from routers.aml import list_payment_checks
     from routers.financials import list_financials
@@ -68,6 +69,7 @@ async def overview_demo() -> dict[str, Any]:
             "alert": full["alert"],
             "event": {"source_name": event.get("source_name", "")},
             "flow": full["flow"],
+            "team": await materials_of(a["alert_id"], ""),
         }
     statements = await list_financials()
     for c in statements["companies"]:

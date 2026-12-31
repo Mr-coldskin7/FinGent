@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, FastAPI, HTTPException, Response
 from pydantic import BaseModel, StrictBool
 
+from Sentinel.email_push import mailbox
 from Sentinel.ilink_bridge import (
     CONTEXT_TTL,
     ERRORS,
@@ -134,6 +135,7 @@ async def current_status() -> dict[str, Any]:
         "channels": {
             "feishu": _webhook("FEISHU_WEBHOOK_URL"),
             "wecom": _webhook("WECOM_WEBHOOK_URL"),
+            "email": mailbox() is not None,
             "ilink": ready and fresh,
         },
         "ilink": {
@@ -305,7 +307,9 @@ async def send_test(req: PushTest):
                 channel = "ilink"
             error = log.error
             if error:
-                if channel != "ilink":
+                if channel == "email":
+                    pass  # written for people, without secrets
+                elif channel != "ilink":
                     error = "发送失败，请检查机器人地址、签名和网络"
                 elif error == REFRESH:
                     error = "未收到新会话，请向机器人发送消息后再同步"

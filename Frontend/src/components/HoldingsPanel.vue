@@ -2,13 +2,16 @@
 /** 我的持仓：添加股票，看它们的新闻和公告；点一条消息就去会诊。 */
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { friendlyError } from '../utils/errors';
-import { listHoldings, listNews, money, removeHolding, type Mine, type NewsItem } from '../utils/holdings';
+import { holdingsVersion, listHoldings, listNews, money, removeHolding, type Mine, type NewsItem } from '../utils/holdings';
 import { localTime } from '../utils/history';
 import { tx } from '../utils/i18n';
+import { prefs, setRiskCheck } from '../utils/mine';
 import { trend } from '../utils/theme';
 import HoldingDialog from './HoldingDialog.vue';
 
 const emit = defineEmits<{ consult: [event: Record<string, unknown>, title: string]; analyze: [symbol: string, name: string] }>();
+/** bare = 放在别的页面里，不自带留白和滚动 */
+defineProps<{ bare?: boolean }>();
 const REFRESH_MS = 5 * 60_000;
 
 const rows = ref<Mine[] | null>(null);
@@ -55,6 +58,11 @@ async function saved() {
   await loadRows();
   void loadNews();
 }
+const checked = (symbol: string) => !prefs.value?.risk_skip.includes(symbol);
+async function riskCheck(symbol: string, box: HTMLInputElement) {
+  if (await setRiskCheck(symbol, box.checked)) holdingsVersion.value++;
+  else box.checked = checked(symbol);
+}
 async function remove(row: Mine) {
   saving.value = true;
   error.value = '';
@@ -80,25 +88,26 @@ onUnmounted(() => clearInterval(timer));
 </script>
 
 <template>
-  <div class="view">
-    <div class="pad">
+  <div :class="{ view: !bare }">
+    <div :class="{ pad: !bare }">
       <div class="flex">
-        <p class="small mute lead">{{ tx('风险指挥中心按这里的持仓计算影响。') }}</p>
+        <p class="small mute lead">{{ tx('打开“风险监控”的股票，风险指挥中心才会检查。') }}</p>
         <button type="button" class="btn main push" @click="editing = 'new'">{{ tx('添加股票') }}</button>
       </div>
       <p v-if="error" class="fault" role="alert">{{ error }}</p>
 
       <p v-if="!rows && !error" class="flex mute" role="status"><i class="dot run" />{{ tx('正在取行情') }}</p>
-      <p v-else-if="rows && !rows.length" class="mute">{{ tx('还没有股票。添加后，风险指挥中心会改为检查你的持仓；在那之前显示样例组合。') }}</p>
+      <p v-else-if="rows && !rows.length" class="mute">{{ tx('还没有股票。添加后可以看它们的行情和消息。') }}</p>
       <div v-else-if="rows" class="scroll-x">
         <table class="grid-table">
-          <thead><tr><th>{{ tx('名称') }}</th><th class="r">{{ tx('现价') }}</th><th class="r">{{ tx('涨跌幅') }}</th><th class="r">{{ tx('持仓') }}</th><th>Agent</th><th /></tr></thead>
+          <thead><tr><th>{{ tx('名称') }}</th><th class="r">{{ tx('现价') }}</th><th class="r">{{ tx('涨跌幅') }}</th><th class="r">{{ tx('持仓') }}</th><th>{{ tx('风险监控') }}</th><th>Agent</th><th /></tr></thead>
           <tbody>
             <tr v-for="r in rows" :key="r.symbol">
               <td class="who">{{ r.name }}<span class="small mute">{{ r.symbol }}</span></td>
               <td class="r num">{{ r.price === null ? tx('无') : r.price.toFixed(2) }}</td>
               <td class="r"><span class="num move" :class="r.change_pct === null ? '' : trend(r.change_pct)">{{ r.change_pct === null ? tx('无') : signed(r.change_pct) }}</span></td>
               <td class="r"><template v-if="r.shares">{{ tx('{0} 股', r.shares.toLocaleString('en-US', { maximumFractionDigits: 4 })) }}<span class="under small mute">{{ r.value === null ? '' : money(r.value, r.currency) + tx('，') }}{{ tx('占 {0}', `${((r.weight ?? 0) * 100).toFixed(1)}%`) }}</span></template><span v-else class="mute">{{ tx('只关注') }}</span></td>
+              <td><label class="tick watch"><input type="checkbox" :checked="checked(r.symbol)" :aria-label="tx('让风险指挥中心检查{0}', r.name)" @change="riskCheck(r.symbol, $event.target as HTMLInputElement)" />{{ checked(r.symbol) ? tx('检查') : tx('不检查') }}</label></td>
               <td><span class="flex knows" :class="{ mute: !r.agent_sees }"><i class="dot" :class="r.agent_sees ? 'on' : 'off'" />{{ r.agent_sees ? tx('知道') : tx('不知道') }}</span></td>
               <td class="r acts">
                 <button type="button" class="quiet" :aria-label="tx('分析{0}', r.name)" @click="emit('analyze', r.symbol, r.name)">{{ tx('分析') }}</button>
@@ -142,6 +151,7 @@ onUnmounted(() => clearInterval(timer));
 <style scoped>
 .flex .lead { margin-top: 0; }
 .under { display: block; line-height: 1.4; }
+.watch { gap: 8px; white-space: nowrap; }
 .knows { gap: 7px; flex-wrap: nowrap; white-space: nowrap; }
 .scroll-x, .fault, p, section { margin-top: 14px; }
 section { margin-top: 38px; }
