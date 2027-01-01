@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import sqlite3
+from collections.abc import Callable
 from contextlib import closing
 from datetime import datetime
 from pathlib import Path
@@ -236,23 +237,69 @@ class SentinelStore:
             )
         return bool(cur.rowcount)
 
-    def resolve_article(self, keys: list[str], event_id: str) -> str:
-        """Persist URL and headline aliases so that single-feed reruns find the same event."""
+    def resolve_article(
+        self,
+        keys: list[str],
+        event_id: str,
+        *,
+        revision: str = "",
+        legacy_keys: Callable[[Event], list[str]] | None = None,
+    ) -> str:
+        """Reserve an id before save_event: one batch may contain two editions of it."""
         with closing(self._conn()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
-            for key in keys:
+            reservation = f"v2:reserved:{event_id}"
+
+            def lookup(key: str) -> str | None:
                 existing = conn.execute(
                     "SELECT event_id FROM news_keys WHERE owner = ? AND article_key = ?",
                     (self.owner, key),
                 ).fetchone()
-                if existing:
-                    event_id = existing["event_id"]
-                    break
-            conn.executemany(
-                "INSERT OR IGNORE INTO news_keys(owner, article_key, event_id) VALUES (?,?,?)",
-                [(self.owner, key, event_id) for key in keys],
-            )
-        return event_id
+
+                return existing["event_id"] if existing else None
+
+            def remember(aliases: list[str], canonical: str) -> None:
+                conn.executemany(
+                    "INSERT OR IGNORE INTO news_keys(owner, article_key, event_id) VALUES (?,?,?)",
+                    [(self.owner, key, canonical) for key in aliases],
+                )
+
+            # Lazily index the original edition in an older database. Its legacy
+            # title-only aliases cannot tell an update from an identical replay.
+            reserved = lookup(reservation) if revision else None
+            if legacy_keys and not reserved:
+                row = conn.execute(
+                    "SELECT payload FROM events WHERE event_id = ? AND owner = ? AND event_type = 'news_event'",
+                    (event_id, self.owner),
+                ).fetchone()
+                if row:
+                    remember(
+                        legacy_keys(Event.model_validate_json(row["payload"])), event_id
+                    )
+                    reserved = event_id
+            canonical = next((match for key in keys if (match := lookup(key))), None)
+            if not canonical:
+                canonical = f"{event_id}_{revision}" if reserved else event_id
+            remember([*keys, reservation] if revision else keys, canonical)
+            return canonical
+
+    def prior_production_news(self, event: Event) -> list[Event]:
+        """Recent reports known at detection, scoped to the same account and issuer."""
+        rows = self._query(
+            "SELECT payload FROM events WHERE owner = ? AND symbol = ? "
+            "AND event_type = 'news_event' AND json_extract(payload, '$.raw_data.production_signal') IS NOT NULL "
+            "AND julianday(occurred_at) >= julianday(?) - 7 AND julianday(occurred_at) < julianday(?) "
+            "AND julianday(detected_at) <= julianday(?) "
+            "ORDER BY julianday(occurred_at) DESC, event_id LIMIT 3",
+            (
+                self.owner,
+                event.symbol,
+                event.occurred_at,
+                event.occurred_at,
+                event.detected_at,
+            ),
+        )
+        return [Event.model_validate_json(r["payload"]) for r in reversed(rows)]
 
     def update_event(self, event: Event) -> None:
         """Write enrichment without moving the first observation time or changing the owner."""

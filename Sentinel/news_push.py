@@ -19,7 +19,7 @@ from Sentinel.ilink_bridge import (
     send_ilink_proactive,
 )
 from Sentinel.mine import MineStore
-from Sentinel.newsroom import SHANGHAI, headlines, key_news, title_key
+from Sentinel.newsroom import SHANGHAI, headlines, key_news, story_key
 from Sentinel.notifier import (
     WebhookSender,
     _default_http_sender,
@@ -78,7 +78,7 @@ class PushStore:
 
     def unsent(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         sent = {r["title"] for r in self.db._query("SELECT title FROM news_pushed")}
-        return [i for i in items if title_key(i["title"]) not in sent]
+        return [i for i in items if story_key(i) not in sent]
 
     def claim(self, slot: str, items: list[dict[str, Any]], now: datetime) -> bool:
         """Written before sending: two processes cannot send the same message."""
@@ -102,7 +102,7 @@ class PushStore:
         for i in done:
             self.db._exec(
                 "INSERT OR IGNORE INTO news_pushed VALUES (?, ?)",
-                (title_key(i["title"]), at),
+                (story_key(i), at),
             )
 
     def log(self, limit: int = 5) -> list[dict[str, Any]]:

@@ -14,6 +14,7 @@ import email.utils
 import hashlib
 import json
 import logging
+import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -97,11 +98,52 @@ class NewsItem:
     source_name: str = "Yahoo Finance RSS"
 
 
+_HALT = r"停产|停產|供应链中断|供應鏈中斷|production halt(?:ed)?|supply disruption"
+_DENIAL = re.compile(
+    rf"(?<!未)(?:没有|并未|並未|并无|未曾|否认|否認|不存在|无|未)(?:发生|出现)?(?:{_HALT})"
+    rf"|(?:{_HALT})(?:的)?(?:传闻|消息|报道|传言|说法)?(?:并不属实|不属实|不实|系谣言|为谣言)"
+    rf"|\b(?:denies|denied|no)\s+(?:reports? of\s+)?(?:a\s+)?(?:{_HALT})\b",
+    re.I,
+)
+_RESTART = re.compile(
+    r"(?:已经|已|全面|正式|逐步)复产|(?:已|全面|正式)恢复生产|供应(?:链)?已恢复"
+    r"|\b(?:production (?:has )?resumed|resumes? production)\b",
+    re.I,
+)
+_HALT_WORDS = re.compile(_HALT, re.I)
+_CLARIFY = re.compile(rf"澄清(?:有关|关于)?(?:{_HALT})(?:传闻|传言|消息|谣言)", re.I)
+
+
+def production_signal(text: str) -> str:
+    """Classify what the report says, never infer that an incident is resolved."""
+    remaining, denied = _DENIAL.subn(" ", text)
+    remaining, clarified = _CLARIFY.subn(" ", remaining)
+    if _HALT_WORDS.search(remaining):
+        return "disruption"
+    if denied:
+        return "denial"
+    if clarified:
+        return "clarification"
+    if _RESTART.search(text):
+        return "restart"
+    return ""
+
+
 def match_risk_keywords(text: str) -> tuple[list[str], str]:
-    """扫描中英文风险关键词，返回 (命中词列表, 建议级别 HIGH/MEDIUM/NONE)。"""
+    """Scope denials to their own claim. Keep independent risk words in the same story."""
     lowered = (text or "").lower()
-    high_hits = [kw for kw in HIGH_RISK_KEYWORDS if kw in lowered]
+    remaining, denied = _DENIAL.subn(" ", lowered)
+    remaining, clarified = _CLARIFY.subn(" ", remaining)
+    high_hits = [kw for kw in HIGH_RISK_KEYWORDS if kw in remaining]
+    if "停產" in remaining or "供應鏈中斷" in remaining:
+        high_hits.append("供应异常")
     med_hits = [kw for kw in MEDIUM_RISK_KEYWORDS if kw in lowered]
+    if denied:
+        med_hits.append("停产或断供澄清")
+    if clarified:
+        med_hits.append("待核实的澄清")
+    if _RESTART.search(lowered):
+        med_hits.append("复产或恢复供应")
     if high_hits:
         return [*high_hits, *med_hits], "HIGH"
     if med_hits:
@@ -208,12 +250,8 @@ def news_item_to_event(
         event_type="news_event",
         symbol=item.symbol,
         related_symbols=[item.symbol],
-        title=item.title
-        if include_unmatched
-        else f"{item.symbol} 重大风险新闻：{item.title}",
-        summary=item.summary[:1200]
-        if include_unmatched
-        else f"命中风险关键词（{', '.join(hits[:4])}）：{item.summary[:220]}",
+        title=item.title,
+        summary=item.summary[:1200],
         occurred_at=item.published_at,
         detected_at=det_ts,
         source_name=item.source_name,
@@ -365,9 +403,18 @@ async def fetch_news_events(
             sym_events.sort(
                 key=lambda e: 0 if e.raw_data.get("news_severity") == "HIGH" else 1
             )
-        events.extend(
-            sym_events if include_unmatched else sym_events[: max(1, max_per_symbol)]
-        )
+        # Do not let older HIGH stories crowd a later correction out of every poll.
+        limit = max(1, max_per_symbol)
+        events.extend(sym_events if include_unmatched else sym_events[:limit])
+        if not include_unmatched:
+            for event in sym_events[limit:]:
+                if production_signal(f"{event.title} {event.summary}") in (
+                    "denial",
+                    "restart",
+                    "clarification",
+                ):
+                    events.append(event)
+                    break
 
     await asyncio.gather(*(_one(s) for s in symbols))
     return events, failed

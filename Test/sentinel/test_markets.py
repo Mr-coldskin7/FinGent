@@ -56,7 +56,8 @@ async def test_article_aliases_and_related_symbols_are_scoped_to_watchlist(monke
         )
 
     feeds = {
-        "AAPL": item("Shared update") + "<item><title>Other news</title></item>" * 2,
+        "AAPL": item("Shared update", "https://example.org/a?utm_medium=feed")
+        + "<item><title>Other news</title></item>" * 2,
         "MSFT": item("Export ban", "https://example.org/a?utm_source=feed"),
         "NVDA": item("Shared update!", "https://example.org/a"),
     }
